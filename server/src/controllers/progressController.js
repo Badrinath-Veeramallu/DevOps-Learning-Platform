@@ -41,6 +41,15 @@ const PATHWAY_CURRICULA = {
     "cicd-06",
     "cicd-07",
   ],
+  aws: [
+    "aws-01",
+    "aws-02",
+    "aws-03",
+    "aws-04",
+    "aws-05",
+    "aws-06",
+    "aws-07",
+  ],
 };
 
 /**
@@ -50,19 +59,21 @@ const PATHWAY_CURRICULA = {
  * - Linux: Locked until ALL Git modules (7) are completed.
  * - Docker: Locked until ALL Linux lessons (6) are completed AND Git remains complete.
  * - CI/CD: Locked until ALL Docker modules (7) are completed.
- * - Kubernetes: Locked until ALL CI/CD modules (7) are completed.
+ * - AWS: Locked until ALL CI/CD modules (7) are completed.
  */
 async function getPathwayLockStatus(userId) {
   const gitModules = PATHWAY_CURRICULA.git;
   const linuxModules = PATHWAY_CURRICULA.linux;
   const dockerModules = PATHWAY_CURRICULA.docker;
   const cicdModules = PATHWAY_CURRICULA.cicd;
+  const awsModules = PATHWAY_CURRICULA.aws;
 
-  const [gitDoc, linuxDoc, dockerDoc, cicdDoc] = await Promise.all([
+  const [gitDoc, linuxDoc, dockerDoc, cicdDoc, awsDoc] = await Promise.all([
     Progress.findOne({ userId, pathwayId: "git" }),
     Progress.findOne({ userId, pathwayId: "linux" }),
     Progress.findOne({ userId, pathwayId: "docker" }),
     Progress.findOne({ userId, pathwayId: "cicd" }),
+    Progress.findOne({ userId, pathwayId: "aws" }),
   ]);
 
   const cleanGitCompleted = [...new Set(gitDoc?.completedModules || [])].filter((id) =>
@@ -76,6 +87,9 @@ async function getPathwayLockStatus(userId) {
   );
   const cleanCicdCompleted = [...new Set(cicdDoc?.completedModules || [])].filter((id) =>
     cicdModules.includes(id)
+  );
+  const cleanAwsCompleted = [...new Set(awsDoc?.completedModules || [])].filter((id) =>
+    awsModules.includes(id)
   );
 
   const isGitComplete =
@@ -96,6 +110,11 @@ async function getPathwayLockStatus(userId) {
     isDockerComplete &&
     cicdModules.length > 0 &&
     cicdModules.every((id) => cleanCicdCompleted.includes(id));
+
+  const isAwsComplete =
+    isCicdComplete &&
+    awsModules.length > 0 &&
+    awsModules.every((id) => cleanAwsCompleted.includes(id));
 
   return {
     git: {
@@ -142,8 +161,24 @@ async function getPathwayLockStatus(userId) {
             ? "Complete all Docker modules to unlock the CI/CD module."
             : null,
     },
-    kubernetes: {
+    aws: {
       isLocked: !isCicdComplete,
+      isCompleted: isAwsComplete,
+      totalModules: awsModules.length,
+      completedCount: cleanAwsCompleted.length,
+      completedModules: cleanAwsCompleted,
+      lockReason: !isGitComplete
+        ? "AWS pathway is locked. Complete all Git modules first."
+        : !isLinuxComplete
+          ? "AWS pathway is locked. Complete all Linux lessons first."
+          : !isDockerComplete
+            ? "AWS pathway is locked. Complete all Docker modules first."
+            : !isCicdComplete
+              ? "Complete all CI/CD modules to unlock the AWS pathway."
+              : null,
+    },
+    kubernetes: {
+      isLocked: !isAwsComplete,
       isCompleted: false,
       totalModules: 12,
       completedCount: 0,
@@ -155,8 +190,10 @@ async function getPathwayLockStatus(userId) {
           : !isDockerComplete
             ? "Kubernetes pathway is locked. Complete all Docker modules first."
             : !isCicdComplete
-              ? "Kubernetes pathway is locked. Complete all CI/CD modules to unlock."
-              : null,
+              ? "Kubernetes pathway is locked. Complete all CI/CD modules first."
+              : !isAwsComplete
+                ? "Kubernetes pathway is locked. Complete all AWS modules to unlock."
+                : null,
     },
   };
 }

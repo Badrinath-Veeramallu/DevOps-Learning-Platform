@@ -16,6 +16,8 @@ import { DockerPathwayPage } from "./pages/DockerPathwayPage";
 import { DockerModulePage } from "./pages/DockerModulePage";
 import { CicdPathwayPage } from "./pages/CicdPathwayPage";
 import { CicdModulePage } from "./pages/CicdModulePage";
+import { AwsPathwayPage } from "./pages/AwsPathwayPage";
+import { AwsModulePage } from "./pages/AwsModulePage";
 import { PathwayQuizPage } from "./pages/PathwayQuizPage";
 import "./App.css";
 
@@ -181,6 +183,33 @@ function AppLayout() {
             element={<LegacyModuleRedirect pathway="cicd" />}
           />
 
+          {/* AWS Essentials for Docker Learning Pathway Routes */}
+          <Route
+            path="/pathways/aws"
+            element={
+              <ProtectedRoute>
+                <AwsPathwayPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/pathways/aws/:moduleId"
+            element={
+              <ProtectedRoute>
+                <AwsModulePage />
+              </ProtectedRoute>
+            }
+          />
+          {/* Aliases for convenience */}
+          <Route
+            path="/pathway/aws"
+            element={<Navigate to="/pathways/aws" replace />}
+          />
+          <Route
+            path="/pathway/aws/:moduleId"
+            element={<LegacyModuleRedirect pathway="aws" />}
+          />
+
           {/* Final Pathway Quiz Routes */}
           <Route
             path="/pathways/git/quiz"
@@ -211,6 +240,14 @@ function AppLayout() {
             element={
               <ProtectedRoute>
                 <PathwayQuizPage pathwayId="cicd" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/pathways/aws/quiz"
+            element={
+              <ProtectedRoute>
+                <PathwayQuizPage pathwayId="aws" />
               </ProtectedRoute>
             }
           />

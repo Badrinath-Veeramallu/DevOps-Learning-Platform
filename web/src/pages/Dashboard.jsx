@@ -51,7 +51,7 @@ export const Dashboard = () => {
 
   const firstName = user?.name ? user.name.trim().split(" ")[0] : "Learner";
 
-  // Authoritative progression order: Git -> Linux -> Docker -> CI/CD -> Kubernetes -> IaC
+  // Authoritative progression order: Git -> Linux -> Docker -> CI/CD -> AWS -> Kubernetes -> IaC
   const learningPaths = [
     {
       id: "git",
@@ -87,6 +87,15 @@ export const Dashboard = () => {
       modules: "7 Modules · Interactive Pathway",
       description:
         "Automated deployment pipelines using GitHub Actions, container registries, test automation, and GitOps synchronization with Argo CD.",
+      hasPathway: true,
+    },
+    {
+      id: "aws",
+      title: "AWS Essentials for Docker",
+      level: "Advanced",
+      modules: "7 Modules · Interactive Pathway",
+      description:
+        "AWS cloud infrastructure, IAM security, EC2 container hosting, VPC networking, ECR image registry, ECS orchestration, and CloudWatch monitoring.",
       hasPathway: true,
     },
     {
@@ -127,6 +136,8 @@ export const Dashboard = () => {
       navigate("/pathways/docker");
     } else if (trackId === "cicd") {
       navigate("/pathways/cicd");
+    } else if (trackId === "aws") {
+      navigate("/pathways/aws");
     }
   };
 
@@ -146,6 +157,8 @@ export const Dashboard = () => {
       navigate("/pathways/docker");
     } else if (path.id === "cicd") {
       navigate("/pathways/cicd");
+    } else if (path.id === "aws") {
+      navigate("/pathways/aws");
     } else {
       alert(`Continuing ${path.title}`);
     }

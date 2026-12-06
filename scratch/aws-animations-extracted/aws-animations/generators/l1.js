@@ -1,0 +1,41 @@
+const { Z, F, B, P, K, S, chain, g } = require('./lib');
+module.exports = { id: '01', title: 'AWS Fundamentals', subs: [
+{ id: '01.1', title: 'What is Cloud Computing?', steps: [
+  S('Cloud computing provides servers, storage, databases and networking over the internet.',
+    { cl: B('Cloud provider', 50, 22, 'brand', null, 22), r1: P('servers', 16, 60, 'soft'), r2: P('storage', 38, 60, 'soft'), r3: P('databases', 62, 60, 'soft'), r4: P('networking', 84, 60, 'soft') },
+    { edges: [['cl', 'r1'], ['cl', 'r2'], ['cl', 'r3'], ['cl', 'r4']] }),
+  S('Instead of buying and maintaining physical servers, an organization uses infrastructure on demand.',
+    { r1: null, r2: null, r3: null, r4: null, org: B('Organization', 16, 60, 'plain', null, 18), ow: B('Own data center', 84, 60, 'dim', 'buy · maintain · upgrade', 22) },
+    { edges: [['org', 'cl', 'on demand', 'ok']] }),
+  S('For example, an app can run on an AWS virtual machine without the company running its own data center.',
+    { vm: B('AWS virtual machine', 50, 80, 'ok', 'runs your app', 24) }, { edges: [['org', 'cl', 'on demand', 'ok'], ['cl', 'vm', 'runs on', 'ok']] }),
+ ], m: { h: 640, edges: { 0: [], 2: [['org', 'cl', 'on demand', 'ok'], ['cl', 'vm', '', 'ok']] }, def: { cl: g(50, 10, 56), r1: g(50, 28), r2: g(50, 36), r3: g(50, 44), r4: g(50, 52), org: g(26, 34, 40), ow: g(74, 34, 40), vm: g(50, 62, 56) } } },
+{ id: '01.2', title: 'Introduction to Amazon Web Services (AWS)', steps: [
+  S('AWS is a cloud platform for computing, storage, networking, databases, security and application deployment.',
+    { aws: B('AWS', 50, 20, 'brand', 'cloud platform', 20), c1: P('Compute', 10, 50, 'soft'), c2: P('Storage', 26, 50, 'soft'), c3: P('Networking', 42, 50, 'soft'), c4: P('Databases', 58, 50, 'soft'), c5: P('Security', 74, 50, 'soft'), c6: P('Deployment', 90, 50, 'soft') }),
+  S('The services that matter most for Docker: EC2, ECR, ECS, Fargate, VPC, IAM and CloudWatch.',
+    { c1: null, c2: null, c3: null, c4: null, c5: null, c6: null, ec2: B('EC2', 14, 44, 'soft', 'containers on VMs', 20), ecr: B('ECR', 38, 44, 'soft', 'store images', 20), ecs: B('ECS', 62, 44, 'soft', 'deploy + manage', 20), fg: B('Fargate', 86, 44, 'soft', 'no servers to manage', 20), vpc: B('VPC', 24, 80, 'soft', 'network', 22), iam: B('IAM', 50, 80, 'soft', 'permissions', 22), cw: B('CloudWatch', 76, 80, 'soft', 'monitoring', 22) }),
+  S('A typical flow: images live in ECR, ECS deploys them, and Fargate (or EC2) provides the compute.',
+    { ecr: { tone: 'brand' }, ecs: { tone: 'brand' }, fg: { tone: 'ok' } }, { edges: [['ecr', 'ecs', '', 'ok'], ['ecs', 'fg', '', 'ok']] }),
+ ], m: { h: 640, edges: { 2: [['ecr', 'ecs', 'deploys', 'ok']] }, def: { aws: g(50, 8, 50), c1: g(28, 24), c2: g(72, 24), c3: g(28, 32), c4: g(72, 32), c5: g(28, 40), c6: g(72, 40), ec2: g(26, 24, 42), ecr: g(74, 24, 42), ecs: g(26, 40, 42), fg: g(74, 40, 42), vpc: g(26, 56, 42), iam: g(74, 56, 42), cw: g(50, 72, 42) } } },
+{ id: '01.3', title: 'Regions, Availability Zones and Global Infrastructure', steps: [
+  S('An AWS Region is a geographical area where AWS runs its infrastructure.',
+    { rg: Z('Region · ap-south-1', 40, 50, 66, 86) }),
+  S('An Availability Zone is an isolated location inside a Region.',
+    { a1: B('AZ a', 17, 50, 'soft', 'isolated', 16), a2: B('AZ b', 40, 50, 'soft', 'isolated', 16), a3: B('AZ c', 63, 50, 'soft', 'isolated', 16) }),
+  S('Running the app in several zones improves availability: when one zone fails, the others keep serving.',
+    { a1: { tone: 'bad', sub: 'failure' }, a2: { tone: 'ok', sub: 'serving traffic' }, a3: { tone: 'ok', sub: 'serving traffic' } }),
+  S('Edge locations, used by services such as CloudFront, deliver content closer to users.',
+    { ed: B('Edge location', 88, 28, 'brand', 'CloudFront', 18), us: B('Users', 88, 72, 'plain', 'nearby', 18) }, { edges: [['ed', 'us', 'content', 'ok']] }),
+ ], m: { h: 640, def: { rg: g(50, 34, 92, 56), a1: g(50, 18, 56), a2: g(50, 34, 56), a3: g(50, 50, 56), ed: g(50, 76, 50), us: g(50, 92, 40) } } },
+{ id: '01.4', title: 'AWS Management Console and CLI', steps: [
+  S('The Management Console is a web interface. The AWS CLI manages the same services with terminal commands.',
+    { cs: B('Management Console', 20, 22, 'soft', 'web interface', 24), cli: B('AWS CLI', 20, 52, 'brand', 'terminal commands', 24), aws: B('AWS services', 80, 37, 'ok', null, 20) }, { edges: [['cs', 'aws'], ['cli', 'aws']] }),
+  S('aws --version confirms that the CLI is installed.',
+    { cli: { sub: 'installed' } }, { edges: [['cs', 'aws'], ['cli', 'aws']], term: ['$ aws --version', 'aws-cli/2.15.0 Python/3.11'] }),
+  S('aws configure stores your credentials and default region.',
+    { p: K('aws configure', ['AWS Access Key ID: ****', 'AWS Secret Access Key: ****', 'Default region name: ap-south-1', 'Default output format: json'], 50, 84, 46) }, { edges: [['cs', 'aws'], ['cli', 'aws']], term: ['$ aws configure'] }),
+  S('aws sts get-caller-identity shows which identity the CLI is using.',
+    { p: { title: 'get-caller-identity', lines: ['"UserId": "AIDA…",', '"Account": "123456789012",', '"Arn": "arn:aws:iam::…:user/dev"'] } }, { edges: [['cs', 'aws'], ['cli', 'aws', '', 'ok']], term: ['$ aws sts get-caller-identity'] }),
+ ], m: { h: 640, def: { cs: g(26, 8, 44), cli: g(74, 8, 44), aws: g(50, 30, 52), p: g(50, 62, 94) } } },
+]};

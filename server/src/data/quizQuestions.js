@@ -9,6 +9,7 @@ const PATHWAY_PREREQUISITES = {
   docker: ["docker-01", "docker-02", "docker-03", "docker-04", "docker-05", "docker-06", "docker-07"],
   linux: ["linux-01", "linux-02", "linux-03", "linux-04", "linux-05", "linux-06"],
   cicd: ["cicd-01", "cicd-02", "cicd-03", "cicd-04", "cicd-05", "cicd-06", "cicd-07"],
+  aws: ["aws-01", "aws-02", "aws-03", "aws-04", "aws-05", "aws-06", "aws-07"],
 };
 
 const PASSING_SCORE = 10;
@@ -1076,6 +1077,272 @@ const QUIZ_BANKS = {
       ],
       correctOption: 0,
       explanation: "Because Git holds the complete history of declarative manifests, rolling back is as fast and safe as reverting the Git commit or rolling back to the prior revision in Argo CD."
+    }
+  ],
+
+  // ============================================================
+  // AWS ESSENTIALS FOR DOCKER — 20 QUESTIONS
+  // ============================================================
+  aws: [
+    {
+      id: "aws-q01",
+      moduleId: "aws-01",
+      question: "What is the primary benefit of Cloud Computing for DevOps teams?",
+      options: [
+        "It eliminates the need to maintain physical data centers by offering on-demand compute and storage over the internet",
+        "It replaces the need to write unit and integration tests",
+        "It forces applications to run exclusively as desktop executables",
+        "It requires upfront capital expenditure on physical hardware before deployment"
+      ],
+      correctOption: 0,
+      explanation: "Cloud computing provides on-demand computing resources over the internet, allowing organizations to scale dynamically without purchasing and maintaining physical data center hardware."
+    },
+    {
+      id: "aws-q02",
+      moduleId: "aws-01",
+      question: "What is the architectural difference between an AWS Region and an Availability Zone (AZ)?",
+      options: [
+        "A Region is a geographic area containing multiple isolated Availability Zones, while an AZ is an isolated data center location within a Region",
+        "An Availability Zone contains several geographical Regions connected by satellite links",
+        "Regions and Availability Zones are identical and can be used interchangeably",
+        "Availability Zones are only used for CloudFront caching, while Regions run EC2 instances"
+      ],
+      correctOption: 0,
+      explanation: "An AWS Region is a geographical area where AWS operates infrastructure. Each Region consists of multiple isolated, physically separated Availability Zones connected with low-latency networking."
+    },
+    {
+      id: "aws-q03",
+      moduleId: "aws-01",
+      question: "Which AWS CLI command is used to verify configured credentials and view your current IAM identity and account ID?",
+      options: [
+        "aws ec2 check-auth",
+        "aws sts get-caller-identity",
+        "aws iam whoami",
+        "aws configure --verify"
+      ],
+      correctOption: 1,
+      explanation: "aws sts get-caller-identity returns details about the IAM identity whose credentials are used to call the API, including the Account, UserId, and Arn."
+    },
+    {
+      id: "aws-q04",
+      moduleId: "aws-02",
+      question: "Why should applications running on EC2 or ECS use IAM Roles instead of hardcoded IAM user access keys?",
+      options: [
+        "IAM Roles are only allowed to access S3 buckets, not container registries",
+        "IAM Roles provide temporary credentials automatically rotated by AWS, eliminating the risk of leaked access keys",
+        "IAM Roles run faster than standard access keys because they bypass network firewalls",
+        "IAM Roles allow root account credentials to be embedded safely in source code"
+      ],
+      correctOption: 1,
+      explanation: "IAM Roles provide temporary security credentials managed and rotated automatically by AWS, preventing sensitive long-term access keys from being stored inside code or containers."
+    },
+    {
+      id: "aws-q05",
+      moduleId: "aws-02",
+      question: "What does the Principle of Least Privilege mandate when configuring IAM policies for container workloads?",
+      options: [
+        "Always attach the AdministratorAccess managed policy to every service role",
+        "Grant only the minimum permissions required for the container or service to perform its specific task",
+        "Never use IAM policies and rely solely on Linux file permissions",
+        "Share a single root access key across all microservices"
+      ],
+      correctOption: 1,
+      explanation: "The Principle of Least Privilege states that users and workloads should be granted only the minimum permissions necessary to accomplish their tasks, minimizing attack surface."
+    },
+    {
+      id: "aws-q06",
+      moduleId: "aws-02",
+      question: "Which element in an IAM policy JSON document determines whether the specified actions are allowed or denied?",
+      options: [
+        "Effect",
+        "Version",
+        "Resource",
+        "Principal"
+      ],
+      correctOption: 0,
+      explanation: "The Effect element in an IAM policy statement specifies whether the statement will result in an 'Allow' or an explicit 'Deny'."
+    },
+    {
+      id: "aws-q07",
+      moduleId: "aws-03",
+      question: "What is an Amazon Machine Image (AMI)?",
+      options: [
+        "A template containing the operating system, architecture, and pre-installed software used to launch EC2 instances",
+        "A Dockerfile instruction used to expose container ports",
+        "A physical rack installed inside an AWS facility",
+        "A relational database service managed by AWS"
+      ],
+      correctOption: 0,
+      explanation: "An AMI is a pre-configured template containing the operating system, applications, and configuration required to launch a new EC2 virtual server."
+    },
+    {
+      id: "aws-q08",
+      moduleId: "aws-03",
+      question: "Why must you set private key permissions with 'chmod 400 my-key.pem' before connecting to an EC2 instance via SSH?",
+      options: [
+        "To make the private key world-readable for debugging purposes",
+        "SSH clients reject private key files that are accessible by other users on your local machine for security reasons",
+        "To compress the key file so it uploads faster over the internet",
+        "To convert the RSA key into an OpenSSL certificate"
+      ],
+      correctOption: 1,
+      explanation: "OpenSSH requires private key files to be read-only for the owner (permissions 400 or 600). If the file is readable by group or others, SSH will refuse the connection."
+    },
+    {
+      id: "aws-q09",
+      moduleId: "aws-03",
+      question: "When running an Nginx container on EC2 with 'sudo docker run -d -p 80:80 nginx', what else must be configured to allow public browser traffic?",
+      options: [
+        "Reboot the EC2 instance three times",
+        "Add an inbound rule in the EC2 instance's Security Group allowing TCP traffic on port 80 from 0.0.0.0/0",
+        "Delete the default VPC",
+        "Disable Linux systemd services"
+      ],
+      correctOption: 1,
+      explanation: "Traffic reaching the EC2 network interface must pass the instance's Security Group. An inbound rule allowing TCP on port 80 is required for external HTTP access."
+    },
+    {
+      id: "aws-q10",
+      moduleId: "aws-04",
+      question: "What is the defining characteristic of a Public Subnet in an Amazon VPC?",
+      options: [
+        "It has a direct route in its route table pointing to an Internet Gateway (0.0.0.0/0 -> igw)",
+        "It does not require any IP addresses",
+        "It cannot host any virtual machines or container workloads",
+        "It is always open to all internet traffic without any Security Groups"
+      ],
+      correctOption: 0,
+      explanation: "A public subnet has a route table entry routing default internet traffic (0.0.0.0/0) directly to an Internet Gateway attached to the VPC."
+    },
+    {
+      id: "aws-q11",
+      moduleId: "aws-04",
+      question: "Why do container workloads in a Private Subnet require a NAT Gateway?",
+      options: [
+        "To allow unsolicited inbound traffic from hackers on the internet",
+        "To enable outbound internet access (e.g. pulling images, OS updates) without allowing unsolicited inbound connections from the internet",
+        "To convert IPv4 packets into IPv6 addresses",
+        "To replace the need for an Amazon ECR registry"
+      ],
+      correctOption: 1,
+      explanation: "A NAT Gateway allows instances and containers in private subnets to make outbound connections to the internet (for updates/patches) while blocking inbound traffic from the outside world."
+    },
+    {
+      id: "aws-q12",
+      moduleId: "aws-04",
+      question: "How do AWS Security Groups behave regarding state and traffic filtering?",
+      options: [
+        "They are stateful: if an inbound request is allowed, the response traffic is automatically allowed regardless of outbound rules",
+        "They are stateless: every response packet must have a matching outbound rule",
+        "They only filter outbound traffic and ignore incoming packets",
+        "They operate at the subnet level rather than the instance network interface level"
+      ],
+      correctOption: 0,
+      explanation: "Security Groups are stateful virtual firewalls applied at the network interface level. Return traffic for an allowed inbound connection is automatically allowed outbound."
+    },
+    {
+      id: "aws-q13",
+      moduleId: "aws-05",
+      question: "What is Amazon Elastic Container Registry (ECR)?",
+      options: [
+        "A managed, highly available Docker container registry that securely stores, shares, and deploys container images",
+        "A virtual machine operating system built specifically for Python scripts",
+        "A tool for editing Dockerfiles in the web browser",
+        "A DNS routing service that replaces Amazon Route 53"
+      ],
+      correctOption: 0,
+      explanation: "Amazon ECR is a fully managed container registry that makes it easy to store, manage, share, and deploy Docker container images with integrated IAM security."
+    },
+    {
+      id: "aws-q14",
+      moduleId: "aws-05",
+      question: "Which command pipeline authenticates the standard Docker CLI to push images to an Amazon ECR registry?",
+      options: [
+        "docker login --username admin --password password ecr.aws.com",
+        "aws ecr get-login-password --region <region> | docker login --username AWS --password-stdin <account_id>.dkr.ecr.<region>.amazonaws.com",
+        "aws auth docker-login --all-registries",
+        "docker push --aws-credentials ~/.aws/credentials"
+      ],
+      correctOption: 1,
+      explanation: "aws ecr get-login-password retrieves an authentication token that is piped into docker login with the username AWS and the target ECR registry URI."
+    },
+    {
+      id: "aws-q15",
+      moduleId: "aws-05",
+      question: "Before running 'docker push' to an Amazon ECR repository, how must the local image be tagged?",
+      options: [
+        "It must be tagged with the repository URI: <account_id>.dkr.ecr.<region>.amazonaws.com/<repository-name>:<tag>",
+        "It must be named 'latest' with no registry prefix",
+        "It must be tagged with 'docker.io/library/devops-app'",
+        "It must be converted into a .tar.gz archive first"
+      ],
+      correctOption: 0,
+      explanation: "Docker uses the image name prefix to determine the target registry. For ECR, the image must include the complete repository URI: <account_id>.dkr.ecr.<region>.amazonaws.com/<repo>:<tag>."
+    },
+    {
+      id: "aws-q16",
+      moduleId: "aws-06",
+      question: "In Amazon Elastic Container Service (ECS), what is a Task Definition?",
+      options: [
+        "A blueprint in JSON format that specifies container image, CPU, memory, port mappings, environment variables, and IAM roles",
+        "A running physical server located inside an Availability Zone",
+        "A Git commit hook that triggers a Jenkins pipeline",
+        "A software firewall rule inside an AWS Security Group"
+      ],
+      correctOption: 0,
+      explanation: "An ECS Task Definition is the declarative blueprint for your application describing one or more containers, their resource requirements, logging, environment variables, and volumes."
+    },
+    {
+      id: "aws-q17",
+      moduleId: "aws-06",
+      question: "What is the primary advantage of deploying ECS tasks with the AWS Fargate launch type over the EC2 launch type?",
+      options: [
+        "Fargate is completely serverless: AWS provisions, manages, and patches the underlying compute servers automatically",
+        "Fargate allows users to log into the underlying Linux host using root SSH keys",
+        "Fargate does not require any IAM roles or VPC networking",
+        "Fargate only runs containers that use less than 10MB of memory"
+      ],
+      correctOption: 0,
+      explanation: "AWS Fargate is a serverless compute engine for containers. You only pay for the resources required by your tasks, with no EC2 instances or cluster nodes to manage, patch, or scale."
+    },
+    {
+      id: "aws-q18",
+      moduleId: "aws-06",
+      question: "In Amazon ECS, what is the role of an ECS Service?",
+      options: [
+        "It maintains the desired number of running task instances, handles rolling updates, and integrates with application load balancers",
+        "It edits container source code when exceptions occur",
+        "It compiles C++ source code before Docker build",
+        "It deletes unused AWS accounts automatically"
+      ],
+      correctOption: 0,
+      explanation: "An ECS Service lets you run and maintain a specified number of instances of a task definition simultaneously. If a task fails or terminates, the service automatically launches a replacement."
+    },
+    {
+      id: "aws-q19",
+      moduleId: "aws-07",
+      question: "How do containers running in Amazon ECS forward their stdout/stderr logs to Amazon CloudWatch Logs?",
+      options: [
+        "By configuring the 'awslogs' log driver in the ECS Task Definition with log group and region settings",
+        "By printing logs onto paper in the local office",
+        "By saving text files to a local USB flash drive",
+        "By emailing the log files to the AWS root user daily"
+      ],
+      correctOption: 0,
+      explanation: "ECS task definitions use the 'awslogs' log driver to route container standard output and standard error streams directly to CloudWatch Logs."
+    },
+    {
+      id: "aws-q20",
+      moduleId: "aws-07",
+      question: "How does configuring a HEALTHCHECK instruction in a Dockerfile protect a production ECS deployment?",
+      options: [
+        "It allows the orchestrator to periodically probe container health and automatically replace containers that fail health checks",
+        "It increases the CPU clock speed of the virtual server",
+        "It automatically fixes syntax errors in application code",
+        "It prevents all network traffic from ever reaching the container"
+      ],
+      correctOption: 0,
+      explanation: "The HEALTHCHECK instruction allows container orchestrators (like ECS or Docker daemon) to determine whether the application inside is genuinely responding, enabling automated recovery."
     }
   ]
 };

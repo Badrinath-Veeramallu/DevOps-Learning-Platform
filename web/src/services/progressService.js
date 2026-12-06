@@ -49,6 +49,15 @@ export const PATHWAY_CURRICULA = {
     "cicd-06",
     "cicd-07",
   ],
+  aws: [
+    "aws-01",
+    "aws-02",
+    "aws-03",
+    "aws-04",
+    "aws-05",
+    "aws-06",
+    "aws-07",
+  ],
 };
 
 /**
@@ -110,24 +119,31 @@ export const isPathwayCompleted = (userId = "guest", pathway = "git") => {
     const completed = getCompletedModules(userId, "cicd");
     return PATHWAY_CURRICULA.cicd.every((id) => completed.includes(id));
   }
+  if (pathway === "aws") {
+    if (!isPathwayCompleted(userId, "cicd")) return false;
+    const completed = getCompletedModules(userId, "aws");
+    return PATHWAY_CURRICULA.aws.every((id) => completed.includes(id));
+  }
   return false;
 };
 
 /**
  * Checks whether a pathway is unlocked based on prerequisite pathways:
- * Progression: Git -> Linux -> Docker -> CI/CD -> Kubernetes
+ * Progression: Git -> Linux -> Docker -> CI/CD -> AWS -> Kubernetes
  * - Git: Always unlocked by default.
  * - Linux: Unlocked only after ALL Git modules are completed.
  * - Docker: Unlocked only after ALL Linux lessons are completed (and Git remains complete).
  * - CI/CD: Unlocked only after ALL Docker modules are completed.
- * - Kubernetes: Unlocked only after ALL CI/CD modules are completed.
+ * - AWS: Unlocked only after ALL CI/CD modules are completed.
+ * - Kubernetes: Unlocked only after ALL AWS modules are completed.
  */
 export const isPathwayUnlocked = (userId = "guest", pathway = "git") => {
   if (pathway === "git") return true;
   if (pathway === "linux") return isPathwayCompleted(userId, "git");
   if (pathway === "docker") return isPathwayCompleted(userId, "linux");
   if (pathway === "cicd") return isPathwayCompleted(userId, "docker");
-  if (pathway === "kubernetes") return isPathwayCompleted(userId, "cicd");
+  if (pathway === "aws") return isPathwayCompleted(userId, "cicd");
+  if (pathway === "kubernetes") return isPathwayCompleted(userId, "aws");
   return false;
 };
 
@@ -163,6 +179,21 @@ export const getPathwayLockReason = (userId = "guest", pathway = "git") => {
     }
     return null;
   }
+  if (pathway === "aws") {
+    if (!isPathwayCompleted(userId, "git")) {
+      return "Complete all Git modules first.";
+    }
+    if (!isPathwayCompleted(userId, "linux")) {
+      return "Complete all Linux lessons first.";
+    }
+    if (!isPathwayCompleted(userId, "docker")) {
+      return "Complete all Docker modules first.";
+    }
+    if (!isPathwayCompleted(userId, "cicd")) {
+      return "Complete all 7 CI/CD modules to unlock the AWS pathway.";
+    }
+    return null;
+  }
   if (pathway === "kubernetes") {
     if (!isPathwayCompleted(userId, "git")) {
       return "Complete all Git modules first.";
@@ -174,7 +205,10 @@ export const getPathwayLockReason = (userId = "guest", pathway = "git") => {
       return "Complete all Docker modules first.";
     }
     if (!isPathwayCompleted(userId, "cicd")) {
-      return "Complete all 7 CI/CD modules to unlock the Kubernetes pathway.";
+      return "Complete all CI/CD modules first.";
+    }
+    if (!isPathwayCompleted(userId, "aws")) {
+      return "Complete all 7 AWS modules to unlock the Kubernetes pathway.";
     }
     return null;
   }

@@ -9,10 +9,11 @@ const PATHWAY_NAMES = {
   linux: "Linux Essentials",
   docker: "Docker & Containers",
   cicd: "CI/CD & GitOps Delivery",
+  aws: "AWS Essentials for Docker",
 };
 
-const NEXT_PATHWAY = { git: "linux", linux: "docker", docker: "cicd", cicd: "kubernetes", kubernetes: null };
-const NEXT_PATHWAY_LABEL = { git: "Linux Essentials", linux: "Docker & Containers", docker: "CI/CD & GitOps Delivery", cicd: "Kubernetes Cluster Architecture", kubernetes: null };
+const NEXT_PATHWAY = { git: "linux", linux: "docker", docker: "cicd", cicd: "aws", aws: "kubernetes", kubernetes: null };
+const NEXT_PATHWAY_LABEL = { git: "Linux Essentials", linux: "Docker & Containers", docker: "CI/CD & GitOps Delivery", cicd: "AWS Essentials for Docker", aws: "Kubernetes Cluster Architecture", kubernetes: null };
 
 export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
   const { pathwayId: paramPathwayId } = useParams();
