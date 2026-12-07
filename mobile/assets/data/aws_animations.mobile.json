@@ -1,0 +1,4951 @@
+{
+ "course": "AWS Essentials for Docker",
+ "version": 1,
+ "device": "mobile",
+ "modules": [
+  {
+   "id": "01",
+   "title": "AWS Fundamentals",
+   "subtopics": [
+    {
+     "id": "01.1",
+     "title": "What is Cloud Computing?",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Cloud computing provides servers, storage, databases and networking over the internet.",
+       "actors": {
+        "cl": {
+         "k": "box",
+         "text": "Cloud provider",
+         "tone": "brand",
+         "x": 50,
+         "y": 10,
+         "w": 56
+        },
+        "r1": {
+         "k": "pill",
+         "text": "servers",
+         "tone": "soft",
+         "x": 50,
+         "y": 28
+        },
+        "r2": {
+         "k": "pill",
+         "text": "storage",
+         "tone": "soft",
+         "x": 50,
+         "y": 36
+        },
+        "r3": {
+         "k": "pill",
+         "text": "databases",
+         "tone": "soft",
+         "x": 50,
+         "y": 44
+        },
+        "r4": {
+         "k": "pill",
+         "text": "networking",
+         "tone": "soft",
+         "x": 50,
+         "y": 52
+        }
+       },
+       "edges": []
+      },
+      {
+       "say": "Instead of buying and maintaining physical servers, an organization uses infrastructure on demand.",
+       "actors": {
+        "r1": null,
+        "r2": null,
+        "r3": null,
+        "r4": null,
+        "org": {
+         "k": "box",
+         "text": "Organization",
+         "tone": "plain",
+         "x": 26,
+         "y": 34,
+         "w": 40
+        },
+        "ow": {
+         "k": "box",
+         "text": "Own data center",
+         "tone": "dim",
+         "sub": "buy · maintain · upgrade",
+         "x": 74,
+         "y": 34,
+         "w": 40
+        }
+       },
+       "edges": [
+        [
+         "org",
+         "cl",
+         "on demand",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "For example, an app can run on an AWS virtual machine without the company running its own data center.",
+       "actors": {
+        "vm": {
+         "k": "box",
+         "text": "AWS virtual machine",
+         "tone": "ok",
+         "sub": "runs your app",
+         "x": 50,
+         "y": 62,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "org",
+         "cl",
+         "on demand",
+         "ok"
+        ],
+        [
+         "cl",
+         "vm",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "01.2",
+     "title": "Introduction to Amazon Web Services (AWS)",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "AWS is a cloud platform for computing, storage, networking, databases, security and application deployment.",
+       "actors": {
+        "aws": {
+         "k": "box",
+         "text": "AWS",
+         "tone": "brand",
+         "sub": "cloud platform",
+         "x": 50,
+         "y": 8,
+         "w": 50
+        },
+        "c1": {
+         "k": "pill",
+         "text": "Compute",
+         "tone": "soft",
+         "x": 28,
+         "y": 24
+        },
+        "c2": {
+         "k": "pill",
+         "text": "Storage",
+         "tone": "soft",
+         "x": 72,
+         "y": 24
+        },
+        "c3": {
+         "k": "pill",
+         "text": "Networking",
+         "tone": "soft",
+         "x": 28,
+         "y": 32
+        },
+        "c4": {
+         "k": "pill",
+         "text": "Databases",
+         "tone": "soft",
+         "x": 72,
+         "y": 32
+        },
+        "c5": {
+         "k": "pill",
+         "text": "Security",
+         "tone": "soft",
+         "x": 28,
+         "y": 40
+        },
+        "c6": {
+         "k": "pill",
+         "text": "Deployment",
+         "tone": "soft",
+         "x": 72,
+         "y": 40
+        }
+       }
+      },
+      {
+       "say": "The services that matter most for Docker: EC2, ECR, ECS, Fargate, VPC, IAM and CloudWatch.",
+       "actors": {
+        "c1": null,
+        "c2": null,
+        "c3": null,
+        "c4": null,
+        "c5": null,
+        "c6": null,
+        "ec2": {
+         "k": "box",
+         "text": "EC2",
+         "tone": "soft",
+         "sub": "containers on VMs",
+         "x": 26,
+         "y": 24,
+         "w": 42
+        },
+        "ecr": {
+         "k": "box",
+         "text": "ECR",
+         "tone": "soft",
+         "sub": "store images",
+         "x": 74,
+         "y": 24,
+         "w": 42
+        },
+        "ecs": {
+         "k": "box",
+         "text": "ECS",
+         "tone": "soft",
+         "sub": "deploy + manage",
+         "x": 26,
+         "y": 40,
+         "w": 42
+        },
+        "fg": {
+         "k": "box",
+         "text": "Fargate",
+         "tone": "soft",
+         "sub": "no servers to manage",
+         "x": 74,
+         "y": 40,
+         "w": 42
+        },
+        "vpc": {
+         "k": "box",
+         "text": "VPC",
+         "tone": "soft",
+         "sub": "network",
+         "x": 26,
+         "y": 56,
+         "w": 42
+        },
+        "iam": {
+         "k": "box",
+         "text": "IAM",
+         "tone": "soft",
+         "sub": "permissions",
+         "x": 74,
+         "y": 56,
+         "w": 42
+        },
+        "cw": {
+         "k": "box",
+         "text": "CloudWatch",
+         "tone": "soft",
+         "sub": "monitoring",
+         "x": 50,
+         "y": 72,
+         "w": 42
+        }
+       }
+      },
+      {
+       "say": "A typical flow: images live in ECR, ECS deploys them, and Fargate (or EC2) provides the compute.",
+       "actors": {
+        "ecr": {
+         "tone": "brand"
+        },
+        "ecs": {
+         "tone": "brand"
+        },
+        "fg": {
+         "tone": "ok"
+        }
+       },
+       "edges": [
+        [
+         "ecr",
+         "ecs",
+         "deploys",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "01.3",
+     "title": "Regions, Availability Zones and Global Infrastructure",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "An AWS Region is a geographical area where AWS runs its infrastructure.",
+       "actors": {
+        "rg": {
+         "k": "zone",
+         "text": "Region · ap-south-1",
+         "x": 50,
+         "y": 34,
+         "w": 92,
+         "h": 56
+        }
+       }
+      },
+      {
+       "say": "An Availability Zone is an isolated location inside a Region.",
+       "actors": {
+        "a1": {
+         "k": "box",
+         "text": "AZ a",
+         "tone": "soft",
+         "sub": "isolated",
+         "x": 50,
+         "y": 18,
+         "w": 56
+        },
+        "a2": {
+         "k": "box",
+         "text": "AZ b",
+         "tone": "soft",
+         "sub": "isolated",
+         "x": 50,
+         "y": 34,
+         "w": 56
+        },
+        "a3": {
+         "k": "box",
+         "text": "AZ c",
+         "tone": "soft",
+         "sub": "isolated",
+         "x": 50,
+         "y": 50,
+         "w": 56
+        }
+       }
+      },
+      {
+       "say": "Running the app in several zones improves availability: when one zone fails, the others keep serving.",
+       "actors": {
+        "a1": {
+         "tone": "bad",
+         "sub": "failure"
+        },
+        "a2": {
+         "tone": "ok",
+         "sub": "serving traffic"
+        },
+        "a3": {
+         "tone": "ok",
+         "sub": "serving traffic"
+        }
+       }
+      },
+      {
+       "say": "Edge locations, used by services such as CloudFront, deliver content closer to users.",
+       "actors": {
+        "ed": {
+         "k": "box",
+         "text": "Edge location",
+         "tone": "brand",
+         "sub": "CloudFront",
+         "x": 50,
+         "y": 76,
+         "w": 50
+        },
+        "us": {
+         "k": "box",
+         "text": "Users",
+         "tone": "plain",
+         "sub": "nearby",
+         "x": 50,
+         "y": 92,
+         "w": 40
+        }
+       },
+       "edges": [
+        [
+         "ed",
+         "us",
+         "content",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "01.4",
+     "title": "AWS Management Console and CLI",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "The Management Console is a web interface. The AWS CLI manages the same services with terminal commands.",
+       "actors": {
+        "cs": {
+         "k": "box",
+         "text": "Management Console",
+         "tone": "soft",
+         "sub": "web interface",
+         "x": 26,
+         "y": 8,
+         "w": 44
+        },
+        "cli": {
+         "k": "box",
+         "text": "AWS CLI",
+         "tone": "brand",
+         "sub": "terminal commands",
+         "x": 74,
+         "y": 8,
+         "w": 44
+        },
+        "aws": {
+         "k": "box",
+         "text": "AWS services",
+         "tone": "ok",
+         "x": 50,
+         "y": 30,
+         "w": 52
+        }
+       },
+       "edges": [
+        [
+         "cs",
+         "aws"
+        ],
+        [
+         "cli",
+         "aws"
+        ]
+       ]
+      },
+      {
+       "say": "aws --version confirms that the CLI is installed.",
+       "actors": {
+        "cli": {
+         "sub": "installed"
+        }
+       },
+       "edges": [
+        [
+         "cs",
+         "aws"
+        ],
+        [
+         "cli",
+         "aws"
+        ]
+       ],
+       "term": [
+        "$ aws --version",
+        "aws-cli/2.15.0 Python/3.11"
+       ]
+      },
+      {
+       "say": "aws configure stores your credentials and default region.",
+       "actors": {
+        "p": {
+         "k": "code",
+         "title": "aws configure",
+         "lines": [
+          "AWS Access Key ID: ****",
+          "AWS Secret Access Key: ****",
+          "Default region name: ap-south-1",
+          "Default output format: json"
+         ],
+         "x": 50,
+         "y": 62,
+         "w": 94
+        }
+       },
+       "edges": [
+        [
+         "cs",
+         "aws"
+        ],
+        [
+         "cli",
+         "aws"
+        ]
+       ],
+       "term": [
+        "$ aws configure"
+       ]
+      },
+      {
+       "say": "aws sts get-caller-identity shows which identity the CLI is using.",
+       "actors": {
+        "p": {
+         "title": "get-caller-identity",
+         "lines": [
+          "\"UserId\": \"AIDA…\",",
+          "\"Account\": \"123456789012\",",
+          "\"Arn\": \"arn:aws:iam::…:user/dev\""
+         ]
+        }
+       },
+       "edges": [
+        [
+         "cs",
+         "aws"
+        ],
+        [
+         "cli",
+         "aws",
+         "",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ aws sts get-caller-identity"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "02",
+   "title": "AWS IAM: Identity and Access Management",
+   "subtopics": [
+    {
+     "id": "02.1",
+     "title": "Introduction to IAM",
+     "stage": {
+      "w": 360,
+      "h": 480
+     },
+     "steps": [
+      {
+       "say": "IAM controls who can access AWS resources and what actions they can perform.",
+       "actors": {
+        "who": {
+         "k": "box",
+         "text": "Who?",
+         "tone": "plain",
+         "sub": "user or service",
+         "x": 50,
+         "y": 8,
+         "w": 40
+        },
+        "iam": {
+         "k": "box",
+         "text": "IAM",
+         "tone": "brand",
+         "sub": "checks permissions",
+         "x": 50,
+         "y": 30,
+         "w": 44
+        },
+        "res": {
+         "k": "box",
+         "text": "AWS resources",
+         "tone": "soft",
+         "sub": "S3 · EC2 · ECR",
+         "x": 50,
+         "y": 52,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "who",
+         "iam",
+         "request"
+        ],
+        [
+         "iam",
+         "res",
+         "allowed",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Without IAM, people would have to share the root account credentials, which is unsafe.",
+       "actors": {
+        "w": {
+         "k": "pill",
+         "text": "Sharing root credentials = unsafe",
+         "tone": "bad",
+         "ic": "!",
+         "x": 50,
+         "y": 78
+        }
+       }
+      },
+      {
+       "say": "With IAM, each person or service gets its own identity and only the permissions it needs.",
+       "actors": {
+        "w": {
+         "text": "Separate identities, minimal permissions",
+         "tone": "ok",
+         "ic": "✓"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "02.2",
+     "title": "IAM Users and Groups",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "An IAM user is an identity that can access AWS.",
+       "actors": {
+        "u1": {
+         "k": "box",
+         "text": "Alice",
+         "tone": "brand",
+         "sub": "IAM user",
+         "x": 20,
+         "y": 38,
+         "w": 28
+        }
+       }
+      },
+      {
+       "say": "An IAM group organizes several users that share permissions, for example a Developers group.",
+       "actors": {
+        "gz": {
+         "k": "zone",
+         "text": "Developers group",
+         "x": 50,
+         "y": 38,
+         "w": 92,
+         "h": 52
+        },
+        "u2": {
+         "k": "box",
+         "text": "Bob",
+         "tone": "soft",
+         "sub": "IAM user",
+         "x": 50,
+         "y": 38,
+         "w": 28
+        },
+        "u3": {
+         "k": "box",
+         "text": "Chen",
+         "tone": "soft",
+         "sub": "IAM user",
+         "x": 80,
+         "y": 38,
+         "w": 28
+        }
+       }
+      },
+      {
+       "say": "Permissions attached to the group apply to every member.",
+       "actors": {
+        "po": {
+         "k": "box",
+         "text": "Development resources",
+         "tone": "ok",
+         "sub": "granted to the whole group",
+         "x": 50,
+         "y": 76,
+         "w": 60
+        }
+       },
+       "edges": []
+      }
+     ]
+    },
+    {
+     "id": "02.3",
+     "title": "IAM Roles",
+     "stage": {
+      "w": 360,
+      "h": 600
+     },
+     "steps": [
+      {
+       "say": "An IAM role provides temporary permissions that trusted users or AWS services can assume.",
+       "actors": {
+        "role": {
+         "k": "box",
+         "text": "IAM role",
+         "tone": "brand",
+         "sub": "temporary permissions",
+         "x": 50,
+         "y": 30,
+         "w": 56
+        }
+       }
+      },
+      {
+       "say": "An EC2 instance can assume a role, so no long-term access keys have to be stored in the application.",
+       "actors": {
+        "ec2": {
+         "k": "box",
+         "text": "EC2 instance",
+         "tone": "plain",
+         "sub": "no stored keys",
+         "x": 50,
+         "y": 8,
+         "w": 50
+        }
+       },
+       "edges": [
+        [
+         "ec2",
+         "role",
+         "assumes",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Through the role, the instance can reach an S3 bucket or ECR.",
+       "actors": {
+        "s3": {
+         "k": "box",
+         "text": "S3 bucket",
+         "tone": "ok",
+         "x": 26,
+         "y": 56,
+         "w": 40
+        },
+        "ecr": {
+         "k": "box",
+         "text": "ECR",
+         "tone": "ok",
+         "x": 74,
+         "y": 56,
+         "w": 40
+        }
+       },
+       "edges": [
+        [
+         "ec2",
+         "role",
+         "assumes",
+         "ok"
+        ],
+        [
+         "role",
+         "s3",
+         "allowed",
+         "ok"
+        ],
+        [
+         "role",
+         "ecr",
+         "allowed",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "02.4",
+     "title": "IAM Policies",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "IAM policies are JSON documents that define which actions are allowed or denied.",
+       "actors": {
+        "p": {
+         "k": "code",
+         "title": "policy.json",
+         "lines": [
+          "{",
+          "  \"Version\": \"2012-10-17\",",
+          "  \"Statement\": [{",
+          "    \"Effect\": \"Allow\",",
+          "    \"Action\": [\"s3:GetObject\"],",
+          "    \"Resource\": \"arn:aws:s3:::example-bucket/*\"",
+          "  }]",
+          "}"
+         ],
+         "x": 50,
+         "y": 20,
+         "w": 94
+        },
+        "l1": {
+         "k": "pill",
+         "text": "Effect: Allow or Deny",
+         "tone": "soft",
+         "x": 50,
+         "y": 44
+        },
+        "l2": {
+         "k": "pill",
+         "text": "Action: what can be done",
+         "tone": "soft",
+         "x": 50,
+         "y": 52
+        },
+        "l3": {
+         "k": "pill",
+         "text": "Resource: which resource",
+         "tone": "soft",
+         "x": 50,
+         "y": 60
+        }
+       }
+      },
+      {
+       "say": "Effect says whether the statement allows or denies.",
+       "actors": {
+        "p": {
+         "lines": [
+          "{",
+          "  \"Version\": \"2012-10-17\",",
+          "  \"Statement\": [{",
+          [
+           "    \"Effect\": \"Allow\",",
+           "hl"
+          ],
+          "    \"Action\": [\"s3:GetObject\"],",
+          "    \"Resource\": \"arn:aws:s3:::example-bucket/*\"",
+          "  }]",
+          "}"
+         ]
+        },
+        "l1": {
+         "tone": "ok"
+        }
+       }
+      },
+      {
+       "say": "Action lists the operations. Here only reading objects from S3.",
+       "actors": {
+        "p": {
+         "lines": [
+          "{",
+          "  \"Version\": \"2012-10-17\",",
+          "  \"Statement\": [{",
+          "    \"Effect\": \"Allow\",",
+          [
+           "    \"Action\": [\"s3:GetObject\"],",
+           "hl"
+          ],
+          "    \"Resource\": \"arn:aws:s3:::example-bucket/*\"",
+          "  }]",
+          "}"
+         ]
+        },
+        "l1": {
+         "tone": "soft"
+        },
+        "l2": {
+         "tone": "ok"
+        }
+       }
+      },
+      {
+       "say": "Resource names the target: every object in example-bucket. Together: read-only access to that bucket.",
+       "actors": {
+        "p": {
+         "lines": [
+          "{",
+          "  \"Version\": \"2012-10-17\",",
+          "  \"Statement\": [{",
+          "    \"Effect\": \"Allow\",",
+          "    \"Action\": [\"s3:GetObject\"],",
+          [
+           "    \"Resource\": \"arn:aws:s3:::example-bucket/*\"",
+           "hl"
+          ],
+          "  }]",
+          "}"
+         ]
+        },
+        "l2": {
+         "tone": "soft"
+        },
+        "l3": {
+         "tone": "ok"
+        },
+        "ok": {
+         "k": "pill",
+         "text": "Read-only access to the bucket",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 76
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "02.5",
+     "title": "IAM Permissions for Docker",
+     "stage": {
+      "w": 360,
+      "h": 600
+     },
+     "steps": [
+      {
+       "say": "A Docker workload on AWS needs permissions to talk to other AWS services.",
+       "actors": {
+        "wl": {
+         "k": "box",
+         "text": "Docker workload",
+         "tone": "brand",
+         "sub": "needs AWS access",
+         "x": 50,
+         "y": 8,
+         "w": 50
+        }
+       }
+      },
+      {
+       "say": "ECR permissions to push and pull images, ECS permissions to manage services, CloudWatch permissions for logs.",
+       "actors": {
+        "t1": {
+         "k": "box",
+         "text": "ECR",
+         "tone": "ok",
+         "sub": "push and pull images",
+         "x": 50,
+         "y": 28,
+         "w": 60
+        },
+        "t2": {
+         "k": "box",
+         "text": "ECS",
+         "tone": "ok",
+         "sub": "manage container services",
+         "x": 50,
+         "y": 44,
+         "w": 60
+        },
+        "t3": {
+         "k": "box",
+         "text": "CloudWatch",
+         "tone": "ok",
+         "sub": "publish and read logs",
+         "x": 50,
+         "y": 60,
+         "w": 60
+        }
+       },
+       "edges": []
+      },
+      {
+       "say": "Grant only the permissions each workload requires.",
+       "actors": {
+        "ok": {
+         "k": "pill",
+         "text": "Least privilege: only what is needed",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 80
+        }
+       },
+       "edges": []
+      }
+     ]
+    },
+    {
+     "id": "02.6",
+     "title": "AWS Security Best Practices",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Do not use the root account for everyday tasks, enable MFA, and prefer roles to hardcoded access keys.",
+       "actors": {
+        "b1": {
+         "k": "box",
+         "text": "Avoid root for daily tasks",
+         "tone": "soft",
+         "sub": "use a normal IAM identity",
+         "x": 26,
+         "y": 12,
+         "w": 44
+        },
+        "b2": {
+         "k": "box",
+         "text": "Enable MFA",
+         "tone": "soft",
+         "sub": "multi-factor authentication",
+         "x": 74,
+         "y": 12,
+         "w": 44
+        },
+        "b3": {
+         "k": "box",
+         "text": "Prefer roles to access keys",
+         "tone": "soft",
+         "sub": "no hardcoded keys",
+         "x": 26,
+         "y": 32,
+         "w": 44
+        }
+       }
+      },
+      {
+       "say": "Apply least privilege, store secrets securely and review access permissions regularly.",
+       "actors": {
+        "b4": {
+         "k": "box",
+         "text": "Least privilege",
+         "tone": "soft",
+         "sub": "only needed permissions",
+         "x": 74,
+         "y": 32,
+         "w": 44
+        },
+        "b5": {
+         "k": "box",
+         "text": "Store secrets securely",
+         "tone": "soft",
+         "sub": "never in code or images",
+         "x": 26,
+         "y": 52,
+         "w": 44
+        },
+        "b6": {
+         "k": "box",
+         "text": "Review access regularly",
+         "tone": "soft",
+         "sub": "remove what is unused",
+         "x": 74,
+         "y": 52,
+         "w": 44
+        }
+       }
+      },
+      {
+       "say": "Together these practices keep access to your AWS account safe.",
+       "actors": {
+        "b1": {
+         "tone": "ok"
+        },
+        "b2": {
+         "tone": "ok"
+        },
+        "b3": {
+         "tone": "ok"
+        },
+        "b4": {
+         "tone": "ok"
+        },
+        "b5": {
+         "tone": "ok"
+        },
+        "b6": {
+         "tone": "ok"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "03",
+   "title": "Amazon EC2: Running Docker on AWS",
+   "subtopics": [
+    {
+     "id": "03.1",
+     "title": "Introduction to Amazon EC2",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "Amazon EC2 provides virtual servers in the AWS cloud.",
+       "actors": {
+        "ec2": {
+         "k": "box",
+         "text": "Amazon EC2",
+         "tone": "brand",
+         "sub": "virtual servers",
+         "x": 50,
+         "y": 8,
+         "w": 50
+        }
+       }
+      },
+      {
+       "say": "Instances can run applications, websites, databases and Docker containers.",
+       "actors": {
+        "k1": {
+         "k": "pill",
+         "text": "applications",
+         "tone": "soft",
+         "x": 50,
+         "y": 26
+        },
+        "k2": {
+         "k": "pill",
+         "text": "websites",
+         "tone": "soft",
+         "x": 50,
+         "y": 34
+        },
+        "k3": {
+         "k": "pill",
+         "text": "databases",
+         "tone": "soft",
+         "x": 50,
+         "y": 42
+        },
+        "k4": {
+         "k": "pill",
+         "text": "Docker containers",
+         "tone": "soft",
+         "x": 50,
+         "y": 50
+        }
+       },
+       "edges": []
+      },
+      {
+       "say": "You choose the operating system, instance type, storage and networking configuration.",
+       "actors": {
+        "k1": null,
+        "k2": null,
+        "k3": null,
+        "k4": null,
+        "o1": {
+         "k": "box",
+         "text": "Operating system",
+         "tone": "soft",
+         "x": 26,
+         "y": 30,
+         "w": 42
+        },
+        "o2": {
+         "k": "box",
+         "text": "Instance type",
+         "tone": "soft",
+         "x": 74,
+         "y": 30,
+         "w": 42
+        },
+        "o3": {
+         "k": "box",
+         "text": "Storage",
+         "tone": "soft",
+         "x": 26,
+         "y": 46,
+         "w": 42
+        },
+        "o4": {
+         "k": "box",
+         "text": "Networking",
+         "tone": "soft",
+         "x": 74,
+         "y": 46,
+         "w": 42
+        }
+       },
+       "edges": []
+      }
+     ]
+    },
+    {
+     "id": "03.2",
+     "title": "EC2 Instance Types",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "EC2 offers instance families for different workloads. General Purpose balances CPU and memory; Compute Optimized suits CPU-heavy apps.",
+       "actors": {
+        "f1": {
+         "k": "box",
+         "text": "General Purpose",
+         "tone": "soft",
+         "sub": "balanced CPU and memory",
+         "x": 50,
+         "y": 8,
+         "w": 70
+        },
+        "f2": {
+         "k": "box",
+         "text": "Compute Optimized",
+         "tone": "soft",
+         "sub": "CPU-intensive applications",
+         "x": 50,
+         "y": 24,
+         "w": 70
+        }
+       }
+      },
+      {
+       "say": "Memory Optimized is for memory-intensive work; Storage Optimized for high storage performance.",
+       "actors": {
+        "f3": {
+         "k": "box",
+         "text": "Memory Optimized",
+         "tone": "soft",
+         "sub": "memory-intensive workloads",
+         "x": 50,
+         "y": 40,
+         "w": 70
+        },
+        "f4": {
+         "k": "box",
+         "text": "Storage Optimized",
+         "tone": "soft",
+         "sub": "high storage performance",
+         "x": 50,
+         "y": 56,
+         "w": 70
+        }
+       }
+      },
+      {
+       "say": "Accelerated Computing adds hardware accelerators such as GPUs. Match the family to the workload.",
+       "actors": {
+        "f5": {
+         "k": "box",
+         "text": "Accelerated Computing",
+         "tone": "soft",
+         "sub": "GPUs and other accelerators",
+         "x": 50,
+         "y": 72,
+         "w": 70
+        },
+        "ok": {
+         "k": "pill",
+         "text": "Match the family to the workload",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 90
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "03.3",
+     "title": "Amazon Machine Images (AMIs)",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "An AMI is a template used to launch EC2 instances.",
+       "actors": {
+        "ami": {
+         "k": "box",
+         "text": "Ubuntu AMI",
+         "tone": "brand",
+         "sub": "template",
+         "x": 50,
+         "y": 8,
+         "w": 50
+        }
+       }
+      },
+      {
+       "say": "It contains the operating system and software configuration needed to create an instance.",
+       "actors": {
+        "p1": {
+         "k": "pill",
+         "text": "operating system",
+         "tone": "soft",
+         "x": 50,
+         "y": 26
+        },
+        "p2": {
+         "k": "pill",
+         "text": "software configuration",
+         "tone": "soft",
+         "x": 50,
+         "y": 34
+        }
+       },
+       "edges": []
+      },
+      {
+       "say": "Launching from the AMI creates an instance: an Ubuntu AMI gives you an Ubuntu Linux server.",
+       "actors": {
+        "ins": {
+         "k": "box",
+         "text": "EC2 instance",
+         "tone": "ok",
+         "sub": "Ubuntu Linux server",
+         "x": 50,
+         "y": 56,
+         "w": 56
+        }
+       },
+       "edges": []
+      }
+     ]
+    },
+    {
+     "id": "03.4",
+     "title": "Launch an EC2 Instance",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "In the console, open the EC2 service, select Launch Instance and choose an AMI.",
+       "actors": {
+        "n1": {
+         "k": "pill",
+         "text": "1 · Open EC2",
+         "tone": "ok",
+         "x": 50,
+         "y": 6
+        },
+        "n2": {
+         "k": "pill",
+         "text": "2 · Launch Instance",
+         "tone": "ok",
+         "x": 50,
+         "y": 16.5
+        },
+        "n3": {
+         "k": "pill",
+         "text": "3 · Choose an AMI",
+         "tone": "brand",
+         "x": 50,
+         "y": 27
+        }
+       },
+       "edges": [
+        [
+         "n1",
+         "n2"
+        ],
+        [
+         "n2",
+         "n3"
+        ]
+       ]
+      },
+      {
+       "say": "Select an instance type and configure a key pair.",
+       "actors": {
+        "n3": {
+         "tone": "ok"
+        },
+        "n4": {
+         "k": "pill",
+         "text": "4 · Instance type",
+         "tone": "ok",
+         "x": 50,
+         "y": 37.5
+        },
+        "n5": {
+         "k": "pill",
+         "text": "5 · Key pair",
+         "tone": "brand",
+         "x": 50,
+         "y": 48
+        }
+       },
+       "edges": [
+        [
+         "n1",
+         "n2",
+         "",
+         "ok"
+        ],
+        [
+         "n2",
+         "n3",
+         "",
+         "ok"
+        ],
+        [
+         "n3",
+         "n4",
+         "",
+         "ok"
+        ],
+        [
+         "n4",
+         "n5",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Configure networking and security groups, then storage.",
+       "actors": {
+        "n5": {
+         "tone": "ok"
+        },
+        "n6": {
+         "k": "pill",
+         "text": "6 · Network + security group",
+         "tone": "ok",
+         "x": 50,
+         "y": 58.5
+        },
+        "n7": {
+         "k": "pill",
+         "text": "7 · Storage",
+         "tone": "brand",
+         "x": 50,
+         "y": 69
+        }
+       },
+       "edges": [
+        [
+         "n1",
+         "n2",
+         "",
+         "ok"
+        ],
+        [
+         "n2",
+         "n3",
+         "",
+         "ok"
+        ],
+        [
+         "n3",
+         "n4",
+         "",
+         "ok"
+        ],
+        [
+         "n4",
+         "n5",
+         "",
+         "ok"
+        ],
+        [
+         "n5",
+         "n6",
+         "",
+         "ok"
+        ],
+        [
+         "n6",
+         "n7",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Launch the instance.",
+       "actors": {
+        "n7": {
+         "tone": "ok"
+        },
+        "n8": {
+         "k": "pill",
+         "text": "8 · Launch",
+         "tone": "ok",
+         "x": 50,
+         "y": 79.5
+        },
+        "run": {
+         "k": "pill",
+         "text": "Instance launched and running",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 93
+        }
+       },
+       "edges": [
+        [
+         "n1",
+         "n2",
+         "",
+         "ok"
+        ],
+        [
+         "n2",
+         "n3",
+         "",
+         "ok"
+        ],
+        [
+         "n3",
+         "n4",
+         "",
+         "ok"
+        ],
+        [
+         "n4",
+         "n5",
+         "",
+         "ok"
+        ],
+        [
+         "n5",
+         "n6",
+         "",
+         "ok"
+        ],
+        [
+         "n6",
+         "n7",
+         "",
+         "ok"
+        ],
+        [
+         "n7",
+         "n8",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "03.5",
+     "title": "Connect to an EC2 Instance Using SSH",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "To connect with SSH you need the private key file, and its permissions must be strict.",
+       "actors": {
+        "key": {
+         "k": "file",
+         "text": "my-key.pem",
+         "tone": "warn",
+         "sub": "-rw-r--r--",
+         "x": 50,
+         "y": 8,
+         "w": 38
+        }
+       }
+      },
+      {
+       "say": "chmod 400 makes the key readable only by you.",
+       "actors": {
+        "key": {
+         "tone": "ok",
+         "sub": "-r--------"
+        }
+       },
+       "term": [
+        "$ chmod 400 my-key.pem"
+       ]
+      },
+      {
+       "say": "Connect with ssh -i, the key file, the username and the instance public IP.",
+       "actors": {
+        "lp": {
+         "k": "box",
+         "text": "Your laptop",
+         "tone": "plain",
+         "x": 50,
+         "y": 28,
+         "w": 44
+        },
+        "ec2": {
+         "k": "box",
+         "text": "EC2 instance",
+         "tone": "soft",
+         "sub": "EC2_PUBLIC_IP",
+         "x": 50,
+         "y": 52,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "key",
+         "lp",
+         "uses",
+         "dash"
+        ],
+        [
+         "lp",
+         "ec2",
+         "ssh -i",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ ssh -i my-key.pem ubuntu@EC2_PUBLIC_IP"
+       ]
+      },
+      {
+       "say": "The username depends on the AMI being used, for example ubuntu for an Ubuntu AMI.",
+       "actors": {
+        "un": {
+         "k": "pill",
+         "text": "Username depends on the AMI",
+         "tone": "soft",
+         "x": 50,
+         "y": 76
+        }
+       },
+       "edges": [
+        [
+         "key",
+         "lp",
+         "uses",
+         "dash"
+        ],
+        [
+         "lp",
+         "ec2",
+         "ssh -i",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "03.6",
+     "title": "Install Docker on EC2",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "After connecting to the Ubuntu instance, update the package list.",
+       "actors": {
+        "z": {
+         "k": "zone",
+         "text": "EC2 instance · Ubuntu",
+         "x": 50,
+         "y": 44,
+         "w": 92,
+         "h": 84
+        },
+        "a": {
+         "k": "box",
+         "text": "apt update",
+         "tone": "brand",
+         "sub": "refresh package list",
+         "x": 50,
+         "y": 12,
+         "w": 60
+        },
+        "b": {
+         "k": "box",
+         "text": "Install Docker",
+         "tone": "plain",
+         "sub": "apt install docker.io",
+         "x": 50,
+         "y": 30,
+         "w": 60
+        },
+        "c": {
+         "k": "box",
+         "text": "Start Docker",
+         "tone": "plain",
+         "sub": "start now and at boot",
+         "x": 50,
+         "y": 48,
+         "w": 60
+        },
+        "d": {
+         "k": "box",
+         "text": "Verify",
+         "tone": "plain",
+         "sub": "docker --version",
+         "x": 50,
+         "y": 66,
+         "w": 60
+        }
+       },
+       "edges": [
+        [
+         "a",
+         "b"
+        ],
+        [
+         "b",
+         "c"
+        ],
+        [
+         "c",
+         "d"
+        ]
+       ],
+       "term": [
+        "$ sudo apt update"
+       ]
+      },
+      {
+       "say": "Install Docker with apt install docker.io -y.",
+       "actors": {
+        "a": {
+         "tone": "ok"
+        },
+        "b": {
+         "tone": "brand"
+        }
+       },
+       "edges": [
+        [
+         "a",
+         "b",
+         "",
+         "ok"
+        ],
+        [
+         "b",
+         "c"
+        ],
+        [
+         "c",
+         "d"
+        ]
+       ],
+       "term": [
+        "$ sudo apt install docker.io -y"
+       ]
+      },
+      {
+       "say": "Start Docker and enable it so it also starts at boot.",
+       "actors": {
+        "b": {
+         "tone": "ok"
+        },
+        "c": {
+         "tone": "brand"
+        }
+       },
+       "edges": [
+        [
+         "a",
+         "b",
+         "",
+         "ok"
+        ],
+        [
+         "b",
+         "c",
+         "",
+         "ok"
+        ],
+        [
+         "c",
+         "d"
+        ]
+       ],
+       "term": [
+        "$ sudo systemctl start docker",
+        "$ sudo systemctl enable docker"
+       ]
+      },
+      {
+       "say": "Verify the installation with docker --version.",
+       "actors": {
+        "c": {
+         "tone": "ok"
+        },
+        "d": {
+         "tone": "ok"
+        }
+       },
+       "edges": [
+        [
+         "a",
+         "b",
+         "",
+         "ok"
+        ],
+        [
+         "b",
+         "c",
+         "",
+         "ok"
+        ],
+        [
+         "c",
+         "d",
+         "",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ docker --version",
+        "Docker version 24.0.7"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "03.7",
+     "title": "Run Docker Containers on EC2",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "docker pull downloads the nginx image from the registry.",
+       "actors": {
+        "img": {
+         "k": "box",
+         "text": "nginx image",
+         "tone": "soft",
+         "sub": "from Docker Hub",
+         "x": 50,
+         "y": 8,
+         "w": 50
+        }
+       },
+       "term": [
+        "$ sudo docker pull nginx"
+       ]
+      },
+      {
+       "say": "docker run -d starts a container named web-server and maps port 80 to port 80.",
+       "actors": {
+        "ct": {
+         "k": "box",
+         "text": "web-server",
+         "tone": "brand",
+         "sub": "container · port 80",
+         "x": 50,
+         "y": 30,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "img",
+         "ct",
+         "docker run",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ sudo docker run -d \\",
+        "  --name web-server -p 80:80 nginx"
+       ]
+      },
+      {
+       "say": "docker ps lists the running containers.",
+       "actors": {
+        "ct": {
+         "tone": "ok",
+         "sub": "Up · port 80"
+        }
+       },
+       "edges": [
+        [
+         "img",
+         "ct",
+         "docker run",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ sudo docker ps"
+       ]
+      },
+      {
+       "say": "The app is reachable at the EC2 public IP only if the Security Group allows inbound HTTP.",
+       "actors": {
+        "us": {
+         "k": "box",
+         "text": "Browser",
+         "tone": "plain",
+         "x": 50,
+         "y": 54,
+         "w": 40
+        },
+        "sg": {
+         "k": "pill",
+         "text": "Security Group must allow HTTP 80",
+         "tone": "warn",
+         "ic": "!",
+         "x": 50,
+         "y": 74
+        }
+       },
+       "edges": [
+        [
+         "img",
+         "ct",
+         "docker run",
+         "ok"
+        ],
+        [
+         "us",
+         "ct",
+         "EC2 public IP",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "03.8",
+     "title": "Manage Docker Containers on EC2",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "docker logs shows the output of a container.",
+       "actors": {
+        "ct": {
+         "k": "box",
+         "text": "web-server",
+         "tone": "ok",
+         "sub": "running",
+         "x": 50,
+         "y": 8,
+         "w": 56
+        },
+        "c1": {
+         "k": "pill",
+         "text": "logs",
+         "tone": "brand",
+         "x": 50,
+         "y": 24
+        },
+        "c2": {
+         "k": "pill",
+         "text": "stop",
+         "tone": "soft",
+         "x": 50,
+         "y": 31
+        },
+        "c3": {
+         "k": "pill",
+         "text": "start",
+         "tone": "soft",
+         "x": 50,
+         "y": 38
+        },
+        "c4": {
+         "k": "pill",
+         "text": "rm -f",
+         "tone": "soft",
+         "x": 50,
+         "y": 45
+        },
+        "p": {
+         "k": "code",
+         "title": "docker logs web-server",
+         "lines": [
+          "172.31.5.10 GET / 200",
+          "172.31.5.10 GET /favicon 404",
+          "nginx: worker process started"
+         ],
+         "x": 50,
+         "y": 72,
+         "w": 94
+        }
+       },
+       "term": [
+        "$ sudo docker logs web-server"
+       ]
+      },
+      {
+       "say": "docker stop stops the container.",
+       "actors": {
+        "ct": {
+         "tone": "dim",
+         "sub": "stopped"
+        },
+        "c1": {
+         "tone": "soft"
+        },
+        "c2": {
+         "tone": "brand"
+        },
+        "p": null
+       },
+       "term": [
+        "$ sudo docker stop web-server"
+       ]
+      },
+      {
+       "say": "docker start starts the same container again.",
+       "actors": {
+        "ct": {
+         "tone": "ok",
+         "sub": "running"
+        },
+        "c2": {
+         "tone": "soft"
+        },
+        "c3": {
+         "tone": "brand"
+        }
+       },
+       "term": [
+        "$ sudo docker start web-server"
+       ]
+      },
+      {
+       "say": "docker rm -f removes it, even while it is running.",
+       "actors": {
+        "ct": null,
+        "c3": {
+         "tone": "soft"
+        },
+        "c4": {
+         "tone": "bad"
+        },
+        "gone": {
+         "k": "pill",
+         "text": "web-server removed",
+         "tone": "bad",
+         "ic": "!",
+         "x": 50,
+         "y": 8
+        }
+       },
+       "term": [
+        "$ sudo docker rm -f web-server"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "04",
+   "title": "AWS Networking: VPC, Subnets and Security Groups",
+   "subtopics": [
+    {
+     "id": "04.1",
+     "title": "Introduction to Amazon VPC",
+     "stage": {
+      "w": 360,
+      "h": 520
+     },
+     "steps": [
+      {
+       "say": "A Virtual Private Cloud (VPC) is an isolated virtual network inside AWS.",
+       "actors": {
+        "vpc": {
+         "k": "zone",
+         "text": "Amazon VPC",
+         "x": 50,
+         "y": 50,
+         "w": 92,
+         "h": 88
+        }
+       }
+      },
+      {
+       "say": "Resources such as EC2 instances and container workloads run inside that network.",
+       "actors": {
+        "e1": {
+         "k": "box",
+         "text": "EC2 instance",
+         "tone": "soft",
+         "x": 50,
+         "y": 22,
+         "w": 56
+        },
+        "e2": {
+         "k": "box",
+         "text": "Container workload",
+         "tone": "soft",
+         "x": 50,
+         "y": 42,
+         "w": 56
+        }
+       }
+      },
+      {
+       "say": "The VPC defines the network environment: its IP address range, its subnets and its routing.",
+       "actors": {
+        "n1": {
+         "k": "pill",
+         "text": "IP address range",
+         "tone": "ok",
+         "x": 50,
+         "y": 62
+        },
+        "n2": {
+         "k": "pill",
+         "text": "subnets",
+         "tone": "ok",
+         "x": 50,
+         "y": 70
+        },
+        "n3": {
+         "k": "pill",
+         "text": "routing",
+         "tone": "ok",
+         "x": 50,
+         "y": 78
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "04.2",
+     "title": "VPC and CIDR Blocks",
+     "stage": {
+      "w": 360,
+      "h": 520
+     },
+     "steps": [
+      {
+       "say": "A VPC uses a CIDR block to define its range of IP addresses, for example 10.0.0.0/16.",
+       "actors": {
+        "blk": {
+         "k": "box",
+         "text": "10.0.0.0/16",
+         "tone": "brand",
+         "sub": "VPC CIDR block",
+         "x": 50,
+         "y": 10,
+         "w": 56
+        }
+       }
+      },
+      {
+       "say": "The /16 prefix fixes the network part of every address. The remaining bits are available for hosts.",
+       "actors": {
+        "p1": {
+         "k": "pill",
+         "text": "first 16 bits → the network",
+         "tone": "soft",
+         "x": 50,
+         "y": 30
+        },
+        "p2": {
+         "k": "pill",
+         "text": "remaining bits → host addresses",
+         "tone": "ok",
+         "x": 50,
+         "y": 38
+        }
+       }
+      },
+      {
+       "say": "Plan ranges carefully: two networks with the same range cannot be connected without conflicts.",
+       "actors": {
+        "blk": null,
+        "p1": null,
+        "p2": null,
+        "a": {
+         "k": "box",
+         "text": "VPC A",
+         "tone": "ok",
+         "sub": "10.0.0.0/16",
+         "x": 50,
+         "y": 12,
+         "w": 60
+        },
+        "b": {
+         "k": "box",
+         "text": "VPC B",
+         "tone": "bad",
+         "sub": "10.0.0.0/16",
+         "x": 50,
+         "y": 38,
+         "w": 60
+        }
+       },
+       "edges": [
+        [
+         "a",
+         "b",
+         "overlap",
+         "warn"
+        ]
+       ]
+      },
+      {
+       "say": "With different ranges, the networks can be connected safely.",
+       "actors": {
+        "b": {
+         "tone": "ok",
+         "sub": "10.1.0.0/16"
+        }
+       },
+       "edges": [
+        [
+         "a",
+         "b",
+         "peer",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "04.3",
+     "title": "Public and Private Subnets",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "A subnet divides a VPC into smaller network segments.",
+       "actors": {
+        "vpc": {
+         "k": "zone",
+         "text": "VPC 10.0.0.0/16",
+         "x": 50,
+         "y": 50,
+         "w": 94,
+         "h": 92
+        },
+        "pub": {
+         "k": "zone",
+         "text": "Public subnet",
+         "x": 50,
+         "y": 27,
+         "w": 86,
+         "h": 38
+        },
+        "prv": {
+         "k": "zone",
+         "text": "Private subnet",
+         "x": 50,
+         "y": 70,
+         "w": 86,
+         "h": 38
+        }
+       }
+      },
+      {
+       "say": "A public subnet has a route to an Internet Gateway. A private subnet has no direct route.",
+       "actors": {
+        "r1": {
+         "k": "pill",
+         "text": "route to Internet Gateway",
+         "tone": "ok",
+         "x": 50,
+         "y": 40
+        },
+        "r2": {
+         "k": "pill",
+         "text": "no direct internet route",
+         "tone": "warn",
+         "x": 50,
+         "y": 82
+        }
+       }
+      },
+      {
+       "say": "An internet-facing application fits a public subnet, while internal services run in private subnets.",
+       "actors": {
+        "web": {
+         "k": "box",
+         "text": "Web app",
+         "tone": "ok",
+         "sub": "internet-facing",
+         "x": 50,
+         "y": 28,
+         "w": 56
+        },
+        "api": {
+         "k": "box",
+         "text": "Internal service",
+         "tone": "soft",
+         "sub": "private",
+         "x": 50,
+         "y": 68,
+         "w": 56
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "04.4",
+     "title": "Internet Gateways and NAT Gateways",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "An Internet Gateway lets resources in a public subnet reach the internet, once routes and public addresses are set up.",
+       "actors": {
+        "net": {
+         "k": "box",
+         "text": "Internet",
+         "tone": "plain",
+         "x": 50,
+         "y": 6,
+         "w": 36
+        },
+        "igw": {
+         "k": "box",
+         "text": "Internet Gateway",
+         "tone": "brand",
+         "x": 50,
+         "y": 22,
+         "w": 50
+        },
+        "web": {
+         "k": "box",
+         "text": "Public subnet",
+         "tone": "ok",
+         "sub": "web app",
+         "x": 50,
+         "y": 38,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "net",
+         "igw"
+        ],
+        [
+         "igw",
+         "web",
+         "route",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "A NAT Gateway in the public subnet lets private resources start outbound connections.",
+       "actors": {
+        "nat": {
+         "k": "box",
+         "text": "NAT Gateway",
+         "tone": "brand",
+         "sub": "in the public subnet",
+         "x": 50,
+         "y": 54,
+         "w": 56
+        },
+        "prv": {
+         "k": "box",
+         "text": "Private subnet",
+         "tone": "soft",
+         "sub": "internal app",
+         "x": 50,
+         "y": 70,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "net",
+         "igw"
+        ],
+        [
+         "igw",
+         "web",
+         "route",
+         "ok"
+        ],
+        [
+         "prv",
+         "nat",
+         "outbound",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "It does not accept unsolicited inbound connections from the internet.",
+       "actors": {
+        "no": {
+         "k": "pill",
+         "text": "No inbound from the internet",
+         "tone": "warn",
+         "ic": "✋",
+         "x": 50,
+         "y": 88
+        }
+       },
+       "edges": [
+        [
+         "net",
+         "igw"
+        ],
+        [
+         "igw",
+         "web",
+         "route",
+         "ok"
+        ],
+        [
+         "prv",
+         "nat",
+         "outbound",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "04.5",
+     "title": "Route Tables",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "A route table says where network traffic is sent. This public subnet has two routes.",
+       "actors": {
+        "p1": {
+         "k": "code",
+         "title": "Route table · public subnet",
+         "lines": [
+          "Destination       Target",
+          "10.0.0.0/16       local",
+          "0.0.0.0/0         Internet Gateway"
+         ],
+         "x": 50,
+         "y": 12,
+         "w": 94
+        },
+        "igw": {
+         "k": "box",
+         "text": "Internet Gateway",
+         "tone": "soft",
+         "x": 26,
+         "y": 30,
+         "w": 40
+        },
+        "loc": {
+         "k": "box",
+         "text": "VPC (local)",
+         "tone": "soft",
+         "x": 74,
+         "y": 30,
+         "w": 40
+        }
+       }
+      },
+      {
+       "say": "10.0.0.0/16 → local: traffic inside the VPC stays inside the VPC.",
+       "actors": {
+        "p1": {
+         "lines": [
+          "Destination       Target",
+          [
+           "10.0.0.0/16       local",
+           "hl"
+          ],
+          "0.0.0.0/0         Internet Gateway"
+         ]
+        },
+        "loc": {
+         "tone": "ok"
+        }
+       },
+       "edges": [
+        [
+         "p1",
+         "loc",
+         "local",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "0.0.0.0/0 → Internet Gateway: the default route sends internet-bound traffic out through the gateway.",
+       "actors": {
+        "p1": {
+         "lines": [
+          "Destination       Target",
+          "10.0.0.0/16       local",
+          [
+           "0.0.0.0/0         Internet Gateway",
+           "hl"
+          ]
+         ]
+        },
+        "loc": {
+         "tone": "soft"
+        },
+        "igw": {
+         "tone": "ok"
+        }
+       },
+       "edges": [
+        [
+         "p1",
+         "igw",
+         "default",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "A private subnet uses a NAT Gateway for outbound internet access instead.",
+       "actors": {
+        "p2": {
+         "k": "code",
+         "title": "Route table · private subnet",
+         "lines": [
+          "Destination       Target",
+          "10.0.0.0/16       local",
+          [
+           "0.0.0.0/0         NAT Gateway",
+           "hl"
+          ]
+         ],
+         "x": 50,
+         "y": 58,
+         "w": 94
+        },
+        "nat": {
+         "k": "box",
+         "text": "NAT Gateway",
+         "tone": "ok",
+         "x": 50,
+         "y": 84,
+         "w": 56
+        },
+        "igw": {
+         "tone": "soft"
+        }
+       },
+       "edges": [
+        [
+         "p2",
+         "nat",
+         "default",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "04.6",
+     "title": "Security Groups",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Security Groups act as virtual firewalls for AWS resources. They control inbound and outbound traffic.",
+       "actors": {
+        "net": {
+         "k": "box",
+         "text": "Internet",
+         "tone": "plain",
+         "x": 50,
+         "y": 6,
+         "w": 36
+        },
+        "sg": {
+         "k": "zone",
+         "text": "Security Group",
+         "x": 50,
+         "y": 48,
+         "w": 92,
+         "h": 70
+        },
+        "inst": {
+         "k": "box",
+         "text": "EC2 instance",
+         "tone": "soft",
+         "x": 50,
+         "y": 66,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "net",
+         "inst"
+        ]
+       ]
+      },
+      {
+       "say": "Common rules: SSH on TCP port 22, HTTP on port 80 and HTTPS on port 443.",
+       "actors": {
+        "r1": {
+         "k": "pill",
+         "text": "SSH · TCP 22",
+         "tone": "soft",
+         "x": 50,
+         "y": 30
+        },
+        "r2": {
+         "k": "pill",
+         "text": "HTTP · TCP 80",
+         "tone": "soft",
+         "x": 50,
+         "y": 38
+        },
+        "r3": {
+         "k": "pill",
+         "text": "HTTPS · TCP 443",
+         "tone": "soft",
+         "x": 50,
+         "y": 46
+        }
+       },
+       "edges": []
+      },
+      {
+       "say": "Open only the ports the application needs, and restrict SSH to trusted IP addresses.",
+       "actors": {
+        "r1": {
+         "text": "SSH · 22 · trusted IPs",
+         "tone": "ok"
+        },
+        "r2": {
+         "tone": "ok"
+        },
+        "r3": {
+         "tone": "ok"
+        }
+       },
+       "edges": []
+      }
+     ]
+    },
+    {
+     "id": "04.7",
+     "title": "Docker Container Networking on AWS",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "Container traffic passes through the EC2 network interface and is checked against Security Group rules.",
+       "actors": {
+        "br": {
+         "k": "box",
+         "text": "Browser",
+         "tone": "plain",
+         "x": 50,
+         "y": 6,
+         "w": 36
+        },
+        "z": {
+         "k": "zone",
+         "text": "EC2 instance",
+         "x": 50,
+         "y": 42,
+         "w": 92,
+         "h": 50
+        },
+        "eni": {
+         "k": "box",
+         "text": "Network interface",
+         "tone": "soft",
+         "sub": "public IP · port 80",
+         "x": 50,
+         "y": 30,
+         "w": 60
+        }
+       },
+       "edges": [
+        [
+         "br",
+         "eni"
+        ]
+       ]
+      },
+      {
+       "say": "Port mapping exposes a container port on the EC2 port: -p 80:80 maps container port 80 to EC2 port 80.",
+       "actors": {
+        "ct": {
+         "k": "box",
+         "text": "nginx container",
+         "tone": "brand",
+         "sub": "port 80",
+         "x": 50,
+         "y": 52,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "br",
+         "eni"
+        ],
+        [
+         "eni",
+         "ct",
+         "-p 80:80",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ docker run -d -p 80:80 nginx"
+       ]
+      },
+      {
+       "say": "Exposing an application securely needs both Docker networking and AWS VPC networking.",
+       "actors": {
+        "ok": {
+         "k": "pill",
+         "text": "Docker ports + Security Group + routes",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 84
+        }
+       },
+       "edges": [
+        [
+         "br",
+         "eni"
+        ],
+        [
+         "eni",
+         "ct",
+         "-p 80:80",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "05",
+   "title": "Amazon ECR: Elastic Container Registry",
+   "subtopics": [
+    {
+     "id": "05.1",
+     "title": "Introduction to Amazon ECR",
+     "stage": {
+      "w": 360,
+      "h": 600
+     },
+     "steps": [
+      {
+       "say": "Amazon ECR is a managed container image registry.",
+       "actors": {
+        "img": {
+         "k": "box",
+         "text": "Docker image",
+         "tone": "plain",
+         "sub": "devops-app:v1",
+         "x": 50,
+         "y": 8,
+         "w": 50
+        },
+        "ecr": {
+         "k": "box",
+         "text": "Amazon ECR",
+         "tone": "brand",
+         "sub": "managed registry",
+         "x": 50,
+         "y": 26,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "img",
+         "ecr",
+         "push",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "It stores Docker images so EC2 instances, ECS services and other container environments can use them.",
+       "actors": {
+        "c1": {
+         "k": "box",
+         "text": "EC2 instance",
+         "tone": "soft",
+         "x": 17,
+         "y": 52,
+         "w": 30
+        },
+        "c2": {
+         "k": "box",
+         "text": "ECS service",
+         "tone": "soft",
+         "x": 50,
+         "y": 52,
+         "w": 30
+        },
+        "c3": {
+         "k": "box",
+         "text": "Other container envs",
+         "tone": "soft",
+         "x": 83,
+         "y": 52,
+         "w": 30
+        }
+       },
+       "edges": [
+        [
+         "img",
+         "ecr",
+         "push",
+         "ok"
+        ],
+        [
+         "ecr",
+         "c1",
+         "pull"
+        ],
+        [
+         "ecr",
+         "c2",
+         "pull"
+        ],
+        [
+         "ecr",
+         "c3",
+         "pull"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "05.2",
+     "title": "ECR Repositories: Create and List",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "An ECR repository stores the images of one application, for example separate repositories for a frontend and a backend.",
+       "actors": {
+        "z": {
+         "k": "zone",
+         "text": "Amazon ECR",
+         "x": 50,
+         "y": 30,
+         "w": 92,
+         "h": 56
+        },
+        "r1": {
+         "k": "box",
+         "text": "frontend",
+         "tone": "soft",
+         "sub": "repository",
+         "x": 26,
+         "y": 22,
+         "w": 40
+        },
+        "r2": {
+         "k": "box",
+         "text": "backend",
+         "tone": "soft",
+         "sub": "repository",
+         "x": 74,
+         "y": 22,
+         "w": 40
+        }
+       }
+      },
+      {
+       "say": "Create a repository with the CLI: aws ecr create-repository.",
+       "actors": {
+        "r3": {
+         "k": "box",
+         "text": "devops-app",
+         "tone": "ok",
+         "sub": "new · private",
+         "x": 50,
+         "y": 42,
+         "w": 50
+        }
+       },
+       "term": [
+        "$ aws ecr create-repository \\",
+        "  --repository-name devops-app \\",
+        "  --region ap-south-1"
+       ]
+      },
+      {
+       "say": "describe-repositories lists the repositories in a Region.",
+       "actors": {
+        "p": {
+         "k": "code",
+         "title": "describe-repositories",
+         "lines": [
+          "frontend",
+          "backend",
+          "devops-app"
+         ],
+         "x": 50,
+         "y": 76,
+         "w": 94
+        }
+       },
+       "term": [
+        "$ aws ecr describe-repositories --region ap-south-1"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "05.3",
+     "title": "Authenticate Docker with ECR",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "Before pushing or pulling, Docker needs a temporary login token for the registry. The AWS CLI creates it.",
+       "actors": {
+        "cli": {
+         "k": "box",
+         "text": "AWS CLI",
+         "tone": "brand",
+         "sub": "get-login-password",
+         "x": 50,
+         "y": 8,
+         "w": 54
+        },
+        "dk": {
+         "k": "box",
+         "text": "Docker",
+         "tone": "soft",
+         "sub": "docker login",
+         "x": 50,
+         "y": 30,
+         "w": 50
+        }
+       },
+       "edges": [
+        [
+         "cli",
+         "dk",
+         "token",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ aws ecr get-login-password --region ap-south-1 | \\",
+        "  docker login --username AWS --password-stdin \\",
+        "  ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com"
+       ]
+      },
+      {
+       "say": "docker login sends the token to the ECR registry of your account.",
+       "actors": {
+        "ecr": {
+         "k": "box",
+         "text": "ECR registry",
+         "tone": "soft",
+         "sub": "ACCOUNT_ID.dkr.ecr…",
+         "x": 50,
+         "y": 52,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "cli",
+         "dk",
+         "token",
+         "ok"
+        ],
+        [
+         "dk",
+         "ecr",
+         "login",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Replace ACCOUNT_ID with your own AWS account ID. After Login Succeeded, push and pull work.",
+       "actors": {
+        "dk": {
+         "tone": "ok"
+        },
+        "ecr": {
+         "tone": "ok",
+         "sub": "Login Succeeded"
+        },
+        "w": {
+         "k": "pill",
+         "text": "Replace ACCOUNT_ID first",
+         "tone": "warn",
+         "ic": "!",
+         "x": 50,
+         "y": 74
+        }
+       },
+       "edges": [
+        [
+         "cli",
+         "dk",
+         "token",
+         "ok"
+        ],
+        [
+         "dk",
+         "ecr",
+         "login",
+         "ok"
+        ]
+       ],
+       "term": [
+        "+Login Succeeded"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "05.4",
+     "title": "Tag Docker Images for ECR",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "First build the image locally.",
+       "actors": {
+        "loc": {
+         "k": "box",
+         "text": "devops-app:v1",
+         "tone": "soft",
+         "sub": "local image",
+         "x": 50,
+         "y": 8,
+         "w": 50
+        }
+       },
+       "term": [
+        "$ docker build -t devops-app:v1 ."
+       ]
+      },
+      {
+       "say": "Tag it with the full ECR repository address so Docker knows where to store it.",
+       "actors": {
+        "tg": {
+         "k": "box",
+         "text": "ECR-tagged image",
+         "tone": "brand",
+         "sub": "devops-app:v1",
+         "x": 50,
+         "y": 30,
+         "w": 56
+        },
+        "p": {
+         "k": "code",
+         "title": "repository URI",
+         "lines": [
+          "ACCOUNT_ID.dkr.ecr.",
+          "ap-south-1.amazonaws.com/",
+          "devops-app:v1"
+         ],
+         "x": 50,
+         "y": 62,
+         "w": 94
+        }
+       },
+       "edges": [
+        [
+         "loc",
+         "tg",
+         "docker tag",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ docker tag devops-app:v1 \\",
+        "  ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/devops-app:v1"
+       ]
+      },
+      {
+       "say": "The repository URI identifies where the image will be stored.",
+       "actors": {
+        "tg": {
+         "tone": "ok"
+        },
+        "p": {
+         "lines": [
+          [
+           "ACCOUNT_ID.dkr.ecr.",
+           "hl"
+          ],
+          [
+           "ap-south-1.amazonaws.com/",
+           "hl"
+          ],
+          [
+           "devops-app:v1",
+           "hl"
+          ]
+         ]
+        }
+       },
+       "edges": [
+        [
+         "loc",
+         "tg",
+         "docker tag",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "05.5",
+     "title": "Push Docker Images to ECR",
+     "stage": {
+      "w": 360,
+      "h": 520
+     },
+     "steps": [
+      {
+       "say": "The tagged image is on your machine, and the ECR repository is still empty.",
+       "actors": {
+        "tg": {
+         "k": "box",
+         "text": "devops-app:v1",
+         "tone": "brand",
+         "sub": "local, tagged",
+         "x": 50,
+         "y": 8,
+         "w": 50
+        },
+        "ecr": {
+         "k": "box",
+         "text": "ECR · devops-app",
+         "tone": "soft",
+         "sub": "repository · empty",
+         "x": 50,
+         "y": 32,
+         "w": 56
+        }
+       }
+      },
+      {
+       "say": "docker push uploads the image layers to the repository.",
+       "actors": {},
+       "edges": [
+        [
+         "tg",
+         "ecr",
+         "push",
+         "dash"
+        ]
+       ],
+       "term": [
+        "$ docker push \\",
+        "  ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/devops-app:v1"
+       ]
+      },
+      {
+       "say": "Afterwards the image appears in the ECR repository.",
+       "actors": {
+        "ecr": {
+         "tone": "ok",
+         "sub": "v1 stored"
+        },
+        "p": {
+         "k": "code",
+         "title": "ECR · devops-app",
+         "lines": [
+          "IMAGE TAG   STATUS",
+          "v1          stored"
+         ],
+         "x": 50,
+         "y": 62,
+         "w": 94
+        }
+       },
+       "edges": [
+        [
+         "tg",
+         "ecr",
+         "push",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "05.6",
+     "title": "Pull Docker Images from ECR",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "To use an image on another machine, authenticate Docker with ECR first.",
+       "actors": {
+        "ecr": {
+         "k": "box",
+         "text": "ECR · devops-app",
+         "tone": "brand",
+         "sub": "v1",
+         "x": 50,
+         "y": 8,
+         "w": 56
+        },
+        "host": {
+         "k": "box",
+         "text": "EC2 instance",
+         "tone": "soft",
+         "sub": "Docker installed",
+         "x": 50,
+         "y": 30,
+         "w": 56
+        }
+       },
+       "term": [
+        "$ aws ecr get-login-password … | docker login …",
+        "+Login Succeeded"
+       ]
+      },
+      {
+       "say": "docker pull downloads the image from the repository.",
+       "actors": {
+        "host": {
+         "sub": "image downloaded"
+        }
+       },
+       "edges": [
+        [
+         "ecr",
+         "host",
+         "docker pull",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ docker pull \\",
+        "  ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/devops-app:v1"
+       ]
+      },
+      {
+       "say": "The downloaded image can then be used to start a container.",
+       "actors": {
+        "ct": {
+         "k": "box",
+         "text": "devops-app",
+         "tone": "ok",
+         "sub": "container",
+         "x": 50,
+         "y": 54,
+         "w": 50
+        }
+       },
+       "edges": [
+        [
+         "ecr",
+         "host",
+         "docker pull",
+         "ok"
+        ],
+        [
+         "host",
+         "ct",
+         "docker run",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "05.7",
+     "title": "ECR Security and Image Management",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Keep repositories private, control access with IAM policies, and never embed credentials in images.",
+       "actors": {
+        "b1": {
+         "k": "box",
+         "text": "Private repositories",
+         "tone": "soft",
+         "sub": "public only if required",
+         "x": 26,
+         "y": 12,
+         "w": 44
+        },
+        "b2": {
+         "k": "box",
+         "text": "IAM policies",
+         "tone": "soft",
+         "sub": "control repository access",
+         "x": 74,
+         "y": 12,
+         "w": 44
+        },
+        "b3": {
+         "k": "box",
+         "text": "No credentials in images",
+         "tone": "soft",
+         "sub": "never bake in secrets",
+         "x": 26,
+         "y": 32,
+         "w": 44
+        }
+       }
+      },
+      {
+       "say": "Use meaningful tags, scan images where appropriate, and remove outdated images with lifecycle policies.",
+       "actors": {
+        "b4": {
+         "k": "box",
+         "text": "Meaningful tags",
+         "tone": "soft",
+         "sub": "v1.2.0, not just latest",
+         "x": 74,
+         "y": 32,
+         "w": 44
+        },
+        "b5": {
+         "k": "box",
+         "text": "Image scanning",
+         "tone": "soft",
+         "sub": "find known vulnerabilities",
+         "x": 26,
+         "y": 52,
+         "w": 44
+        },
+        "b6": {
+         "k": "box",
+         "text": "Lifecycle policies",
+         "tone": "soft",
+         "sub": "remove outdated images",
+         "x": 74,
+         "y": 52,
+         "w": 44
+        }
+       }
+      },
+      {
+       "say": "Together these keep your registry secure and tidy.",
+       "actors": {
+        "b1": {
+         "tone": "ok"
+        },
+        "b2": {
+         "tone": "ok"
+        },
+        "b3": {
+         "tone": "ok"
+        },
+        "b4": {
+         "tone": "ok"
+        },
+        "b5": {
+         "tone": "ok"
+        },
+        "b6": {
+         "tone": "ok"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "06",
+   "title": "Amazon ECS and AWS Fargate",
+   "subtopics": [
+    {
+     "id": "06.1",
+     "title": "Container Orchestration and Amazon ECS",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Running a few Docker containers by hand is manageable.",
+       "actors": {
+        "you": {
+         "k": "box",
+         "text": "You",
+         "tone": "plain",
+         "sub": "run by hand",
+         "x": 50,
+         "y": 8,
+         "w": 40
+        },
+        "c1": {
+         "k": "box",
+         "text": "container",
+         "tone": "soft",
+         "x": 17,
+         "y": 32,
+         "w": 28
+        },
+        "c2": {
+         "k": "box",
+         "text": "container",
+         "tone": "soft",
+         "x": 50,
+         "y": 32,
+         "w": 28
+        },
+        "c3": {
+         "k": "box",
+         "text": "container",
+         "tone": "soft",
+         "x": 83,
+         "y": 32,
+         "w": 28
+        }
+       },
+       "edges": [
+        [
+         "you",
+         "c1"
+        ],
+        [
+         "you",
+         "c2"
+        ],
+        [
+         "you",
+         "c3"
+        ]
+       ]
+      },
+      {
+       "say": "Production may need many containers on several machines. Orchestration automates deployment, scheduling, scaling, networking and recovery.",
+       "actors": {
+        "you": null,
+        "c1": null,
+        "c2": null,
+        "c3": null,
+        "or": {
+         "k": "box",
+         "text": "Container orchestration",
+         "tone": "brand",
+         "sub": "automates the work",
+         "x": 50,
+         "y": 8,
+         "w": 56
+        },
+        "o1": {
+         "k": "pill",
+         "text": "deployment",
+         "tone": "soft",
+         "x": 50,
+         "y": 26
+        },
+        "o2": {
+         "k": "pill",
+         "text": "scheduling",
+         "tone": "soft",
+         "x": 50,
+         "y": 34
+        },
+        "o3": {
+         "k": "pill",
+         "text": "scaling",
+         "tone": "soft",
+         "x": 50,
+         "y": 42
+        },
+        "o4": {
+         "k": "pill",
+         "text": "networking",
+         "tone": "soft",
+         "x": 50,
+         "y": 50
+        },
+        "o5": {
+         "k": "pill",
+         "text": "recovery",
+         "tone": "soft",
+         "x": 50,
+         "y": 58
+        }
+       },
+       "edges": []
+      },
+      {
+       "say": "Amazon ECS is AWS's orchestration service. It deploys, manages and scales Docker containers for you.",
+       "actors": {
+        "or": {
+         "text": "Amazon ECS",
+         "sub": "deploy · manage · scale"
+        },
+        "ok": {
+         "k": "pill",
+         "text": "AWS container orchestration service",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 76
+        }
+       },
+       "edges": []
+      }
+     ]
+    },
+    {
+     "id": "06.2",
+     "title": "ECS Architecture",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "A cluster is the logical grouping of resources that run tasks and services. A task definition is the blueprint.",
+       "actors": {
+        "td": {
+         "k": "box",
+         "text": "Task definition",
+         "tone": "soft",
+         "sub": "blueprint",
+         "x": 50,
+         "y": 6,
+         "w": 50
+        },
+        "cl": {
+         "k": "zone",
+         "text": "ECS cluster",
+         "x": 50,
+         "y": 54,
+         "w": 92,
+         "h": 80
+        }
+       }
+      },
+      {
+       "say": "A task is a running instance of a task definition.",
+       "actors": {
+        "t1": {
+         "k": "box",
+         "text": "Task",
+         "tone": "ok",
+         "sub": "running",
+         "x": 26,
+         "y": 62,
+         "w": 40
+        }
+       },
+       "edges": [
+        [
+         "td",
+         "t1"
+        ]
+       ]
+      },
+      {
+       "say": "A service keeps the desired number of tasks running, replacing any that stop.",
+       "actors": {
+        "sv": {
+         "k": "box",
+         "text": "Service",
+         "tone": "brand",
+         "sub": "desired count: 2",
+         "x": 50,
+         "y": 28,
+         "w": 56
+        },
+        "t2": {
+         "k": "box",
+         "text": "Task",
+         "tone": "ok",
+         "sub": "running",
+         "x": 74,
+         "y": 62,
+         "w": 40
+        }
+       },
+       "edges": [
+        [
+         "sv",
+         "t1"
+        ],
+        [
+         "sv",
+         "t2"
+        ]
+       ]
+      },
+      {
+       "say": "Each task runs your container: the application process started from an image.",
+       "actors": {
+        "t1": {
+         "sub": "container: nginx"
+        },
+        "t2": {
+         "sub": "container: nginx"
+        }
+       },
+       "edges": [
+        [
+         "sv",
+         "t1"
+        ],
+        [
+         "sv",
+         "t2"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "06.3",
+     "title": "ECS Task Definitions",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "A task definition describes how the containers should run.",
+       "actors": {
+        "td": {
+         "k": "box",
+         "text": "Task definition",
+         "tone": "brand",
+         "sub": "blueprint",
+         "x": 50,
+         "y": 8,
+         "w": 50
+        }
+       }
+      },
+      {
+       "say": "It lists the container image, CPU and memory, port mappings, environment variables, logging and IAM roles.",
+       "actors": {
+        "i1": {
+         "k": "pill",
+         "text": "Container image",
+         "tone": "soft",
+         "x": 50,
+         "y": 24
+        },
+        "i2": {
+         "k": "pill",
+         "text": "CPU and memory",
+         "tone": "soft",
+         "x": 50,
+         "y": 32
+        },
+        "i3": {
+         "k": "pill",
+         "text": "Port mappings",
+         "tone": "soft",
+         "x": 50,
+         "y": 40
+        },
+        "i4": {
+         "k": "pill",
+         "text": "Environment variables",
+         "tone": "soft",
+         "x": 50,
+         "y": 48
+        },
+        "i5": {
+         "k": "pill",
+         "text": "Logging configuration",
+         "tone": "soft",
+         "x": 50,
+         "y": 56
+        },
+        "i6": {
+         "k": "pill",
+         "text": "IAM roles",
+         "tone": "soft",
+         "x": 50,
+         "y": 64
+        }
+       },
+       "edges": []
+      },
+      {
+       "say": "ECS uses the task definition to create and run the containers.",
+       "actors": {
+        "i1": null,
+        "i2": null,
+        "i3": null,
+        "i4": null,
+        "i5": null,
+        "i6": null,
+        "tk": {
+         "k": "box",
+         "text": "Running task",
+         "tone": "ok",
+         "sub": "containers started",
+         "x": 50,
+         "y": 34,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "td",
+         "tk",
+         "creates",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "06.4",
+     "title": "AWS Fargate",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "AWS Fargate is a serverless compute engine for containers.",
+       "actors": {
+        "fg": {
+         "k": "box",
+         "text": "AWS Fargate",
+         "tone": "brand",
+         "sub": "serverless compute",
+         "x": 50,
+         "y": 8,
+         "w": 56
+        }
+       }
+      },
+      {
+       "say": "With Fargate you run ECS tasks without provisioning or managing EC2 container hosts.",
+       "actors": {
+        "you": {
+         "k": "box",
+         "text": "You",
+         "tone": "plain",
+         "sub": "CPU + memory settings",
+         "x": 26,
+         "y": 54,
+         "w": 40
+        },
+        "tk": {
+         "k": "box",
+         "text": "ECS task",
+         "tone": "ok",
+         "sub": "runs on Fargate",
+         "x": 50,
+         "y": 30,
+         "w": 50
+        },
+        "ec": {
+         "k": "box",
+         "text": "EC2 hosts",
+         "tone": "dim",
+         "sub": "not needed",
+         "x": 74,
+         "y": 54,
+         "w": 40
+        }
+       },
+       "edges": [
+        [
+         "you",
+         "tk",
+         "configure",
+         "ok"
+        ],
+        [
+         "fg",
+         "tk",
+         "runs",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "AWS manages the underlying infrastructure. You configure the container resources and deployment settings.",
+       "actors": {
+        "fg": {
+         "sub": "AWS manages the servers"
+        },
+        "ok": {
+         "k": "pill",
+         "text": "You set resources + deployment",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 78
+        }
+       },
+       "edges": [
+        [
+         "you",
+         "tk",
+         "configure",
+         "ok"
+        ],
+        [
+         "fg",
+         "tk",
+         "runs",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "06.5",
+     "title": "Deploy a Docker Application Using ECS",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Build a Docker image and push it to Amazon ECR.",
+       "actors": {
+        "n1": {
+         "k": "pill",
+         "text": "1 · Build the Docker image",
+         "tone": "ok",
+         "x": 50,
+         "y": 6
+        },
+        "n2": {
+         "k": "pill",
+         "text": "2 · Push to Amazon ECR",
+         "tone": "brand",
+         "x": 50,
+         "y": 18
+        }
+       },
+       "edges": [
+        [
+         "n1",
+         "n2"
+        ]
+       ]
+      },
+      {
+       "say": "Create an ECS cluster and a task definition that references the ECR image.",
+       "actors": {
+        "n2": {
+         "tone": "ok"
+        },
+        "n3": {
+         "k": "pill",
+         "text": "3 · Create an ECS cluster",
+         "tone": "ok",
+         "x": 50,
+         "y": 30
+        },
+        "n4": {
+         "k": "pill",
+         "text": "4 · Task definition (ECR image)",
+         "tone": "brand",
+         "x": 50,
+         "y": 42
+        }
+       },
+       "edges": [
+        [
+         "n1",
+         "n2",
+         "",
+         "ok"
+        ],
+        [
+         "n2",
+         "n3",
+         "",
+         "ok"
+        ],
+        [
+         "n3",
+         "n4",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Configure networking and IAM roles, then create the ECS service.",
+       "actors": {
+        "n4": {
+         "tone": "ok"
+        },
+        "n5": {
+         "k": "pill",
+         "text": "5 · Networking + IAM roles",
+         "tone": "ok",
+         "x": 50,
+         "y": 54
+        },
+        "n6": {
+         "k": "pill",
+         "text": "6 · Create an ECS service",
+         "tone": "brand",
+         "x": 50,
+         "y": 66
+        }
+       },
+       "edges": [
+        [
+         "n1",
+         "n2",
+         "",
+         "ok"
+        ],
+        [
+         "n2",
+         "n3",
+         "",
+         "ok"
+        ],
+        [
+         "n3",
+         "n4",
+         "",
+         "ok"
+        ],
+        [
+         "n4",
+         "n5",
+         "",
+         "ok"
+        ],
+        [
+         "n5",
+         "n6",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Verify that the application is running.",
+       "actors": {
+        "n6": {
+         "tone": "ok"
+        },
+        "n7": {
+         "k": "pill",
+         "text": "7 · Verify it is running",
+         "tone": "ok",
+         "x": 50,
+         "y": 78
+        },
+        "run": {
+         "k": "pill",
+         "text": "Application running on ECS",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 92
+        }
+       },
+       "edges": [
+        [
+         "n1",
+         "n2",
+         "",
+         "ok"
+        ],
+        [
+         "n2",
+         "n3",
+         "",
+         "ok"
+        ],
+        [
+         "n3",
+         "n4",
+         "",
+         "ok"
+        ],
+        [
+         "n4",
+         "n5",
+         "",
+         "ok"
+        ],
+        [
+         "n5",
+         "n6",
+         "",
+         "ok"
+        ],
+        [
+         "n6",
+         "n7",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "06.6",
+     "title": "ECS on EC2 vs Fargate",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "ECS can run tasks on EC2 instances that you manage, or on Fargate where AWS manages the compute.",
+       "actors": {
+        "zl": {
+         "k": "zone",
+         "text": "ECS on EC2",
+         "x": 26,
+         "y": 50,
+         "w": 46,
+         "h": 92
+        },
+        "h1": {
+         "k": "box",
+         "text": "EC2 hosts",
+         "tone": "warn",
+         "sub": "you manage them",
+         "x": 26,
+         "y": 22,
+         "w": 38
+        },
+        "zr": {
+         "k": "zone",
+         "text": "ECS on Fargate",
+         "x": 74,
+         "y": 50,
+         "w": 46,
+         "h": 92
+        },
+        "h2": {
+         "k": "box",
+         "text": "Compute",
+         "tone": "ok",
+         "sub": "AWS manages it",
+         "x": 74,
+         "y": 22,
+         "w": 38
+        }
+       }
+      },
+      {
+       "say": "In both cases your tasks run on that capacity.",
+       "actors": {
+        "t1": {
+         "k": "box",
+         "text": "Tasks",
+         "tone": "soft",
+         "x": 26,
+         "y": 46,
+         "w": 38
+        },
+        "t2": {
+         "k": "box",
+         "text": "Tasks",
+         "tone": "soft",
+         "x": 74,
+         "y": 46,
+         "w": 38
+        }
+       },
+       "edges": [
+        [
+         "h1",
+         "t1"
+        ],
+        [
+         "h2",
+         "t2"
+        ]
+       ]
+      },
+      {
+       "say": "EC2 gives more control over the host environment, while Fargate reduces infrastructure management.",
+       "actors": {
+        "l": {
+         "k": "pill",
+         "text": "more host control",
+         "tone": "soft",
+         "x": 26,
+         "y": 68
+        },
+        "r": {
+         "k": "pill",
+         "text": "less to manage",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 74,
+         "y": 68
+        }
+       },
+       "edges": [
+        [
+         "h1",
+         "t1"
+        ],
+        [
+         "h2",
+         "t2"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "07",
+   "title": "Monitoring and Production Docker on AWS",
+   "subtopics": [
+    {
+     "id": "07.1",
+     "title": "Introduction to Amazon CloudWatch",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "AWS resources and containers constantly produce metrics, logs and events.",
+       "actors": {
+        "s1": {
+         "k": "box",
+         "text": "EC2",
+         "tone": "soft",
+         "x": 17,
+         "y": 8,
+         "w": 28
+        },
+        "s2": {
+         "k": "box",
+         "text": "ECS tasks",
+         "tone": "soft",
+         "x": 50,
+         "y": 8,
+         "w": 28
+        },
+        "s3": {
+         "k": "box",
+         "text": "Containers",
+         "tone": "soft",
+         "x": 83,
+         "y": 8,
+         "w": 28
+        }
+       }
+      },
+      {
+       "say": "Amazon CloudWatch collects and analyzes them in one place.",
+       "actors": {
+        "cw": {
+         "k": "box",
+         "text": "Amazon CloudWatch",
+         "tone": "brand",
+         "sub": "metrics · logs · events",
+         "x": 50,
+         "y": 32,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "s1",
+         "cw"
+        ],
+        [
+         "s2",
+         "cw"
+        ],
+        [
+         "s3",
+         "cw"
+        ]
+       ]
+      },
+      {
+       "say": "Teams use it to watch infrastructure and application performance through dashboards and alarms.",
+       "actors": {
+        "d": {
+         "k": "pill",
+         "text": "Dashboards",
+         "tone": "ok",
+         "x": 30,
+         "y": 56
+        },
+        "a": {
+         "k": "pill",
+         "text": "Alarms",
+         "tone": "ok",
+         "x": 70,
+         "y": 56
+        }
+       },
+       "edges": [
+        [
+         "s1",
+         "cw"
+        ],
+        [
+         "s2",
+         "cw"
+        ],
+        [
+         "s3",
+         "cw"
+        ],
+        [
+         "cw",
+         "d"
+        ],
+        [
+         "cw",
+         "a"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "07.2",
+     "title": "Container Logging",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Container logs help troubleshoot application errors. On a single host you read them with docker logs.",
+       "actors": {
+        "ct": {
+         "k": "box",
+         "text": "Container",
+         "tone": "brand",
+         "sub": "web-server",
+         "x": 50,
+         "y": 8,
+         "w": 44
+        },
+        "p": {
+         "k": "code",
+         "title": "docker logs CONTAINER_NAME",
+         "lines": [
+          "Server started on :80",
+          "GET /health 200",
+          "ERROR database timeout"
+         ],
+         "x": 50,
+         "y": 72,
+         "w": 94
+        }
+       },
+       "term": [
+        "$ docker logs CONTAINER_NAME"
+       ]
+      },
+      {
+       "say": "On ECS, the logging configuration in the task definition sends them to CloudWatch Logs.",
+       "actors": {
+        "lg": {
+         "k": "box",
+         "text": "Log driver",
+         "tone": "soft",
+         "sub": "awslogs · task definition",
+         "x": 50,
+         "y": 26,
+         "w": 56
+        },
+        "cwl": {
+         "k": "box",
+         "text": "CloudWatch Logs",
+         "tone": "ok",
+         "sub": "log group /ecs/web",
+         "x": 50,
+         "y": 44,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "ct",
+         "lg"
+        ],
+        [
+         "lg",
+         "cwl",
+         "ship",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "The same lines can now be searched and kept in CloudWatch, even after the container is gone.",
+       "actors": {
+        "p": {
+         "title": "CloudWatch Logs · /ecs/web",
+         "lines": [
+          "Server started on :80",
+          "GET /health 200",
+          [
+           "ERROR database timeout",
+           "hl"
+          ]
+         ]
+        }
+       },
+       "edges": [
+        [
+         "ct",
+         "lg"
+        ],
+        [
+         "lg",
+         "cwl",
+         "ship",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "07.3",
+     "title": "Monitor CPU and Memory Usage",
+     "stage": {
+      "w": 360,
+      "h": 520
+     },
+     "steps": [
+      {
+       "say": "Monitoring CPU and memory shows where resource bottlenecks are.",
+       "actors": {
+        "cpu": {
+         "k": "box",
+         "text": "CPU",
+         "tone": "ok",
+         "sub": "45% used",
+         "bar": 45,
+         "x": 50,
+         "y": 30,
+         "w": 64
+        },
+        "mem": {
+         "k": "box",
+         "text": "Memory",
+         "tone": "ok",
+         "sub": "60% used",
+         "bar": 60,
+         "x": 50,
+         "y": 10,
+         "w": 64
+        }
+       }
+      },
+      {
+       "say": "When CPU climbs close to its limit, the application slows down.",
+       "actors": {
+        "cpu": {
+         "tone": "warn",
+         "sub": "92% used",
+         "bar": 92
+        }
+       }
+      },
+      {
+       "say": "A CloudWatch alarm on these metrics can send an alert before users notice.",
+       "actors": {
+        "al": {
+         "k": "box",
+         "text": "CloudWatch alarm",
+         "tone": "bad",
+         "sub": "CPU > 80% → alert",
+         "x": 50,
+         "y": 56,
+         "w": 64
+        }
+       },
+       "edges": [
+        [
+         "cpu",
+         "al",
+         "alarm",
+         "warn"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "07.4",
+     "title": "Container Health Checks",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Health checks tell whether the application inside a container really works. Docker supports them in the Dockerfile.",
+       "actors": {
+        "p": {
+         "k": "code",
+         "title": "Dockerfile",
+         "lines": [
+          "HEALTHCHECK --interval=30s \\",
+          "  --timeout=5s \\",
+          "  --retries=3 \\",
+          "  CMD curl -f http://localhost/ || exit 1"
+         ],
+         "x": 50,
+         "y": 14,
+         "w": 94
+        },
+        "ct": {
+         "k": "box",
+         "text": "Container",
+         "tone": "ok",
+         "sub": "healthy",
+         "x": 50,
+         "y": 40,
+         "w": 50
+        }
+       }
+      },
+      {
+       "say": "Docker runs the command every 30 seconds and waits up to 5 seconds for an answer.",
+       "actors": {
+        "h1": {
+         "k": "pill",
+         "text": "interval 30s · how often",
+         "tone": "soft",
+         "x": 50,
+         "y": 56
+        },
+        "h2": {
+         "k": "pill",
+         "text": "timeout 5s · max wait",
+         "tone": "soft",
+         "x": 50,
+         "y": 64
+        },
+        "h3": {
+         "k": "pill",
+         "text": "retries 3 · failures allowed",
+         "tone": "soft",
+         "x": 50,
+         "y": 72
+        }
+       },
+       "edges": [
+        [
+         "p",
+         "ct",
+         "every 30s",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "After three failed retries the container is marked unhealthy.",
+       "actors": {
+        "ct": {
+         "tone": "bad",
+         "sub": "unhealthy"
+        },
+        "h3": {
+         "tone": "warn"
+        }
+       },
+       "edges": [
+        [
+         "p",
+         "ct",
+         "failing",
+         "warn"
+        ]
+       ]
+      },
+      {
+       "say": "This makes it easy to spot containers whose application stopped responding.",
+       "actors": {
+        "ok": {
+         "k": "pill",
+         "text": "Spot unresponsive containers",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 88
+        }
+       },
+       "edges": [
+        [
+         "p",
+         "ct",
+         "failing",
+         "warn"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "07.5",
+     "title": "ECS Service Scaling",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "An ECS service can change how many tasks run, based on demand. At normal load: two tasks.",
+       "actors": {
+        "sv": {
+         "k": "box",
+         "text": "ECS service",
+         "tone": "brand",
+         "sub": "desired tasks",
+         "x": 50,
+         "y": 8,
+         "w": 56
+        },
+        "t2": {
+         "k": "box",
+         "text": "Task",
+         "tone": "ok",
+         "x": 38,
+         "y": 40,
+         "w": 20
+        },
+        "t3": {
+         "k": "box",
+         "text": "Task",
+         "tone": "ok",
+         "x": 62,
+         "y": 40,
+         "w": 20
+        }
+       },
+       "edges": [
+        [
+         "sv",
+         "t2"
+        ],
+        [
+         "sv",
+         "t3"
+        ]
+       ]
+      },
+      {
+       "say": "When CPU utilization gets high, the service adds tasks.",
+       "actors": {
+        "cp": {
+         "k": "pill",
+         "text": "CPU 85%: scale out",
+         "tone": "warn",
+         "ic": "!",
+         "x": 50,
+         "y": 62
+        },
+        "t1": {
+         "k": "box",
+         "text": "Task",
+         "tone": "ok",
+         "x": 14,
+         "y": 40,
+         "w": 20
+        },
+        "t4": {
+         "k": "box",
+         "text": "Task",
+         "tone": "ok",
+         "x": 86,
+         "y": 40,
+         "w": 20
+        }
+       },
+       "edges": [
+        [
+         "sv",
+         "t1"
+        ],
+        [
+         "sv",
+         "t2"
+        ],
+        [
+         "sv",
+         "t3"
+        ],
+        [
+         "sv",
+         "t4"
+        ]
+       ]
+      },
+      {
+       "say": "When demand drops, it removes tasks again, keeping availability while saving resources.",
+       "actors": {
+        "cp": {
+         "text": "CPU 25%: scale in",
+         "tone": "ok",
+         "ic": "✓"
+        },
+        "t1": null,
+        "t4": null
+       },
+       "edges": [
+        [
+         "sv",
+         "t2"
+        ],
+        [
+         "sv",
+         "t3"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "07.6",
+     "title": "Production Deployment Best Practices",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Use versioned image tags, private ECR repositories, and IAM roles with least privilege.",
+       "actors": {
+        "p1": {
+         "k": "pill",
+         "text": "Versioned image tags",
+         "tone": "soft",
+         "x": 50,
+         "y": 6
+        },
+        "p2": {
+         "k": "pill",
+         "text": "Private ECR repositories",
+         "tone": "soft",
+         "x": 50,
+         "y": 16.5
+        },
+        "p3": {
+         "k": "pill",
+         "text": "IAM roles · least privilege",
+         "tone": "soft",
+         "x": 50,
+         "y": 27
+        }
+       }
+      },
+      {
+       "say": "Store sensitive values securely, configure health checks, and send logs to CloudWatch.",
+       "actors": {
+        "p4": {
+         "k": "pill",
+         "text": "Secure secrets",
+         "tone": "soft",
+         "x": 50,
+         "y": 37.5
+        },
+        "p5": {
+         "k": "pill",
+         "text": "Health checks",
+         "tone": "soft",
+         "x": 50,
+         "y": 48
+        },
+        "p6": {
+         "k": "pill",
+         "text": "Logs to CloudWatch",
+         "tone": "soft",
+         "x": 50,
+         "y": 58.5
+        }
+       }
+      },
+      {
+       "say": "Keep internal services in private subnets, monitor CPU and memory, and plan rollback procedures.",
+       "actors": {
+        "p7": {
+         "tone": "ok",
+         "x": 50,
+         "y": 69
+        },
+        "p8": {
+         "tone": "ok",
+         "x": 50,
+         "y": 79.5
+        },
+        "p9": {
+         "tone": "ok",
+         "x": 50,
+         "y": 90
+        },
+        "p1": {
+         "tone": "ok"
+        },
+        "p2": {
+         "tone": "ok"
+        },
+        "p3": {
+         "tone": "ok"
+        },
+        "p4": {
+         "tone": "ok"
+        },
+        "p5": {
+         "tone": "ok"
+        },
+        "p6": {
+         "tone": "ok"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "07.7",
+     "title": "Final Project: Deploy a Docker Application on AWS",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "The project flows from a local application, through a Docker build, into Amazon ECR and Amazon ECS.",
+       "actors": {
+        "n1": {
+         "k": "pill",
+         "text": "1 · Local application",
+         "tone": "ok",
+         "x": 50,
+         "y": 6
+        },
+        "n2": {
+         "k": "pill",
+         "text": "2 · Docker build",
+         "tone": "ok",
+         "x": 50,
+         "y": 18
+        },
+        "n3": {
+         "k": "pill",
+         "text": "3 · Amazon ECR",
+         "tone": "ok",
+         "x": 50,
+         "y": 30
+        },
+        "n4": {
+         "k": "pill",
+         "text": "4 · Amazon ECS",
+         "tone": "brand",
+         "x": 50,
+         "y": 42
+        }
+       },
+       "edges": [
+        [
+         "n1",
+         "n2"
+        ],
+        [
+         "n2",
+         "n3"
+        ],
+        [
+         "n3",
+         "n4"
+        ]
+       ]
+      },
+      {
+       "say": "ECS runs it on Fargate as a running application, and CloudWatch monitors it.",
+       "actors": {
+        "n4": {
+         "tone": "ok"
+        },
+        "n5": {
+         "k": "pill",
+         "text": "5 · AWS Fargate",
+         "tone": "ok",
+         "x": 50,
+         "y": 54
+        },
+        "n6": {
+         "k": "pill",
+         "text": "6 · Running application",
+         "tone": "ok",
+         "x": 50,
+         "y": 66
+        },
+        "n7": {
+         "k": "pill",
+         "text": "7 · Amazon CloudWatch",
+         "tone": "brand",
+         "x": 50,
+         "y": 78
+        }
+       },
+       "edges": [
+        [
+         "n1",
+         "n2"
+        ],
+        [
+         "n2",
+         "n3"
+        ],
+        [
+         "n3",
+         "n4"
+        ],
+        [
+         "n4",
+         "n5"
+        ],
+        [
+         "n5",
+         "n6"
+        ],
+        [
+         "n6",
+         "n7"
+        ]
+       ]
+      },
+      {
+       "say": "Ten tasks take you through it, from the Docker image to troubleshooting.",
+       "actors": {
+        "n1": null,
+        "n2": null,
+        "n3": null,
+        "n4": null,
+        "n5": null,
+        "n6": null,
+        "n7": null,
+        "p": {
+         "k": "code",
+         "title": "Project tasks",
+         "lines": [
+          "1  build the Docker image",
+          "2  create an ECR repository",
+          "3  push the image to ECR",
+          "4  create an ECS cluster",
+          "5  configure a task definition",
+          "6  deploy with Fargate",
+          "7  configure networking + access",
+          "8  verify the running application",
+          "9  inspect logs in CloudWatch",
+          "10 test health and troubleshoot"
+         ],
+         "x": 50,
+         "y": 40,
+         "w": 94
+        }
+       }
+      },
+      {
+       "say": "The goal: understand how Docker images are stored, deployed, executed and monitored on AWS.",
+       "actors": {
+        "p": {
+         "lines": [
+          [
+           "1  build the Docker image",
+           "add"
+          ],
+          [
+           "2  create an ECR repository",
+           "add"
+          ],
+          [
+           "3  push the image to ECR",
+           "add"
+          ],
+          [
+           "4  create an ECS cluster",
+           "add"
+          ],
+          [
+           "5  configure a task definition",
+           "add"
+          ],
+          [
+           "6  deploy with Fargate",
+           "add"
+          ],
+          [
+           "7  configure networking + access",
+           "add"
+          ],
+          [
+           "8  verify the running application",
+           "add"
+          ],
+          [
+           "9  inspect logs in CloudWatch",
+           "add"
+          ],
+          [
+           "10 test health and troubleshoot",
+           "add"
+          ]
+         ]
+        },
+        "ok": {
+         "k": "pill",
+         "text": "Stored · deployed · run · monitored",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 70
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

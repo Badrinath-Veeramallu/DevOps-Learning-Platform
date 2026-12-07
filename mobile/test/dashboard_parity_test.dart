@@ -34,61 +34,75 @@ void main() {
       );
     });
 
-    testWidgets('Dashboard renders all 6 learning paths with exact titles and levels', (
-      WidgetTester tester,
-    ) async {
-      fakeApi.mockUser = const UserModel(
-        id: 'usr_dash_1',
-        name: 'Sarah Connor',
-        email: 'sarah@example.com',
-      );
-      await authProvider.login(email: 'sarah@example.com', password: 'password123');
+    testWidgets(
+      'Dashboard renders all 7 learning paths with exact titles and levels',
+      (WidgetTester tester) async {
+        fakeApi.mockUser = const UserModel(
+          id: 'usr_dash_1',
+          name: 'Sarah Connor',
+          email: 'sarah@example.com',
+        );
+        await authProvider.login(
+          email: 'sarah@example.com',
+          password: 'password123',
+        );
 
-      await tester.pumpWidget(_wrapDashboard(const DashboardScreen(), authProvider));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _wrapDashboard(const DashboardScreen(), authProvider),
+        );
+        await tester.pumpAndSettle();
 
-      // Greeting
-      expect(find.text('Welcome back, Sarah'), findsOneWidget);
-      expect(
-        find.text('Continue learning or choose a learning path to get started.'),
-        findsOneWidget,
-      );
+        // Greeting
+        expect(find.text('Welcome back, Sarah'), findsOneWidget);
+        expect(
+          find.text(
+            'Continue learning or choose a learning path to get started.',
+          ),
+          findsOneWidget,
+        );
 
-      // Continue Learning Section
-      expect(find.text('Continue Learning'), findsOneWidget);
-      expect(find.text('Interactive Pathway Active'), findsOneWidget);
-      expect(find.text('Open Pathway'), findsOneWidget);
+        // Continue Learning Section
+        expect(find.text('Continue Learning'), findsOneWidget);
+        expect(find.text('Interactive Pathway Active'), findsOneWidget);
+        expect(find.text('Open Pathway'), findsOneWidget);
 
-      // Verify all 6 tracks exist
-      final tracks = LearningPathTrack.defaultTracks;
-      expect(tracks.length, 6);
-      for (final track in tracks) {
-        expect(find.text(track.title), findsWidgets);
-      }
+        // Verify all 7 tracks exist (including AWS Essentials for Docker)
+        final tracks = LearningPathTrack.defaultTracks;
+        expect(tracks.length, 7);
+        for (final track in tracks) {
+          expect(find.text(track.title), findsWidgets);
+        }
+        expect(find.text('AWS Essentials for Docker'), findsWidgets);
 
-      // Verify distinct levels matching Web
-      expect(find.text('Foundational'), findsWidgets);
-      expect(find.text('Intermediate'), findsWidgets);
-      expect(find.text('Advanced'), findsWidgets);
-    });
+        // Verify distinct levels matching Web
+        expect(find.text('Foundational'), findsWidgets);
+        expect(find.text('Intermediate'), findsWidgets);
+        expect(find.text('Advanced'), findsWidgets);
+      },
+    );
 
-    testWidgets('Dashboard bottom navigation renders 3 items and triggers callback', (
-      WidgetTester tester,
-    ) async {
-      fakeApi.mockUser = const UserModel(
-        id: 'usr_dash_2',
-        name: 'John Doe',
-        email: 'john@example.com',
-      );
-      await authProvider.login(email: 'john@example.com', password: 'password123');
+    testWidgets(
+      'Dashboard bottom navigation renders 3 items and triggers callback',
+      (WidgetTester tester) async {
+        fakeApi.mockUser = const UserModel(
+          id: 'usr_dash_2',
+          name: 'John Doe',
+          email: 'john@example.com',
+        );
+        await authProvider.login(
+          email: 'john@example.com',
+          password: 'password123',
+        );
 
-      await tester.pumpWidget(_wrapDashboard(const DashboardScreen(), authProvider));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _wrapDashboard(const DashboardScreen(), authProvider),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Dashboard'), findsOneWidget);
-      expect(find.text('Learning Paths'), findsOneWidget);
-      expect(find.text('Profile'), findsOneWidget);
-    });
+        expect(find.text('Dashboard'), findsOneWidget);
+        expect(find.text('Learning Paths'), findsOneWidget);
+        expect(find.text('Profile'), findsOneWidget);
+      },
+    );
   });
 }
-

@@ -60,10 +60,7 @@ class CurriculumTable {
     return CurriculumTable(headers: rawHeaders, rows: rawRows);
   }
 
-  Map<String, dynamic> toJson() => {
-    'headers': headers,
-    'rows': rows,
-  };
+  Map<String, dynamic> toJson() => {'headers': headers, 'rows': rows};
 }
 
 class CurriculumModuleCompletion {
@@ -83,15 +80,13 @@ class CurriculumModuleCompletion {
     return CurriculumModuleCompletion(title: title, paragraphs: paragraphs);
   }
 
-  Map<String, dynamic> toJson() => {
-    'title': title,
-    'paragraphs': paragraphs,
-  };
+  Map<String, dynamic> toJson() => {'title': title, 'paragraphs': paragraphs};
 }
 
 class CurriculumSection {
   final int number;
   final String title;
+  final String? animationId;
   final List<String> paragraphs;
   final CurriculumLink? link;
   final List<String>? afterLinkParagraphs;
@@ -109,6 +104,7 @@ class CurriculumSection {
   const CurriculumSection({
     required this.number,
     required this.title,
+    this.animationId,
     required this.paragraphs,
     this.link,
     this.afterLinkParagraphs,
@@ -135,6 +131,7 @@ class CurriculumSection {
     return CurriculumSection(
       number: (json['number'] as num?)?.toInt() ?? 0,
       title: (json['title'] ?? '').toString(),
+      animationId: json['animationId']?.toString(),
       paragraphs: parseStringList(json['paragraphs']),
       link: json['link'] != null
           ? CurriculumLink.fromJson(json['link'] as Map<String, dynamic>)
@@ -186,6 +183,7 @@ class CurriculumSection {
   Map<String, dynamic> toJson() => {
     'number': number,
     'title': title,
+    if (animationId != null) 'animationId': animationId,
     'paragraphs': paragraphs,
     if (link != null) 'link': link!.toJson(),
     if (afterLinkParagraphs != null) 'afterLinkParagraphs': afterLinkParagraphs,

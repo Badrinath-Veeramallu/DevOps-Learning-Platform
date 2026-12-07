@@ -1,7 +1,7 @@
 /// Model representing a DevOps learning path track.
 ///
-/// Matches the 6 core paths defined in Web's `Dashboard.jsx`.
-/// Authoritative progression: Git -> Linux -> Docker -> CI/CD -> Kubernetes -> IaC
+/// Matches the core paths defined in Web's `Dashboard.jsx`.
+/// Authoritative progression: Git -> Linux -> Docker -> CI/CD -> AWS -> Kubernetes -> IaC
 class LearningPathTrack {
   final String id;
   final String title;
@@ -19,15 +19,14 @@ class LearningPathTrack {
     this.hasPathway = false,
   });
 
-  /// The 6 core learning tracks in authoritative order (Git -> Linux -> Docker -> CI/CD -> Kubernetes -> IaC).
+  /// The core learning tracks in authoritative order (Git -> Linux -> Docker -> CI/CD -> AWS -> Kubernetes -> IaC).
   static const List<LearningPathTrack> defaultTracks = [
     LearningPathTrack(
       id: 'git',
       title: 'Git & Collaborative Workflows',
       level: 'Foundational',
       modules: '7 Modules · Interactive Pathway',
-      description:
-          'Version control strategies, GitOps branch patterns, interactive rebasing, merge conflict resolution, and commit workflows.',
+      description: 'Version control strategies, GitOps branch patterns, interactive rebasing, merge conflict resolution, and commit workflows.',
       hasPathway: true,
     ),
     LearningPathTrack(
@@ -35,8 +34,7 @@ class LearningPathTrack {
       title: 'Linux Essentials',
       level: 'Foundational',
       modules: '6 Lessons · Interactive Pathway',
-      description:
-          'File system navigation, permissions, process management, networking, package management, and shell scripting automation.',
+      description: 'File system navigation, permissions, process management, networking, package management, and shell scripting automation.',
       hasPathway: true,
     ),
     LearningPathTrack(
@@ -44,8 +42,7 @@ class LearningPathTrack {
       title: 'Docker & Container Engineering',
       level: 'Intermediate',
       modules: '7 Modules · Interactive Pathway',
-      description:
-          'Container isolation, multi-stage Dockerfile architecture, layer caching, container networking, and security best practices.',
+      description: 'Container isolation, multi-stage Dockerfile architecture, layer caching, container networking, and security best practices.',
       hasPathway: true,
     ),
     LearningPathTrack(
@@ -53,8 +50,15 @@ class LearningPathTrack {
       title: 'CI/CD & GitOps Delivery',
       level: 'Intermediate',
       modules: '7 Modules · Interactive Pathway',
-      description:
-          'Automated deployment pipelines using GitHub Actions, container registries, test automation, and GitOps synchronization with Argo CD.',
+      description: 'Automated deployment pipelines using GitHub Actions, container registries, test automation, and GitOps synchronization with Argo CD.',
+      hasPathway: true,
+    ),
+    LearningPathTrack(
+      id: 'aws',
+      title: 'AWS Essentials for Docker',
+      level: 'Advanced',
+      modules: '7 Modules · Interactive Pathway',
+      description: 'AWS cloud infrastructure, IAM security, EC2 container hosting, VPC networking, ECR image registry, ECS orchestration, and CloudWatch monitoring.',
       hasPathway: true,
     ),
     LearningPathTrack(
@@ -62,8 +66,7 @@ class LearningPathTrack {
       title: 'Kubernetes Cluster Architecture',
       level: 'Advanced',
       modules: '12 Modules',
-      description:
-          'Workload orchestration: Deployments, StatefulSets, Services, Ingress controllers, ConfigMaps, and Helm charts.',
+      description: 'Workload orchestration: Deployments, StatefulSets, Services, Ingress controllers, ConfigMaps, and Helm charts.',
       hasPathway: false,
     ),
     LearningPathTrack(
@@ -71,8 +74,7 @@ class LearningPathTrack {
       title: 'Cloud Infrastructure & Terraform',
       level: 'Advanced',
       modules: '9 Modules',
-      description:
-          'Infrastructure as Code: declarative cloud provisioning, modular configurations, remote state management, and cloud networking.',
+      description: 'Infrastructure as Code: declarative cloud provisioning, modular configurations, remote state management, and cloud networking.',
       hasPathway: false,
     ),
   ];

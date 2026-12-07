@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:flutter/services.dart';
+
 import '../../../models/curriculum_model.dart';
 
 /// Central repository that loads and caches curriculum pathways (Git, Docker, etc.).
@@ -24,6 +26,7 @@ class CurriculumRepository {
       'docker' => 'assets/data/docker_curriculum.json',
       'linux' => 'assets/data/linux_curriculum.json',
       'cicd' => 'assets/data/cicd_curriculum.json',
+      'aws' => 'assets/data/aws_curriculum.json',
       _ => 'assets/data/git_curriculum.json',
     };
 
@@ -33,8 +36,7 @@ class CurriculumRepository {
     if (decoded is List) {
       final modules = decoded
           .map(
-            (item) =>
-                CurriculumModule.fromJson(item as Map<String, dynamic>),
+            (item) => CurriculumModule.fromJson(item as Map<String, dynamic>),
           )
           .toList();
       _cachedPathways[pathway] = modules;
@@ -76,4 +78,3 @@ class CurriculumRepository {
     _cachedPathways[pathway] = modules;
   }
 }
-

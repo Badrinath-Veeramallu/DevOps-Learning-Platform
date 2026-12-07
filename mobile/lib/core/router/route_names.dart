@@ -17,10 +17,13 @@ class RouteNames {
   static const String dockerModule = '/pathways/docker/:moduleId';
   static const String cicdPathway = '/pathways/cicd';
   static const String cicdModule = '/pathways/cicd/:moduleId';
+  static const String awsPathway = '/pathways/aws';
+  static const String awsModule = '/pathways/aws/:moduleId';
   static const String gitQuiz = '/pathways/git/quiz';
   static const String linuxQuiz = '/pathways/linux/quiz';
   static const String dockerQuiz = '/pathways/docker/quiz';
   static const String cicdQuiz = '/pathways/cicd/quiz';
+  static const String awsQuiz = '/pathways/aws/quiz';
   static const String pathwayQuiz = '/pathways/:pathwayId/quiz';
   static const String profile = '/profile';
 }

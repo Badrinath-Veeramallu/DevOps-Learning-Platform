@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -113,8 +114,7 @@ class _StepAnimationPlayerState extends State<StepAnimationPlayer> {
     }
 
     final nextFrame = _frames[_currentStep + 1];
-    final int typingDelay =
-        (nextFrame.term.length - nextFrame.termStart) * 350;
+    final int typingDelay = (nextFrame.term.length - nextFrame.termStart) * 350;
     final int delay = widget.stepMs + typingDelay;
 
     _timer = Timer(Duration(milliseconds: delay), () {
@@ -247,18 +247,29 @@ class _StepAnimationPlayerState extends State<StepAnimationPlayer> {
           ),
 
           // 3. Stage Canvas (Interactive visual objects, zones, edges)
-          StageCanvas(
-            frame: frame,
-            stageWidth: widget.animation.stageWidth,
-            stageHeight: widget.animation.stageHeight,
+          // Swipe left/right advances/rewinds portrait animations without blocking vertical scroll.
+          GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onHorizontalDragEnd: widget.animation.stageWidth < 600.0
+                ? (details) {
+                    final velocity = details.primaryVelocity ?? 0.0;
+                    if (velocity < -250.0) {
+                      _goToStep(safeStep + 1);
+                    } else if (velocity > 250.0) {
+                      _goToStep(safeStep - 1);
+                    }
+                  }
+                : null,
+            child: StageCanvas(
+              frame: frame,
+              stageWidth: widget.animation.stageWidth,
+              stageHeight: widget.animation.stageHeight,
+            ),
           ),
 
           // 4. Terminal Output (if present in frame)
           if (frame.term.isNotEmpty)
-            TerminalView(
-              lines: frame.term,
-              step: safeStep,
-            ),
+            TerminalView(lines: frame.term, step: safeStep),
 
           // 5. Current Step Explanation Caption matching Web's `.sa-say`
           if (frame.say != null && frame.say!.isNotEmpty)

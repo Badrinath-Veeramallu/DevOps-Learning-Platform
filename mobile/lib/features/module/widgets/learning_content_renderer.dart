@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../models/curriculum_model.dart';
+import '../../animations/widgets/aws_animation_player.dart';
 import 'code_block_view.dart';
 import 'subtopic_animation_card.dart';
 
@@ -69,12 +70,13 @@ class LearningContentRenderer extends StatelessWidget {
         children: [
           // Header row
           TableRow(
-            decoration: const BoxDecoration(
-              color: AppColors.surfaceElevated,
-            ),
+            decoration: const BoxDecoration(color: AppColors.surfaceElevated),
             children: table.headers.map((h) {
               return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 child: Text(
                   h,
                   style: AppTypography.bodySmall.copyWith(
@@ -91,11 +93,14 @@ class LearningContentRenderer extends StatelessWidget {
             return TableRow(
               children: row.map((cell) {
                 final isCode = cell.startsWith('`') && cell.endsWith('`');
-                final displayText =
-                    isCode ? cell.substring(1, cell.length - 1) : cell;
+                final displayText = isCode
+                    ? cell.substring(1, cell.length - 1)
+                    : cell;
                 return Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   child: Text(
                     displayText,
                     style: isCode
@@ -210,31 +215,50 @@ class LearningContentRenderer extends StatelessWidget {
           if (section.postSnippetParagraphs != null)
             ...section.postSnippetParagraphs!.map(_buildParagraph),
 
-          // Code Snippet 2
-          if (section.secondSnippet != null)
-            CodeBlockView(
-              code: section.secondSnippet!.code,
-              language: section.secondSnippet!.language,
-            ),
+          // AWS Web curriculum places middleParagraphs before secondSnippet,
+          // and afterThirdParagraphs before thirdSnippet.
+          if (pathway.toLowerCase() == 'aws') ...[
+            if (section.middleParagraphs != null)
+              ...section.middleParagraphs!.map(_buildParagraph),
+            if (section.secondSnippet != null)
+              CodeBlockView(
+                code: section.secondSnippet!.code,
+                language: section.secondSnippet!.language,
+              ),
+            if (section.table != null) _buildTable(section.table!),
+            if (section.afterThirdParagraphs != null)
+              ...section.afterThirdParagraphs!.map(_buildParagraph),
+            if (section.thirdSnippet != null)
+              CodeBlockView(
+                code: section.thirdSnippet!.code,
+                language: section.thirdSnippet!.language,
+              ),
+          ] else ...[
+            // Code Snippet 2
+            if (section.secondSnippet != null)
+              CodeBlockView(
+                code: section.secondSnippet!.code,
+                language: section.secondSnippet!.language,
+              ),
 
-          // Middle Paragraphs
-          if (section.middleParagraphs != null)
-            ...section.middleParagraphs!.map(_buildParagraph),
+            // Middle Paragraphs
+            if (section.middleParagraphs != null)
+              ...section.middleParagraphs!.map(_buildParagraph),
 
-          // Optional Content Table
-          if (section.table != null)
-            _buildTable(section.table!),
+            // Optional Content Table
+            if (section.table != null) _buildTable(section.table!),
 
-          // Code Snippet 3
-          if (section.thirdSnippet != null)
-            CodeBlockView(
-              code: section.thirdSnippet!.code,
-              language: section.thirdSnippet!.language,
-            ),
+            // Code Snippet 3
+            if (section.thirdSnippet != null)
+              CodeBlockView(
+                code: section.thirdSnippet!.code,
+                language: section.thirdSnippet!.language,
+              ),
 
-          // Paragraphs after Snippet 3
-          if (section.afterThirdParagraphs != null)
-            ...section.afterThirdParagraphs!.map(_buildParagraph),
+            // Paragraphs after Snippet 3
+            if (section.afterThirdParagraphs != null)
+              ...section.afterThirdParagraphs!.map(_buildParagraph),
+          ],
 
           // Code Snippet 4
           if (section.fourthSnippet != null)
@@ -288,15 +312,23 @@ class LearningContentRenderer extends StatelessWidget {
             ...section.closingParagraphs!.map(_buildParagraph),
 
           // Subtopic Animation Slot
-          SubtopicAnimationCard(
-            animationKey: '$moduleNumber.${section.number}',
-            fallbackTitle: section.title,
-            onFinish: onAnimationFinish,
-            pathway: pathway,
-          ),
+          if (pathway.toLowerCase() == 'aws')
+            AwsAnimationPlayer(
+              animationId:
+                  section.animationId ?? '$moduleNumber.${section.number}',
+              fallbackTitle: section.title,
+              onFinish: onAnimationFinish,
+            )
+          else
+            SubtopicAnimationCard(
+              animationKey:
+                  section.animationId ?? '$moduleNumber.${section.number}',
+              fallbackTitle: section.title,
+              onFinish: onAnimationFinish,
+              pathway: pathway,
+            ),
         ],
       ),
     );
   }
 }
-

@@ -39,6 +39,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ProgressService().fetchUserProgress(userId, pathway: 'linux');
       ProgressService().fetchUserProgress(userId, pathway: 'docker');
       ProgressService().fetchUserProgress(userId, pathway: 'cicd');
+      ProgressService().fetchUserProgress(userId, pathway: 'aws');
       ProgressService().fetchAllPathwaysStatus(userId);
       _fetchStreak();
     });
@@ -58,7 +59,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (res['success'] == true && res['streak'] is Map<String, dynamic>) {
         if (mounted) {
           setState(() {
-            _streak = StreakModel.fromJson(res['streak'] as Map<String, dynamic>);
+            _streak = StreakModel.fromJson(
+              res['streak'] as Map<String, dynamic>,
+            );
             _isLoadingStreak = false;
           });
         }
@@ -123,6 +126,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       context.push(RouteNames.dockerPathway);
     } else if (trackId == 'cicd') {
       context.push(RouteNames.cicdPathway);
+    } else if (trackId == 'aws') {
+      context.push(RouteNames.awsPathway);
     }
   }
 
@@ -159,6 +164,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       context.push(RouteNames.dockerPathway);
     } else if (track.id == 'cicd') {
       context.push(RouteNames.cicdPathway);
+    } else if (track.id == 'aws') {
+      context.push(RouteNames.awsPathway);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -208,10 +215,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppHeaderBar(
-        user: user,
-        authProvider: authProvider,
-      ),
+      appBar: AppHeaderBar(user: user, authProvider: authProvider),
       bottomNavigationBar: AppBottomNavBar(
         currentIndex: 0,
         onTabSelected: _handleBottomNavTap,

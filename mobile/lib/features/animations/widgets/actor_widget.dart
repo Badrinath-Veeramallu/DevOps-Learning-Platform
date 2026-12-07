@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -45,44 +46,47 @@ class ActorWidget extends StatelessWidget {
     return 10.5;
   }
 
-  ({Color bg, Color border, Color text}) _resolveTone(String? tone, String kind) {
+  ({Color bg, Color border, Color text}) _resolveTone(
+    String? tone,
+    String kind,
+  ) {
     final t = tone ?? (kind == 'zone' ? 'soft' : 'plain');
     return switch (t) {
       'brand' => (
-          bg: AppColors.primary,
-          border: AppColors.accent,
-          text: Colors.white,
-        ),
+        bg: AppColors.primary,
+        border: AppColors.accent,
+        text: Colors.white,
+      ),
       'soft' => (
-          bg: AppColors.primarySubtle,
-          border: AppColors.primaryBorder,
-          text: AppColors.primary,
-        ),
+        bg: AppColors.primarySubtle,
+        border: AppColors.primaryBorder,
+        text: AppColors.primary,
+      ),
       'warn' => (
-          bg: AppColors.warningBg,
-          border: AppColors.warningBorder,
-          text: AppColors.warningText,
-        ),
+        bg: AppColors.warningBg,
+        border: AppColors.warningBorder,
+        text: AppColors.warningText,
+      ),
       'ok' => (
-          bg: AppColors.successBg,
-          border: AppColors.successBorder,
-          text: AppColors.successText,
-        ),
+        bg: AppColors.successBg,
+        border: AppColors.successBorder,
+        text: AppColors.successText,
+      ),
       'bad' => (
-          bg: AppColors.errorBg,
-          border: AppColors.errorBorder,
-          text: AppColors.errorText,
-        ),
+        bg: AppColors.errorBg,
+        border: AppColors.errorBorder,
+        text: AppColors.errorText,
+      ),
       'dim' => (
-          bg: AppColors.surfaceAlt,
-          border: AppColors.borderDefault,
-          text: AppColors.textSubtle,
-        ),
+        bg: AppColors.surfaceAlt,
+        border: AppColors.borderDefault,
+        text: AppColors.textSubtle,
+      ),
       _ => (
-          bg: AppColors.surface,
-          border: AppColors.borderHover,
-          text: AppColors.textMain,
-        ),
+        bg: AppColors.surface,
+        border: AppColors.borderHover,
+        text: AppColors.textMain,
+      ),
     };
   }
 
@@ -95,7 +99,8 @@ class ActorWidget extends StatelessWidget {
     final double posX = (actor.x / 100.0) * stageWidth;
     final double posY = (actor.y / 100.0) * stageHeight;
 
-    final defaultW = (stageWidth < 600.0
+    final defaultW =
+        (stageWidth < 600.0
             ? StepEngine.defaultWMobile[actor.k]
             : StepEngine.defaultW[actor.k]) ??
         16.0;
@@ -110,7 +115,8 @@ class ActorWidget extends StatelessWidget {
       final maxLen = _maxWordLength;
       if (maxLen > 0) {
         final double charW = maxLen > 14 ? 6.2 : 7.2;
-        final double minContentW = (maxLen * charW) + (actor.ic != null ? 36.0 : 24.0);
+        final double minContentW =
+            (maxLen * charW) + (actor.ic != null ? 36.0 : 24.0);
         if (width != null) {
           width = math.max(width, minContentW);
         } else {
@@ -133,8 +139,14 @@ class ActorWidget extends StatelessWidget {
     // Clamp coordinates to prevent stage overflow on edges
     final double halfW = (width ?? 40.0) / 2.0;
     final double halfH = (height ?? 32.0) / 2.0;
-    final double clampedPosX = posX.clamp(halfW + 4.0, stageWidth - halfW - 4.0);
-    final double clampedPosY = posY.clamp(halfH + 4.0, stageHeight - halfH - 4.0);
+    final double clampedPosX = posX.clamp(
+      halfW + 4.0,
+      stageWidth - halfW - 4.0,
+    );
+    final double clampedPosY = posY.clamp(
+      halfH + 4.0,
+      stageHeight - halfH - 4.0,
+    );
 
     return Positioned(
       left: clampedPosX,
@@ -152,7 +164,10 @@ class ActorWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildShape(BuildContext context, ({Color bg, Color border, Color text}) tone) {
+  Widget _buildShape(
+    BuildContext context,
+    ({Color bg, Color border, Color text}) tone,
+  ) {
     return switch (actor.k) {
       'commit' => _buildCommit(tone),
       'file' => _buildFile(tone),
@@ -339,7 +354,11 @@ class ActorWidget extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.insert_drive_file_outlined, size: 11, color: tone.text),
+              Icon(
+                Icons.insert_drive_file_outlined,
+                size: 11,
+                color: tone.text,
+              ),
               const SizedBox(width: 3),
               Flexible(
                 child: Text(
@@ -435,8 +454,11 @@ class ActorWidget extends StatelessWidget {
           Positioned(
             top: 6,
             left: 10,
+            right: 10,
             child: Text(
               (actor.text ?? '').toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 9.5,
                 fontWeight: FontWeight.w800,
@@ -537,7 +559,10 @@ class ActorWidget extends StatelessWidget {
                 return Container(
                   width: double.infinity,
                   color: lineBg,
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 1,
+                  ),
                   child: Text(
                     lineText.isEmpty ? ' ' : lineText,
                     style: TextStyle(
@@ -742,7 +767,9 @@ class ActorWidget extends StatelessWidget {
                     borderRadius: BorderRadius.circular(3),
                     child: LinearProgressIndicator(
                       value: (actor.bar! / 100.0).clamp(0.0, 1.0),
-                      backgroundColor: AppColors.surfaceAlt.withValues(alpha: 0.7),
+                      backgroundColor: AppColors.surfaceAlt.withValues(
+                        alpha: 0.7,
+                      ),
                       valueColor: AlwaysStoppedAnimation<Color>(tone.text),
                       minHeight: 3,
                     ),

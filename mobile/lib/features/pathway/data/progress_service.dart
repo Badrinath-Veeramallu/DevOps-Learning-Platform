@@ -93,6 +93,15 @@ class ProgressService extends ChangeNotifier {
       'cicd-06',
       'cicd-07',
     ],
+    'aws': [
+      'aws-01',
+      'aws-02',
+      'aws-03',
+      'aws-04',
+      'aws-05',
+      'aws-06',
+      'aws-07',
+    ],
   };
 
   /// Validates whether a module is unlocked based on completed modules.
@@ -140,10 +149,7 @@ class ProgressService extends ChangeNotifier {
     _maxObservedConcurrent = 0;
   }
 
-  void init({
-    ApiClient? apiClient,
-    ISecureStorageService? storageService,
-  }) {
+  void init({ApiClient? apiClient, ISecureStorageService? storageService}) {
     _apiClient = apiClient;
     _storageService = storageService;
   }
@@ -151,7 +157,8 @@ class ProgressService extends ChangeNotifier {
   ApiClient get _effectiveClient =>
       _apiClient ?? ApiClient(storageService: _effectiveStorage);
 
-  static final ISecureStorageService _defaultStorage = _InMemoryStorageService();
+  static final ISecureStorageService _defaultStorage =
+      _InMemoryStorageService();
 
   ISecureStorageService get _effectiveStorage =>
       _storageService ?? _defaultStorage;
@@ -205,7 +212,9 @@ class ProgressService extends ChangeNotifier {
               final item = queue.removeAt(0);
               if (!item.completer.isCompleted) {
                 item.completer.completeError(
-                  StateError('Operation cancelled due to logout/session change'),
+                  StateError(
+                    'Operation cancelled due to logout/session change',
+                  ),
                 );
               }
             }
@@ -230,8 +239,10 @@ class ProgressService extends ChangeNotifier {
           continue;
         }
 
-        final activeSet =
-            _activeSessionMutations.putIfAbsent(generation, () => {});
+        final activeSet = _activeSessionMutations.putIfAbsent(
+          generation,
+          () => {},
+        );
         activeSet.add(item);
         if (activeSet.length > _maxObservedConcurrent) {
           _maxObservedConcurrent = activeSet.length;
@@ -320,8 +331,9 @@ class ProgressService extends ChangeNotifier {
       if (raw != null && raw.isNotEmpty) {
         final Map<String, dynamic> decoded =
             json.decode(raw) as Map<String, dynamic>;
-        _pendingChanges[cacheKey] =
-            decoded.map((k, v) => MapEntry(k, v == true));
+        _pendingChanges[cacheKey] = decoded.map(
+          (k, v) => MapEntry(k, v == true),
+        );
       } else {
         _pendingChanges[cacheKey] = {};
       }
@@ -399,11 +411,7 @@ class ProgressService extends ChangeNotifier {
     }
 
     final cacheKey = _getCacheKey(userId, pathway);
-    await _loadPendingFromDisk(
-      userId,
-      pathway,
-      sessionGeneration: generation,
-    );
+    await _loadPendingFromDisk(userId, pathway, sessionGeneration: generation);
 
     if (generation != _currentSessionGeneration) {
       return <String>{};
@@ -458,10 +466,7 @@ class ProgressService extends ChangeNotifier {
   }
 
   /// Synchronously returns cached completed module IDs.
-  Set<String> getCompletedModulesSync(
-    String userId, {
-    String pathway = 'git',
-  }) {
+  Set<String> getCompletedModulesSync(String userId, {String pathway = 'git'}) {
     final cacheKey = _getCacheKey(userId, pathway);
     return Set<String>.from(_cache[cacheKey] ?? <String>{});
   }
@@ -482,54 +487,71 @@ class ProgressService extends ChangeNotifier {
   /// - Git: all 7 Git modules completed.
   /// - Docker: Git is completed AND all 7 Docker modules completed.
   /// - Linux: Docker is completed AND all 6 Linux modules completed.
-  bool isPathwayCompleted({
-    required String pathway,
-    required String userId,
-  }) {
+  bool isPathwayCompleted({required String pathway, required String userId}) {
     final cleanPathway = pathway.toLowerCase();
     if (cleanPathway == 'git') {
       final completed = getCompletedModulesSync(userId, pathway: 'git');
       final gitModules = pathwayModules['git'] ?? [];
-      return gitModules.isNotEmpty && gitModules.every((id) => completed.contains(id));
+      return gitModules.isNotEmpty &&
+          gitModules.every((id) => completed.contains(id));
     }
     if (cleanPathway == 'linux') {
       if (!isPathwayCompleted(pathway: 'git', userId: userId)) return false;
       final completed = getCompletedModulesSync(userId, pathway: 'linux');
       final linuxModules = pathwayModules['linux'] ?? [];
-      return linuxModules.isNotEmpty && linuxModules.every((id) => completed.contains(id));
+      return linuxModules.isNotEmpty &&
+          linuxModules.every((id) => completed.contains(id));
     }
     if (cleanPathway == 'docker') {
       if (!isPathwayCompleted(pathway: 'linux', userId: userId)) return false;
       final completed = getCompletedModulesSync(userId, pathway: 'docker');
       final dockerModules = pathwayModules['docker'] ?? [];
-      return dockerModules.isNotEmpty && dockerModules.every((id) => completed.contains(id));
+      return dockerModules.isNotEmpty &&
+          dockerModules.every((id) => completed.contains(id));
     }
     if (cleanPathway == 'cicd') {
       if (!isPathwayCompleted(pathway: 'docker', userId: userId)) return false;
       final completed = getCompletedModulesSync(userId, pathway: 'cicd');
       final cicdModules = pathwayModules['cicd'] ?? [];
-      return cicdModules.isNotEmpty && cicdModules.every((id) => completed.contains(id));
+      return cicdModules.isNotEmpty &&
+          cicdModules.every((id) => completed.contains(id));
+    }
+    if (cleanPathway == 'aws') {
+      if (!isPathwayCompleted(pathway: 'cicd', userId: userId)) return false;
+      final completed = getCompletedModulesSync(userId, pathway: 'aws');
+      final awsModules = pathwayModules['aws'] ?? [];
+      return awsModules.isNotEmpty &&
+          awsModules.every((id) => completed.contains(id));
     }
     return false;
   }
 
   /// Checks whether a pathway is unlocked based on prerequisite pathways:
-  /// Progression: Git -> Linux -> Docker -> CI/CD -> Kubernetes
+  /// Progression: Git -> Linux -> Docker -> CI/CD -> AWS -> Kubernetes
   /// - Git: always unlocked.
   /// - Linux: unlocked if Git is fully completed.
   /// - Docker: unlocked if Linux is fully completed (which requires Git to be completed).
   /// - CI/CD: unlocked if Docker is fully completed.
-  /// - Kubernetes: unlocked if CI/CD is fully completed.
-  bool isPathwayUnlocked({
-    required String pathway,
-    required String userId,
-  }) {
+  /// - AWS: unlocked if CI/CD is fully completed.
+  /// - Kubernetes: unlocked if AWS is fully completed.
+  bool isPathwayUnlocked({required String pathway, required String userId}) {
     final cleanPathway = pathway.toLowerCase();
     if (cleanPathway == 'git') return true;
-    if (cleanPathway == 'linux') return isPathwayCompleted(pathway: 'git', userId: userId);
-    if (cleanPathway == 'docker') return isPathwayCompleted(pathway: 'linux', userId: userId);
-    if (cleanPathway == 'cicd') return isPathwayCompleted(pathway: 'docker', userId: userId);
-    if (cleanPathway == 'kubernetes') return isPathwayCompleted(pathway: 'cicd', userId: userId);
+    if (cleanPathway == 'linux') {
+      return isPathwayCompleted(pathway: 'git', userId: userId);
+    }
+    if (cleanPathway == 'docker') {
+      return isPathwayCompleted(pathway: 'linux', userId: userId);
+    }
+    if (cleanPathway == 'cicd') {
+      return isPathwayCompleted(pathway: 'docker', userId: userId);
+    }
+    if (cleanPathway == 'aws') {
+      return isPathwayCompleted(pathway: 'cicd', userId: userId);
+    }
+    if (cleanPathway == 'kubernetes') {
+      return isPathwayCompleted(pathway: 'aws', userId: userId);
+    }
     return false;
   }
 
@@ -567,6 +589,21 @@ class ProgressService extends ChangeNotifier {
       }
       return null;
     }
+    if (cleanPathway == 'aws') {
+      if (!isPathwayCompleted(pathway: 'git', userId: userId)) {
+        return 'AWS pathway is locked. Complete all Git modules first.';
+      }
+      if (!isPathwayCompleted(pathway: 'linux', userId: userId)) {
+        return 'AWS pathway is locked. Complete all Linux lessons first.';
+      }
+      if (!isPathwayCompleted(pathway: 'docker', userId: userId)) {
+        return 'AWS pathway is locked. Complete all Docker modules first.';
+      }
+      if (!isPathwayCompleted(pathway: 'cicd', userId: userId)) {
+        return 'Complete all 7 CI/CD modules to unlock the AWS pathway.';
+      }
+      return null;
+    }
     if (cleanPathway == 'kubernetes') {
       if (!isPathwayCompleted(pathway: 'git', userId: userId)) {
         return 'Kubernetes pathway is locked. Complete all Git modules first.';
@@ -578,7 +615,10 @@ class ProgressService extends ChangeNotifier {
         return 'Kubernetes pathway is locked. Complete all Docker modules first.';
       }
       if (!isPathwayCompleted(pathway: 'cicd', userId: userId)) {
-        return 'Complete all 7 CI/CD modules to unlock the Kubernetes pathway.';
+        return 'Kubernetes pathway is locked. Complete all CI/CD modules first.';
+      }
+      if (!isPathwayCompleted(pathway: 'aws', userId: userId)) {
+        return 'Complete all 7 AWS modules to unlock the Kubernetes pathway.';
       }
       return null;
     }
@@ -604,7 +644,12 @@ class ProgressService extends ChangeNotifier {
                 .toSet();
             final cacheKey = _getCacheKey(userId, pId);
             _cache[cacheKey] = modules;
-            await _saveToDisk(userId, pId, modules, sessionGeneration: _currentSessionGeneration);
+            await _saveToDisk(
+              userId,
+              pId,
+              modules,
+              sessionGeneration: _currentSessionGeneration,
+            );
           }
         }
         notifyListeners();
@@ -619,19 +664,13 @@ class ProgressService extends ChangeNotifier {
   /// Checks whether local progress is confirmed to be synchronized with the backend.
   ///
   /// Always returns `false` for guest, unauthenticated, pending, or offline states.
-  bool isSynced(
-    String userId, {
-    String pathway = 'git',
-  }) {
+  bool isSynced(String userId, {String pathway = 'git'}) {
     final cacheKey = _getCacheKey(userId, pathway);
     return _status[cacheKey] == SyncStatus.synced;
   }
 
   /// Gets the explicit synchronization status for a user pathway.
-  SyncStatus getSyncStatus(
-    String userId, {
-    String pathway = 'git',
-  }) {
+  SyncStatus getSyncStatus(String userId, {String pathway = 'git'}) {
     final cacheKey = _getCacheKey(userId, pathway);
     if (_status.containsKey(cacheKey)) {
       return _status[cacheKey]!;
@@ -643,10 +682,7 @@ class ProgressService extends ChangeNotifier {
   }
 
   /// Returns a copy of currently pending local changes for testing and debugging.
-  Map<String, bool> getPendingChanges(
-    String userId, {
-    String pathway = 'git',
-  }) {
+  Map<String, bool> getPendingChanges(String userId, {String pathway = 'git'}) {
     final cacheKey = _getCacheKey(userId, pathway);
     return Map<String, bool>.from(_pendingChanges[cacheKey] ?? {});
   }
@@ -666,8 +702,17 @@ class ProgressService extends ChangeNotifier {
     } else {
       _status[cacheKey] = synced ? SyncStatus.synced : SyncStatus.offline;
     }
-    _saveToDisk(userId, pathway, moduleIds, sessionGeneration: _currentSessionGeneration);
-    _savePendingToDisk(userId, pathway, sessionGeneration: _currentSessionGeneration);
+    _saveToDisk(
+      userId,
+      pathway,
+      moduleIds,
+      sessionGeneration: _currentSessionGeneration,
+    );
+    _savePendingToDisk(
+      userId,
+      pathway,
+      sessionGeneration: _currentSessionGeneration,
+    );
     notifyListeners();
   }
 
@@ -703,11 +748,7 @@ class ProgressService extends ChangeNotifier {
       return <String>{};
     }
 
-    await _loadPendingFromDisk(
-      userId,
-      pathway,
-      sessionGeneration: generation,
-    );
+    await _loadPendingFromDisk(userId, pathway, sessionGeneration: generation);
 
     if (generation != _currentSessionGeneration) {
       return <String>{};
@@ -881,8 +922,9 @@ class ProgressService extends ChangeNotifier {
         // 7. If result is uncertain or toggle didn't confirm, perform safe GET
         if (!toggleConfirmed) {
           try {
-            final getRes =
-                await _effectiveClient.getProgress(pathwayId: pathway);
+            final getRes = await _effectiveClient.getProgress(
+              pathwayId: pathway,
+            );
             if (generation != _currentSessionGeneration) {
               return <String>{};
             }
@@ -913,11 +955,7 @@ class ProgressService extends ChangeNotifier {
     }
 
     // Save pruned pending changes to persistent storage
-    await _savePendingToDisk(
-      userId,
-      pathway,
-      sessionGeneration: generation,
-    );
+    await _savePendingToDisk(userId, pathway, sessionGeneration: generation);
     if (generation != _currentSessionGeneration) {
       return <String>{};
     }
@@ -937,8 +975,9 @@ class ProgressService extends ChangeNotifier {
     }
 
     _cache[cacheKey] = reconciledSet;
-    _status[cacheKey] =
-        pending.isEmpty ? SyncStatus.synced : SyncStatus.pending;
+    _status[cacheKey] = pending.isEmpty
+        ? SyncStatus.synced
+        : SyncStatus.pending;
 
     await _saveToDisk(
       userId,
@@ -966,11 +1005,7 @@ class ProgressService extends ChangeNotifier {
     return _enqueueMutation<bool>(
       userId: userId,
       action: () async {
-        await _ensureLoaded(
-          userId,
-          pathway,
-          sessionGeneration: generation,
-        );
+        await _ensureLoaded(userId, pathway, sessionGeneration: generation);
         if (generation != _currentSessionGeneration) {
           return false;
         }
@@ -1007,11 +1042,7 @@ class ProgressService extends ChangeNotifier {
     return _enqueueMutation<void>(
       userId: userId,
       action: () async {
-        await _ensureLoaded(
-          userId,
-          pathway,
-          sessionGeneration: generation,
-        );
+        await _ensureLoaded(userId, pathway, sessionGeneration: generation);
         if (generation != _currentSessionGeneration) {
           return;
         }
@@ -1115,8 +1146,9 @@ class ProgressService extends ChangeNotifier {
 
     if (generation == _currentSessionGeneration) {
       final cacheKey = _getCacheKey(userId, pathway);
-      _status[cacheKey] =
-          serverOnline ? SyncStatus.pending : SyncStatus.offline;
+      _status[cacheKey] = serverOnline
+          ? SyncStatus.pending
+          : SyncStatus.offline;
       notifyListeners();
     }
   }
@@ -1149,8 +1181,12 @@ class ProgressService extends ChangeNotifier {
     }
 
     // Pathway-level unlocking check
-    if (validatePathwayLock && desiredState && !isPathwayUnlocked(pathway: pathway, userId: userId)) {
-      debugPrint('[ProgressService] Cannot complete module in locked pathway: $pathway');
+    if (validatePathwayLock &&
+        desiredState &&
+        !isPathwayUnlocked(pathway: pathway, userId: userId)) {
+      debugPrint(
+        '[ProgressService] Cannot complete module in locked pathway: $pathway',
+      );
       _pendingChanges[cacheKey]?.remove(moduleId);
       return false;
     }
@@ -1169,7 +1205,9 @@ class ProgressService extends ChangeNotifier {
         if (idx != -1) {
           final subsequent = list.sublist(idx + 1).toSet();
           current.removeWhere((id) => subsequent.contains(id));
-          _pendingChanges[cacheKey]?.removeWhere((k, v) => subsequent.contains(k));
+          _pendingChanges[cacheKey]?.removeWhere(
+            (k, v) => subsequent.contains(k),
+          );
         }
       }
     }
@@ -1177,20 +1215,11 @@ class ProgressService extends ChangeNotifier {
     _status[cacheKey] = SyncStatus.pending;
     notifyListeners();
 
-    await _savePendingToDisk(
-      userId,
-      pathway,
-      sessionGeneration: generation,
-    );
+    await _savePendingToDisk(userId, pathway, sessionGeneration: generation);
     if (generation != _currentSessionGeneration) {
       return desiredState;
     }
-    await _saveToDisk(
-      userId,
-      pathway,
-      current,
-      sessionGeneration: generation,
-    );
+    await _saveToDisk(userId, pathway, current, sessionGeneration: generation);
 
     // Abort if session was invalidated during disk save
     if (generation != _currentSessionGeneration) {
@@ -1204,11 +1233,7 @@ class ProgressService extends ChangeNotifier {
       }
       _status[cacheKey] = SyncStatus.localOnly;
       _pendingChanges[cacheKey]?.remove(moduleId);
-      await _savePendingToDisk(
-        userId,
-        pathway,
-        sessionGeneration: generation,
-      );
+      await _savePendingToDisk(userId, pathway, sessionGeneration: generation);
       if (generation != _currentSessionGeneration) {
         return desiredState;
       }
@@ -1223,11 +1248,7 @@ class ProgressService extends ChangeNotifier {
     if (!hasToken) {
       _status[cacheKey] = SyncStatus.localOnly;
       _pendingChanges[cacheKey]?.remove(moduleId);
-      await _savePendingToDisk(
-        userId,
-        pathway,
-        sessionGeneration: generation,
-      );
+      await _savePendingToDisk(userId, pathway, sessionGeneration: generation);
       if (generation != _currentSessionGeneration) {
         return desiredState;
       }
@@ -1282,12 +1303,17 @@ class ProgressService extends ChangeNotifier {
       debugPrint(
         '[ProgressService] Toggle error ($err). Attempting safe GET reconciliation...',
       );
-      if (err is ApiException && (err.statusCode == 400 || err.statusCode == 403)) {
+      if (err is ApiException &&
+          (err.statusCode == 400 || err.statusCode == 403)) {
         debugPrint(
           '[ProgressService] Server rejected toggle for $moduleId with 400 Bad Request. Reverting local state.',
         );
         _pendingChanges[cacheKey]?.remove(moduleId);
-        await _savePendingToDisk(userId, pathway, sessionGeneration: generation);
+        await _savePendingToDisk(
+          userId,
+          pathway,
+          sessionGeneration: generation,
+        );
         try {
           final getRes = await _effectiveClient.getProgress(pathwayId: pathway);
           if (generation == _currentSessionGeneration &&
@@ -1298,7 +1324,12 @@ class ProgressService extends ChangeNotifier {
                 .toSet();
             _cache[cacheKey] = serverSet;
             _status[cacheKey] = SyncStatus.synced;
-            await _saveToDisk(userId, pathway, serverSet, sessionGeneration: generation);
+            await _saveToDisk(
+              userId,
+              pathway,
+              serverSet,
+              sessionGeneration: generation,
+            );
             notifyListeners();
           }
         } catch (_) {}
@@ -1344,8 +1375,9 @@ class ProgressService extends ChangeNotifier {
 
       // 6. Reconciliation also failed: keep optimistic local change, mark status
       if (generation == _currentSessionGeneration) {
-        _status[cacheKey] =
-            getSucceeded ? SyncStatus.pending : SyncStatus.offline;
+        _status[cacheKey] = getSucceeded
+            ? SyncStatus.pending
+            : SyncStatus.offline;
         notifyListeners();
       }
     }
@@ -1400,8 +1432,9 @@ class ProgressService extends ChangeNotifier {
     }
 
     _cache[cacheKey] = reconciledSet;
-    _status[cacheKey] =
-        pending.isEmpty ? SyncStatus.synced : SyncStatus.pending;
+    _status[cacheKey] = pending.isEmpty
+        ? SyncStatus.synced
+        : SyncStatus.pending;
     await _saveToDisk(
       userId,
       pathway,
@@ -1446,12 +1479,11 @@ class ProgressService extends ChangeNotifier {
     String userId,
     String pathway, {
     int? sessionGeneration,
-  }) =>
-      _loadPendingFromDisk(
-        userId,
-        pathway,
-        sessionGeneration: sessionGeneration,
-      );
+  }) => _loadPendingFromDisk(
+    userId,
+    pathway,
+    sessionGeneration: sessionGeneration,
+  );
 
   @visibleForTesting
   Future<void> savePendingToDisk(
@@ -1459,11 +1491,7 @@ class ProgressService extends ChangeNotifier {
     String pathway, {
     int? sessionGeneration,
   }) =>
-      _savePendingToDisk(
-        userId,
-        pathway,
-        sessionGeneration: sessionGeneration,
-      );
+      _savePendingToDisk(userId, pathway, sessionGeneration: sessionGeneration);
 
   @visibleForTesting
   Future<void> saveToDisk(
@@ -1471,13 +1499,12 @@ class ProgressService extends ChangeNotifier {
     String pathway,
     Set<String> moduleIds, {
     int? sessionGeneration,
-  }) =>
-      _saveToDisk(
-        userId,
-        pathway,
-        moduleIds,
-        sessionGeneration: sessionGeneration,
-      );
+  }) => _saveToDisk(
+    userId,
+    pathway,
+    moduleIds,
+    sessionGeneration: sessionGeneration,
+  );
 
   @visibleForTesting
   void recordPendingChangeForTesting(

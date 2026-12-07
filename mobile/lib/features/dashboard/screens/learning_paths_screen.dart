@@ -34,6 +34,7 @@ class _LearningPathsScreenState extends State<LearningPathsScreen> {
       ProgressService().fetchUserProgress(userId, pathway: 'linux');
       ProgressService().fetchUserProgress(userId, pathway: 'docker');
       ProgressService().fetchUserProgress(userId, pathway: 'cicd');
+      ProgressService().fetchUserProgress(userId, pathway: 'aws');
       ProgressService().fetchAllPathwaysStatus(userId);
     });
   }
@@ -84,6 +85,8 @@ class _LearningPathsScreenState extends State<LearningPathsScreen> {
       context.push(RouteNames.dockerPathway);
     } else if (trackId == 'cicd') {
       context.push(RouteNames.cicdPathway);
+    } else if (trackId == 'aws') {
+      context.push(RouteNames.awsPathway);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -118,10 +121,7 @@ class _LearningPathsScreenState extends State<LearningPathsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppHeaderBar(
-        user: user,
-        authProvider: authProvider,
-      ),
+      appBar: AppHeaderBar(user: user, authProvider: authProvider),
       bottomNavigationBar: AppBottomNavBar(
         currentIndex: 1,
         onTabSelected: _handleBottomNavTap,

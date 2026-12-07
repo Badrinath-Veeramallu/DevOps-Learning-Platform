@@ -1,6 +1,8 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+
 import '../../../models/animation_model.dart';
 
 /// Foundation service for loading and indexing subtopic animations across pathways (Git, Docker, etc.).
@@ -10,12 +12,16 @@ class AnimationLoader {
   AnimationLoader._();
 
   static final Map<String, List<AnimationModule>> _cachedPathwayModules = {};
-  static final Map<String, Map<String, SubtopicAnimation>> _idIndexByPathway = {};
-  static final Map<String, Map<String, SubtopicAnimation>> _titleIndexByPathway = {};
+  static final Map<String, Map<String, SubtopicAnimation>> _idIndexByPathway =
+      {};
+  static final Map<String, Map<String, SubtopicAnimation>>
+  _titleIndexByPathway = {};
 
   static String _cacheKey(String pathway, {bool isMobile = false}) {
     final norm = pathway.toLowerCase();
-    return (isMobile && norm == 'cicd') ? '${norm}_mobile' : norm;
+    return (isMobile && (norm == 'cicd' || norm == 'aws'))
+        ? '${norm}_mobile'
+        : norm;
   }
 
   /// Loads all animation modules for a given pathway from bundled JSON asset.
@@ -47,11 +53,16 @@ class AnimationLoader {
             ? 'assets/data/cicd_animations.mobile.json'
             : 'assets/data/cicd_animations.json';
         break;
+      case 'aws':
+        assetPath = isMobile
+            ? 'assets/data/aws_animations.mobile.json'
+            : 'assets/data/aws_animations.json';
+        break;
       default:
         throw ArgumentError.value(
           pathway,
           'pathway',
-          'Unsupported animation pathway "$pathway". Supported pathways are git, docker, linux, cicd.',
+          'Unsupported animation pathway "$pathway". Supported pathways are git, docker, linux, cicd, aws.',
         );
     }
 
@@ -174,6 +185,5 @@ class AnimationLoader {
   static List<AnimationModule>? cachedModules({
     String pathway = 'git',
     bool isMobile = false,
-  }) =>
-      _cachedPathwayModules[_cacheKey(pathway, isMobile: isMobile)];
+  }) => _cachedPathwayModules[_cacheKey(pathway, isMobile: isMobile)];
 }

@@ -6,12 +6,14 @@ import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/screens/verify_otp_screen.dart';
 import '../../features/dashboard/screens/dashboard_screen.dart';
 import '../../features/dashboard/screens/learning_paths_screen.dart';
+import '../../features/module/screens/aws_module_screen.dart';
 import '../../features/module/screens/docker_module_screen.dart';
 import '../../features/module/screens/git_module_screen.dart';
 import '../../features/module/screens/cicd_module_screen.dart';
 import '../../features/module/screens/linux_module_screen.dart';
 import '../../features/onboarding/screens/splash_screen.dart';
 import '../../features/onboarding/screens/welcome_screen.dart';
+import '../../features/pathway/screens/aws_pathway_screen.dart';
 import '../../features/pathway/screens/docker_pathway_screen.dart';
 import '../../features/pathway/screens/git_pathway_screen.dart';
 import '../../features/pathway/screens/cicd_pathway_screen.dart';
@@ -79,6 +81,8 @@ class AppRouter {
             location.startsWith('/pathways/linux') ||
             location == RouteNames.cicdPathway ||
             location.startsWith('/pathways/cicd') ||
+            location == RouteNames.awsPathway ||
+            location.startsWith('/pathways/aws') ||
             location.startsWith('/pathways/') ||
             location == RouteNames.profile;
 
@@ -150,7 +154,8 @@ class AppRouter {
           path: RouteNames.gitQuiz,
           name: 'gitQuiz',
           builder: (BuildContext context, GoRouterState state) {
-            final isFastTrack = state.uri.queryParameters['fastTrack'] == 'true';
+            final isFastTrack =
+                state.uri.queryParameters['fastTrack'] == 'true';
             return PathwayQuizScreen(
               pathwayId: 'git',
               isFastTrack: isFastTrack,
@@ -161,7 +166,8 @@ class AppRouter {
           path: RouteNames.linuxQuiz,
           name: 'linuxQuiz',
           builder: (BuildContext context, GoRouterState state) {
-            final isFastTrack = state.uri.queryParameters['fastTrack'] == 'true';
+            final isFastTrack =
+                state.uri.queryParameters['fastTrack'] == 'true';
             return PathwayQuizScreen(
               pathwayId: 'linux',
               isFastTrack: isFastTrack,
@@ -172,7 +178,8 @@ class AppRouter {
           path: RouteNames.dockerQuiz,
           name: 'dockerQuiz',
           builder: (BuildContext context, GoRouterState state) {
-            final isFastTrack = state.uri.queryParameters['fastTrack'] == 'true';
+            final isFastTrack =
+                state.uri.queryParameters['fastTrack'] == 'true';
             return PathwayQuizScreen(
               pathwayId: 'docker',
               isFastTrack: isFastTrack,
@@ -183,9 +190,22 @@ class AppRouter {
           path: RouteNames.cicdQuiz,
           name: 'cicdQuiz',
           builder: (BuildContext context, GoRouterState state) {
-            final isFastTrack = state.uri.queryParameters['fastTrack'] == 'true';
+            final isFastTrack =
+                state.uri.queryParameters['fastTrack'] == 'true';
             return PathwayQuizScreen(
               pathwayId: 'cicd',
+              isFastTrack: isFastTrack,
+            );
+          },
+        ),
+        GoRoute(
+          path: RouteNames.awsQuiz,
+          name: 'awsQuiz',
+          builder: (BuildContext context, GoRouterState state) {
+            final isFastTrack =
+                state.uri.queryParameters['fastTrack'] == 'true';
+            return PathwayQuizScreen(
+              pathwayId: 'aws',
               isFastTrack: isFastTrack,
             );
           },
@@ -195,7 +215,8 @@ class AppRouter {
           name: 'pathwayQuiz',
           builder: (BuildContext context, GoRouterState state) {
             final pathwayId = state.pathParameters['pathwayId'] ?? 'git';
-            final isFastTrack = state.uri.queryParameters['fastTrack'] == 'true';
+            final isFastTrack =
+                state.uri.queryParameters['fastTrack'] == 'true';
             return PathwayQuizScreen(
               pathwayId: pathwayId,
               isFastTrack: isFastTrack,
@@ -264,6 +285,21 @@ class AppRouter {
           builder: (BuildContext context, GoRouterState state) {
             final moduleId = state.pathParameters['moduleId'] ?? '';
             return CicdModuleScreen(moduleId: moduleId);
+          },
+        ),
+        GoRoute(
+          path: RouteNames.awsPathway,
+          name: 'awsPathway',
+          builder: (BuildContext context, GoRouterState state) {
+            return const AwsPathwayScreen();
+          },
+        ),
+        GoRoute(
+          path: RouteNames.awsModule,
+          name: 'awsModule',
+          builder: (BuildContext context, GoRouterState state) {
+            final moduleId = state.pathParameters['moduleId'] ?? '';
+            return AwsModuleScreen(moduleId: moduleId);
           },
         ),
 

@@ -58,6 +58,8 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
         return 'Linux Essentials';
       case 'cicd':
         return 'CI/CD & GitOps Delivery';
+      case 'aws':
+        return 'AWS Essentials for Docker';
       default:
         return widget.pathwayId.toUpperCase();
     }
@@ -324,10 +326,7 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppHeaderBar(
-        user: user,
-        authProvider: authProvider,
-      ),
+      appBar: AppHeaderBar(user: user, authProvider: authProvider),
       body: _buildBody(),
       bottomNavigationBar: AppBottomNavBar(
         currentIndex: 1,
@@ -407,8 +406,7 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              _prereqError ??
-                  'You must complete all modules in this pathway before attempting the final quiz.',
+              _prereqError ?? 'You must complete all modules in this pathway before attempting the final quiz.',
               textAlign: TextAlign.center,
               style: AppTypography.bodyMedium.copyWith(
                 color: AppColors.textMuted,
@@ -423,7 +421,10 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -443,12 +444,18 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 48),
+            const Icon(
+              Icons.error_outline_rounded,
+              color: AppColors.error,
+              size: 48,
+            ),
             const SizedBox(height: 16),
             Text(
               _error ?? 'Unable to load quiz',
               textAlign: TextAlign.center,
-              style: AppTypography.titleMedium.copyWith(color: AppColors.textMain),
+              style: AppTypography.titleMedium.copyWith(
+                color: AppColors.textMain,
+              ),
             ),
             const SizedBox(height: 16),
             ElevatedButton(
@@ -471,7 +478,13 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('• ', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+          const Text(
+            '• ',
+            style: TextStyle(
+              color: AppColors.primary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           Expanded(
             child: Text(
               text,
@@ -540,7 +553,10 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.primarySubtle,
                         borderRadius: BorderRadius.circular(999),
@@ -557,7 +573,10 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                     ),
                     if (_quizStatus?.hasPassed == true)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFDCFCE7),
                           borderRadius: BorderRadius.circular(999),
@@ -576,7 +595,9 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  widget.isFastTrack ? 'Pathway Assessment' : 'Final Comprehensive Quiz',
+                  widget.isFastTrack
+                      ? 'Pathway Assessment'
+                      : 'Final Comprehensive Quiz',
                   style: AppTypography.titleLarge.copyWith(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w800,
@@ -607,16 +628,26 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                         ),
                         child: Column(
                           children: [
-                            const Icon(Icons.format_list_numbered_rounded, color: AppColors.primary, size: 20),
+                            const Icon(
+                              Icons.format_list_numbered_rounded,
+                              color: AppColors.primary,
+                              size: 20,
+                            ),
                             const SizedBox(height: 6),
                             Text(
                               '$total Questions',
-                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                              ),
                             ),
                             const SizedBox(height: 2),
                             const Text(
                               'Multiple Choice',
-                              style: TextStyle(color: AppColors.textSubtle, fontSize: 11),
+                              style: TextStyle(
+                                color: AppColors.textSubtle,
+                                fontSize: 11,
+                              ),
                             ),
                           ],
                         ),
@@ -633,16 +664,26 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                         ),
                         child: Column(
                           children: [
-                            const Icon(Icons.verified_rounded, color: AppColors.success, size: 20),
+                            const Icon(
+                              Icons.verified_rounded,
+                              color: AppColors.success,
+                              size: 20,
+                            ),
                             const SizedBox(height: 6),
                             Text(
                               '$passingCount / $total (50%)',
-                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                              ),
                             ),
                             const SizedBox(height: 2),
                             const Text(
                               'Passing Criteria',
-                              style: TextStyle(color: AppColors.textSubtle, fontSize: 11),
+                              style: TextStyle(
+                                color: AppColors.textSubtle,
+                                fontSize: 11,
+                              ),
                             ),
                           ],
                         ),
@@ -671,10 +712,16 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      _buildBulletPoint('Answer each question one by one or navigate freely using question pills.'),
+                      _buildBulletPoint(
+                        'Answer each question one by one or navigate freely using question pills.',
+                      ),
                       _buildBulletPoint('Score 10/20 (50%) or higher to pass.'),
-                      _buildBulletPoint('You may retake the quiz anytime with unlimited attempts.'),
-                      _buildBulletPoint('Detailed answers and explanations are available upon submission.'),
+                      _buildBulletPoint(
+                        'You may retake the quiz anytime with unlimited attempts.',
+                      ),
+                      _buildBulletPoint(
+                        'Detailed answers and explanations are available upon submission.',
+                      ),
                     ],
                   ),
                 ),
@@ -767,7 +814,10 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.primarySubtle,
                             borderRadius: BorderRadius.circular(999),
@@ -785,11 +835,16 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                         if (_quizStatus?.hasPassed == true) ...[
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFFDCFCE7),
                               borderRadius: BorderRadius.circular(999),
-                              border: Border.all(color: const Color(0xFF86EFAC)),
+                              border: Border.all(
+                                color: const Color(0xFF86EFAC),
+                              ),
                             ),
                             child: const Text(
                               'PASSED',
@@ -814,7 +869,9 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  widget.isFastTrack ? 'Pathway Assessment' : 'Final Comprehensive Quiz',
+                  widget.isFastTrack
+                      ? 'Pathway Assessment'
+                      : 'Final Comprehensive Quiz',
                   style: AppTypography.titleMedium.copyWith(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w800,
@@ -836,7 +893,9 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                     value: progressPercent,
                     minHeight: 6,
                     backgroundColor: const Color(0xFFF5ECEF),
-                    valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                      AppColors.primary,
+                    ),
                   ),
                 ),
               ],
@@ -870,12 +929,16 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                     decoration: BoxDecoration(
                       color: isActive
                           ? AppColors.primary
-                          : (isAnswered ? const Color(0xFFFCF8F9) : AppColors.surface),
+                          : (isAnswered
+                                ? const Color(0xFFFCF8F9)
+                                : AppColors.surface),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: isActive
                             ? AppColors.primary
-                            : (isAnswered ? AppColors.accent : AppColors.borderDefault),
+                            : (isAnswered
+                                  ? AppColors.accent
+                                  : AppColors.borderDefault),
                         width: isActive ? 1.5 : 1,
                       ),
                     ),
@@ -884,7 +947,9 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                       style: TextStyle(
                         color: isActive
                             ? Colors.white
-                            : (isAnswered ? AppColors.primary : AppColors.textMuted),
+                            : (isAnswered
+                                  ? AppColors.primary
+                                  : AppColors.textMuted),
                         fontWeight: FontWeight.w700,
                         fontSize: 12,
                       ),
@@ -937,7 +1002,9 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                 ...List.generate(currentQ.options.length, (optIdx) {
                   final optText = currentQ.options[optIdx];
                   final isSelected = selectedOption == optIdx;
-                  final optLetter = String.fromCharCode(65 + optIdx); // A, B, C, D
+                  final optLetter = String.fromCharCode(
+                    65 + optIdx,
+                  ); // A, B, C, D
 
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
@@ -1015,7 +1082,10 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
                   side: const BorderSide(color: AppColors.borderDefault),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -1027,7 +1097,10 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.success,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -1043,7 +1116,10 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -1128,7 +1204,10 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
 
                 // Score Chip
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceElevated,
                     borderRadius: BorderRadius.circular(12),
@@ -1155,49 +1234,53 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                 ),
 
                 const SizedBox(height: 16),
-                Builder(builder: (context) {
-                  const nextPathwayLabels = {
-                    'git': 'Linux Essentials',
-                    'linux': 'Docker & Containers',
-                    'docker': 'CI/CD & GitOps Delivery',
-                    'cicd': 'Kubernetes Cluster Architecture',
-                  };
-                  final nextLabel = nextPathwayLabels[widget.pathwayId.toLowerCase()];
-                  final passText = widget.isFastTrack
-                      ? 'Outstanding! You have demonstrated prior mastery of $_pathwayTitle. All stops have been marked complete${nextLabel != null ? " and $nextLabel is now unlocked!" : "."}'
-                      : 'You have demonstrated mastery of $_pathwayTitle. Your final quiz completion is officially recorded!';
+                Builder(
+                  builder: (context) {
+                    const nextPathwayLabels = {
+                      'git': 'Linux Essentials',
+                      'linux': 'Docker & Containers',
+                      'docker': 'CI/CD & GitOps Delivery',
+                      'cicd': 'AWS Essentials for Docker',
+                      'aws': 'Kubernetes Cluster Architecture',
+                    };
+                    final nextLabel =
+                        nextPathwayLabels[widget.pathwayId.toLowerCase()];
+                    final passText = widget.isFastTrack
+                        ? 'Outstanding! You have demonstrated prior mastery of $_pathwayTitle. All stops have been marked complete${nextLabel != null ? " and $nextLabel is now unlocked!" : "."}'
+                        : 'You have demonstrated mastery of $_pathwayTitle. Your final quiz completion is officially recorded!';
 
-                  if (isPass) {
+                    if (isPass) {
+                      return Text(
+                        passText,
+                        textAlign: TextAlign.center,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.textMuted,
+                          height: 1.45,
+                        ),
+                      );
+                    }
+
+                    if (widget.isFastTrack && hasPassedEver) {
+                      return Text(
+                        'You scored ${res.score} out of ${res.totalQuestions} on this attempt. Your prior passing completion and unlocked pathways remain fully preserved. You may continue to ${nextLabel ?? "the next pathway"} or retake anytime.',
+                        textAlign: TextAlign.center,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.textMuted,
+                          height: 1.45,
+                        ),
+                      );
+                    }
+
                     return Text(
-                      passText,
+                      'You scored ${res.score} out of ${res.totalQuestions}. A score of at least 10 (50%) is required to pass. You can retake the quiz anytime!',
                       textAlign: TextAlign.center,
                       style: AppTypography.bodyMedium.copyWith(
                         color: AppColors.textMuted,
                         height: 1.45,
                       ),
                     );
-                  }
-
-                  if (widget.isFastTrack && hasPassedEver) {
-                    return Text(
-                      'You scored ${res.score} out of ${res.totalQuestions} on this attempt. Your prior passing completion and unlocked pathways remain fully preserved. You may continue to ${nextLabel ?? "the next pathway"} or retake anytime.',
-                      textAlign: TextAlign.center,
-                      style: AppTypography.bodyMedium.copyWith(
-                        color: AppColors.textMuted,
-                        height: 1.45,
-                      ),
-                    );
-                  }
-
-                  return Text(
-                    'You scored ${res.score} out of ${res.totalQuestions}. A score of at least 10 (50%) is required to pass. You can retake the quiz anytime!',
-                    textAlign: TextAlign.center,
-                    style: AppTypography.bodyMedium.copyWith(
-                      color: AppColors.textMuted,
-                      height: 1.45,
-                    ),
-                  );
-                }),
+                  },
+                ),
 
                 const SizedBox(height: 24),
                 Wrap(
@@ -1213,7 +1296,9 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                         foregroundColor: AppColors.primary,
                         side: const BorderSide(color: AppColors.borderDefault),
                       ),
-                      child: Text(_showReview ? 'Hide Review' : 'Review Answers'),
+                      child: Text(
+                        _showReview ? 'Hide Review' : 'Review Answers',
+                      ),
                     ),
                     ElevatedButton(
                       onPressed: _handleRetake,
@@ -1235,35 +1320,43 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                       child: const Text('Back to Pathway'),
                     ),
                     if (canContinue)
-                      Builder(builder: (context) {
-                        const nextPathways = {
-                          'git': 'linux',
-                          'linux': 'docker',
-                          'docker': 'cicd',
-                          'cicd': 'kubernetes',
-                        };
-                        const nextPathwayLabels = {
-                          'git': 'Linux Essentials',
-                          'linux': 'Docker & Containers',
-                          'docker': 'CI/CD & GitOps Delivery',
-                          'cicd': 'Kubernetes Cluster Architecture',
-                        };
-                        final nextId = nextPathways[widget.pathwayId.toLowerCase()];
-                        final nextLabel = nextPathwayLabels[widget.pathwayId.toLowerCase()];
-                        if (nextId == null || nextLabel == null || nextId == 'kubernetes') {
-                          return const SizedBox.shrink();
-                        }
-                        return ElevatedButton(
-                          onPressed: () {
-                            context.go('/pathways/$nextId');
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF15803D),
-                            foregroundColor: Colors.white,
-                          ),
-                          child: Text('Continue to $nextLabel →'),
-                        );
-                      }),
+                      Builder(
+                        builder: (context) {
+                          const nextPathways = {
+                            'git': 'linux',
+                            'linux': 'docker',
+                            'docker': 'cicd',
+                            'cicd': 'aws',
+                            'aws': 'kubernetes',
+                          };
+                          const nextPathwayLabels = {
+                            'git': 'Linux Essentials',
+                            'linux': 'Docker & Containers',
+                            'docker': 'CI/CD & GitOps Delivery',
+                            'cicd': 'AWS Essentials for Docker',
+                            'aws': 'Kubernetes Cluster Architecture',
+                          };
+                          final nextId =
+                              nextPathways[widget.pathwayId.toLowerCase()];
+                          final nextLabel =
+                              nextPathwayLabels[widget.pathwayId.toLowerCase()];
+                          if (nextId == null ||
+                              nextLabel == null ||
+                              nextId == 'kubernetes') {
+                            return const SizedBox.shrink();
+                          }
+                          return ElevatedButton(
+                            onPressed: () {
+                              context.go('/pathways/$nextId');
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF15803D),
+                              foregroundColor: Colors.white,
+                            ),
+                            child: Text('Continue to $nextLabel →'),
+                          );
+                        },
+                      ),
                   ],
                 ),
               ],
@@ -1306,7 +1399,10 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: item.isCorrect
                                 ? AppColors.successBg
@@ -1352,7 +1448,10 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
 
                       return Container(
                         margin: const EdgeInsets.only(bottom: 6),
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: itemBg,
                           borderRadius: BorderRadius.circular(8),
@@ -1364,11 +1463,18 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                               String.fromCharCode(65 + optIdx),
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
-                                color: isCorrect ? AppColors.success : AppColors.textMain,
+                                color: isCorrect
+                                    ? AppColors.success
+                                    : AppColors.textMain,
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Expanded(child: Text(opt, style: const TextStyle(fontSize: 13))),
+                            Expanded(
+                              child: Text(
+                                opt,
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                            ),
                             if (isCorrect)
                               const Text(
                                 '(Correct)',
