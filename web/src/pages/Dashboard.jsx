@@ -72,7 +72,7 @@ export const Dashboard = () => {
 
   const firstName = user?.name ? user.name.trim().split(" ")[0] : "Learner";
 
-  // Authoritative progression order: Git -> Linux -> Docker -> CI/CD -> AWS -> Kubernetes -> IaC
+  // Authoritative progression order: Git -> Linux -> Docker -> CI/CD -> AWS -> Kubernetes -> Terraform
   const learningPaths = [
     {
       id: "git",
@@ -129,13 +129,13 @@ export const Dashboard = () => {
       hasPathway: true,
     },
     {
-      id: "iac",
-      title: "Cloud Infrastructure & Terraform",
+      id: "terraform",
+      title: "Terraform — Infrastructure as Code",
       level: "Advanced",
-      modules: "9 Modules",
+      modules: "7 Lessons · Interactive Pathway",
       description:
-        "Infrastructure as Code: declarative cloud provisioning, modular configurations, remote state management, and cloud networking.",
-      hasPathway: false,
+        "Infrastructure as Code: declarative HCL configurations, AWS provider setup, variables and outputs, state management, reusable modules, workspaces, and real-world deployment.",
+      hasPathway: true,
     },
   ];
 
@@ -162,6 +162,8 @@ export const Dashboard = () => {
       navigate("/pathways/aws");
     } else if (trackId === "kubernetes") {
       navigate("/pathways/kubernetes");
+    } else if (trackId === "terraform") {
+      navigate("/pathways/terraform");
     }
   };
 
@@ -187,6 +189,8 @@ export const Dashboard = () => {
       navigate(`/pathways/aws${suffix}`);
     } else if (path.id === "kubernetes") {
       navigate(`/pathways/kubernetes${suffix}`);
+    } else if (path.id === "terraform") {
+      navigate(`/pathways/terraform${suffix}`);
     } else {
       alert(`Continuing ${path.title}`);
     }
@@ -229,7 +233,7 @@ export const Dashboard = () => {
                 </div>
                 <h3 className="continue-track-title">All Interactive Pathways Completed!</h3>
                 <p className="continue-track-desc">
-                  You have completed every module across Git, Linux, Docker, CI/CD, AWS Essentials, and Kubernetes. Revisit any pathway below to review concepts or animations.
+                  You have completed every module across Git, Linux, Docker, CI/CD, AWS, Kubernetes, and Terraform. Revisit any pathway below to review concepts or animations.
                 </p>
               </div>
               <div className="continue-card-actions">
@@ -238,7 +242,7 @@ export const Dashboard = () => {
                   className="btn-continue-primary"
                   onClick={() => handleContinue(activePath)}
                 >
-                  <span>Review {activePath?.title || "Kubernetes"} Pathway</span>
+                  <span>Review {activePath?.title || "Terraform"} Pathway</span>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                     <polyline points="9 18 15 12 9 6" />
                   </svg>

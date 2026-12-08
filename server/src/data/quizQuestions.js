@@ -19,6 +19,15 @@ const PATHWAY_PREREQUISITES = {
     "kubernetes-06",
     "kubernetes-07",
   ],
+  terraform: [
+    "terraform-01",
+    "terraform-02",
+    "terraform-03",
+    "terraform-04",
+    "terraform-05",
+    "terraform-06",
+    "terraform-07",
+  ],
 };
 
 const PASSING_SCORE = 10;
@@ -1618,6 +1627,271 @@ const QUIZ_BANKS = {
       ],
       correctOption: 0,
       explanation: "Prometheus collects and stores time-series metrics, while Grafana visualizes those metrics in dashboards."
+    }
+  ],
+  // ============================================================
+  // TERRAFORM (IAC) — 20 QUESTIONS
+  // ============================================================
+  terraform: [
+    {
+      id: "tf-q01",
+      moduleId: "terraform-01",
+      question: "What problem does Infrastructure as Code (IaC) primarily solve?",
+      options: [
+        "Eliminating the need for cloud providers",
+        "Defining and managing infrastructure through configuration files instead of manual dashboard steps",
+        "Replacing application source code with shell scripts",
+        "Storing database backups inside Git"
+      ],
+      correctOption: 1,
+      explanation: "IaC allows teams to define and manage infrastructure using configuration files, bringing automation, consistency, version control, and reusability."
+    },
+    {
+      id: "tf-q02",
+      moduleId: "terraform-01",
+      question: "Which configuration language does Terraform use to define infrastructure?",
+      options: [
+        "XML",
+        "SQL",
+        "HashiCorp Configuration Language (HCL)",
+        "Markdown"
+      ],
+      correctOption: 2,
+      explanation: "Terraform configurations are written in HashiCorp Configuration Language (HCL)."
+    },
+    {
+      id: "tf-q03",
+      moduleId: "terraform-01",
+      question: "How does Terraform's declarative approach differ from an imperative approach?",
+      options: [
+        "You describe the desired state and Terraform determines the required actions",
+        "You must write step-by-step procedural commands for every API call",
+        "It only works with shell scripts",
+        "It cannot track changes in version control"
+      ],
+      correctOption: 0,
+      explanation: "In Terraform's declarative approach, you describe the desired final state and Terraform figures out the actions needed to reach it."
+    },
+    {
+      id: "tf-q04",
+      moduleId: "terraform-02",
+      question: "What is the purpose of a Terraform provider?",
+      options: [
+        "To format HCL files automatically",
+        "To act as a plugin that allows Terraform to interact with an external platform or service",
+        "To store local state snapshots",
+        "To encrypt AWS IAM passwords"
+      ],
+      correctOption: 1,
+      explanation: "A provider is a plugin (such as hashicorp/aws) that enables Terraform to communicate with and manage resources on external platforms."
+    },
+    {
+      id: "tf-q05",
+      moduleId: "terraform-02",
+      question: "Which command downloads required providers and initializes a Terraform working directory?",
+      options: [
+        "terraform plan",
+        "terraform validate",
+        "terraform init",
+        "terraform fmt"
+      ],
+      correctOption: 2,
+      explanation: "terraform init initializes the working directory and downloads the required provider plugins."
+    },
+    {
+      id: "tf-q06",
+      moduleId: "terraform-02",
+      question: "Which command previews the infrastructure changes Terraform intends to make without applying them?",
+      options: [
+        "terraform apply",
+        "terraform destroy",
+        "terraform init",
+        "terraform plan"
+      ],
+      correctOption: 3,
+      explanation: "terraform plan generates an execution plan showing what actions Terraform will take to reach the desired state."
+    },
+    {
+      id: "tf-q07",
+      moduleId: "terraform-02",
+      question: "Which AWS CLI command verifies the currently configured AWS identity before running Terraform?",
+      options: [
+        "aws sts get-caller-identity",
+        "aws s3 ls",
+        "terraform version",
+        "terraform show"
+      ],
+      correctOption: 0,
+      explanation: "aws sts get-caller-identity returns details about the IAM user or role whose credentials are active in the CLI."
+    },
+    {
+      id: "tf-q08",
+      moduleId: "terraform-03",
+      question: "In the block `resource \"aws_s3_bucket\" \"example\"`, what does `example` represent?",
+      options: [
+        "The cloud provider name",
+        "The resource type",
+        "The local resource name within the Terraform configuration",
+        "The AWS account ID"
+      ],
+      correctOption: 2,
+      explanation: "In HCL, the first label (aws_s3_bucket) is the resource type and the second label (example) is the local resource name."
+    },
+    {
+      id: "tf-q09",
+      moduleId: "terraform-03",
+      question: "How does a Terraform data source differ from a resource?",
+      options: [
+        "A data source reads existing infrastructure information without creating or managing its lifecycle",
+        "A data source always destroys infrastructure after apply",
+        "A data source can only be used in modules",
+        "A data source replaces the provider block"
+      ],
+      correctOption: 0,
+      explanation: "Data sources retrieve read-only information about existing infrastructure and do not create or manage the underlying object."
+    },
+    {
+      id: "tf-q10",
+      moduleId: "terraform-03",
+      question: "How does Terraform normally determine implicit dependencies between resources?",
+      options: [
+        "By alphabetical order of .tf filenames",
+        "When one resource configuration references an attribute of another resource",
+        "By reading comments in main.tf",
+        "Only when terraform fmt is run"
+      ],
+      correctOption: 1,
+      explanation: "Terraform automatically builds a dependency graph when one resource references another resource's attributes (for example, aws_security_group.web.id)."
+    },
+    {
+      id: "tf-q11",
+      moduleId: "terraform-04",
+      question: "Which file does Terraform automatically load to populate input variable values?",
+      options: [
+        "terraform.tfstate",
+        "terraform.tfvars",
+        ".gitignore",
+        "outputs.tf"
+      ],
+      correctOption: 1,
+      explanation: "Terraform automatically loads variable definitions from a standard terraform.tfvars file in the working directory."
+    },
+    {
+      id: "tf-q12",
+      moduleId: "terraform-04",
+      question: "Which Terraform variable type represents an ordered collection such as `[\"dev\", \"prod\"]`?",
+      options: [
+        "bool",
+        "map",
+        "list",
+        "number"
+      ],
+      correctOption: 2,
+      explanation: "The list type stores an ordered collection of values, such as [\"dev\", \"prod\"]."
+    },
+    {
+      id: "tf-q13",
+      moduleId: "terraform-04",
+      question: "What is the purpose of a `locals` block in Terraform?",
+      options: [
+        "To assign reusable expressions to named values inside a configuration",
+        "To download provider plugins",
+        "To store remote state in Amazon S3",
+        "To destroy all EC2 instances"
+      ],
+      correctOption: 0,
+      explanation: "Local values let you define reusable named expressions (such as common_tags) within a Terraform module or configuration."
+    },
+    {
+      id: "tf-q14",
+      moduleId: "terraform-04",
+      question: "Which command displays a specific output value named `instance_public_ip`?",
+      options: [
+        "terraform show instance_public_ip",
+        "terraform state list instance_public_ip",
+        "terraform validate instance_public_ip",
+        "terraform output instance_public_ip"
+      ],
+      correctOption: 3,
+      explanation: "terraform output <name> prints the value of the specified output variable."
+    },
+    {
+      id: "tf-q15",
+      moduleId: "terraform-05",
+      question: "Where does Terraform store infrastructure state by default when no remote backend is configured?",
+      options: [
+        "In a local file named terraform.tfstate",
+        "In terraform.tfvars",
+        "Inside provider.tf",
+        "In ~/.ssh/known_hosts"
+      ],
+      correctOption: 0,
+      explanation: "By default, Terraform stores state locally in a file named terraform.tfstate."
+    },
+    {
+      id: "tf-q16",
+      moduleId: "terraform-05",
+      question: "Why is remote state with state locking recommended for teams?",
+      options: [
+        "It eliminates the need for variables",
+        "It shares state centrally and prevents conflicting simultaneous state modifications",
+        "It automatically formats HCL code",
+        "It disables infrastructure drift detection"
+      ],
+      correctOption: 1,
+      explanation: "A remote backend (such as S3) stores shared state centrally and, when locking is supported, prevents concurrent runs from corrupting state."
+    },
+    {
+      id: "tf-q17",
+      moduleId: "terraform-05",
+      question: "Which command associates an existing cloud resource with a Terraform resource address and state?",
+      options: [
+        "terraform fmt",
+        "terraform refresh",
+        "terraform import",
+        "terraform init"
+      ],
+      correctOption: 2,
+      explanation: "terraform import brings an existing resource under Terraform management by recording it in state."
+    },
+    {
+      id: "tf-q18",
+      moduleId: "terraform-06",
+      question: "In a Terraform project, what is the difference between the root module and a child module?",
+      options: [
+        "The root module is where commands are executed, while a child module is a reusable module called by another module",
+        "Child modules cannot have variables.tf or outputs.tf",
+        "Root modules only support local state",
+        "Child modules run without any provider"
+      ],
+      correctOption: 0,
+      explanation: "The root module is the main working directory where Terraform runs, and child modules are reusable directories invoked via module blocks."
+    },
+    {
+      id: "tf-q19",
+      moduleId: "terraform-06",
+      question: "Which lifecycle argument prevents Terraform from destroying a protected resource while the rule remains in configuration?",
+      options: [
+        "ignore_changes",
+        "create_before_destroy",
+        "prevent_destroy",
+        "depends_on"
+      ],
+      correctOption: 2,
+      explanation: "Setting prevent_destroy = true inside a lifecycle block causes Terraform to reject plans that would destroy that resource."
+    },
+    {
+      id: "tf-q20",
+      moduleId: "terraform-07",
+      question: "Which command formats and validates configuration syntax before reviewing `terraform plan`?",
+      options: [
+        "terraform destroy",
+        "terraform fmt and terraform validate",
+        "terraform state list",
+        "terraform workspace new"
+      ],
+      correctOption: 1,
+      explanation: "terraform fmt formats HCL files to canonical style and terraform validate checks syntax and internal consistency."
     }
   ]
 };

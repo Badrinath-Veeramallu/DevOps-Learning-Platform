@@ -61,6 +61,15 @@ const PATHWAY_CURRICULA = {
     "kubernetes-06",
     "kubernetes-07",
   ],
+  terraform: [
+    "terraform-01",
+    "terraform-02",
+    "terraform-03",
+    "terraform-04",
+    "terraform-05",
+    "terraform-06",
+    "terraform-07",
+  ],
 };
 
 /**
@@ -79,14 +88,16 @@ async function getPathwayLockStatus(userId) {
   const cicdModules = PATHWAY_CURRICULA.cicd;
   const awsModules = PATHWAY_CURRICULA.aws;
   const kubernetesModules = PATHWAY_CURRICULA.kubernetes;
+  const terraformModules = PATHWAY_CURRICULA.terraform;
 
-  const [gitDoc, linuxDoc, dockerDoc, cicdDoc, awsDoc, kubernetesDoc] = await Promise.all([
+  const [gitDoc, linuxDoc, dockerDoc, cicdDoc, awsDoc, kubernetesDoc, terraformDoc] = await Promise.all([
     Progress.findOne({ userId, pathwayId: "git" }),
     Progress.findOne({ userId, pathwayId: "linux" }),
     Progress.findOne({ userId, pathwayId: "docker" }),
     Progress.findOne({ userId, pathwayId: "cicd" }),
     Progress.findOne({ userId, pathwayId: "aws" }),
     Progress.findOne({ userId, pathwayId: "kubernetes" }),
+    Progress.findOne({ userId, pathwayId: "terraform" }),
   ]);
 
   // Aggregate latest activity timestamp per pathway so Continue Learning can pick the most recent active pathway
@@ -149,6 +160,9 @@ async function getPathwayLockStatus(userId) {
   const cleanKubernetesCompleted = [...new Set(kubernetesDoc?.completedModules || [])].filter((id) =>
     kubernetesModules.includes(id)
   );
+  const cleanTerraformCompleted = [...new Set(terraformDoc?.completedModules || [])].filter((id) =>
+    terraformModules.includes(id)
+  );
 
   const isGitComplete =
     gitModules.length > 0 &&
@@ -178,6 +192,11 @@ async function getPathwayLockStatus(userId) {
     isAwsComplete &&
     kubernetesModules.length > 0 &&
     kubernetesModules.every((id) => cleanKubernetesCompleted.includes(id));
+
+  const isTerraformComplete =
+    isKubernetesComplete &&
+    terraformModules.length > 0 &&
+    terraformModules.every((id) => cleanTerraformCompleted.includes(id));
 
   return {
     git: {
@@ -272,6 +291,28 @@ async function getPathwayLockStatus(userId) {
                 : null,
       ...resolveTimestamps("kubernetes", kubernetesDoc),
     },
+    terraform: {
+      isLocked: !isKubernetesComplete,
+      isCompleted: isTerraformComplete,
+      totalModules: terraformModules.length,
+      completedCount: cleanTerraformCompleted.length,
+      percentage: buildPercentage(cleanTerraformCompleted.length, terraformModules.length),
+      completedModules: cleanTerraformCompleted,
+      lockReason: !isGitComplete
+        ? "Terraform pathway is locked. Complete all Git modules first."
+        : !isLinuxComplete
+          ? "Terraform pathway is locked. Complete all Linux lessons first."
+          : !isDockerComplete
+            ? "Terraform pathway is locked. Complete all Docker modules first."
+            : !isCicdComplete
+              ? "Terraform pathway is locked. Complete all CI/CD modules first."
+              : !isAwsComplete
+                ? "Terraform pathway is locked. Complete all AWS modules first."
+                : !isKubernetesComplete
+                  ? "Complete all Kubernetes modules to unlock the Terraform pathway."
+                  : null,
+      ...resolveTimestamps("terraform", terraformDoc),
+    },
   };
 }
 
@@ -313,7 +354,8 @@ async function getProgress(req, res) {
       pathwayId === "linux" ||
       pathwayId === "cicd" ||
       pathwayId === "aws" ||
-      pathwayId === "kubernetes"
+      pathwayId === "kubernetes" ||
+      pathwayId === "terraform"
     ) {
       const lockStatus = await getPathwayLockStatus(userId);
       if (lockStatus[pathwayId] && lockStatus[pathwayId].isLocked) {
@@ -397,7 +439,8 @@ async function toggleProgress(req, res) {
       pathwayId === "docker" ||
       pathwayId === "cicd" ||
       pathwayId === "aws" ||
-      pathwayId === "kubernetes"
+      pathwayId === "kubernetes" ||
+      pathwayId === "terraform"
     ) {
       const lockStatus = await getPathwayLockStatus(userId);
       if (lockStatus[pathwayId] && lockStatus[pathwayId].isLocked) {

@@ -10,7 +10,7 @@ import { progressAPI, tokenStorage } from "./api";
 
 const STORAGE_PREFIX = "devops_progress_";
 const META_STORAGE_PREFIX = "devops_pathway_meta_";
-export const SUPPORTED_PATHWAYS = ["git", "linux", "docker", "cicd", "aws", "kubernetes"];
+export const SUPPORTED_PATHWAYS = ["git", "linux", "docker", "cicd", "aws", "kubernetes", "terraform"];
 
 /**
  * Authoritative module sequences for DevOps pathways
@@ -68,6 +68,15 @@ export const PATHWAY_CURRICULA = {
     "kubernetes-05",
     "kubernetes-06",
     "kubernetes-07",
+  ],
+  terraform: [
+    "terraform-01",
+    "terraform-02",
+    "terraform-03",
+    "terraform-04",
+    "terraform-05",
+    "terraform-06",
+    "terraform-07",
   ],
 };
 
@@ -202,6 +211,11 @@ export const isPathwayCompleted = (userId = "guest", pathway = "git") => {
     const completed = getCompletedModules(userId, "kubernetes");
     return PATHWAY_CURRICULA.kubernetes.every((id) => completed.includes(id));
   }
+  if (pathway === "terraform") {
+    if (!isPathwayCompleted(userId, "kubernetes")) return false;
+    const completed = getCompletedModules(userId, "terraform");
+    return PATHWAY_CURRICULA.terraform.every((id) => completed.includes(id));
+  }
   return false;
 };
 
@@ -222,6 +236,7 @@ export const isPathwayUnlocked = (userId = "guest", pathway = "git") => {
   if (pathway === "cicd") return isPathwayCompleted(userId, "docker");
   if (pathway === "aws") return isPathwayCompleted(userId, "cicd");
   if (pathway === "kubernetes") return isPathwayCompleted(userId, "aws");
+  if (pathway === "terraform") return isPathwayCompleted(userId, "kubernetes");
   return false;
 };
 
@@ -287,6 +302,27 @@ export const getPathwayLockReason = (userId = "guest", pathway = "git") => {
     }
     if (!isPathwayCompleted(userId, "aws")) {
       return "Complete all 7 AWS modules to unlock the Kubernetes pathway.";
+    }
+    return null;
+  }
+  if (pathway === "terraform") {
+    if (!isPathwayCompleted(userId, "git")) {
+      return "Complete all Git modules first.";
+    }
+    if (!isPathwayCompleted(userId, "linux")) {
+      return "Complete all Linux lessons first.";
+    }
+    if (!isPathwayCompleted(userId, "docker")) {
+      return "Complete all Docker modules first.";
+    }
+    if (!isPathwayCompleted(userId, "cicd")) {
+      return "Complete all CI/CD modules first.";
+    }
+    if (!isPathwayCompleted(userId, "aws")) {
+      return "Complete all AWS modules first.";
+    }
+    if (!isPathwayCompleted(userId, "kubernetes")) {
+      return "Complete all 7 Kubernetes modules to unlock the Terraform pathway.";
     }
     return null;
   }

@@ -20,6 +20,8 @@ import { AwsPathwayPage } from "./pages/AwsPathwayPage";
 import { AwsModulePage } from "./pages/AwsModulePage";
 import { KubernetesPathwayPage } from "./pages/KubernetesPathwayPage";
 import { KubernetesModulePage } from "./pages/KubernetesModulePage";
+import { TerraformPathwayPage } from "./pages/TerraformPathwayPage";
+import { TerraformModulePage } from "./pages/TerraformModulePage";
 import { PathwayQuizPage } from "./pages/PathwayQuizPage";
 import "./App.css";
 
@@ -239,6 +241,33 @@ function AppLayout() {
             element={<LegacyModuleRedirect pathway="kubernetes" />}
           />
 
+          {/* Terraform (Infrastructure as Code) Learning Pathway Routes */}
+          <Route
+            path="/pathways/terraform"
+            element={
+              <ProtectedRoute>
+                <TerraformPathwayPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/pathways/terraform/:moduleId"
+            element={
+              <ProtectedRoute>
+                <TerraformModulePage />
+              </ProtectedRoute>
+            }
+          />
+          {/* Aliases for convenience */}
+          <Route
+            path="/pathway/terraform"
+            element={<Navigate to="/pathways/terraform" replace />}
+          />
+          <Route
+            path="/pathway/terraform/:moduleId"
+            element={<LegacyModuleRedirect pathway="terraform" />}
+          />
+
           {/* Final Pathway Quiz Routes */}
           <Route
             path="/pathways/git/quiz"
@@ -285,6 +314,14 @@ function AppLayout() {
             element={
               <ProtectedRoute>
                 <PathwayQuizPage pathwayId="kubernetes" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/pathways/terraform/quiz"
+            element={
+              <ProtectedRoute>
+                <PathwayQuizPage pathwayId="terraform" />
               </ProtectedRoute>
             }
           />
