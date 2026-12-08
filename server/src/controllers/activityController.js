@@ -127,7 +127,8 @@ async function logClientActivity(req, res) {
       pathwayId === "docker" ||
       pathwayId === "cicd" ||
       pathwayId === "aws" ||
-      pathwayId === "kubernetes"
+      pathwayId === "kubernetes" ||
+      pathwayId === "terraform"
     ) {
       const lockStatus = await getPathwayLockStatus(userId);
       if (lockStatus[pathwayId] && lockStatus[pathwayId].isLocked) {

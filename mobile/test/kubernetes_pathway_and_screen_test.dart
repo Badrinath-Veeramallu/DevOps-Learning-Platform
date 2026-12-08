@@ -301,7 +301,7 @@ void main() {
       expect(k8sTrack.hasPathway, isTrue);
     });
 
-    test('Continue Learning selects Kubernetes once AWS is complete and tracks allCompleted after Kubernetes', () async {
+    test('Continue Learning selects Kubernetes once AWS is complete and advances to Terraform after Kubernetes', () async {
       const userId = 'test-k8s-user-1';
       _unlockKubernetesPrerequisites(mockApi, userId);
 
@@ -334,9 +334,9 @@ void main() {
         pathway: 'kubernetes',
       );
       rec = ProgressService().getContinueLearningRecommendation(userId);
-      expect(rec.state, ContinueLearningState.allCompleted);
-      expect(rec.pathwayId, 'kubernetes');
-      expect(rec.percentage, 100);
+      expect(rec.state, ContinueLearningState.inProgress);
+      expect(rec.pathwayId, 'terraform');
+      expect(rec.nextModuleId, 'terraform-01');
     });
   });
 

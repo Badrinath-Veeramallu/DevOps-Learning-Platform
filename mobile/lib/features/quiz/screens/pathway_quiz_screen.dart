@@ -62,6 +62,8 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
         return 'AWS Essentials for Docker';
       case 'kubernetes':
         return 'Kubernetes';
+      case 'terraform':
+        return 'Terraform — Infrastructure as Code';
       default:
         return widget.pathwayId.toUpperCase();
     }
@@ -551,8 +553,11 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -810,10 +815,16 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -834,8 +845,7 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                             ),
                           ),
                         ),
-                        if (_quizStatus?.hasPassed == true) ...[
-                          const SizedBox(width: 8),
+                        if (_quizStatus?.hasPassed == true)
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
@@ -857,7 +867,6 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                               ),
                             ),
                           ),
-                        ],
                       ],
                     ),
                     Text(
@@ -1244,6 +1253,7 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                       'docker': 'CI/CD & GitOps Delivery',
                       'cicd': 'AWS Essentials for Docker',
                       'aws': 'Kubernetes',
+                      'kubernetes': 'Terraform — Infrastructure as Code',
                     };
                     final nextLabel =
                         nextPathwayLabels[widget.pathwayId.toLowerCase()];
@@ -1330,6 +1340,7 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                             'docker': 'cicd',
                             'cicd': 'aws',
                             'aws': 'kubernetes',
+                            'kubernetes': 'terraform',
                           };
                           const nextPathwayLabels = {
                             'git': 'Linux Essentials',
@@ -1337,6 +1348,7 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                             'docker': 'CI/CD & GitOps Delivery',
                             'cicd': 'AWS Essentials for Docker',
                             'aws': 'Kubernetes',
+                            'kubernetes': 'Terraform — Infrastructure as Code',
                           };
                           final nextId =
                               nextPathways[widget.pathwayId.toLowerCase()];

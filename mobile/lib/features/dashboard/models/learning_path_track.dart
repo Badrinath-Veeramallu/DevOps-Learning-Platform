@@ -1,7 +1,7 @@
 /// Model representing a DevOps learning path track.
 ///
 /// Matches the core paths defined in Web's `Dashboard.jsx`.
-/// Authoritative progression: Git -> Linux -> Docker -> CI/CD -> AWS -> Kubernetes -> IaC
+/// Authoritative progression: Git -> Linux -> Docker -> CI/CD -> AWS -> Kubernetes -> Terraform
 class LearningPathTrack {
   final String id;
   final String title;
@@ -19,7 +19,7 @@ class LearningPathTrack {
     this.hasPathway = false,
   });
 
-  /// The core learning tracks in authoritative order (Git -> Linux -> Docker -> CI/CD -> AWS -> Kubernetes -> IaC).
+  /// The core learning tracks in authoritative order (Git -> Linux -> Docker -> CI/CD -> AWS -> Kubernetes -> Terraform).
   static const List<LearningPathTrack> defaultTracks = [
     LearningPathTrack(
       id: 'git',
@@ -70,12 +70,12 @@ class LearningPathTrack {
       hasPathway: true,
     ),
     LearningPathTrack(
-      id: 'iac',
-      title: 'Cloud Infrastructure & Terraform',
+      id: 'terraform',
+      title: 'Terraform — Infrastructure as Code',
       level: 'Advanced',
-      modules: '9 Modules',
-      description: 'Infrastructure as Code: declarative cloud provisioning, modular configurations, remote state management, and cloud networking.',
-      hasPathway: false,
+      modules: '7 Lessons · Interactive Pathway',
+      description: 'Infrastructure as Code: declarative HCL configurations, AWS provider setup, variables and outputs, state management, reusable modules, workspaces, and real-world deployment.',
+      hasPathway: true,
     ),
   ];
 }

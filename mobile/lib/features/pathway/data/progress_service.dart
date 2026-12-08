@@ -90,6 +90,7 @@ class ProgressService extends ChangeNotifier {
     'cicd',
     'aws',
     'kubernetes',
+    'terraform',
   ];
 
   static const Map<String, List<String>> pathwayModules = {
@@ -145,6 +146,15 @@ class ProgressService extends ChangeNotifier {
       'kubernetes-05',
       'kubernetes-06',
       'kubernetes-07',
+    ],
+    'terraform': [
+      'terraform-01',
+      'terraform-02',
+      'terraform-03',
+      'terraform-04',
+      'terraform-05',
+      'terraform-06',
+      'terraform-07',
     ],
   };
 
@@ -695,6 +705,15 @@ class ProgressService extends ChangeNotifier {
       return k8sModules.isNotEmpty &&
           k8sModules.every((id) => completed.contains(id));
     }
+    if (cleanPathway == 'terraform') {
+      if (!isPathwayCompleted(pathway: 'kubernetes', userId: userId)) {
+        return false;
+      }
+      final completed = getCompletedModulesSync(userId, pathway: 'terraform');
+      final tfModules = pathwayModules['terraform'] ?? [];
+      return tfModules.isNotEmpty &&
+          tfModules.every((id) => completed.contains(id));
+    }
     return false;
   }
 
@@ -723,6 +742,9 @@ class ProgressService extends ChangeNotifier {
     }
     if (cleanPathway == 'kubernetes') {
       return isPathwayCompleted(pathway: 'aws', userId: userId);
+    }
+    if (cleanPathway == 'terraform') {
+      return isPathwayCompleted(pathway: 'kubernetes', userId: userId);
     }
     return false;
   }
@@ -791,6 +813,27 @@ class ProgressService extends ChangeNotifier {
       }
       if (!isPathwayCompleted(pathway: 'aws', userId: userId)) {
         return 'Complete all 7 AWS modules to unlock the Kubernetes pathway.';
+      }
+      return null;
+    }
+    if (cleanPathway == 'terraform') {
+      if (!isPathwayCompleted(pathway: 'git', userId: userId)) {
+        return 'Terraform pathway is locked. Complete all Git modules first.';
+      }
+      if (!isPathwayCompleted(pathway: 'linux', userId: userId)) {
+        return 'Terraform pathway is locked. Complete all Linux lessons first.';
+      }
+      if (!isPathwayCompleted(pathway: 'docker', userId: userId)) {
+        return 'Terraform pathway is locked. Complete all Docker modules first.';
+      }
+      if (!isPathwayCompleted(pathway: 'cicd', userId: userId)) {
+        return 'Terraform pathway is locked. Complete all CI/CD modules first.';
+      }
+      if (!isPathwayCompleted(pathway: 'aws', userId: userId)) {
+        return 'Terraform pathway is locked. Complete all AWS modules first.';
+      }
+      if (!isPathwayCompleted(pathway: 'kubernetes', userId: userId)) {
+        return 'Complete all 7 Kubernetes modules to unlock the Terraform pathway.';
       }
       return null;
     }
