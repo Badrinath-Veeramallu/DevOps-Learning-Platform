@@ -18,6 +18,8 @@ import { CicdPathwayPage } from "./pages/CicdPathwayPage";
 import { CicdModulePage } from "./pages/CicdModulePage";
 import { AwsPathwayPage } from "./pages/AwsPathwayPage";
 import { AwsModulePage } from "./pages/AwsModulePage";
+import { KubernetesPathwayPage } from "./pages/KubernetesPathwayPage";
+import { KubernetesModulePage } from "./pages/KubernetesModulePage";
 import { PathwayQuizPage } from "./pages/PathwayQuizPage";
 import "./App.css";
 
@@ -210,6 +212,33 @@ function AppLayout() {
             element={<LegacyModuleRedirect pathway="aws" />}
           />
 
+          {/* Kubernetes Learning Pathway Routes */}
+          <Route
+            path="/pathways/kubernetes"
+            element={
+              <ProtectedRoute>
+                <KubernetesPathwayPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/pathways/kubernetes/:moduleId"
+            element={
+              <ProtectedRoute>
+                <KubernetesModulePage />
+              </ProtectedRoute>
+            }
+          />
+          {/* Aliases for convenience */}
+          <Route
+            path="/pathway/kubernetes"
+            element={<Navigate to="/pathways/kubernetes" replace />}
+          />
+          <Route
+            path="/pathway/kubernetes/:moduleId"
+            element={<LegacyModuleRedirect pathway="kubernetes" />}
+          />
+
           {/* Final Pathway Quiz Routes */}
           <Route
             path="/pathways/git/quiz"
@@ -248,6 +277,14 @@ function AppLayout() {
             element={
               <ProtectedRoute>
                 <PathwayQuizPage pathwayId="aws" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/pathways/kubernetes/quiz"
+            element={
+              <ProtectedRoute>
+                <PathwayQuizPage pathwayId="kubernetes" />
               </ProtectedRoute>
             }
           />

@@ -60,6 +60,15 @@ export const PATHWAY_CURRICULA = {
     "aws-06",
     "aws-07",
   ],
+  kubernetes: [
+    "kubernetes-01",
+    "kubernetes-02",
+    "kubernetes-03",
+    "kubernetes-04",
+    "kubernetes-05",
+    "kubernetes-06",
+    "kubernetes-07",
+  ],
 };
 
 /**
@@ -187,6 +196,11 @@ export const isPathwayCompleted = (userId = "guest", pathway = "git") => {
     if (!isPathwayCompleted(userId, "cicd")) return false;
     const completed = getCompletedModules(userId, "aws");
     return PATHWAY_CURRICULA.aws.every((id) => completed.includes(id));
+  }
+  if (pathway === "kubernetes") {
+    if (!isPathwayCompleted(userId, "aws")) return false;
+    const completed = getCompletedModules(userId, "kubernetes");
+    return PATHWAY_CURRICULA.kubernetes.every((id) => completed.includes(id));
   }
   return false;
 };

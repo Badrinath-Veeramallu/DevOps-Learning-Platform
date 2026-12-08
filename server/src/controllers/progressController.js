@@ -52,6 +52,15 @@ const PATHWAY_CURRICULA = {
     "aws-06",
     "aws-07",
   ],
+  kubernetes: [
+    "kubernetes-01",
+    "kubernetes-02",
+    "kubernetes-03",
+    "kubernetes-04",
+    "kubernetes-05",
+    "kubernetes-06",
+    "kubernetes-07",
+  ],
 };
 
 /**
@@ -69,13 +78,15 @@ async function getPathwayLockStatus(userId) {
   const dockerModules = PATHWAY_CURRICULA.docker;
   const cicdModules = PATHWAY_CURRICULA.cicd;
   const awsModules = PATHWAY_CURRICULA.aws;
+  const kubernetesModules = PATHWAY_CURRICULA.kubernetes;
 
-  const [gitDoc, linuxDoc, dockerDoc, cicdDoc, awsDoc] = await Promise.all([
+  const [gitDoc, linuxDoc, dockerDoc, cicdDoc, awsDoc, kubernetesDoc] = await Promise.all([
     Progress.findOne({ userId, pathwayId: "git" }),
     Progress.findOne({ userId, pathwayId: "linux" }),
     Progress.findOne({ userId, pathwayId: "docker" }),
     Progress.findOne({ userId, pathwayId: "cicd" }),
     Progress.findOne({ userId, pathwayId: "aws" }),
+    Progress.findOne({ userId, pathwayId: "kubernetes" }),
   ]);
 
   // Aggregate latest activity timestamp per pathway so Continue Learning can pick the most recent active pathway
@@ -135,6 +146,9 @@ async function getPathwayLockStatus(userId) {
   const cleanAwsCompleted = [...new Set(awsDoc?.completedModules || [])].filter((id) =>
     awsModules.includes(id)
   );
+  const cleanKubernetesCompleted = [...new Set(kubernetesDoc?.completedModules || [])].filter((id) =>
+    kubernetesModules.includes(id)
+  );
 
   const isGitComplete =
     gitModules.length > 0 &&
@@ -159,6 +173,11 @@ async function getPathwayLockStatus(userId) {
     isCicdComplete &&
     awsModules.length > 0 &&
     awsModules.every((id) => cleanAwsCompleted.includes(id));
+
+  const isKubernetesComplete =
+    isAwsComplete &&
+    kubernetesModules.length > 0 &&
+    kubernetesModules.every((id) => cleanKubernetesCompleted.includes(id));
 
   return {
     git: {
@@ -233,11 +252,13 @@ async function getPathwayLockStatus(userId) {
     },
     kubernetes: {
       isLocked: !isAwsComplete,
-      isCompleted: false,
-      totalModules: 12,
-      completedCount: 0,
-      percentage: 0,
-      completedModules: [],
+      isCompleted: isKubernetesComplete,
+      totalModules: kubernetesModules.length,
+      completedCount: cleanKubernetesCompleted.length,
+      percentage: kubernetesModules.length > 0
+        ? Math.round((cleanKubernetesCompleted.length / kubernetesModules.length) * 100)
+        : 0,
+      completedModules: cleanKubernetesCompleted,
       lockReason: !isGitComplete
         ? "Kubernetes pathway is locked. Complete all Git modules first."
         : !isLinuxComplete

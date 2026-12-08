@@ -5,11 +5,14 @@ import { activityAPI } from "../services/api";
 import { LearningStreak } from "../components/LearningStreak";
 import {
   isPathwayUnlocked,
+  isPathwayCompleted,
   getPathwayLockReason,
   fetchAllPathwaysStatus,
   getContinueLearningRecommendation,
   getPathwayProgressSummary,
   recordPathwayActivity,
+  getCompletedModules,
+  PATHWAY_CURRICULA,
 } from "../services/progressService";
 
 export const Dashboard = () => {
@@ -20,6 +23,7 @@ export const Dashboard = () => {
   const [, setProgressRevision] = useState(0);
   const [streak, setStreak] = useState(null);
   const [loadingStreak, setLoadingStreak] = useState(true);
+  const [, setProgressTick] = useState(0);
 
   const fetchStreak = useCallback(async () => {
     try {
@@ -40,6 +44,7 @@ export const Dashboard = () => {
 
   const syncDashboardData = useCallback(async () => {
     fetchStreak();
+<<<<<<< HEAD
     if (userId && userId !== "guest") {
       await fetchAllPathwaysStatus(userId);
       setProgressRevision((v) => v + 1);
@@ -48,10 +53,16 @@ export const Dashboard = () => {
 
   useEffect(() => {
     syncDashboardData();
+=======
+    fetchAllPathwaysStatus(userId).then(() => {
+      setProgressTick((t) => t + 1);
+    });
+>>>>>>> e65de2f (Implement Kubernetes learning module for web)
 
     const handleUpdate = () => {
       setProgressRevision((v) => v + 1);
       fetchStreak();
+      setProgressTick((t) => t + 1);
     };
 
     const handleFocus = () => {
@@ -67,7 +78,11 @@ export const Dashboard = () => {
       window.removeEventListener("devops_activity_updated", handleUpdate);
       window.removeEventListener("focus", handleFocus);
     };
+<<<<<<< HEAD
   }, [syncDashboardData, fetchStreak]);
+=======
+  }, [fetchStreak, userId]);
+>>>>>>> e65de2f (Implement Kubernetes learning module for web)
 
   const firstName = user?.name ? user.name.trim().split(" ")[0] : "Learner";
 
@@ -120,12 +135,12 @@ export const Dashboard = () => {
     },
     {
       id: "kubernetes",
-      title: "Kubernetes Cluster Architecture",
+      title: "Kubernetes",
       level: "Advanced",
-      modules: "12 Modules",
+      modules: "7 Lessons · Interactive Pathway",
       description:
-        "Workload orchestration: Deployments, StatefulSets, Services, Ingress controllers, ConfigMaps, and Helm charts.",
-      hasPathway: false,
+        "Learn Kubernetes from container orchestration fundamentals to deploying, managing, scaling and monitoring containerized applications.",
+      hasPathway: true,
     },
     {
       id: "iac",
@@ -159,6 +174,8 @@ export const Dashboard = () => {
       navigate("/pathways/cicd");
     } else if (trackId === "aws") {
       navigate("/pathways/aws");
+    } else if (trackId === "kubernetes") {
+      navigate("/pathways/kubernetes");
     }
   };
 
@@ -181,7 +198,13 @@ export const Dashboard = () => {
     } else if (path.id === "cicd") {
       navigate(`/pathways/cicd${suffix}`);
     } else if (path.id === "aws") {
+<<<<<<< HEAD
       navigate(`/pathways/aws${suffix}`);
+=======
+      navigate("/pathways/aws");
+    } else if (path.id === "kubernetes") {
+      navigate("/pathways/kubernetes");
+>>>>>>> e65de2f (Implement Kubernetes learning module for web)
     } else {
       alert(`Continuing ${path.title}`);
     }
@@ -330,6 +353,10 @@ export const Dashboard = () => {
               const isActive = path.id === activeTrackId;
               const hasPathway = Boolean(path.hasPathway);
               const isUnlocked = isPathwayUnlocked(userId, path.id);
+              const isCompleted = hasPathway && isPathwayCompleted(userId, path.id);
+              const totalCount = PATHWAY_CURRICULA[path.id]?.length || 0;
+              const completedCount = hasPathway ? getCompletedModules(userId, path.id).length : 0;
+              const progressPercent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
               const lockReason = getPathwayLockReason(userId, path.id);
 
               return (
@@ -341,6 +368,11 @@ export const Dashboard = () => {
                     <div className="path-card-header">
                       <h3 className="path-card-title">{path.title}</h3>
                       <div style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}>
+                        {isCompleted && (
+                          <span className="badge-pill" style={{ background: "#dcfce7", color: "#15803d" }}>
+                            Completed
+                          </span>
+                        )}
                         {!isUnlocked && (
                           <span className="badge-pill badge-locked">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -377,12 +409,17 @@ export const Dashboard = () => {
                         <line x1="9" y1="9" x2="15" y2="9" />
                         <line x1="9" y1="13" x2="15" y2="13" />
                       </svg>
+<<<<<<< HEAD
                       {path.hasPathway && isUnlocked
                         ? (() => {
                             const s = getPathwayProgressSummary(userId, path.id);
                             return `${s.completedCount}/${s.totalModules} Completed (${s.percentage}%)`;
                           })()
                         : path.modules}
+=======
+                      {path.modules}
+                      {hasPathway && isUnlocked && totalCount > 0 && ` · ${progressPercent}%`}
+>>>>>>> e65de2f (Implement Kubernetes learning module for web)
                     </span>
 
                     <button

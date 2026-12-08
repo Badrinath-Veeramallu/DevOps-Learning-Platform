@@ -10,6 +10,15 @@ const PATHWAY_PREREQUISITES = {
   linux: ["linux-01", "linux-02", "linux-03", "linux-04", "linux-05", "linux-06"],
   cicd: ["cicd-01", "cicd-02", "cicd-03", "cicd-04", "cicd-05", "cicd-06", "cicd-07"],
   aws: ["aws-01", "aws-02", "aws-03", "aws-04", "aws-05", "aws-06", "aws-07"],
+  kubernetes: [
+    "kubernetes-01",
+    "kubernetes-02",
+    "kubernetes-03",
+    "kubernetes-04",
+    "kubernetes-05",
+    "kubernetes-06",
+    "kubernetes-07",
+  ],
 };
 
 const PASSING_SCORE = 10;
@@ -1343,6 +1352,272 @@ const QUIZ_BANKS = {
       ],
       correctOption: 0,
       explanation: "The HEALTHCHECK instruction allows container orchestrators (like ECS or Docker daemon) to determine whether the application inside is genuinely responding, enabling automated recovery."
+    }
+  ],
+
+  // ============================================================
+  // KUBERNETES — 20 QUESTIONS
+  // ============================================================
+  kubernetes: [
+    {
+      id: "k8s-q01",
+      moduleId: "kubernetes-01",
+      question: "What is the primary difference between Docker and Kubernetes?",
+      options: [
+        "Docker replaces the Linux kernel, while Kubernetes compiles source code",
+        "Docker builds and runs individual containers, while Kubernetes orchestrates containers across a cluster",
+        "Kubernetes can only run virtual machines, while Docker runs containers",
+        "Docker and Kubernetes perform the exact same single-host role"
+      ],
+      correctOption: 1,
+      explanation: "Docker packages and runs containers, whereas Kubernetes automates deployment, scaling, networking, and self-healing of containers across multiple machines."
+    },
+    {
+      id: "k8s-q02",
+      moduleId: "kubernetes-01",
+      question: "Which command creates a new Kubernetes namespace named dev?",
+      options: [
+        "kubectl new namespace dev",
+        "kubectl init namespace dev",
+        "kubectl create namespace dev",
+        "kubectl apply namespace dev"
+      ],
+      correctOption: 2,
+      explanation: "kubectl create namespace dev creates a namespace named dev to organize resources inside the cluster."
+    },
+    {
+      id: "k8s-q03",
+      moduleId: "kubernetes-02",
+      question: "Which Kubernetes control plane component stores cluster state and configuration data in a distributed key-value store?",
+      options: [
+        "kube-proxy",
+        "Scheduler",
+        "Kubelet",
+        "etcd"
+      ],
+      correctOption: 3,
+      explanation: "etcd is the distributed key-value store that persists Kubernetes cluster data and configuration."
+    },
+    {
+      id: "k8s-q04",
+      moduleId: "kubernetes-02",
+      question: "Which component runs on each worker node and ensures that required Pods are running on that node?",
+      options: [
+        "Kubelet",
+        "API Server",
+        "Controller Manager",
+        "Helm"
+      ],
+      correctOption: 0,
+      explanation: "Kubelet communicates with the control plane and ensures the containers in assigned Pods are running on its worker node."
+    },
+    {
+      id: "k8s-q05",
+      moduleId: "kubernetes-02",
+      question: "What is reconciliation in Kubernetes?",
+      options: [
+        "Deleting unused container images from Docker Hub",
+        "Continuously comparing the actual cluster state against the desired state and correcting differences",
+        "Converting YAML manifests into JSON files",
+        "Encrypting Secret values with TLS certificates"
+      ],
+      correctOption: 1,
+      explanation: "Kubernetes controllers continuously compare actual state against desired state (such as spec.replicas) and take action to maintain it."
+    },
+    {
+      id: "k8s-q06",
+      moduleId: "kubernetes-02",
+      question: "Which command finds Pods that have the label app=nginx?",
+      options: [
+        "kubectl get pods --name app=nginx",
+        "kubectl describe pods app:nginx",
+        "kubectl get pods -l app=nginx",
+        "kubectl find pods app=nginx"
+      ],
+      correctOption: 2,
+      explanation: "The -l (selector) flag filters resources by label key-value pairs, such as kubectl get pods -l app=nginx."
+    },
+    {
+      id: "k8s-q07",
+      moduleId: "kubernetes-03",
+      question: "What is the smallest deployable unit in Kubernetes?",
+      options: [
+        "Node",
+        "Deployment",
+        "Namespace",
+        "Pod"
+      ],
+      correctOption: 3,
+      explanation: "A Pod is the smallest deployable unit in Kubernetes and contains one or more containers sharing network and storage."
+    },
+    {
+      id: "k8s-q08",
+      moduleId: "kubernetes-03",
+      question: "Which resource manages ReplicaSets to support scaling, rolling updates, and rollbacks?",
+      options: [
+        "Deployment",
+        "ConfigMap",
+        "ServiceAccount",
+        "StorageClass"
+      ],
+      correctOption: 0,
+      explanation: "A Deployment manages application Pods through ReplicaSets and provides declarative scaling, rolling updates, and rollbacks."
+    },
+    {
+      id: "k8s-q09",
+      moduleId: "kubernetes-03",
+      question: "Which command reverts a Deployment named nginx-deployment to its previous revision?",
+      options: [
+        "kubectl rollback deployment/nginx-deployment",
+        "kubectl rollout undo deployment/nginx-deployment",
+        "kubectl revert deployment/nginx-deployment",
+        "kubectl scale deployment/nginx-deployment --previous"
+      ],
+      correctOption: 1,
+      explanation: "kubectl rollout undo deployment/nginx-deployment rolls back the Deployment to the previous revision."
+    },
+    {
+      id: "k8s-q10",
+      moduleId: "kubernetes-04",
+      question: "Which Kubernetes Service type is the default and provides internal cluster-only access?",
+      options: [
+        "NodePort",
+        "LoadBalancer",
+        "ClusterIP",
+        "ExternalName"
+      ],
+      correctOption: 2,
+      explanation: "ClusterIP is the default Service type and exposes the Service on an internal cluster IP."
+    },
+    {
+      id: "k8s-q11",
+      moduleId: "kubernetes-04",
+      question: "Which Kubernetes resource manages external HTTP and HTTPS routing based on domain names and URL paths?",
+      options: [
+        "ReplicaSet",
+        "PersistentVolume",
+        "Kubelet",
+        "Ingress"
+      ],
+      correctOption: 3,
+      explanation: "Ingress manages external HTTP and HTTPS access to cluster Services based on hostnames and URL paths, implemented by an Ingress Controller."
+    },
+    {
+      id: "k8s-q12",
+      moduleId: "kubernetes-04",
+      question: "Which command forwards local port 8080 to port 80 of nginx-service for local testing?",
+      options: [
+        "kubectl port-forward service/nginx-service 8080:80",
+        "kubectl expose service/nginx-service --port=8080:80",
+        "kubectl proxy service/nginx-service 8080:80",
+        "kubectl tunnel service/nginx-service 8080:80"
+      ],
+      correctOption: 0,
+      explanation: "kubectl port-forward service/nginx-service 8080:80 forwards local port 8080 to port 80 on the Service."
+    },
+    {
+      id: "k8s-q13",
+      moduleId: "kubernetes-05",
+      question: "Which statement accurately describes Kubernetes Secrets by default?",
+      options: [
+        "Secrets are automatically hardware-encrypted by Docker",
+        "Secret values are Base64-encoded by default, which is encoding rather than encryption",
+        "Secrets can only store public non-sensitive environment names",
+        "Secrets cannot be mounted as files inside a Pod"
+      ],
+      correctOption: 1,
+      explanation: "Kubernetes Secret values are Base64-encoded by default; Base64 is encoding, not encryption, so RBAC and encryption at rest should be used."
+    },
+    {
+      id: "k8s-q14",
+      moduleId: "kubernetes-05",
+      question: "What is a Persistent Volume Claim (PVC) in Kubernetes?",
+      options: [
+        "A container image registry credential",
+        "A network load balancer rule",
+        "A request for persistent storage made by an application",
+        "A control plane component that schedules Pods"
+      ],
+      correctOption: 2,
+      explanation: "A PVC is a request for storage by an application that binds to an available Persistent Volume or is provisioned via a StorageClass."
+    },
+    {
+      id: "k8s-q15",
+      moduleId: "kubernetes-06",
+      question: "What happens when a Pod's Readiness Probe fails?",
+      options: [
+        "Kubernetes permanently deletes the Deployment",
+        "The worker node shuts down immediately",
+        "The container image is rebuilt from scratch",
+        "The unready Pod is removed from the Service's available endpoints"
+      ],
+      correctOption: 3,
+      explanation: "A Readiness Probe checks if a container is ready to serve traffic; when it fails, the Pod is removed from Service endpoints."
+    },
+    {
+      id: "k8s-q16",
+      moduleId: "kubernetes-06",
+      question: "Which Pod error indicates that a container exceeded its configured memory limit?",
+      options: [
+        "OOMKilled",
+        "ImagePullBackOff",
+        "Pending",
+        "ErrImageNeverPull"
+      ],
+      correctOption: 0,
+      explanation: "OOMKilled (Out Of Memory Killed) occurs when a container exceeds its memory limit and is terminated by the kernel."
+    },
+    {
+      id: "k8s-q17",
+      moduleId: "kubernetes-06",
+      question: "In Kubernetes RBAC, what is the difference between a Role and a ClusterRole?",
+      options: [
+        "A Role stores passwords, while a ClusterRole stores ConfigMaps",
+        "A Role defines permissions within a namespace, while a ClusterRole defines permissions cluster-wide or for cluster-scoped resources",
+        "A Role applies only to Nodes, while a ClusterRole applies only to Pods",
+        "There is no difference between them"
+      ],
+      correctOption: 1,
+      explanation: "A Role grants permissions within a single namespace, whereas a ClusterRole can apply across all namespaces or to cluster-scoped resources."
+    },
+    {
+      id: "k8s-q18",
+      moduleId: "kubernetes-07",
+      question: "In Helm, what are the three core concepts used to package and deploy applications?",
+      options: [
+        "Pod, Service, and Ingress",
+        "Image, Container, and Volume",
+        "Chart, Values, and Release",
+        "Branch, Commit, and Tag"
+      ],
+      correctOption: 2,
+      explanation: "Helm uses Charts (resource template packages), Values (configuration settings), and Releases (installed instances of a chart)."
+    },
+    {
+      id: "k8s-q19",
+      moduleId: "kubernetes-07",
+      question: "What is required for Horizontal Pod Autoscaler (HPA) to scale Pods based on CPU utilization?",
+      options: [
+        "Deleting all Liveness Probes from the Pod",
+        "Using NodePort instead of ClusterIP",
+        "Setting replicas to 1 without resource requests",
+        "Configuring container CPU resource requests and having Metrics Server (or suitable metrics) available"
+      ],
+      correctOption: 3,
+      explanation: "CPU-based HPA requires container resource requests to be defined and resource metrics available (commonly via Metrics Server)."
+    },
+    {
+      id: "k8s-q20",
+      moduleId: "kubernetes-07",
+      question: "Which two open-source tools are commonly paired together in Kubernetes for collecting metrics and building visual dashboards?",
+      options: [
+        "Prometheus and Grafana",
+        "Minikube and etcd",
+        "Dockerfile and Compose",
+        "ConfigMap and Secret"
+      ],
+      correctOption: 0,
+      explanation: "Prometheus collects and stores time-series metrics, while Grafana visualizes those metrics in dashboards."
     }
   ]
 };

@@ -10,6 +10,7 @@ const PATHWAY_NAMES = {
   docker: "Docker & Containers",
   cicd: "CI/CD & GitOps Delivery",
   aws: "AWS Essentials for Docker",
+  kubernetes: "Kubernetes",
 };
 
 const NEXT_PATHWAY = { git: "linux", linux: "docker", docker: "cicd", cicd: "aws", aws: "kubernetes", kubernetes: null };
@@ -268,6 +269,46 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
                 {result.percentage}% Score (Passing: {quizData.passingScore || 10}/20)
               </span>
             </div>
+
+            {Array.isArray(result.review) && (
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "center",
+                  gap: "0.75rem",
+                  flexWrap: "wrap",
+                  marginBottom: "1rem",
+                  fontSize: "0.875rem",
+                  fontWeight: 600,
+                }}
+              >
+                <span style={{ color: "#15803d" }}>
+                  Correct: {result.review.filter((r) => r.isCorrect).length}
+                </span>
+                <span style={{ color: "#b91c1c" }}>
+                  Incorrect:{" "}
+                  {
+                    result.review.filter(
+                      (r) =>
+                        !r.isCorrect &&
+                        (typeof r.isAttempted === "boolean"
+                          ? r.isAttempted
+                          : typeof r.selectedOption === "number")
+                    ).length
+                  }
+                </span>
+                <span style={{ color: "var(--color-text-secondary, #64748b)" }}>
+                  Unanswered:{" "}
+                  {
+                    result.review.filter((r) =>
+                      typeof r.isAttempted === "boolean"
+                        ? !r.isAttempted
+                        : typeof r.selectedOption !== "number"
+                    ).length
+                  }
+                </span>
+              </div>
+            )}
 
             <p className="quiz-result-desc">
               {isPass
