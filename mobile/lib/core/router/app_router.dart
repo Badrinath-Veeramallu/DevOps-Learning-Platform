@@ -10,6 +10,7 @@ import '../../features/module/screens/aws_module_screen.dart';
 import '../../features/module/screens/docker_module_screen.dart';
 import '../../features/module/screens/git_module_screen.dart';
 import '../../features/module/screens/cicd_module_screen.dart';
+import '../../features/module/screens/kubernetes_module_screen.dart';
 import '../../features/module/screens/linux_module_screen.dart';
 import '../../features/onboarding/screens/splash_screen.dart';
 import '../../features/onboarding/screens/welcome_screen.dart';
@@ -17,6 +18,7 @@ import '../../features/pathway/screens/aws_pathway_screen.dart';
 import '../../features/pathway/screens/docker_pathway_screen.dart';
 import '../../features/pathway/screens/git_pathway_screen.dart';
 import '../../features/pathway/screens/cicd_pathway_screen.dart';
+import '../../features/pathway/screens/kubernetes_pathway_screen.dart';
 import '../../features/pathway/screens/linux_pathway_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
 import '../../features/quiz/screens/pathway_quiz_screen.dart';
@@ -83,6 +85,8 @@ class AppRouter {
             location.startsWith('/pathways/cicd') ||
             location == RouteNames.awsPathway ||
             location.startsWith('/pathways/aws') ||
+            location == RouteNames.kubernetesPathway ||
+            location.startsWith('/pathways/kubernetes') ||
             location.startsWith('/pathways/') ||
             location == RouteNames.profile;
 
@@ -211,6 +215,18 @@ class AppRouter {
           },
         ),
         GoRoute(
+          path: RouteNames.kubernetesQuiz,
+          name: 'kubernetesQuiz',
+          builder: (BuildContext context, GoRouterState state) {
+            final isFastTrack =
+                state.uri.queryParameters['fastTrack'] == 'true';
+            return PathwayQuizScreen(
+              pathwayId: 'kubernetes',
+              isFastTrack: isFastTrack,
+            );
+          },
+        ),
+        GoRoute(
           path: RouteNames.pathwayQuiz,
           name: 'pathwayQuiz',
           builder: (BuildContext context, GoRouterState state) {
@@ -300,6 +316,21 @@ class AppRouter {
           builder: (BuildContext context, GoRouterState state) {
             final moduleId = state.pathParameters['moduleId'] ?? '';
             return AwsModuleScreen(moduleId: moduleId);
+          },
+        ),
+        GoRoute(
+          path: RouteNames.kubernetesPathway,
+          name: 'kubernetesPathway',
+          builder: (BuildContext context, GoRouterState state) {
+            return const KubernetesPathwayScreen();
+          },
+        ),
+        GoRoute(
+          path: RouteNames.kubernetesModule,
+          name: 'kubernetesModule',
+          builder: (BuildContext context, GoRouterState state) {
+            final moduleId = state.pathParameters['moduleId'] ?? '';
+            return KubernetesModuleScreen(moduleId: moduleId);
           },
         ),
 

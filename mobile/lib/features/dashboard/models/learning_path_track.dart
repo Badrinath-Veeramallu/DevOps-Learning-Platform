@@ -63,11 +63,11 @@ class LearningPathTrack {
     ),
     LearningPathTrack(
       id: 'kubernetes',
-      title: 'Kubernetes Cluster Architecture',
+      title: 'Kubernetes',
       level: 'Advanced',
-      modules: '12 Modules',
-      description: 'Workload orchestration: Deployments, StatefulSets, Services, Ingress controllers, ConfigMaps, and Helm charts.',
-      hasPathway: false,
+      modules: '7 Lessons · Interactive Pathway',
+      description: 'Learn Kubernetes from container orchestration fundamentals to deploying, managing, scaling and monitoring containerized applications.',
+      hasPathway: true,
     ),
     LearningPathTrack(
       id: 'iac',

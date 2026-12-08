@@ -83,6 +83,68 @@ class CurriculumModuleCompletion {
   Map<String, dynamic> toJson() => {'title': title, 'paragraphs': paragraphs};
 }
 
+class CurriculumBlock {
+  final String type;
+  final String? text;
+  final List<String>? items;
+  final List<String>? headers;
+  final List<List<String>>? rows;
+  final String? language;
+  final String? code;
+
+  const CurriculumBlock({
+    required this.type,
+    this.text,
+    this.items,
+    this.headers,
+    this.rows,
+    this.language,
+    this.code,
+  });
+
+  factory CurriculumBlock.fromJson(Map<String, dynamic> json) {
+    List<String>? parseNullableStringList(dynamic list) {
+      if (list is List) {
+        return list.map((e) => e.toString()).toList();
+      }
+      return null;
+    }
+
+    List<List<String>>? parseRows(dynamic list) {
+      if (list is List) {
+        return list
+            .map(
+              (row) => row is List
+                  ? row.map((cell) => cell.toString()).toList()
+                  : const <String>[],
+            )
+            .toList();
+      }
+      return null;
+    }
+
+    return CurriculumBlock(
+      type: (json['type'] ?? 'paragraph').toString(),
+      text: json['text']?.toString(),
+      items: parseNullableStringList(json['items']),
+      headers: parseNullableStringList(json['headers']),
+      rows: parseRows(json['rows']),
+      language: json['language']?.toString(),
+      code: json['code']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'type': type,
+    if (text != null) 'text': text,
+    if (items != null) 'items': items,
+    if (headers != null) 'headers': headers,
+    if (rows != null) 'rows': rows,
+    if (language != null) 'language': language,
+    if (code != null) 'code': code,
+  };
+}
+
 class CurriculumSection {
   final int number;
   final String title;
@@ -100,6 +162,7 @@ class CurriculumSection {
   final CurriculumSnippet? fourthSnippet;
   final List<String>? listItems;
   final List<String>? closingParagraphs;
+  final List<CurriculumBlock>? blocks;
 
   const CurriculumSection({
     required this.number,
@@ -118,6 +181,7 @@ class CurriculumSection {
     this.fourthSnippet,
     this.listItems,
     this.closingParagraphs,
+    this.blocks,
   });
 
   factory CurriculumSection.fromJson(Map<String, dynamic> json) {
@@ -177,6 +241,11 @@ class CurriculumSection {
       closingParagraphs: json['closingParagraphs'] != null
           ? parseStringList(json['closingParagraphs'])
           : null,
+      blocks: json['blocks'] is List
+          ? (json['blocks'] as List)
+                .map((b) => CurriculumBlock.fromJson(b as Map<String, dynamic>))
+                .toList()
+          : null,
     );
   }
 
@@ -199,6 +268,7 @@ class CurriculumSection {
     if (fourthSnippet != null) 'fourthSnippet': fourthSnippet!.toJson(),
     if (listItems != null) 'listItems': listItems,
     if (closingParagraphs != null) 'closingParagraphs': closingParagraphs,
+    if (blocks != null) 'blocks': blocks!.map((b) => b.toJson()).toList(),
   };
 }
 

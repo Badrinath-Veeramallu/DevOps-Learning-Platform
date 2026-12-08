@@ -134,6 +134,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       await context.push(RouteNames.cicdPathway);
     } else if (trackId == 'aws') {
       await context.push(RouteNames.awsPathway);
+    } else if (trackId == 'kubernetes') {
+      await context.push(RouteNames.kubernetesPathway);
     }
     if (mounted) {
       ProgressService().syncDashboardProgress(userId);
@@ -182,6 +184,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       await context.push('${RouteNames.cicdPathway}$suffix');
     } else if (track.id == 'aws') {
       await context.push('${RouteNames.awsPathway}$suffix');
+    } else if (track.id == 'kubernetes') {
+      await context.push('${RouteNames.kubernetesPathway}$suffix');
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

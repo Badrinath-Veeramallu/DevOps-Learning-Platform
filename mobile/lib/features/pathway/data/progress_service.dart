@@ -89,6 +89,7 @@ class ProgressService extends ChangeNotifier {
     'docker',
     'cicd',
     'aws',
+    'kubernetes',
   ];
 
   static const Map<String, List<String>> pathwayModules = {
@@ -135,6 +136,15 @@ class ProgressService extends ChangeNotifier {
       'aws-05',
       'aws-06',
       'aws-07',
+    ],
+    'kubernetes': [
+      'kubernetes-01',
+      'kubernetes-02',
+      'kubernetes-03',
+      'kubernetes-04',
+      'kubernetes-05',
+      'kubernetes-06',
+      'kubernetes-07',
     ],
   };
 
@@ -677,6 +687,13 @@ class ProgressService extends ChangeNotifier {
       final awsModules = pathwayModules['aws'] ?? [];
       return awsModules.isNotEmpty &&
           awsModules.every((id) => completed.contains(id));
+    }
+    if (cleanPathway == 'kubernetes') {
+      if (!isPathwayCompleted(pathway: 'aws', userId: userId)) return false;
+      final completed = getCompletedModulesSync(userId, pathway: 'kubernetes');
+      final k8sModules = pathwayModules['kubernetes'] ?? [];
+      return k8sModules.isNotEmpty &&
+          k8sModules.every((id) => completed.contains(id));
     }
     return false;
   }

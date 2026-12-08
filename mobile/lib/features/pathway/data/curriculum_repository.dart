@@ -27,6 +27,7 @@ class CurriculumRepository {
       'linux' => 'assets/data/linux_curriculum.json',
       'cicd' => 'assets/data/cicd_curriculum.json',
       'aws' => 'assets/data/aws_curriculum.json',
+      'kubernetes' => 'assets/data/kubernetes_curriculum.json',
       _ => 'assets/data/git_curriculum.json',
     };
 

@@ -81,6 +81,8 @@ class _LearningPathsScreenState extends State<LearningPathsScreen> {
       await context.push(RouteNames.cicdPathway);
     } else if (trackId == 'aws') {
       await context.push(RouteNames.awsPathway);
+    } else if (trackId == 'kubernetes') {
+      await context.push(RouteNames.kubernetesPathway);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

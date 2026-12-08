@@ -229,7 +229,7 @@ export const Dashboard = () => {
                 </div>
                 <h3 className="continue-track-title">All Interactive Pathways Completed!</h3>
                 <p className="continue-track-desc">
-                  You have completed every module across Git, Linux, Docker, CI/CD, and AWS Essentials. Revisit any pathway below to review concepts or animations.
+                  You have completed every module across Git, Linux, Docker, CI/CD, AWS Essentials, and Kubernetes. Revisit any pathway below to review concepts or animations.
                 </p>
               </div>
               <div className="continue-card-actions">
@@ -238,7 +238,7 @@ export const Dashboard = () => {
                   className="btn-continue-primary"
                   onClick={() => handleContinue(activePath)}
                 >
-                  <span>Review AWS Pathway</span>
+                  <span>Review {activePath?.title || "Kubernetes"} Pathway</span>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                     <polyline points="9 18 15 12 9 6" />
                   </svg>

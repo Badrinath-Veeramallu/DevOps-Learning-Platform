@@ -270,8 +270,7 @@ async function getPathwayLockStatus(userId) {
               : !isAwsComplete
                 ? "Kubernetes pathway is locked. Complete all AWS modules to unlock."
                 : null,
-      lastUpdated: null,
-      lastActivityAt: null,
+      ...resolveTimestamps("kubernetes", kubernetesDoc),
     },
   };
 }

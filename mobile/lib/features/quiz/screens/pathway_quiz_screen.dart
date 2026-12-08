@@ -60,6 +60,8 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
         return 'CI/CD & GitOps Delivery';
       case 'aws':
         return 'AWS Essentials for Docker';
+      case 'kubernetes':
+        return 'Kubernetes';
       default:
         return widget.pathwayId.toUpperCase();
     }
@@ -1241,7 +1243,7 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                       'linux': 'Docker & Containers',
                       'docker': 'CI/CD & GitOps Delivery',
                       'cicd': 'AWS Essentials for Docker',
-                      'aws': 'Kubernetes Cluster Architecture',
+                      'aws': 'Kubernetes',
                     };
                     final nextLabel =
                         nextPathwayLabels[widget.pathwayId.toLowerCase()];
@@ -1334,15 +1336,13 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                             'linux': 'Docker & Containers',
                             'docker': 'CI/CD & GitOps Delivery',
                             'cicd': 'AWS Essentials for Docker',
-                            'aws': 'Kubernetes Cluster Architecture',
+                            'aws': 'Kubernetes',
                           };
                           final nextId =
                               nextPathways[widget.pathwayId.toLowerCase()];
                           final nextLabel =
                               nextPathwayLabels[widget.pathwayId.toLowerCase()];
-                          if (nextId == null ||
-                              nextLabel == null ||
-                              nextId == 'kubernetes') {
+                          if (nextId == null || nextLabel == null) {
                             return const SizedBox.shrink();
                           }
                           return ElevatedButton(

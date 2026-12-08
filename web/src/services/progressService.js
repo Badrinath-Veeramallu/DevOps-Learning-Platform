@@ -10,7 +10,7 @@ import { progressAPI, tokenStorage } from "./api";
 
 const STORAGE_PREFIX = "devops_progress_";
 const META_STORAGE_PREFIX = "devops_pathway_meta_";
-export const SUPPORTED_PATHWAYS = ["git", "linux", "docker", "cicd", "aws"];
+export const SUPPORTED_PATHWAYS = ["git", "linux", "docker", "cicd", "aws", "kubernetes"];
 
 /**
  * Authoritative module sequences for DevOps pathways

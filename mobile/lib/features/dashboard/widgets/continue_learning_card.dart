@@ -157,7 +157,7 @@ class ContinueLearningCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             isAllCompleted
-                ? 'You have completed every module across Git, Linux, Docker, CI/CD, and AWS Essentials. Revisit any pathway to review concepts or animations.'
+                ? 'You have completed every module across Git, Linux, Docker, CI/CD, AWS Essentials, and Kubernetes. Revisit any pathway to review concepts or animations.'
                 : track.description,
             style: AppTypography.bodyMedium.copyWith(
               color: AppColors.textMuted,
@@ -173,7 +173,7 @@ class ContinueLearningCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       isAllCompleted
-                          ? '5 of 5 Core Pathways Mastered'
+                          ? '6 of 6 Core Pathways Mastered'
                           : '$completedCount of $totalCount Modules Completed',
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.textMain,
@@ -257,7 +257,7 @@ class ContinueLearningCard extends StatelessWidget {
           else
             AppButton(
               text: isAllCompleted
-                  ? 'Review AWS Pathway'
+                  ? 'Review ${track.title} Pathway'
                   : isNotStarted
                   ? 'Start Learning'
                   : (hasPathway ? 'Open Pathway' : 'Continue'),
