@@ -9,6 +9,8 @@
 import { progressAPI, tokenStorage } from "./api";
 
 const STORAGE_PREFIX = "devops_progress_";
+const META_STORAGE_PREFIX = "devops_pathway_meta_";
+export const SUPPORTED_PATHWAYS = ["git", "linux", "docker", "cicd", "aws"];
 
 /**
  * Authoritative module sequences for DevOps pathways
@@ -66,6 +68,68 @@ export const PATHWAY_CURRICULA = {
 const getStorageKey = (userId = "guest", pathway = "git") => {
   const cleanId = userId ? String(userId).trim() : "guest";
   return `${STORAGE_PREFIX}${cleanId}_${pathway}`;
+};
+
+const getMetaStorageKey = (userId = "guest") => {
+  const cleanId = userId ? String(userId).trim() : "guest";
+  return `${META_STORAGE_PREFIX}${cleanId}`;
+};
+
+const readPathwayMetaMap = (userId = "guest") => {
+  try {
+    const raw = localStorage.getItem(getMetaStorageKey(userId));
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+};
+
+const writePathwayMeta = (userId = "guest", pathway = "git", patch = {}) => {
+  try {
+    const map = readPathwayMetaMap(userId);
+    const prev = map[pathway] || {};
+    const next = { ...prev };
+
+    const pickNewerIso = (a, b) => {
+      const ta = a ? Date.parse(a) : NaN;
+      const tb = b ? Date.parse(b) : NaN;
+      if (Number.isNaN(ta) && Number.isNaN(tb)) return null;
+      if (Number.isNaN(ta)) return new Date(tb).toISOString();
+      if (Number.isNaN(tb)) return new Date(ta).toISOString();
+      return ta >= tb ? new Date(ta).toISOString() : new Date(tb).toISOString();
+    };
+
+    if (patch.lastUpdated !== undefined) {
+      next.lastUpdated = patch.lastUpdated ? pickNewerIso(prev.lastUpdated, patch.lastUpdated) || patch.lastUpdated : prev.lastUpdated || null;
+    }
+    if (patch.lastActivityAt !== undefined) {
+      next.lastActivityAt = patch.lastActivityAt ? pickNewerIso(prev.lastActivityAt, patch.lastActivityAt) || patch.lastActivityAt : prev.lastActivityAt || null;
+    }
+
+    map[pathway] = next;
+    localStorage.setItem(getMetaStorageKey(userId), JSON.stringify(map));
+  } catch {
+    // Non-fatal if storage quota exceeded
+  }
+};
+
+/**
+ * Record local activity timestamp for a pathway (e.g., module opened, toggled, fast-track completed).
+ */
+export const recordPathwayActivity = (
+  userId = "guest",
+  pathway = "git",
+  timestamp = new Date().toISOString()
+) => {
+  if (!pathway || !SUPPORTED_PATHWAYS.includes(pathway)) return;
+  writePathwayMeta(userId, pathway, { lastActivityAt: timestamp });
+  window.dispatchEvent(
+    new CustomEvent("devops_activity_updated", {
+      detail: { userId, pathwayId: pathway, timestamp },
+    })
+  );
 };
 
 /**
@@ -237,9 +301,12 @@ export const fetchUserProgress = async (userId = "guest", pathway = "git") => {
   const token = tokenStorage.get();
   if (!token) return getCompletedModules(userId, pathway);
 
-  // If pathway is locked client-side, do not spam API unless syncing
+  // If pathway appears locked client-side (e.g. cold cache after mobile progress), sync all pathways first
   if (!isPathwayUnlocked(userId, pathway)) {
-    return getCompletedModules(userId, pathway);
+    await fetchAllPathwaysStatus(userId);
+    if (!isPathwayUnlocked(userId, pathway)) {
+      return [];
+    }
   }
 
   try {
@@ -247,6 +314,12 @@ export const fetchUserProgress = async (userId = "guest", pathway = "git") => {
     if (res && res.success && Array.isArray(res.completedModules)) {
       const cleanModules = [...new Set(res.completedModules)];
       localStorage.setItem(getStorageKey(userId, pathway), JSON.stringify(cleanModules));
+      if (res.lastUpdated) {
+        writePathwayMeta(userId, pathway, {
+          lastUpdated: res.lastUpdated,
+          lastActivityAt: res.lastUpdated,
+        });
+      }
       window.dispatchEvent(
         new CustomEvent("devops_progress_updated", {
           detail: { userId, pathway, allCompleted: cleanModules },
@@ -272,11 +345,17 @@ export const fetchAllPathwaysStatus = async (userId = "guest") => {
   try {
     const res = await progressAPI.getPathwaysStatus();
     if (res && res.success && res.pathways) {
-      // Sync completed modules into local cache
+      // Sync completed modules and server timestamps into local cache
       for (const [pId, pData] of Object.entries(res.pathways)) {
         if (Array.isArray(pData.completedModules)) {
           const clean = [...new Set(pData.completedModules)];
           localStorage.setItem(getStorageKey(userId, pId), JSON.stringify(clean));
+        }
+        if (pData.lastUpdated || pData.lastActivityAt) {
+          writePathwayMeta(userId, pId, {
+            lastUpdated: pData.lastUpdated || null,
+            lastActivityAt: pData.lastActivityAt || pData.lastUpdated || null,
+          });
         }
       }
       window.dispatchEvent(
@@ -339,8 +418,13 @@ export const toggleModuleCompletion = async (userId = "guest", pathway = "git", 
       }
     }
 
-    // Optimistically update localStorage
+    // Optimistically update localStorage and timestamp
     localStorage.setItem(getStorageKey(userId, pathway), JSON.stringify(updated));
+    const nowIso = new Date().toISOString();
+    writePathwayMeta(userId, pathway, {
+      lastUpdated: nowIso,
+      lastActivityAt: nowIso,
+    });
 
     // Dispatch custom event so pathway and module pages update reactively
     window.dispatchEvent(
@@ -364,6 +448,12 @@ export const toggleModuleCompletion = async (userId = "guest", pathway = "git", 
         if (res && res.success && Array.isArray(res.completedModules)) {
           const serverModules = [...new Set(res.completedModules)];
           localStorage.setItem(getStorageKey(userId, pathway), JSON.stringify(serverModules));
+          if (res.lastUpdated) {
+            writePathwayMeta(userId, pathway, {
+              lastUpdated: res.lastUpdated,
+              lastActivityAt: res.lastUpdated,
+            });
+          }
           window.dispatchEvent(
             new CustomEvent("devops_progress_updated", {
               detail: { userId, pathway, moduleId, isCompleted: res.isCompleted, allCompleted: serverModules },
@@ -394,4 +484,121 @@ export const toggleModuleCompletion = async (userId = "guest", pathway = "git", 
     console.error("Error updating module progress:", err);
     return false;
   }
+};
+
+/**
+ * Computes progress summary metrics for a given pathway.
+ */
+export const getPathwayProgressSummary = (userId = "guest", pathway = "git") => {
+  const curriculumIds = PATHWAY_CURRICULA[pathway] || [];
+  const completedIds = getCompletedModules(userId, pathway);
+  const totalModules = curriculumIds.length;
+  const completedCount = completedIds.length;
+  const percentage = totalModules > 0 ? Math.round((completedCount / totalModules) * 100) : 0;
+  const isCompleted = isPathwayCompleted(userId, pathway);
+  const isUnlocked = isPathwayUnlocked(userId, pathway);
+  const nextModuleId = curriculumIds.find((id) => !completedIds.includes(id)) || null;
+  const nextModuleNumber = nextModuleId ? curriculumIds.indexOf(nextModuleId) + 1 : null;
+
+  return {
+    pathwayId: pathway,
+    completedCount,
+    totalModules,
+    percentage,
+    isCompleted,
+    isUnlocked,
+    nextModuleId,
+    nextModuleNumber,
+  };
+};
+
+/**
+ * Resolves the Continue Learning recommendation dynamically from progress & activity timestamps.
+ * Rules:
+ * - Excludes 100% completed pathways.
+ * - Selects the most recently active incomplete unlocked pathway using timestamps.
+ * - If previously active pathway reached 100%, recommends the next unlocked incomplete pathway.
+ * - Returns `not_started` state if user has zero completions and zero pathway activity.
+ * - Returns `all_completed` state if all supported pathways are 100% completed.
+ */
+export const getContinueLearningRecommendation = (userId = "guest") => {
+  const metaMap = readPathwayMetaMap(userId);
+
+  const stats = SUPPORTED_PATHWAYS.map((pId, orderIndex) => {
+    const summary = getPathwayProgressSummary(userId, pId);
+    const meta = metaMap[pId] || {};
+    const timestampIso = meta.lastActivityAt || meta.lastUpdated || null;
+    const parsedMs = timestampIso ? Date.parse(timestampIso) : NaN;
+    const timestampMs = Number.isNaN(parsedMs) ? 0 : parsedMs;
+
+    return {
+      ...summary,
+      orderIndex,
+      timestampIso,
+      timestampMs,
+    };
+  });
+
+  const hasAnyProgressOrActivity = stats.some(
+    (s) => s.completedCount > 0 || s.timestampMs > 0
+  );
+
+  if (!hasAnyProgressOrActivity) {
+    const first = stats[0];
+    return {
+      state: "not_started",
+      pathwayId: first.pathwayId,
+      completedCount: 0,
+      totalModules: first.totalModules,
+      percentage: 0,
+      nextModuleId: first.nextModuleId,
+      nextModuleNumber: first.nextModuleNumber,
+      lastActivityAt: null,
+    };
+  }
+
+  const unlockedIncomplete = stats.filter((s) => s.isUnlocked && !s.isCompleted);
+
+  if (unlockedIncomplete.length === 0) {
+    const last = stats[stats.length - 1];
+    return {
+      state: "all_completed",
+      pathwayId: last.pathwayId,
+      completedCount: last.completedCount,
+      totalModules: last.totalModules,
+      percentage: 100,
+      nextModuleId: null,
+      nextModuleNumber: null,
+      lastActivityAt: last.timestampIso,
+    };
+  }
+
+  const startedOrActive = unlockedIncomplete.filter(
+    (s) => s.completedCount > 0 || s.timestampMs > 0
+  );
+
+  let chosen;
+  if (startedOrActive.length > 0) {
+    startedOrActive.sort((a, b) => {
+      if (b.timestampMs !== a.timestampMs) {
+        return b.timestampMs - a.timestampMs;
+      }
+      return b.orderIndex - a.orderIndex;
+    });
+    chosen = startedOrActive[0];
+  } else {
+    // e.g. Previous pathway completed 100%, recommend next unlocked incomplete pathway
+    chosen = unlockedIncomplete[0];
+  }
+
+  return {
+    state: "in_progress",
+    pathwayId: chosen.pathwayId,
+    completedCount: chosen.completedCount,
+    totalModules: chosen.totalModules,
+    percentage: chosen.percentage,
+    nextModuleId: chosen.nextModuleId,
+    nextModuleNumber: chosen.nextModuleNumber,
+    lastActivityAt: chosen.timestampIso,
+  };
 };

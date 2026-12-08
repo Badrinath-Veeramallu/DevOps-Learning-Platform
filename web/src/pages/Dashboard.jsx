@@ -3,16 +3,21 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { activityAPI } from "../services/api";
 import { LearningStreak } from "../components/LearningStreak";
-import { isPathwayUnlocked, getPathwayLockReason } from "../services/progressService";
+import {
+  isPathwayUnlocked,
+  getPathwayLockReason,
+  fetchAllPathwaysStatus,
+  getContinueLearningRecommendation,
+  getPathwayProgressSummary,
+  recordPathwayActivity,
+} from "../services/progressService";
 
 export const Dashboard = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const userId = user?._id || user?.id || user?.email || "guest";
 
-  const [activeTrackId, setActiveTrackId] = useState(() => {
-    return localStorage.getItem("devops_active_track") || "git";
-  });
+  const [, setProgressRevision] = useState(0);
   const [streak, setStreak] = useState(null);
   const [loadingStreak, setLoadingStreak] = useState(true);
 
@@ -33,21 +38,36 @@ export const Dashboard = () => {
     }
   }, []);
 
-  useEffect(() => {
+  const syncDashboardData = useCallback(async () => {
     fetchStreak();
+    if (userId && userId !== "guest") {
+      await fetchAllPathwaysStatus(userId);
+      setProgressRevision((v) => v + 1);
+    }
+  }, [fetchStreak, userId]);
+
+  useEffect(() => {
+    syncDashboardData();
 
     const handleUpdate = () => {
+      setProgressRevision((v) => v + 1);
       fetchStreak();
+    };
+
+    const handleFocus = () => {
+      syncDashboardData();
     };
 
     window.addEventListener("devops_progress_updated", handleUpdate);
     window.addEventListener("devops_activity_updated", handleUpdate);
+    window.addEventListener("focus", handleFocus);
 
     return () => {
       window.removeEventListener("devops_progress_updated", handleUpdate);
       window.removeEventListener("devops_activity_updated", handleUpdate);
+      window.removeEventListener("focus", handleFocus);
     };
-  }, [fetchStreak]);
+  }, [syncDashboardData, fetchStreak]);
 
   const firstName = user?.name ? user.name.trim().split(" ")[0] : "Learner";
 
@@ -126,8 +146,9 @@ export const Dashboard = () => {
       return;
     }
 
-    setActiveTrackId(trackId);
+    recordPathwayActivity(userId, trackId);
     localStorage.setItem("devops_active_track", trackId);
+    setProgressRevision((v) => v + 1);
     if (trackId === "git") {
       navigate("/pathways/git");
     } else if (trackId === "linux") {
@@ -141,7 +162,7 @@ export const Dashboard = () => {
     }
   };
 
-  const handleContinue = (path) => {
+  const handleContinue = (path, targetModuleId = null) => {
     const isUnlocked = isPathwayUnlocked(userId, path.id);
     if (!isUnlocked) {
       const lockReason = getPathwayLockReason(userId, path.id);
@@ -149,22 +170,27 @@ export const Dashboard = () => {
       return;
     }
 
+    recordPathwayActivity(userId, path.id);
+    const suffix = targetModuleId ? `/${targetModuleId}` : "";
     if (path.id === "git") {
-      navigate("/pathways/git");
+      navigate(`/pathways/git${suffix}`);
     } else if (path.id === "linux") {
-      navigate("/pathways/linux");
+      navigate(`/pathways/linux${suffix}`);
     } else if (path.id === "docker") {
-      navigate("/pathways/docker");
+      navigate(`/pathways/docker${suffix}`);
     } else if (path.id === "cicd") {
-      navigate("/pathways/cicd");
+      navigate(`/pathways/cicd${suffix}`);
     } else if (path.id === "aws") {
-      navigate("/pathways/aws");
+      navigate(`/pathways/aws${suffix}`);
     } else {
       alert(`Continuing ${path.title}`);
     }
   };
 
-  const activePath = learningPaths.find((p) => p.id === activeTrackId);
+  const recommendation = getContinueLearningRecommendation(userId);
+  const activeTrackId =
+    recommendation.state === "all_completed" ? null : recommendation.pathwayId;
+  const activePath = learningPaths.find((p) => p.id === recommendation.pathwayId) || learningPaths[0];
   const isActivePathUnlocked = activePath ? isPathwayUnlocked(userId, activePath.id) : false;
 
   return (
@@ -189,7 +215,32 @@ export const Dashboard = () => {
         <section className="dashboard-continue-section" aria-label="Current Learning Progress">
           <h2 className="section-heading">Continue Learning</h2>
 
-          {activePath ? (
+          {recommendation.state === "all_completed" ? (
+            <div className="continue-learning-card">
+              <div className="continue-card-body">
+                <div className="continue-card-meta">
+                  <span className="badge-pill badge-advanced">All Core Pathways Completed</span>
+                  <span className="continue-module-label">100% Mastered</span>
+                </div>
+                <h3 className="continue-track-title">All Interactive Pathways Completed!</h3>
+                <p className="continue-track-desc">
+                  You have completed every module across Git, Linux, Docker, CI/CD, and AWS Essentials. Revisit any pathway below to review concepts or animations.
+                </p>
+              </div>
+              <div className="continue-card-actions">
+                <button
+                  type="button"
+                  className="btn-continue-primary"
+                  onClick={() => handleContinue(activePath)}
+                >
+                  <span>Review AWS Pathway</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          ) : activePath ? (
             <div className={`continue-learning-card ${!isActivePathUnlocked ? "path-card-locked" : ""}`}>
               <div className="continue-card-body">
                 <div className="continue-card-meta">
@@ -204,9 +255,12 @@ export const Dashboard = () => {
                       </svg>
                       Locked
                     </span>
+                  ) : recommendation.state === "not_started" ? (
+                    <span className="continue-module-label">Start Learning · 0% complete</span>
                   ) : (
                     <span className="continue-module-label">
-                      {activePath.hasPathway ? "Interactive Pathway Active" : "Module in progress"}
+                      {recommendation.completedCount}/{recommendation.totalModules} Modules ({recommendation.percentage}%)
+                      {recommendation.nextModuleNumber ? ` · Next: Stop ${recommendation.nextModuleNumber}` : ""}
                     </span>
                   )}
                 </div>
@@ -228,13 +282,15 @@ export const Dashboard = () => {
                 <button
                   type="button"
                   className={isActivePathUnlocked ? "btn-continue-primary" : "btn-continue-primary btn-path-locked"}
-                  onClick={() => handleContinue(activePath)}
+                  onClick={() => handleContinue(activePath, recommendation.nextModuleId)}
                 >
                   <span>
                     {!isActivePathUnlocked
                       ? "Locked"
+                      : recommendation.state === "not_started"
+                      ? "Start Learning"
                       : activePath.hasPathway
-                      ? "Open Pathway"
+                      ? "Continue Pathway"
                       : "Continue"}
                   </span>
                   {isActivePathUnlocked ? (
@@ -321,7 +377,12 @@ export const Dashboard = () => {
                         <line x1="9" y1="9" x2="15" y2="9" />
                         <line x1="9" y1="13" x2="15" y2="13" />
                       </svg>
-                      {path.modules}
+                      {path.hasPathway && isUnlocked
+                        ? (() => {
+                            const s = getPathwayProgressSummary(userId, path.id);
+                            return `${s.completedCount}/${s.totalModules} Completed (${s.percentage}%)`;
+                          })()
+                        : path.modules}
                     </span>
 
                     <button

@@ -17,12 +17,27 @@ export const LinuxPathwayPage = () => {
     getCompletedModules(userId, "linux")
   );
   const [, setProgressTick] = useState(0);
+  const [isSyncing, setIsSyncing] = useState(
+    () => userId !== "guest" && !isPathwayUnlocked(userId, "linux")
+  );
 
   // Sync state from server on mount and if module is marked completed anywhere
   useEffect(() => {
-    fetchUserProgress(userId, "linux").then((ids) => {
-      if (Array.isArray(ids)) setCompletedIds([...new Set(ids)]);
-    });
+    let active = true;
+    const sync = async () => {
+      try {
+        const ids = await fetchUserProgress(userId, "linux");
+        if (active && Array.isArray(ids)) {
+          setCompletedIds([...new Set(ids)]);
+        }
+      } finally {
+        if (active) {
+          setIsSyncing(false);
+          setProgressTick((t) => t + 1);
+        }
+      }
+    };
+    sync();
 
     const handleProgressUpdate = (e) => {
       setProgressTick((t) => t + 1);
@@ -35,11 +50,31 @@ export const LinuxPathwayPage = () => {
     };
 
     window.addEventListener("devops_progress_updated", handleProgressUpdate);
-    return () => window.removeEventListener("devops_progress_updated", handleProgressUpdate);
+    return () => {
+      active = false;
+      window.removeEventListener("devops_progress_updated", handleProgressUpdate);
+    };
   }, [userId]);
 
   const isUnlocked = isPathwayUnlocked(userId, "linux");
   const lockReason = getPathwayLockReason(userId, "linux");
+
+  if (!isUnlocked && isSyncing) {
+    return (
+      <div className="pathway-page-wrapper">
+        <div className="pathway-page-container">
+          <div className="pathway-locked-container">
+            <div className="pathway-locked-card">
+              <h1 className="locked-card-title">Syncing Linux Pathway Progress...</h1>
+              <p className="locked-card-desc">
+                Checking your latest learning progress across devices.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Pathway-level Route Guard
   if (!isUnlocked) {

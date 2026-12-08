@@ -110,6 +110,7 @@ class _AwsModuleScreenState extends State<AwsModuleScreen> {
   }
 
   void _checkLockAndRedirect() {
+    if (_isLoading) return;
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
     final isPathwayLocked =
@@ -158,6 +159,7 @@ class _AwsModuleScreenState extends State<AwsModuleScreen> {
     if (_currentModule == null) return;
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
+    ProgressService().recordPathwayActivity(userId, pathway: 'aws');
     ActivityService().logLessonViewed(
       userId: userId,
       stopSlug: _currentModule!.id,
@@ -191,6 +193,14 @@ class _AwsModuleScreenState extends State<AwsModuleScreen> {
       final authProvider = context.read<AuthProvider>();
       final userId = authProvider.user?.id ?? 'guest';
 
+      if (userId != 'guest' &&
+          !ProgressService().isPathwayUnlocked(
+            pathway: 'aws',
+            userId: userId,
+          )) {
+        await ProgressService().syncDashboardProgress(userId);
+      }
+
       final results = await Future.wait([
         AwsCurriculumRepository.loadCurriculum(),
         ProgressService().fetchUserProgress(userId, pathway: 'aws'),
@@ -209,7 +219,13 @@ class _AwsModuleScreenState extends State<AwsModuleScreen> {
           _isLoading = false;
         });
         _checkLockAndRedirect();
-        _logLessonViewed();
+        if (ProgressService().isPathwayUnlocked(
+              pathway: 'aws',
+              userId: userId,
+            ) &&
+            !_isLocked) {
+          _logLessonViewed();
+        }
       }
     } catch (e) {
       if (mounted) {

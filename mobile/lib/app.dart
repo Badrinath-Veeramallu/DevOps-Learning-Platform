@@ -49,12 +49,13 @@ class _DevOpsLearningAppState extends State<DevOpsLearningApp> {
       apiClient: _apiClient,
       storageService: _storageService,
     );
-    ActivityService().init(apiClient: _apiClient);
-    _authProvider = widget.authProvider ??
-        AuthProvider(
-          apiClient: _apiClient,
-          storageService: _storageService,
-        );
+    ActivityService().init(
+      apiClient: _apiClient,
+      storageService: _storageService,
+    );
+    _authProvider =
+        widget.authProvider ??
+        AuthProvider(apiClient: _apiClient, storageService: _storageService);
     _router = AppRouter.createRouter(_authProvider);
 
     // Asynchronously restore previous session if token exists in KeyStore

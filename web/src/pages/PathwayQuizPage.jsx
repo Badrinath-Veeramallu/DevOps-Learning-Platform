@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, Link, useLocation } from "react-router-dom";
 import { quizAPI } from "../services/api";
 import { useAuth } from "../context/useAuth";
-import { fetchAllPathwaysStatus } from "../services/progressService";
+import { fetchAllPathwaysStatus, recordPathwayActivity } from "../services/progressService";
 
 const PATHWAY_NAMES = {
   git: "Git & GitHub",
@@ -109,6 +109,7 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
           `devops_progress_${userId}_${pathwayId}`,
           JSON.stringify(res.completedModules)
         );
+        recordPathwayActivity(userId, pathwayId);
         window.dispatchEvent(
           new CustomEvent("devops_progress_updated", {
             detail: {

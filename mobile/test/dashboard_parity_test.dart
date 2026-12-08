@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:devops_learning_app/core/theme/app_theme.dart';
 import 'package:devops_learning_app/features/dashboard/models/learning_path_track.dart';
 import 'package:devops_learning_app/features/dashboard/screens/dashboard_screen.dart';
+import 'package:devops_learning_app/features/pathway/data/progress_service.dart';
 import 'package:devops_learning_app/models/user_model.dart';
 import 'package:devops_learning_app/providers/auth_provider.dart';
 
@@ -32,6 +33,15 @@ void main() {
         storageService: storageService,
         googleAuthService: mockGoogleAuth,
       );
+      ProgressService().init(
+        apiClient: fakeApi,
+        storageService: storageService,
+      );
+      ProgressService().clearCache();
+    });
+
+    tearDown(() {
+      ProgressService().clearCache();
     });
 
     testWidgets(
@@ -61,10 +71,10 @@ void main() {
           findsOneWidget,
         );
 
-        // Continue Learning Section
+        // Continue Learning Section — Edge Case 4: No pathway started yet shows Start Learning
         expect(find.text('Continue Learning'), findsOneWidget);
-        expect(find.text('Interactive Pathway Active'), findsOneWidget);
-        expect(find.text('Open Pathway'), findsOneWidget);
+        expect(find.text('Start Learning · 0% completed'), findsOneWidget);
+        expect(find.text('Start Learning'), findsWidgets);
 
         // Verify all 7 tracks exist (including AWS Essentials for Docker)
         final tracks = LearningPathTrack.defaultTracks;
@@ -104,5 +114,162 @@ void main() {
         expect(find.text('Profile'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'Dashboard Continue Learning selects active incomplete AWS pathway synced from backend',
+      (WidgetTester tester) async {
+        final syncingApi = _SyncAwareFakeApiClient(
+          storageService: storageService,
+          pathwaysPayload: {
+            'git': {
+              'isLocked': false,
+              'isCompleted': true,
+              'completedCount': 7,
+              'totalModules': 7,
+              'completedModules': ProgressService.pathwayModules['git'],
+              'lastActivityAt': '2026-01-01T10:00:00.000Z',
+            },
+            'linux': {
+              'isLocked': false,
+              'isCompleted': true,
+              'completedCount': 6,
+              'totalModules': 6,
+              'completedModules': ProgressService.pathwayModules['linux'],
+              'lastActivityAt': '2026-01-02T10:00:00.000Z',
+            },
+            'docker': {
+              'isLocked': false,
+              'isCompleted': true,
+              'completedCount': 7,
+              'totalModules': 7,
+              'completedModules': ProgressService.pathwayModules['docker'],
+              'lastActivityAt': '2026-01-03T10:00:00.000Z',
+            },
+            'cicd': {
+              'isLocked': false,
+              'isCompleted': true,
+              'completedCount': 7,
+              'totalModules': 7,
+              'completedModules': ProgressService.pathwayModules['cicd'],
+              'lastActivityAt': '2026-01-04T10:00:00.000Z',
+            },
+            'aws': {
+              'isLocked': false,
+              'isCompleted': false,
+              'completedCount': 3,
+              'totalModules': 7,
+              'completedModules': ['aws-01', 'aws-02', 'aws-03'],
+              'lastActivityAt': '2026-01-05T12:00:00.000Z',
+            },
+          },
+        );
+        syncingApi.mockUser = const UserModel(
+          id: 'usr_aws_sync',
+          name: 'Alex Mercer',
+          email: 'alex@example.com',
+        );
+        final awsAuth = AuthProvider(
+          apiClient: syncingApi,
+          storageService: storageService,
+          googleAuthService: mockGoogleAuth,
+        );
+        ProgressService().init(
+          apiClient: syncingApi,
+          storageService: storageService,
+        );
+        ProgressService().clearCache();
+        await awsAuth.login(email: 'alex@example.com', password: 'password123');
+
+        await tester.pumpWidget(
+          _wrapDashboard(const DashboardScreen(), awsAuth),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Continue Learning'), findsOneWidget);
+        expect(find.text('Interactive Pathway Active'), findsOneWidget);
+        expect(find.text('3 of 7 Modules Completed'), findsOneWidget);
+        expect(find.text('43%'), findsOneWidget);
+        expect(find.text('Next: Stop 4 of 7'), findsOneWidget);
+        expect(find.text('Open Pathway'), findsOneWidget);
+
+        // AWS card appears both in Continue Learning and in Available Paths
+        expect(find.text('AWS Essentials for Docker'), findsNWidgets(2));
+      },
+    );
+
+    test('Continue Learning excludes completed pathways and picks most recently active incomplete track', () async {
+      const userId = 'usr_rec_logic';
+      // Completed git (older), incomplete linux (newer activity) -> picks linux
+      ProgressService().setCompletedModulesCache(
+        userId,
+        ProgressService.pathwayModules['git']!.toSet(),
+        pathway: 'git',
+      );
+      await ProgressService().recordPathwayActivity(
+        userId,
+        pathway: 'git',
+        timestamp: DateTime.utc(2026, 1, 1, 10),
+      );
+
+      var rec = ProgressService().getContinueLearningRecommendation(userId);
+      expect(rec.state, ContinueLearningState.inProgress);
+      expect(rec.pathwayId, 'linux');
+      expect(rec.completedCount, 0);
+      expect(rec.totalModules, 6);
+      expect(rec.nextModuleId, 'linux-01');
+
+      // Multiple incomplete unlocked pathways: e.g. git missed last module (T2), linux active at T3 -> picks linux
+      ProgressService().setCompletedModulesCache(userId, {
+        'git-01',
+        'git-02',
+        'git-03',
+      }, pathway: 'git');
+      // Unlock linux & mark activity on both; more recent timestamp wins
+      ProgressService().setCompletedModulesCache(
+        userId,
+        ProgressService.pathwayModules['git']!.toSet(),
+        pathway: 'git',
+      );
+      ProgressService().setCompletedModulesCache(userId, {
+        'linux-01',
+        'linux-02',
+      }, pathway: 'linux');
+      await ProgressService().recordPathwayActivity(
+        userId,
+        pathway: 'linux',
+        timestamp: DateTime.utc(2026, 2, 1, 12),
+      );
+      rec = ProgressService().getContinueLearningRecommendation(userId);
+      expect(rec.pathwayId, 'linux');
+      expect(rec.completedCount, 2);
+      expect(rec.percentage, 33);
+      expect(rec.nextModuleId, 'linux-03');
+
+      // Complete all 5 core pathways -> All Completed state
+      for (final p in ProgressService.supportedPathways) {
+        ProgressService().setCompletedModulesCache(
+          userId,
+          ProgressService.pathwayModules[p]!.toSet(),
+          pathway: p,
+        );
+      }
+      rec = ProgressService().getContinueLearningRecommendation(userId);
+      expect(rec.state, ContinueLearningState.allCompleted);
+      expect(rec.percentage, 100);
+    });
   });
+}
+
+class _SyncAwareFakeApiClient extends FakeApiClient {
+  final Map<String, dynamic> pathwaysPayload;
+
+  _SyncAwareFakeApiClient({
+    required super.storageService,
+    required this.pathwaysPayload,
+  });
+
+  @override
+  Future<Map<String, dynamic>> getPathwaysStatus() async {
+    return {'success': true, 'pathways': pathwaysPayload};
+  }
 }

@@ -7,6 +7,7 @@ import {
   toggleModuleCompletion,
   isPathwayUnlocked,
   fetchUserProgress,
+  recordPathwayActivity,
 } from "../services/progressService";
 import { activityAPI } from "../services/api";
 import AwsAnimation from "../components/animations/AwsAnimation";
@@ -32,14 +33,34 @@ export const AwsModulePage = () => {
       !isModuleCompleted(userId, "aws", awsCurriculum[validIndex - 1].id));
 
   const [, setProgressVersion] = useState(0);
+  const [isSyncing, setIsSyncing] = useState(
+    () => userId !== "guest" && isLocked
+  );
   const completed = isModuleCompleted(userId, "aws", currentModule.id);
   const [copiedSnippet, setCopiedSnippet] = useState(null);
 
-  // Sync latest user progress on mount
+  // Sync latest user progress on mount and subscribe to updates
   useEffect(() => {
-    if (userId && userId !== "guest") {
-      fetchUserProgress(userId, "aws");
-    }
+    let active = true;
+    const sync = async () => {
+      if (userId && userId !== "guest") {
+        await fetchUserProgress(userId, "aws");
+      }
+      if (active) {
+        setIsSyncing(false);
+        setProgressVersion((v) => v + 1);
+      }
+    };
+    sync();
+
+    const handleProgressUpdate = () => {
+      setProgressVersion((v) => v + 1);
+    };
+    window.addEventListener("devops_progress_updated", handleProgressUpdate);
+    return () => {
+      active = false;
+      window.removeEventListener("devops_progress_updated", handleProgressUpdate);
+    };
   }, [userId]);
 
   // Scroll to top when navigating to another module
@@ -49,7 +70,8 @@ export const AwsModulePage = () => {
 
   // Record lesson_viewed activity event for authenticated user
   useEffect(() => {
-    if (user && currentModule?.id) {
+    if (user && currentModule?.id && !isLocked) {
+      recordPathwayActivity(userId, "aws");
       activityAPI
         .logActivity({
           type: "lesson_viewed",
@@ -67,7 +89,20 @@ export const AwsModulePage = () => {
         })
         .catch(() => {});
     }
-  }, [user, currentModule?.id]);
+  }, [user, userId, currentModule?.id, isLocked]);
+
+  if (isLocked && isSyncing) {
+    return (
+      <div className="module-page-wrapper">
+        <div className="module-page-container">
+          <div className="module-header-card" style={{ textAlign: "center" }}>
+            <h1 className="module-title">Syncing AWS Module Progress...</h1>
+            <p className="module-summary">Retrieving your latest completion status from server.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (isLocked) {
     return <Navigate to="/pathways/aws" replace />;

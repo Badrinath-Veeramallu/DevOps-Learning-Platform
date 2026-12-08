@@ -59,7 +59,8 @@ class _DockerModuleScreenState extends State<DockerModuleScreen> {
   void initState() {
     super.initState();
     _selectedSubtopicIndex = widget.initialSubtopicIndex;
-    final cached = widget.initialModules ?? DockerCurriculumRepository.cachedModules;
+    final cached =
+        widget.initialModules ?? DockerCurriculumRepository.cachedModules;
     if (cached != null && cached.isNotEmpty) {
       _modules = cached;
       _resolveCurrentModule();
@@ -101,8 +102,10 @@ class _DockerModuleScreenState extends State<DockerModuleScreen> {
     }
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
-    final completed =
-        ProgressService().getCompletedModulesSync(userId, pathway: 'docker');
+    final completed = ProgressService().getCompletedModulesSync(
+      userId,
+      pathway: 'docker',
+    );
     final effectiveCompleted = completed.isNotEmpty
         ? completed
         : (widget.initialCompletedIds ?? const {});
@@ -114,23 +117,25 @@ class _DockerModuleScreenState extends State<DockerModuleScreen> {
   }
 
   void _checkLockAndRedirect() {
+    if (_isLoading) return;
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
-    final isPathwayLocked = (widget.initialModules == null) &&
+    final isPathwayLocked =
+        (widget.initialModules == null) &&
         !ProgressService().isPathwayUnlocked(pathway: 'docker', userId: userId);
 
     if ((isPathwayLocked || _isLocked) && mounted) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           final msg = isPathwayLocked
-              ? (ProgressService().getPathwayLockReason(pathway: 'docker', userId: userId) ??
-                  'Docker pathway is locked.')
+              ? (ProgressService().getPathwayLockReason(
+                      pathway: 'docker',
+                      userId: userId,
+                    ) ??
+                    'Docker pathway is locked.')
               : 'Complete the previous module to unlock this module.';
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(msg),
-              duration: const Duration(seconds: 2),
-            ),
+            SnackBar(content: Text(msg), duration: const Duration(seconds: 2)),
           );
           try {
             if (context.canPop()) {
@@ -161,9 +166,11 @@ class _DockerModuleScreenState extends State<DockerModuleScreen> {
     if (_currentModule == null) return;
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
+    ProgressService().recordPathwayActivity(userId, pathway: 'docker');
     ActivityService().logLessonViewed(
       userId: userId,
       stopSlug: _currentModule!.id,
+      pathwayId: 'docker',
     );
   }
 
@@ -171,9 +178,11 @@ class _DockerModuleScreenState extends State<DockerModuleScreen> {
     if (_currentModule == null) return;
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
+    ProgressService().recordPathwayActivity(userId, pathway: 'docker');
     ActivityService().logAnimationFinished(
       userId: userId,
       stopSlug: _currentModule!.id,
+      pathwayId: 'docker',
     );
   }
 
@@ -233,7 +242,10 @@ class _DockerModuleScreenState extends State<DockerModuleScreen> {
 
   void _resolveCurrentModule() {
     if (_modules.isEmpty) return;
-    final found = DockerCurriculumRepository.findModule(_modules, widget.moduleId);
+    final found = DockerCurriculumRepository.findModule(
+      _modules,
+      widget.moduleId,
+    );
     _currentModule = found ?? _modules.first;
   }
 
@@ -312,8 +324,10 @@ class _DockerModuleScreenState extends State<DockerModuleScreen> {
   void _handleNavigateModule(String targetModuleId) {
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
-    final completed =
-        ProgressService().getCompletedModulesSync(userId, pathway: 'docker');
+    final completed = ProgressService().getCompletedModulesSync(
+      userId,
+      pathway: 'docker',
+    );
     if (!ProgressService.isModuleUnlocked(
       pathway: 'docker',
       moduleId: targetModuleId,
@@ -351,10 +365,7 @@ class _DockerModuleScreenState extends State<DockerModuleScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppHeaderBar(
-        user: user,
-        authProvider: authProvider,
-      ),
+      appBar: AppHeaderBar(user: user, authProvider: authProvider),
       bottomNavigationBar: AppBottomNavBar(
         currentIndex: 0,
         onTabSelected: _handleBottomNavTap,
@@ -366,72 +377,78 @@ class _DockerModuleScreenState extends State<DockerModuleScreen> {
                 child: CircularProgressIndicator(color: AppColors.primary),
               )
             : _isLocked
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.lock_rounded, size: 48, color: AppColors.textSubtle),
-                          const SizedBox(height: 16),
-                          Text(
-                            'Module Locked',
-                            style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Complete the previous module to unlock this module.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: AppColors.textMuted),
-                          ),
-                          const SizedBox(height: 24),
-                          ElevatedButton.icon(
-                            onPressed: _handleBackToPathway,
-                            icon: const Icon(Icons.arrow_back_rounded),
-                            label: const Text('Return to Pathway'),
-                          ),
-                        ],
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.lock_rounded,
+                        size: 48,
+                        color: AppColors.textSubtle,
                       ),
-                    ),
-                  )
+                      const SizedBox(height: 16),
+                      Text(
+                        'Module Locked',
+                        style: AppTypography.titleLarge.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Complete the previous module to unlock this module.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: AppColors.textMuted),
+                      ),
+                      const SizedBox(height: 24),
+                      ElevatedButton.icon(
+                        onPressed: _handleBackToPathway,
+                        icon: const Icon(Icons.arrow_back_rounded),
+                        label: const Text('Return to Pathway'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
             : _error != null
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.error_outline_rounded,
-                            size: 48,
-                            color: AppColors.error,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            _error!,
-                            textAlign: TextAlign.center,
-                            style: AppTypography.bodyMedium.copyWith(
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          ElevatedButton(
-                            onPressed: () {
-                              setState(() {
-                                _isLoading = true;
-                                _error = null;
-                              });
-                              _loadData();
-                            },
-                            child: const Text('Retry'),
-                          ),
-                        ],
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        size: 48,
+                        color: AppColors.error,
                       ),
-                    ),
-                  )
-                : _currentModule == null
-                    ? const Center(child: Text('Module not found'))
-                    : _buildModuleContent(),
+                      const SizedBox(height: 12),
+                      Text(
+                        _error!,
+                        textAlign: TextAlign.center,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () {
+                          setState(() {
+                            _isLoading = true;
+                            _error = null;
+                          });
+                          _loadData();
+                        },
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : _currentModule == null
+            ? const Center(child: Text('Module not found'))
+            : _buildModuleContent(),
       ),
     );
   }
@@ -443,13 +460,15 @@ class _DockerModuleScreenState extends State<DockerModuleScreen> {
       0,
       sections.isNotEmpty ? sections.length - 1 : 0,
     );
-    final currentSection =
-        sections.isNotEmpty ? sections[validSubtopicIndex] : null;
+    final currentSection = sections.isNotEmpty
+        ? sections[validSubtopicIndex]
+        : null;
 
     final moduleIndex = _modules.indexOf(module);
     final prevModule = moduleIndex > 0 ? _modules[moduleIndex - 1] : null;
-    final nextModule =
-        moduleIndex < _modules.length - 1 ? _modules[moduleIndex + 1] : null;
+    final nextModule = moduleIndex < _modules.length - 1
+        ? _modules[moduleIndex + 1]
+        : null;
 
     return SingleChildScrollView(
       controller: _scrollController,
@@ -506,4 +525,3 @@ class _DockerModuleScreenState extends State<DockerModuleScreen> {
     );
   }
 }
-

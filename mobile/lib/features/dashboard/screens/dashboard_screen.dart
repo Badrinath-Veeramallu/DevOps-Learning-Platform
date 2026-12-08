@@ -24,25 +24,29 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  String _activeTrackId = 'git';
   StreakModel? _streak;
   bool _isLoadingStreak = true;
+  String? _lastSyncedUserId;
 
   @override
   void initState() {
     super.initState();
     ProgressService().addListener(_onProgressChanged);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final authProvider = context.read<AuthProvider>();
-      final userId = authProvider.user?.id ?? 'guest';
-      ProgressService().fetchUserProgress(userId, pathway: 'git');
-      ProgressService().fetchUserProgress(userId, pathway: 'linux');
-      ProgressService().fetchUserProgress(userId, pathway: 'docker');
-      ProgressService().fetchUserProgress(userId, pathway: 'cicd');
-      ProgressService().fetchUserProgress(userId, pathway: 'aws');
-      ProgressService().fetchAllPathwaysStatus(userId);
-      _fetchStreak();
-    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final userId = context.read<AuthProvider>().user?.id ?? 'guest';
+    if (_lastSyncedUserId != userId) {
+      _lastSyncedUserId = userId;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ProgressService().syncDashboardProgress(userId);
+          _fetchStreak();
+        }
+      });
+    }
   }
 
   @override
@@ -92,7 +96,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return first[0].toUpperCase() + first.substring(1);
   }
 
-  void _handleSelectTrack(String trackId) {
+  Future<void> _handleSelectTrack(String trackId) async {
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
     final isUnlocked = ProgressService().isPathwayUnlocked(
@@ -117,21 +121,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return;
     }
 
-    setState(() => _activeTrackId = trackId);
+    await ProgressService().recordPathwayActivity(userId, pathway: trackId);
+    if (!mounted) return;
+
     if (trackId == 'git') {
-      context.push(RouteNames.gitPathway);
+      await context.push(RouteNames.gitPathway);
     } else if (trackId == 'linux') {
-      context.push(RouteNames.linuxPathway);
+      await context.push(RouteNames.linuxPathway);
     } else if (trackId == 'docker') {
-      context.push(RouteNames.dockerPathway);
+      await context.push(RouteNames.dockerPathway);
     } else if (trackId == 'cicd') {
-      context.push(RouteNames.cicdPathway);
+      await context.push(RouteNames.cicdPathway);
     } else if (trackId == 'aws') {
-      context.push(RouteNames.awsPathway);
+      await context.push(RouteNames.awsPathway);
+    }
+    if (mounted) {
+      ProgressService().syncDashboardProgress(userId);
     }
   }
 
-  void _handleContinue(LearningPathTrack track) {
+  Future<void> _handleContinue(
+    LearningPathTrack track, {
+    String? targetModuleId,
+  }) async {
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
     final isUnlocked = ProgressService().isPathwayUnlocked(
@@ -156,16 +168,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return;
     }
 
+    await ProgressService().recordPathwayActivity(userId, pathway: track.id);
+    if (!mounted) return;
+
+    final suffix = targetModuleId != null ? '/$targetModuleId' : '';
     if (track.id == 'git') {
-      context.push(RouteNames.gitPathway);
+      await context.push('${RouteNames.gitPathway}$suffix');
     } else if (track.id == 'linux') {
-      context.push(RouteNames.linuxPathway);
+      await context.push('${RouteNames.linuxPathway}$suffix');
     } else if (track.id == 'docker') {
-      context.push(RouteNames.dockerPathway);
+      await context.push('${RouteNames.dockerPathway}$suffix');
     } else if (track.id == 'cicd') {
-      context.push(RouteNames.cicdPathway);
+      await context.push('${RouteNames.cicdPathway}$suffix');
     } else if (track.id == 'aws') {
-      context.push(RouteNames.awsPathway);
+      await context.push('${RouteNames.awsPathway}$suffix');
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -174,6 +190,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           duration: const Duration(seconds: 2),
         ),
       );
+    }
+    if (mounted) {
+      ProgressService().syncDashboardProgress(userId);
     }
   }
 
@@ -199,8 +218,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final displayName = _resolveDisplayName(user?.name);
 
     final tracks = LearningPathTrack.defaultTracks;
+    final recommendation = ProgressService().getContinueLearningRecommendation(
+      userId,
+    );
+    final activeTrackId =
+        recommendation.state == ContinueLearningState.allCompleted
+        ? null
+        : recommendation.pathwayId;
     final activeTrack = tracks.firstWhere(
-      (t) => t.id == _activeTrackId,
+      (t) => t.id == recommendation.pathwayId,
       orElse: () => tracks.first,
     );
 
@@ -212,6 +238,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
       pathway: activeTrack.id,
       userId: userId,
     );
+    final String? nextLessonLabel = recommendation.nextModuleNumber != null
+        ? (recommendation.state == ContinueLearningState.notStarted
+              ? 'Next: Stop 1 · Get started with ${activeTrack.title}'
+              : 'Next: Stop ${recommendation.nextModuleNumber} of ${recommendation.totalModules}')
+        : null;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -310,7 +341,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 track: activeTrack,
                 isLocked: !isActiveTrackUnlocked,
                 lockReason: activeTrackLockReason,
-                onContinue: () => _handleContinue(activeTrack),
+                isNotStarted:
+                    recommendation.state == ContinueLearningState.notStarted,
+                isAllCompleted:
+                    recommendation.state == ContinueLearningState.allCompleted,
+                completedCount: recommendation.completedCount,
+                totalCount: recommendation.totalModules,
+                percentage: recommendation.percentage,
+                nextLessonLabel: nextLessonLabel,
+                onContinue: () => _handleContinue(
+                  activeTrack,
+                  targetModuleId:
+                      recommendation.state == ContinueLearningState.inProgress
+                      ? recommendation.nextModuleId
+                      : null,
+                ),
               ),
               const SizedBox(height: 32),
 
@@ -340,7 +385,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 separatorBuilder: (ctx, i) => const SizedBox(height: 14),
                 itemBuilder: (ctx, i) {
                   final track = tracks[i];
-                  final isActive = track.id == _activeTrackId;
+                  final isActive =
+                      activeTrackId != null && track.id == activeTrackId;
                   final isUnlocked = ProgressService().isPathwayUnlocked(
                     pathway: track.id,
                     userId: userId,

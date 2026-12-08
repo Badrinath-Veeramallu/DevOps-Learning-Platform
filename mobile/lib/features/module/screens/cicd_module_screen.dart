@@ -51,7 +51,8 @@ class _CicdModuleScreenState extends State<CicdModuleScreen> {
   void initState() {
     super.initState();
     _selectedSubtopicIndex = widget.initialSubtopicIndex;
-    final cached = widget.initialModules ?? CicdCurriculumRepository.cachedModules;
+    final cached =
+        widget.initialModules ?? CicdCurriculumRepository.cachedModules;
     if (cached != null && cached.isNotEmpty) {
       _modules = cached;
       _resolveCurrentModule();
@@ -93,8 +94,10 @@ class _CicdModuleScreenState extends State<CicdModuleScreen> {
     }
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
-    final completed =
-        ProgressService().getCompletedModulesSync(userId, pathway: 'cicd');
+    final completed = ProgressService().getCompletedModulesSync(
+      userId,
+      pathway: 'cicd',
+    );
     final effectiveCompleted = completed.isNotEmpty
         ? completed
         : (widget.initialCompletedIds ?? const {});
@@ -106,23 +109,25 @@ class _CicdModuleScreenState extends State<CicdModuleScreen> {
   }
 
   void _checkLockAndRedirect() {
+    if (_isLoading) return;
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
-    final isPathwayLocked = (widget.initialModules == null) &&
+    final isPathwayLocked =
+        (widget.initialModules == null) &&
         !ProgressService().isPathwayUnlocked(pathway: 'cicd', userId: userId);
 
     if ((isPathwayLocked || _isLocked) && mounted) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           final msg = isPathwayLocked
-              ? (ProgressService().getPathwayLockReason(pathway: 'cicd', userId: userId) ??
-                  'CI/CD pathway is locked.')
+              ? (ProgressService().getPathwayLockReason(
+                      pathway: 'cicd',
+                      userId: userId,
+                    ) ??
+                    'CI/CD pathway is locked.')
               : 'Complete the previous module to unlock this module.';
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(msg),
-              duration: const Duration(seconds: 2),
-            ),
+            SnackBar(content: Text(msg), duration: const Duration(seconds: 2)),
           );
           try {
             if (context.canPop()) {
@@ -153,6 +158,7 @@ class _CicdModuleScreenState extends State<CicdModuleScreen> {
     if (_currentModule == null) return;
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
+    ProgressService().recordPathwayActivity(userId, pathway: 'cicd');
     ActivityService().logLessonViewed(
       userId: userId,
       stopSlug: _currentModule!.id,
@@ -207,7 +213,10 @@ class _CicdModuleScreenState extends State<CicdModuleScreen> {
 
   void _resolveCurrentModule() {
     if (_modules.isEmpty) return;
-    final found = CicdCurriculumRepository.findModule(_modules, widget.moduleId);
+    final found = CicdCurriculumRepository.findModule(
+      _modules,
+      widget.moduleId,
+    );
     _currentModule = found ?? _modules.first;
   }
 
@@ -273,8 +282,10 @@ class _CicdModuleScreenState extends State<CicdModuleScreen> {
   void _handleNavigateModule(String targetModuleId) {
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
-    final completed =
-        ProgressService().getCompletedModulesSync(userId, pathway: 'cicd');
+    final completed = ProgressService().getCompletedModulesSync(
+      userId,
+      pathway: 'cicd',
+    );
     if (!ProgressService.isModuleUnlocked(
       pathway: 'cicd',
       moduleId: targetModuleId,
@@ -312,10 +323,7 @@ class _CicdModuleScreenState extends State<CicdModuleScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppHeaderBar(
-        user: user,
-        authProvider: authProvider,
-      ),
+      appBar: AppHeaderBar(user: user, authProvider: authProvider),
       bottomNavigationBar: AppBottomNavBar(
         currentIndex: 1,
         onTabSelected: _handleBottomNavTap,
@@ -327,157 +335,166 @@ class _CicdModuleScreenState extends State<CicdModuleScreen> {
                 child: CircularProgressIndicator(color: AppColors.primary),
               )
             : _isLocked
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.lock_rounded, size: 48, color: AppColors.textSubtle),
-                          const SizedBox(height: 16),
-                          Text(
-                            'Module Locked',
-                            style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Complete the previous module to unlock this module.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: AppColors.textMuted),
-                          ),
-                          const SizedBox(height: 24),
-                          ElevatedButton.icon(
-                            onPressed: _handleBackToPathway,
-                            icon: const Icon(Icons.arrow_back_rounded),
-                            label: const Text('Return to Pathway'),
-                          ),
-                        ],
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.lock_rounded,
+                        size: 48,
+                        color: AppColors.textSubtle,
                       ),
-                    ),
-                  )
+                      const SizedBox(height: 16),
+                      Text(
+                        'Module Locked',
+                        style: AppTypography.titleLarge.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Complete the previous module to unlock this module.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: AppColors.textMuted),
+                      ),
+                      const SizedBox(height: 24),
+                      ElevatedButton.icon(
+                        onPressed: _handleBackToPathway,
+                        icon: const Icon(Icons.arrow_back_rounded),
+                        label: const Text('Return to Pathway'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
             : _error != null
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.error_outline_rounded,
-                            size: 48,
-                            color: AppColors.error,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            _error!,
-                            textAlign: TextAlign.center,
-                            style: AppTypography.bodyMedium.copyWith(
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          ElevatedButton(
-                            onPressed: () {
-                              setState(() {
-                                _isLoading = true;
-                                _error = null;
-                              });
-                              _loadData();
-                            },
-                            child: const Text('Retry'),
-                          ),
-                        ],
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        size: 48,
+                        color: AppColors.error,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        _error!,
+                        textAlign: TextAlign.center,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () {
+                          setState(() {
+                            _isLoading = true;
+                            _error = null;
+                          });
+                          _loadData();
+                        },
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : _currentModule == null
+            ? const Center(child: Text('Module not found'))
+            : SingleChildScrollView(
+                controller: _scrollController,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 20,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // 1. Back to Pathway Button
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: _handleBackToPathway,
+                        icon: const Icon(Icons.arrow_back_rounded, size: 16),
+                        label: const Text('Back to CI/CD Pathway'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          padding: EdgeInsets.zero,
+                        ),
                       ),
                     ),
-                  )
-                : _currentModule == null
-                    ? const Center(child: Text('Module not found'))
-                    : SingleChildScrollView(
-                        controller: _scrollController,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 20,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // 1. Back to Pathway Button
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: TextButton.icon(
-                                onPressed: _handleBackToPathway,
-                                icon: const Icon(Icons.arrow_back_rounded, size: 16),
-                                label: const Text('Back to CI/CD Pathway'),
-                                style: TextButton.styleFrom(
-                                  foregroundColor: AppColors.primary,
-                                  padding: EdgeInsets.zero,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
+                    const SizedBox(height: 12),
 
-                            // 2. Module Header Card
-                            ModuleHeaderCard(
-                              module: _currentModule!,
-                              isCompleted: _isCompleted,
-                              onBackToPathway: _handleBackToPathway,
-                            ),
-                            const SizedBox(height: 16),
+                    // 2. Module Header Card
+                    ModuleHeaderCard(
+                      module: _currentModule!,
+                      isCompleted: _isCompleted,
+                      onBackToPathway: _handleBackToPathway,
+                    ),
+                    const SizedBox(height: 16),
 
-                            // 3. Module Learning Objectives
-                            ModuleObjectivesCard(
-                              objectives: _currentModule!.objectives,
-                            ),
-                            const SizedBox(height: 20),
+                    // 3. Module Learning Objectives
+                    ModuleObjectivesCard(
+                      objectives: _currentModule!.objectives,
+                    ),
+                    const SizedBox(height: 20),
 
-                            // 4. Subtopic Navigation Bar
-                            if (_currentModule!.sections.isNotEmpty)
-                              SubtopicNavBar(
-                                sections: _currentModule!.sections,
-                                selectedIndex: _selectedSubtopicIndex,
-                                onSelectSubtopic: _handleSelectSubtopic,
-                              ),
-                            const SizedBox(height: 16),
-
-                            // 5. Active Subtopic Educational Content Renderer with animation placeholder spacing
-                            if (_currentModule!.sections.isNotEmpty)
-                              LearningContentRenderer(
-                                section: _currentModule!.sections[_selectedSubtopicIndex],
-                                moduleNumber: _currentModule!.number,
-                                pathway: 'cicd',
-                              ),
-                            const SizedBox(height: 24),
-
-                            // 6. Navigation Footer (Prev/Next subtopic, Toggle complete, Next module navigation, Quiz CTA)
-                            Builder(
-                              builder: (context) {
-                                final currentIdx = _modules.indexOf(_currentModule!);
-                                final prevMod = currentIdx > 0 ? _modules[currentIdx - 1] : null;
-                                final nextMod = currentIdx < _modules.length - 1
-                                    ? _modules[currentIdx + 1]
-                                    : null;
-                                final isNextLocked = nextMod != null && !_isCompleted;
-
-                                return SubtopicNavFooter(
-                                  currentSubtopicIndex: _selectedSubtopicIndex,
-                                  totalSubtopics: _currentModule!.sections.length,
-                                  currentModule: _currentModule!,
-                                  prevModule: prevMod,
-                                  nextModule: nextMod,
-                                  isCompleted: _isCompleted,
-                                  isNextLocked: isNextLocked,
-                                  onPrevSubtopic: _handlePrevSubtopic,
-                                  onNextSubtopic: _handleNextSubtopic,
-                                  onToggleComplete: _handleToggleComplete,
-                                  onNavigateModule: _handleNavigateModule,
-                                  onReturnToPathway: _handleBackToPathway,
-                                  onTakeQuiz: () => context.push('/pathways/cicd/quiz'),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
+                    // 4. Subtopic Navigation Bar
+                    if (_currentModule!.sections.isNotEmpty)
+                      SubtopicNavBar(
+                        sections: _currentModule!.sections,
+                        selectedIndex: _selectedSubtopicIndex,
+                        onSelectSubtopic: _handleSelectSubtopic,
                       ),
+                    const SizedBox(height: 16),
+
+                    // 5. Active Subtopic Educational Content Renderer with animation placeholder spacing
+                    if (_currentModule!.sections.isNotEmpty)
+                      LearningContentRenderer(
+                        section:
+                            _currentModule!.sections[_selectedSubtopicIndex],
+                        moduleNumber: _currentModule!.number,
+                        pathway: 'cicd',
+                      ),
+                    const SizedBox(height: 24),
+
+                    // 6. Navigation Footer (Prev/Next subtopic, Toggle complete, Next module navigation, Quiz CTA)
+                    Builder(
+                      builder: (context) {
+                        final currentIdx = _modules.indexOf(_currentModule!);
+                        final prevMod = currentIdx > 0
+                            ? _modules[currentIdx - 1]
+                            : null;
+                        final nextMod = currentIdx < _modules.length - 1
+                            ? _modules[currentIdx + 1]
+                            : null;
+                        final isNextLocked = nextMod != null && !_isCompleted;
+
+                        return SubtopicNavFooter(
+                          currentSubtopicIndex: _selectedSubtopicIndex,
+                          totalSubtopics: _currentModule!.sections.length,
+                          currentModule: _currentModule!,
+                          prevModule: prevMod,
+                          nextModule: nextMod,
+                          isCompleted: _isCompleted,
+                          isNextLocked: isNextLocked,
+                          onPrevSubtopic: _handlePrevSubtopic,
+                          onNextSubtopic: _handleNextSubtopic,
+                          onToggleComplete: _handleToggleComplete,
+                          onNavigateModule: _handleNavigateModule,
+                          onReturnToPathway: _handleBackToPathway,
+                          onTakeQuiz: () => context.push('/pathways/cicd/quiz'),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
       ),
     );
   }

@@ -13,6 +13,12 @@ class ContinueLearningCard extends StatelessWidget {
   final bool isLocked;
   final String? lockReason;
   final VoidCallback onContinue;
+  final bool isNotStarted;
+  final bool isAllCompleted;
+  final int? completedCount;
+  final int? totalCount;
+  final int? percentage;
+  final String? nextLessonLabel;
 
   const ContinueLearningCard({
     super.key,
@@ -20,11 +26,22 @@ class ContinueLearningCard extends StatelessWidget {
     this.isLocked = false,
     this.lockReason,
     required this.onContinue,
+    this.isNotStarted = false,
+    this.isAllCompleted = false,
+    this.completedCount,
+    this.totalCount,
+    this.percentage,
+    this.nextLessonLabel,
   });
 
   @override
   Widget build(BuildContext context) {
     final hasPathway = track.hasPathway;
+    final hasMetrics =
+        completedCount != null && totalCount != null && totalCount! > 0;
+    final clampedProgress = hasMetrics
+        ? (completedCount! / totalCount!).clamp(0.0, 1.0)
+        : 0.0;
 
     return AppCard(
       borderColor: isLocked ? AppColors.borderDefault : null,
@@ -68,6 +85,43 @@ class ContinueLearningCard extends StatelessWidget {
                     ],
                   ),
                 )
+              else if (isAllCompleted)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3.5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFECFDF5),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0xFFA7F3D0)),
+                  ),
+                  child: Text(
+                    'All Core Pathways Completed',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: const Color(0xFF047857),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                )
+              else if (isNotStarted)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3.5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceElevated,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    'Start Learning · 0% completed',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                )
               else
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -79,9 +133,13 @@ class ContinueLearningCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    hasPathway ? 'Interactive Pathway Active' : 'Module in progress',
+                    hasPathway
+                        ? 'Interactive Pathway Active'
+                        : 'Module in progress',
                     style: AppTypography.bodySmall.copyWith(
-                      color: hasPathway ? AppColors.primary : AppColors.textMuted,
+                      color: hasPathway
+                          ? AppColors.primary
+                          : AppColors.textMuted,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -90,7 +148,7 @@ class ContinueLearningCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            track.title,
+            isAllCompleted ? 'All Core Pathways Completed!' : track.title,
             style: AppTypography.titleLarge.copyWith(
               color: AppColors.textMain,
               fontWeight: FontWeight.w700,
@@ -98,12 +156,65 @@ class ContinueLearningCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            track.description,
+            isAllCompleted
+                ? 'You have completed every module across Git, Linux, Docker, CI/CD, and AWS Essentials. Revisit any pathway to review concepts or animations.'
+                : track.description,
             style: AppTypography.bodyMedium.copyWith(
               color: AppColors.textMuted,
               height: 1.5,
             ),
           ),
+          if (!isLocked && (hasMetrics || nextLessonLabel != null)) ...[
+            const SizedBox(height: 14),
+            if (hasMetrics) ...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      isAllCompleted
+                          ? '5 of 5 Core Pathways Mastered'
+                          : '$completedCount of $totalCount Modules Completed',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textMain,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${percentage ?? (clampedProgress * 100).round()}%',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: LinearProgressIndicator(
+                  value: isAllCompleted ? 1.0 : clampedProgress,
+                  minHeight: 6,
+                  backgroundColor: AppColors.borderDefault,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    isAllCompleted ? AppColors.success : AppColors.primary,
+                  ),
+                ),
+              ),
+            ],
+            if (nextLessonLabel != null && !isAllCompleted) ...[
+              const SizedBox(height: 8),
+              Text(
+                nextLessonLabel!,
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.textMuted,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ],
           if (isLocked && lockReason != null) ...[
             const SizedBox(height: 12),
             Container(
@@ -145,7 +256,11 @@ class ContinueLearningCard extends StatelessWidget {
             )
           else
             AppButton(
-              text: hasPathway ? 'Open Pathway' : 'Continue',
+              text: isAllCompleted
+                  ? 'Review AWS Pathway'
+                  : isNotStarted
+                  ? 'Start Learning'
+                  : (hasPathway ? 'Open Pathway' : 'Continue'),
               icon: const Icon(Icons.arrow_forward_rounded, size: 18),
               variant: ButtonVariant.primary,
               onPressed: onContinue,

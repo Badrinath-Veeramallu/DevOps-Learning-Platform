@@ -22,6 +22,32 @@ enum SyncStatus {
   localOnly,
 }
 
+/// High-level state of the dynamic Continue Learning recommendation.
+enum ContinueLearningState { notStarted, inProgress, allCompleted }
+
+/// Recommendation payload resolved dynamically from user progress & timestamps.
+class ContinueLearningRecommendation {
+  final ContinueLearningState state;
+  final String pathwayId;
+  final int completedCount;
+  final int totalModules;
+  final int percentage;
+  final String? nextModuleId;
+  final int? nextModuleNumber;
+  final DateTime? lastActivityAt;
+
+  const ContinueLearningRecommendation({
+    required this.state,
+    required this.pathwayId,
+    required this.completedCount,
+    required this.totalModules,
+    required this.percentage,
+    this.nextModuleId,
+    this.nextModuleNumber,
+    this.lastActivityAt,
+  });
+}
+
 /// Representation of an operation waiting in the serial FIFO mutation queue.
 class _QueuedMutation<T> {
   final Future<T> Function() action;
@@ -57,6 +83,14 @@ class ProgressService extends ChangeNotifier {
   ISecureStorageService? _storageService;
 
   /// Authoritative module ordering for each pathway curriculum.
+  static const List<String> supportedPathways = [
+    'git',
+    'linux',
+    'docker',
+    'cicd',
+    'aws',
+  ];
+
   static const Map<String, List<String>> pathwayModules = {
     'git': [
       'git-01',
@@ -128,6 +162,10 @@ class ProgressService extends ChangeNotifier {
   // Track sync status keyed by "${userId}_${pathway}"
   final Map<String, SyncStatus> _status = {};
 
+  // Track latest progress/activity timestamps keyed by cleanUserId -> { pathway: DateTime }
+  final Map<String, Map<String, DateTime>> _pathwayActivityTimestamps = {};
+  final Set<String> _loadedActivityMetaUsers = {};
+
   // Session generation counter incremented on logout/clearCache to invalidate prior operations
   int _currentSessionGeneration = 0;
 
@@ -176,6 +214,123 @@ class ProgressService extends ChangeNotifier {
   String _getCacheKey(String userId, String pathway) {
     final cleanId = userId.trim().isEmpty ? 'guest' : userId.trim();
     return '${cleanId}_$pathway';
+  }
+
+  String _getActivityMetaStorageKey(String userId) {
+    final cleanId = userId.trim().isEmpty ? 'guest' : userId.trim();
+    return 'devops_pathway_meta_$cleanId';
+  }
+
+  String _cleanUserId(String userId) =>
+      userId.trim().isEmpty ? 'guest' : userId.trim();
+
+  DateTime? _parseIsoTimestamp(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is DateTime) return raw.toUtc();
+    final str = raw.toString().trim();
+    if (str.isEmpty) return null;
+    return DateTime.tryParse(str)?.toUtc();
+  }
+
+  void _recordActivityTimestampMemory(
+    String userId,
+    String pathway,
+    DateTime timestamp,
+  ) {
+    final cleanPathway = pathway.toLowerCase().trim();
+    if (!pathwayModules.containsKey(cleanPathway)) return;
+    final cleanId = _cleanUserId(userId);
+    final map = _pathwayActivityTimestamps.putIfAbsent(cleanId, () => {});
+    final utcTs = timestamp.toUtc();
+    final existing = map[cleanPathway];
+    if (existing == null || utcTs.isAfter(existing)) {
+      map[cleanPathway] = utcTs;
+    }
+  }
+
+  Future<void> _loadActivityMetaFromDisk(
+    String userId, {
+    int? sessionGeneration,
+  }) async {
+    final generation = sessionGeneration ?? _currentSessionGeneration;
+    if (generation != _currentSessionGeneration) return;
+
+    final cleanId = _cleanUserId(userId);
+    if (_loadedActivityMetaUsers.contains(cleanId)) return;
+
+    try {
+      final raw = await _effectiveStorage.read(
+        _getActivityMetaStorageKey(cleanId),
+      );
+      if (generation != _currentSessionGeneration) return;
+      _loadedActivityMetaUsers.add(cleanId);
+
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = json.decode(raw);
+        if (decoded is Map) {
+          for (final entry in decoded.entries) {
+            final parsed = _parseIsoTimestamp(entry.value);
+            if (parsed != null) {
+              _recordActivityTimestampMemory(
+                cleanId,
+                entry.key.toString(),
+                parsed,
+              );
+            }
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('[ProgressService] Error reading activity metadata: $e');
+    }
+  }
+
+  Future<void> _saveActivityMetaToDisk(
+    String userId, {
+    int? sessionGeneration,
+  }) {
+    final generation = sessionGeneration ?? _currentSessionGeneration;
+    if (generation != _currentSessionGeneration) {
+      return Future.value();
+    }
+
+    final cleanId = _cleanUserId(userId);
+    final key = _getActivityMetaStorageKey(cleanId);
+    final map = _pathwayActivityTimestamps[cleanId] ?? const {};
+    final encoded = json.encode(
+      map.map((k, v) => MapEntry(k, v.toUtc().toIso8601String())),
+    );
+
+    return _runWithKeyLock(key, generation, () async {
+      await _effectiveStorage.write(key, encoded);
+    });
+  }
+
+  /// Returns the most recent known activity/progress timestamp for [pathway].
+  DateTime? getLastActivityAt(String userId, {required String pathway}) {
+    final cleanId = _cleanUserId(userId);
+    return _pathwayActivityTimestamps[cleanId]?[pathway.toLowerCase()];
+  }
+
+  /// Records pathway activity locally (e.g. opening/studying a lesson) and persists it.
+  Future<void> recordPathwayActivity(
+    String userId, {
+    required String pathway,
+    DateTime? timestamp,
+  }) async {
+    final generation = _currentSessionGeneration;
+    await _loadActivityMetaFromDisk(userId, sessionGeneration: generation);
+    if (generation != _currentSessionGeneration) return;
+
+    _recordActivityTimestampMemory(
+      userId,
+      pathway,
+      timestamp ?? DateTime.now().toUtc(),
+    );
+    await _saveActivityMetaToDisk(userId, sessionGeneration: generation);
+    if (generation == _currentSessionGeneration) {
+      notifyListeners();
+    }
   }
 
   /// Strictly serializes operations in FIFO order with session invalidation support.
@@ -625,40 +780,264 @@ class ProgressService extends ChangeNotifier {
     return 'Pathway coming soon.';
   }
 
-  /// Sync lock and completion status for all core pathways from the server.
+  /// Sync lock, completion status, and timestamps for all core pathways from the server.
+  /// Serialized through the FIFO queue and pending-change aware so concurrent fetches
+  /// never overwrite local unsynced mutations.
   Future<Map<String, dynamic>?> fetchAllPathwaysStatus(String userId) async {
-    if (userId.trim().isEmpty || userId == 'guest') return null;
-    final hasToken = await _effectiveStorage.hasToken();
-    if (!hasToken) return null;
-
-    try {
-      final res = await _effectiveClient.getPathwaysStatus();
-      if (res['success'] == true && res['pathways'] is Map) {
-        final pathwaysMap = res['pathways'] as Map<String, dynamic>;
-        for (final entry in pathwaysMap.entries) {
-          final pId = entry.key;
-          final pData = entry.value;
-          if (pData is Map && pData['completedModules'] is List) {
-            final modules = (pData['completedModules'] as List)
-                .map((e) => e.toString())
-                .toSet();
-            final cacheKey = _getCacheKey(userId, pId);
-            _cache[cacheKey] = modules;
-            await _saveToDisk(
-              userId,
-              pId,
-              modules,
-              sessionGeneration: _currentSessionGeneration,
-            );
-          }
-        }
-        notifyListeners();
-        return pathwaysMap;
-      }
-    } catch (e) {
-      debugPrint('[ProgressService] fetchAllPathwaysStatus error: $e');
+    if (userId.trim().isEmpty || userId == 'guest') {
+      await _loadActivityMetaFromDisk(userId);
+      return null;
     }
-    return null;
+    final hasToken = await _effectiveStorage.hasToken();
+    if (!hasToken) {
+      await _loadActivityMetaFromDisk(userId);
+      return null;
+    }
+
+    final generation = _currentSessionGeneration;
+    return _enqueueMutation<Map<String, dynamic>?>(
+      userId: userId,
+      action: () async {
+        if (generation != _currentSessionGeneration) return null;
+
+        try {
+          await _loadActivityMetaFromDisk(
+            userId,
+            sessionGeneration: generation,
+          );
+          final res = await _effectiveClient.getPathwaysStatus();
+          if (generation != _currentSessionGeneration) return null;
+
+          if (res['success'] == true && res['pathways'] is Map) {
+            final pathwaysMap = res['pathways'] as Map<String, dynamic>;
+            for (final entry in pathwaysMap.entries) {
+              if (generation != _currentSessionGeneration) return null;
+
+              final pId = entry.key.toLowerCase();
+              final pData = entry.value;
+              if (pData is! Map) continue;
+
+              final lastAct = _parseIsoTimestamp(
+                pData['lastActivityAt'] ?? pData['lastUpdated'],
+              );
+              if (lastAct != null) {
+                _recordActivityTimestampMemory(userId, pId, lastAct);
+              }
+
+              if (pData['completedModules'] is List) {
+                final serverSet = (pData['completedModules'] as List)
+                    .map((e) => e.toString())
+                    .toSet();
+                final cacheKey = _getCacheKey(userId, pId);
+                await _loadPendingFromDisk(
+                  userId,
+                  pId,
+                  sessionGeneration: generation,
+                );
+                if (generation != _currentSessionGeneration) return null;
+
+                final isServerLocked = pData['isLocked'] == true;
+                final pending = _pendingChanges[cacheKey] ?? {};
+
+                if (isServerLocked && pending.isNotEmpty) {
+                  pending.clear();
+                  await _savePendingToDisk(
+                    userId,
+                    pId,
+                    sessionGeneration: generation,
+                  );
+                }
+
+                // Prune already-matched pending entries and replay remaining local mutations
+                final reconciledSet = Set<String>.from(serverSet);
+                final resolvedModules = <String>[];
+                for (final pEntry in pending.entries) {
+                  if (serverSet.contains(pEntry.key) == pEntry.value) {
+                    resolvedModules.add(pEntry.key);
+                  } else if (pEntry.value) {
+                    reconciledSet.add(pEntry.key);
+                  } else {
+                    reconciledSet.remove(pEntry.key);
+                  }
+                }
+                for (final r in resolvedModules) {
+                  pending.remove(r);
+                }
+                if (resolvedModules.isNotEmpty) {
+                  await _savePendingToDisk(
+                    userId,
+                    pId,
+                    sessionGeneration: generation,
+                  );
+                }
+
+                _cache[cacheKey] = reconciledSet;
+                _status[cacheKey] = pending.isEmpty
+                    ? SyncStatus.synced
+                    : SyncStatus.pending;
+                await _saveToDisk(
+                  userId,
+                  pId,
+                  reconciledSet,
+                  sessionGeneration: generation,
+                );
+              }
+            }
+
+            await _saveActivityMetaToDisk(
+              userId,
+              sessionGeneration: generation,
+            );
+            if (generation == _currentSessionGeneration) {
+              notifyListeners();
+            }
+            return pathwaysMap;
+          }
+        } catch (e) {
+          debugPrint('[ProgressService] fetchAllPathwaysStatus error: $e');
+        }
+        return null;
+      },
+    );
+  }
+
+  /// Synchronizes all pathways on Dashboard / Learning Paths open and reconciles any pending local edits.
+  Future<void> syncDashboardProgress(String userId) async {
+    for (final p in supportedPathways) {
+      await getCompletedModules(userId, pathway: p);
+    }
+    await _loadActivityMetaFromDisk(userId);
+    await fetchAllPathwaysStatus(userId);
+    for (final p in supportedPathways) {
+      if (getPendingChanges(userId, pathway: p).isNotEmpty) {
+        await fetchUserProgress(userId, pathway: p);
+      }
+    }
+  }
+
+  /// Resolves the active Continue Learning recommendation dynamically from
+  /// user progress and timestamps.
+  ContinueLearningRecommendation getContinueLearningRecommendation(
+    String userId,
+  ) {
+    final cleanId = _cleanUserId(userId);
+    final meta = _pathwayActivityTimestamps[cleanId] ?? const {};
+
+    final stats = <_PathwayCandidateStats>[];
+    bool hasAnyProgressOrActivity = false;
+
+    for (int i = 0; i < supportedPathways.length; i++) {
+      final pId = supportedPathways[i];
+      final curriculum = pathwayModules[pId] ?? const [];
+      final completedRaw = getCompletedModulesSync(userId, pathway: pId);
+      final validCompleted = completedRaw
+          .where((id) => curriculum.contains(id))
+          .toSet();
+      final totalCount = curriculum.length;
+      final completedCount = validCompleted.length;
+      final percentage = totalCount > 0
+          ? ((completedCount / totalCount) * 100).round()
+          : 0;
+      final isUnlocked = isPathwayUnlocked(pathway: pId, userId: userId);
+      final isCompleted = isPathwayCompleted(pathway: pId, userId: userId);
+
+      String? nextId;
+      int? nextNumber;
+      for (int idx = 0; idx < curriculum.length; idx++) {
+        if (!validCompleted.contains(curriculum[idx])) {
+          nextId = curriculum[idx];
+          nextNumber = idx + 1;
+          break;
+        }
+      }
+
+      final ts = meta[pId];
+      if (completedCount > 0 || ts != null) {
+        hasAnyProgressOrActivity = true;
+      }
+
+      stats.add(
+        _PathwayCandidateStats(
+          pathwayId: pId,
+          orderIndex: i,
+          completedCount: completedCount,
+          totalModules: totalCount,
+          percentage: percentage,
+          isUnlocked: isUnlocked,
+          isCompleted: isCompleted,
+          nextModuleId: nextId,
+          nextModuleNumber: nextNumber,
+          lastActivityAt: ts,
+        ),
+      );
+    }
+
+    if (!hasAnyProgressOrActivity) {
+      final first = stats.first;
+      return ContinueLearningRecommendation(
+        state: ContinueLearningState.notStarted,
+        pathwayId: first.pathwayId,
+        completedCount: 0,
+        totalModules: first.totalModules,
+        percentage: 0,
+        nextModuleId: first.nextModuleId,
+        nextModuleNumber: first.nextModuleNumber,
+        lastActivityAt: null,
+      );
+    }
+
+    final unlockedIncomplete = stats
+        .where((s) => s.isUnlocked && !s.isCompleted)
+        .toList();
+
+    if (unlockedIncomplete.isEmpty) {
+      final last = stats.last;
+      return ContinueLearningRecommendation(
+        state: ContinueLearningState.allCompleted,
+        pathwayId: last.pathwayId,
+        completedCount: last.completedCount,
+        totalModules: last.totalModules,
+        percentage: 100,
+        nextModuleId: null,
+        nextModuleNumber: null,
+        lastActivityAt: last.lastActivityAt,
+      );
+    }
+
+    final startedOrActive = unlockedIncomplete
+        .where((s) => s.completedCount > 0 || s.lastActivityAt != null)
+        .toList();
+
+    final _PathwayCandidateStats chosen;
+    if (startedOrActive.isNotEmpty) {
+      startedOrActive.sort((a, b) {
+        final aTs = a.lastActivityAt;
+        final bTs = b.lastActivityAt;
+        if (aTs != null && bTs != null) {
+          final cmp = bTs.compareTo(aTs);
+          if (cmp != 0) return cmp;
+        } else if (bTs != null) {
+          return 1;
+        } else if (aTs != null) {
+          return -1;
+        }
+        return b.orderIndex.compareTo(a.orderIndex);
+      });
+      chosen = startedOrActive.first;
+    } else {
+      chosen = unlockedIncomplete.first;
+    }
+
+    return ContinueLearningRecommendation(
+      state: ContinueLearningState.inProgress,
+      pathwayId: chosen.pathwayId,
+      completedCount: chosen.completedCount,
+      totalModules: chosen.totalModules,
+      percentage: chosen.percentage,
+      nextModuleId: chosen.nextModuleId,
+      nextModuleNumber: chosen.nextModuleNumber,
+      lastActivityAt: chosen.lastActivityAt,
+    );
   }
 
   /// Checks whether local progress is confirmed to be synchronized with the backend.
@@ -793,6 +1172,11 @@ class ProgressService extends ChangeNotifier {
         authoritativeServerSet = (res['completedModules'] as List)
             .map((e) => e.toString())
             .toSet();
+        final serverTs = _parseIsoTimestamp(res['lastUpdated']);
+        if (serverTs != null) {
+          _recordActivityTimestampMemory(userId, pathway, serverTs);
+          await _saveActivityMetaToDisk(userId, sessionGeneration: generation);
+        }
       }
     } catch (e) {
       if (e is ApiException && e.statusCode == 403) {
@@ -1213,7 +1597,10 @@ class ProgressService extends ChangeNotifier {
     }
     _cache[cacheKey] = current;
     _status[cacheKey] = SyncStatus.pending;
+    _recordActivityTimestampMemory(userId, pathway, DateTime.now().toUtc());
     notifyListeners();
+
+    await _saveActivityMetaToDisk(userId, sessionGeneration: generation);
 
     await _savePendingToDisk(userId, pathway, sessionGeneration: generation);
     if (generation != _currentSessionGeneration) {
@@ -1277,6 +1664,11 @@ class ProgressService extends ChangeNotifier {
         final serverSet = (res['completedModules'] as List)
             .map((e) => e.toString())
             .toSet();
+        final serverTs = _parseIsoTimestamp(res['lastUpdated']);
+        if (serverTs != null) {
+          _recordActivityTimestampMemory(userId, pathway, serverTs);
+          await _saveActivityMetaToDisk(userId, sessionGeneration: generation);
+        }
 
         if (serverSet.contains(moduleId) == desiredState) {
           await _reconcileServerResponse(
@@ -1549,8 +1941,36 @@ class ProgressService extends ChangeNotifier {
     _cache.clear();
     _pendingChanges.clear();
     _status.clear();
+    _pathwayActivityTimestamps.clear();
+    _loadedActivityMetaUsers.clear();
     notifyListeners();
   }
+}
+
+class _PathwayCandidateStats {
+  final String pathwayId;
+  final int orderIndex;
+  final int completedCount;
+  final int totalModules;
+  final int percentage;
+  final bool isUnlocked;
+  final bool isCompleted;
+  final String? nextModuleId;
+  final int? nextModuleNumber;
+  final DateTime? lastActivityAt;
+
+  const _PathwayCandidateStats({
+    required this.pathwayId,
+    required this.orderIndex,
+    required this.completedCount,
+    required this.totalModules,
+    required this.percentage,
+    required this.isUnlocked,
+    required this.isCompleted,
+    this.nextModuleId,
+    this.nextModuleNumber,
+    this.lastActivityAt,
+  });
 }
 
 class _InMemoryStorageService implements ISecureStorageService {

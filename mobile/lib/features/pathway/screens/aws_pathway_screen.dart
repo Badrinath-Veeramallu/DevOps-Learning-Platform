@@ -36,6 +36,7 @@ class _AwsPathwayScreenState extends State<AwsPathwayScreen> {
   List<CurriculumModule> _modules = const [];
   Set<String> _completedIds = const {};
   bool _isLoading = true;
+  bool _isSyncingStatus = true;
   String? _error;
 
   @override
@@ -90,6 +91,7 @@ class _AwsPathwayScreenState extends State<AwsPathwayScreen> {
         _modules = widget.initialModules!;
         _completedIds = widget.initialCompletedIds ?? const {};
         _isLoading = false;
+        _isSyncingStatus = false;
       });
       return;
     }
@@ -105,6 +107,14 @@ class _AwsPathwayScreenState extends State<AwsPathwayScreen> {
     try {
       final authProvider = context.read<AuthProvider>();
       final userId = authProvider.user?.id ?? 'guest';
+
+      if (userId != 'guest' &&
+          !ProgressService().isPathwayUnlocked(
+            pathway: 'aws',
+            userId: userId,
+          )) {
+        await ProgressService().syncDashboardProgress(userId);
+      }
 
       final localCompleted = await ProgressService().getCompletedModules(
         userId,
@@ -124,16 +134,18 @@ class _AwsPathwayScreenState extends State<AwsPathwayScreen> {
           _modules = modules;
           _completedIds = completed;
           _isLoading = false;
+          _isSyncingStatus = false;
         });
       }
     } catch (e) {
       if (mounted) {
-        if (_modules.isEmpty) {
-          setState(() {
+        setState(() {
+          _isSyncingStatus = false;
+          if (_modules.isEmpty) {
             _error = 'Failed to load AWS curriculum: $e';
-            _isLoading = false;
-          });
-        }
+          }
+          _isLoading = false;
+        });
       }
     }
   }
@@ -186,6 +198,20 @@ class _AwsPathwayScreenState extends State<AwsPathwayScreen> {
     final isUnlocked =
         (widget.initialModules != null) ||
         ProgressService().isPathwayUnlocked(pathway: 'aws', userId: userId);
+
+    if (!isUnlocked && _isSyncingStatus && userId != 'guest') {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppHeaderBar(user: user, authProvider: authProvider),
+        bottomNavigationBar: AppBottomNavBar(
+          currentIndex: 1,
+          onTabSelected: _handleBottomNavTap,
+        ),
+        body: const Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+      );
+    }
 
     if (!isUnlocked) {
       final lockReason = ProgressService().getPathwayLockReason(

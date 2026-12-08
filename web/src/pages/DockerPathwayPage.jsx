@@ -18,12 +18,27 @@ export const DockerPathwayPage = () => {
     getCompletedModules(userId, "docker")
   );
   const [, setProgressTick] = useState(0);
+  const [isSyncing, setIsSyncing] = useState(
+    () => userId !== "guest" && !isPathwayUnlocked(userId, "docker")
+  );
 
   // Sync state from server on mount and if module is marked completed anywhere
   useEffect(() => {
-    fetchUserProgress(userId, "docker").then((ids) => {
-      if (Array.isArray(ids)) setCompletedIds([...new Set(ids)]);
-    });
+    let active = true;
+    const sync = async () => {
+      try {
+        const ids = await fetchUserProgress(userId, "docker");
+        if (active && Array.isArray(ids)) {
+          setCompletedIds([...new Set(ids)]);
+        }
+      } finally {
+        if (active) {
+          setIsSyncing(false);
+          setProgressTick((t) => t + 1);
+        }
+      }
+    };
+    sync();
 
     const handleProgressUpdate = (e) => {
       setProgressTick((t) => t + 1);
@@ -36,12 +51,31 @@ export const DockerPathwayPage = () => {
     };
 
     window.addEventListener("devops_progress_updated", handleProgressUpdate);
-    return () =>
+    return () => {
+      active = false;
       window.removeEventListener("devops_progress_updated", handleProgressUpdate);
+    };
   }, [userId]);
 
   const isUnlocked = isPathwayUnlocked(userId, "docker");
   const lockReason = getPathwayLockReason(userId, "docker");
+
+  if (!isUnlocked && isSyncing) {
+    return (
+      <div className="pathway-page-wrapper">
+        <div className="pathway-page-container">
+          <div className="pathway-locked-container">
+            <div className="pathway-locked-card">
+              <h1 className="locked-card-title">Syncing Docker Pathway Progress...</h1>
+              <p className="locked-card-desc">
+                Checking your latest learning progress across devices.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Pathway-level Route Guard
   if (!isUnlocked) {

@@ -122,7 +122,13 @@ async function logClientActivity(req, res) {
       });
     }
 
-    if (pathwayId === "docker" || pathwayId === "linux") {
+    if (
+      pathwayId === "linux" ||
+      pathwayId === "docker" ||
+      pathwayId === "cicd" ||
+      pathwayId === "aws" ||
+      pathwayId === "kubernetes"
+    ) {
       const lockStatus = await getPathwayLockStatus(userId);
       if (lockStatus[pathwayId] && lockStatus[pathwayId].isLocked) {
         return res.status(403).json({

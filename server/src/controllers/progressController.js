@@ -1,4 +1,6 @@
+const mongoose = require("mongoose");
 const Progress = require("../models/Progress");
+const Activity = require("../models/Activity");
 const { logActivity } = require("../utils/activityLogger");
 
 /**
@@ -76,6 +78,48 @@ async function getPathwayLockStatus(userId) {
     Progress.findOne({ userId, pathwayId: "aws" }),
   ]);
 
+  // Aggregate latest activity timestamp per pathway so Continue Learning can pick the most recent active pathway
+  const activityMap = {};
+  try {
+    const matchUserId =
+      typeof userId === "string" && mongoose.Types.ObjectId.isValid(userId)
+        ? new mongoose.Types.ObjectId(userId)
+        : userId;
+    const activityAgg = await Activity.aggregate([
+      { $match: { userId: matchUserId } },
+      { $group: { _id: "$pathwayId", lastActivityAt: { $max: "$createdAt" } } },
+    ]);
+    for (const row of activityAgg) {
+      if (row && row._id && row.lastActivityAt) {
+        activityMap[row._id] = new Date(row.lastActivityAt);
+      }
+    }
+  } catch (aggErr) {
+    // Non-fatal fallback if Activity collection is unavailable
+  }
+
+  const resolveTimestamps = (pathwayId, doc) => {
+    const docDateRaw = doc?.lastUpdated || doc?.updatedAt || null;
+    const docDate = docDateRaw ? new Date(docDateRaw) : null;
+    const validDocDate = docDate && !Number.isNaN(docDate.getTime()) ? docDate : null;
+
+    const actDate = activityMap[pathwayId] || null;
+    const validActDate = actDate && !Number.isNaN(actDate.getTime()) ? actDate : null;
+
+    let latestDate = validDocDate;
+    if (validActDate && (!latestDate || validActDate > latestDate)) {
+      latestDate = validActDate;
+    }
+
+    return {
+      lastUpdated: validDocDate ? validDocDate.toISOString() : null,
+      lastActivityAt: latestDate ? latestDate.toISOString() : null,
+    };
+  };
+
+  const buildPercentage = (completedCount, totalModules) =>
+    totalModules > 0 ? Math.round((completedCount / totalModules) * 100) : 0;
+
   const cleanGitCompleted = [...new Set(gitDoc?.completedModules || [])].filter((id) =>
     gitModules.includes(id)
   );
@@ -122,36 +166,43 @@ async function getPathwayLockStatus(userId) {
       isCompleted: isGitComplete,
       totalModules: gitModules.length,
       completedCount: cleanGitCompleted.length,
+      percentage: buildPercentage(cleanGitCompleted.length, gitModules.length),
       completedModules: cleanGitCompleted,
       lockReason: null,
+      ...resolveTimestamps("git", gitDoc),
     },
     linux: {
       isLocked: !isGitComplete,
       isCompleted: isLinuxComplete,
       totalModules: linuxModules.length,
       completedCount: cleanLinuxCompleted.length,
+      percentage: buildPercentage(cleanLinuxCompleted.length, linuxModules.length),
       completedModules: cleanLinuxCompleted,
       lockReason: !isGitComplete
         ? "Linux pathway is locked. Complete all Git modules to unlock."
         : null,
+      ...resolveTimestamps("linux", linuxDoc),
     },
     docker: {
       isLocked: !isLinuxComplete,
       isCompleted: isDockerComplete,
       totalModules: dockerModules.length,
       completedCount: cleanDockerCompleted.length,
+      percentage: buildPercentage(cleanDockerCompleted.length, dockerModules.length),
       completedModules: cleanDockerCompleted,
       lockReason: !isGitComplete
         ? "Docker pathway is locked. Complete all Git modules first."
         : !isLinuxComplete
           ? "Complete the Linux module to unlock the Docker module."
           : null,
+      ...resolveTimestamps("docker", dockerDoc),
     },
     cicd: {
       isLocked: !isDockerComplete,
       isCompleted: isCicdComplete,
       totalModules: cicdModules.length,
       completedCount: cleanCicdCompleted.length,
+      percentage: buildPercentage(cleanCicdCompleted.length, cicdModules.length),
       completedModules: cleanCicdCompleted,
       lockReason: !isGitComplete
         ? "CI/CD pathway is locked. Complete all Git modules first."
@@ -160,12 +211,14 @@ async function getPathwayLockStatus(userId) {
           : !isDockerComplete
             ? "Complete all Docker modules to unlock the CI/CD module."
             : null,
+      ...resolveTimestamps("cicd", cicdDoc),
     },
     aws: {
       isLocked: !isCicdComplete,
       isCompleted: isAwsComplete,
       totalModules: awsModules.length,
       completedCount: cleanAwsCompleted.length,
+      percentage: buildPercentage(cleanAwsCompleted.length, awsModules.length),
       completedModules: cleanAwsCompleted,
       lockReason: !isGitComplete
         ? "AWS pathway is locked. Complete all Git modules first."
@@ -176,12 +229,14 @@ async function getPathwayLockStatus(userId) {
             : !isCicdComplete
               ? "Complete all CI/CD modules to unlock the AWS pathway."
               : null,
+      ...resolveTimestamps("aws", awsDoc),
     },
     kubernetes: {
       isLocked: !isAwsComplete,
       isCompleted: false,
       totalModules: 12,
       completedCount: 0,
+      percentage: 0,
       completedModules: [],
       lockReason: !isGitComplete
         ? "Kubernetes pathway is locked. Complete all Git modules first."
@@ -194,6 +249,8 @@ async function getPathwayLockStatus(userId) {
               : !isAwsComplete
                 ? "Kubernetes pathway is locked. Complete all AWS modules to unlock."
                 : null,
+      lastUpdated: null,
+      lastActivityAt: null,
     },
   };
 }
@@ -231,7 +288,13 @@ async function getProgress(req, res) {
     const userId = req.user._id;
 
     // Validate pathway-level locking
-    if (pathwayId === "docker" || pathwayId === "linux" || pathwayId === "cicd" || pathwayId === "kubernetes") {
+    if (
+      pathwayId === "docker" ||
+      pathwayId === "linux" ||
+      pathwayId === "cicd" ||
+      pathwayId === "aws" ||
+      pathwayId === "kubernetes"
+    ) {
       const lockStatus = await getPathwayLockStatus(userId);
       if (lockStatus[pathwayId] && lockStatus[pathwayId].isLocked) {
         return res.status(403).json({
@@ -258,10 +321,18 @@ async function getProgress(req, res) {
       uniqueModules = uniqueModules.filter((id) => pathwayModules.includes(id));
     }
 
+    const totalModules = pathwayModules ? pathwayModules.length : 0;
+    const completedCount = uniqueModules.length;
+    const percentage = totalModules > 0 ? Math.round((completedCount / totalModules) * 100) : 0;
+
     return res.status(200).json({
       success: true,
       pathwayId,
       completedModules: uniqueModules,
+      totalModules,
+      completedCount,
+      percentage,
+      lastUpdated: progress.lastUpdated ? new Date(progress.lastUpdated).toISOString() : null,
     });
   } catch (err) {
     console.error("Error fetching progress:", err);
@@ -301,7 +372,13 @@ async function toggleProgress(req, res) {
     }
 
     // Validate pathway-level locking before allowing any module mutations
-    if (pathwayId === "linux" || pathwayId === "docker" || pathwayId === "cicd" || pathwayId === "kubernetes") {
+    if (
+      pathwayId === "linux" ||
+      pathwayId === "docker" ||
+      pathwayId === "cicd" ||
+      pathwayId === "aws" ||
+      pathwayId === "kubernetes"
+    ) {
       const lockStatus = await getPathwayLockStatus(userId);
       if (lockStatus[pathwayId] && lockStatus[pathwayId].isLocked) {
         return res.status(403).json({
@@ -369,12 +446,20 @@ async function toggleProgress(req, res) {
     progress.lastUpdated = new Date();
     await progress.save();
 
+    const totalModules = pathwayModules.length;
+    const completedCount = progress.completedModules.length;
+    const percentage = totalModules > 0 ? Math.round((completedCount / totalModules) * 100) : 0;
+
     return res.status(200).json({
       success: true,
       pathwayId,
       moduleId,
       isCompleted: isNowCompleted,
       completedModules: progress.completedModules,
+      totalModules,
+      completedCount,
+      percentage,
+      lastUpdated: progress.lastUpdated.toISOString(),
     });
   } catch (err) {
     console.error("Error toggling progress:", err);

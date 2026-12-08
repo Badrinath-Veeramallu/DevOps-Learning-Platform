@@ -21,8 +21,6 @@ class LearningPathsScreen extends StatefulWidget {
 }
 
 class _LearningPathsScreenState extends State<LearningPathsScreen> {
-  String _activeTrackId = 'git';
-
   @override
   void initState() {
     super.initState();
@@ -30,12 +28,7 @@ class _LearningPathsScreenState extends State<LearningPathsScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final authProvider = context.read<AuthProvider>();
       final userId = authProvider.user?.id ?? 'guest';
-      ProgressService().fetchUserProgress(userId, pathway: 'git');
-      ProgressService().fetchUserProgress(userId, pathway: 'linux');
-      ProgressService().fetchUserProgress(userId, pathway: 'docker');
-      ProgressService().fetchUserProgress(userId, pathway: 'cicd');
-      ProgressService().fetchUserProgress(userId, pathway: 'aws');
-      ProgressService().fetchAllPathwaysStatus(userId);
+      ProgressService().syncDashboardProgress(userId);
     });
   }
 
@@ -51,7 +44,7 @@ class _LearningPathsScreenState extends State<LearningPathsScreen> {
     }
   }
 
-  void _handleSelectTrack(String trackId) {
+  Future<void> _handleSelectTrack(String trackId) async {
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
     final isUnlocked = ProgressService().isPathwayUnlocked(
@@ -76,17 +69,18 @@ class _LearningPathsScreenState extends State<LearningPathsScreen> {
       return;
     }
 
-    setState(() => _activeTrackId = trackId);
+    await ProgressService().recordPathwayActivity(userId, pathway: trackId);
+    if (!mounted) return;
     if (trackId == 'git') {
-      context.push(RouteNames.gitPathway);
+      await context.push(RouteNames.gitPathway);
     } else if (trackId == 'linux') {
-      context.push(RouteNames.linuxPathway);
+      await context.push(RouteNames.linuxPathway);
     } else if (trackId == 'docker') {
-      context.push(RouteNames.dockerPathway);
+      await context.push(RouteNames.dockerPathway);
     } else if (trackId == 'cicd') {
-      context.push(RouteNames.cicdPathway);
+      await context.push(RouteNames.cicdPathway);
     } else if (trackId == 'aws') {
-      context.push(RouteNames.awsPathway);
+      await context.push(RouteNames.awsPathway);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -95,6 +89,9 @@ class _LearningPathsScreenState extends State<LearningPathsScreen> {
           duration: const Duration(seconds: 2),
         ),
       );
+    }
+    if (mounted) {
+      ProgressService().syncDashboardProgress(userId);
     }
   }
 
@@ -118,6 +115,13 @@ class _LearningPathsScreenState extends State<LearningPathsScreen> {
     final user = authProvider.user;
     final userId = user?.id ?? 'guest';
     final tracks = LearningPathTrack.defaultTracks;
+    final recommendation = ProgressService().getContinueLearningRecommendation(
+      userId,
+    );
+    final activeTrackId =
+        recommendation.state == ContinueLearningState.allCompleted
+        ? null
+        : recommendation.pathwayId;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -156,7 +160,8 @@ class _LearningPathsScreenState extends State<LearningPathsScreen> {
                 separatorBuilder: (ctx, i) => const SizedBox(height: 14),
                 itemBuilder: (ctx, i) {
                   final track = tracks[i];
-                  final isActive = track.id == _activeTrackId;
+                  final isActive =
+                      activeTrackId != null && track.id == activeTrackId;
                   final isUnlocked = ProgressService().isPathwayUnlocked(
                     pathway: track.id,
                     userId: userId,

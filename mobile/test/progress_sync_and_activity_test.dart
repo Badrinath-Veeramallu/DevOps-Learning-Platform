@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -80,7 +81,7 @@ class TestSecureStorage implements ISecureStorageService {
 class MockSyncApiClient extends ApiClient {
   final ISecureStorageService testStorage;
   MockSyncApiClient({required super.storageService})
-      : testStorage = storageService;
+    : testStorage = storageService;
 
   Map<String, dynamic>? mockGetProgressResponse;
   Map<String, dynamic>? mockToggleProgressResponse;
@@ -106,7 +107,8 @@ class MockSyncApiClient extends ApiClient {
   final List<Map<String, dynamic>> loggedActivityPayloads = [];
 
   Map<String, dynamic>? Function(String pathwayId)? onGetProgress;
-  Map<String, dynamic>? Function(String moduleId, String pathwayId)? onToggleProgress;
+  Map<String, dynamic>? Function(String moduleId, String pathwayId)?
+  onToggleProgress;
 
   @override
   Future<Map<String, dynamic>> getProgress({String pathwayId = 'git'}) async {
@@ -140,7 +142,8 @@ class MockSyncApiClient extends ApiClient {
   }) async {
     toggleProgressCallCount++;
     requestHistory.add('POST:$moduleId:$pathwayId');
-    if (toggleStartedCompleter != null && !toggleStartedCompleter!.isCompleted) {
+    if (toggleStartedCompleter != null &&
+        !toggleStartedCompleter!.isCompleted) {
       toggleStartedCompleter!.complete();
     }
     final token = await testStorage.getToken() ?? 'default_user';
@@ -199,10 +202,7 @@ class MockSyncApiClient extends ApiClient {
   Future<Map<String, dynamic>> getActivity({String? tz}) async {
     getActivityCallCount++;
     return mockActivityResponse ??
-        {
-          'total': 0,
-          'days': <Map<String, dynamic>>[],
-        };
+        {'total': 0, 'days': <Map<String, dynamic>>[]};
   }
 }
 
@@ -243,7 +243,10 @@ void main() {
 
       final model = ProgressModel.fromJson(backendGetResponse);
       expect(model.pathway, equals('git'));
-      expect(model.completedModules, containsAll(['git-01', 'git-02', 'git-03']));
+      expect(
+        model.completedModules,
+        containsAll(['git-01', 'git-02', 'git-03']),
+      );
       expect(model.isCompleted('git-01'), isTrue);
       expect(model.isCompleted('git-04'), isFalse);
       expect(model.isSynced, isTrue);
@@ -260,39 +263,54 @@ void main() {
       expect(toggleModel.isCompleted('git-04'), isTrue);
     });
 
-    test('2. Loading existing completed modules via fetchUserProgress', () async {
-      mockApi.mockGetProgressResponse = {
-        'success': true,
-        'pathwayId': 'git',
-        'completedModules': ['git-01', 'git-02'],
-      };
+    test(
+      '2. Loading existing completed modules via fetchUserProgress',
+      () async {
+        mockApi.mockGetProgressResponse = {
+          'success': true,
+          'pathwayId': 'git',
+          'completedModules': ['git-01', 'git-02'],
+        };
 
-      final completed = await progressService.fetchUserProgress('user_abc');
-      expect(completed, containsAll(['git-01', 'git-02']));
-      expect(progressService.isModuleCompleted('user_abc', 'git-01'), isTrue);
-      expect(progressService.isModuleCompleted('user_abc', 'git-02'), isTrue);
-      expect(progressService.isModuleCompleted('user_abc', 'git-03'), isFalse);
-      expect(progressService.isSynced('user_abc'), isTrue);
-      expect(mockApi.getProgressCallCount, equals(1));
-    });
+        final completed = await progressService.fetchUserProgress('user_abc');
+        expect(completed, containsAll(['git-01', 'git-02']));
+        expect(progressService.isModuleCompleted('user_abc', 'git-01'), isTrue);
+        expect(progressService.isModuleCompleted('user_abc', 'git-02'), isTrue);
+        expect(
+          progressService.isModuleCompleted('user_abc', 'git-03'),
+          isFalse,
+        );
+        expect(progressService.isSynced('user_abc'), isTrue);
+        expect(mockApi.getProgressCallCount, equals(1));
+      },
+    );
 
-    test('3. Marking a module complete updates local cache and commits to backend', () async {
-      mockApi.mockToggleProgressResponse = {
-        'success': true,
-        'pathwayId': 'git',
-        'moduleId': 'git-01',
-        'isCompleted': true,
-        'completedModules': ['git-01'],
-      };
+    test(
+      '3. Marking a module complete updates local cache and commits to backend',
+      () async {
+        mockApi.mockToggleProgressResponse = {
+          'success': true,
+          'pathwayId': 'git',
+          'moduleId': 'git-01',
+          'isCompleted': true,
+          'completedModules': ['git-01'],
+        };
 
-      expect(progressService.isModuleCompleted('user_abc', 'git-01'), isFalse);
+        expect(
+          progressService.isModuleCompleted('user_abc', 'git-01'),
+          isFalse,
+        );
 
-      final isDone = await progressService.toggleModuleCompletion('user_abc', 'git-01');
-      expect(isDone, isTrue);
-      expect(progressService.isModuleCompleted('user_abc', 'git-01'), isTrue);
-      expect(mockApi.toggleProgressCallCount, equals(1));
-      expect(progressService.isSynced('user_abc'), isTrue);
-    });
+        final isDone = await progressService.toggleModuleCompletion(
+          'user_abc',
+          'git-01',
+        );
+        expect(isDone, isTrue);
+        expect(progressService.isModuleCompleted('user_abc', 'git-01'), isTrue);
+        expect(mockApi.toggleProgressCallCount, equals(1));
+        expect(progressService.isSynced('user_abc'), isTrue);
+      },
+    );
 
     test('4. Marking a module incomplete removes completion', () async {
       // Pre-set git-01 as completed
@@ -307,7 +325,10 @@ void main() {
         'completedModules': <String>[],
       };
 
-      final isDone = await progressService.toggleModuleCompletion('user_abc', 'git-01');
+      final isDone = await progressService.toggleModuleCompletion(
+        'user_abc',
+        'git-01',
+      );
       expect(isDone, isFalse);
       expect(progressService.isModuleCompleted('user_abc', 'git-01'), isFalse);
       expect(mockApi.toggleProgressCallCount, equals(1));
@@ -322,15 +343,15 @@ void main() {
       final f1 = progressService
           .toggleModuleCompletion('user_abc', 'git-01')
           .then((val) {
-        executionOrder.add('first');
-        return val;
-      });
+            executionOrder.add('first');
+            return val;
+          });
       final f2 = progressService
           .toggleModuleCompletion('user_abc', 'git-02')
           .then((val) {
-        executionOrder.add('second');
-        return val;
-      });
+            executionOrder.add('second');
+            return val;
+          });
 
       await Future.wait([f1, f2]);
 
@@ -340,7 +361,10 @@ void main() {
 
       // setModuleCompleted no-ops if already in desired state with no pending
       await progressService.setModuleCompleted('user_abc', 'git-01', true);
-      expect(mockApi.toggleProgressCallCount, equals(2)); // No redundant toggle sent
+      expect(
+        mockApi.toggleProgressCallCount,
+        equals(2),
+      ); // No redundant toggle sent
     });
 
     test('6. Handling timeouts without blindly retrying toggle', () async {
@@ -355,7 +379,10 @@ void main() {
         statusCode: 503,
       );
 
-      final isDone = await progressService.toggleModuleCompletion('user_abc', 'git-01');
+      final isDone = await progressService.toggleModuleCompletion(
+        'user_abc',
+        'git-01',
+      );
 
       // Optimistic state was returned
       expect(isDone, isTrue);
@@ -367,64 +394,94 @@ void main() {
       expect(progressService.isSynced('user_abc'), isFalse);
     });
 
-    test('7. Reconciling uncertain request outcomes via safe GET verification', () async {
-      mockApi.throwOnToggle = const ApiException(
-        message: 'Gateway timeout',
-        statusCode: 504,
-      );
+    test(
+      '7. Reconciling uncertain request outcomes via safe GET verification',
+      () async {
+        mockApi.throwOnToggle = const ApiException(
+          message: 'Gateway timeout',
+          statusCode: 504,
+        );
 
-      // Server actually succeeded before timeout; GET reveals module was completed
-      mockApi.mockGetProgressResponse = {
-        'success': true,
-        'pathwayId': 'git',
-        'completedModules': ['git-01'],
-      };
+        // Server actually succeeded before timeout; GET reveals module was completed
+        mockApi.mockGetProgressResponse = {
+          'success': true,
+          'pathwayId': 'git',
+          'completedModules': ['git-01'],
+        };
 
-      final isDone = await progressService.toggleModuleCompletion('user_abc', 'git-01');
+        final isDone = await progressService.toggleModuleCompletion(
+          'user_abc',
+          'git-01',
+        );
 
-      expect(isDone, isTrue);
-      expect(mockApi.toggleProgressCallCount, equals(1)); // Never retried toggle
-      expect(mockApi.getProgressCallCount, equals(1)); // Safe GET verified server state
-      expect(progressService.isSynced('user_abc'), isTrue);
-      expect(progressService.isModuleCompleted('user_abc', 'git-01'), isTrue);
-    });
+        expect(isDone, isTrue);
+        expect(
+          mockApi.toggleProgressCallCount,
+          equals(1),
+        ); // Never retried toggle
+        expect(
+          mockApi.getProgressCallCount,
+          equals(1),
+        ); // Safe GET verified server state
+        expect(progressService.isSynced('user_abc'), isTrue);
+        expect(progressService.isModuleCompleted('user_abc', 'git-01'), isTrue);
+      },
+    );
 
-    test('8. Handling offline mode preserves local changes gracefully', () async {
-      mockApi.throwOnToggle = const ApiException(
-        message: 'No internet connection',
-        statusCode: 503,
-      );
-      mockApi.throwOnGetProgress = const ApiException(
-        message: 'No internet connection',
-        statusCode: 503,
-      );
+    test(
+      '8. Handling offline mode preserves local changes gracefully',
+      () async {
+        mockApi.throwOnToggle = const ApiException(
+          message: 'No internet connection',
+          statusCode: 503,
+        );
+        mockApi.throwOnGetProgress = const ApiException(
+          message: 'No internet connection',
+          statusCode: 503,
+        );
 
-      final isDone = await progressService.toggleModuleCompletion('user_abc', 'git-02');
+        final isDone = await progressService.toggleModuleCompletion(
+          'user_abc',
+          'git-02',
+        );
 
-      // Local optimistic state preserved
-      expect(isDone, isTrue);
-      expect(progressService.isModuleCompleted('user_abc', 'git-02'), isTrue);
-      expect(progressService.isSynced('user_abc'), isFalse);
-    });
+        // Local optimistic state preserved
+        expect(isDone, isTrue);
+        expect(progressService.isModuleCompleted('user_abc', 'git-02'), isTrue);
+        expect(progressService.isSynced('user_abc'), isFalse);
+      },
+    );
 
-    test('9. Logging lesson activity records once per day without duplicates', () async {
-      final logged1 = await activityService.logLessonViewed(
-        userId: 'user_abc',
-        stopSlug: 'git-01',
-      );
-      expect(logged1, isTrue);
-      expect(mockApi.logActivityCallCount, equals(1));
-      expect(mockApi.loggedActivityPayloads.first['type'], equals('lesson_viewed'));
-      expect(mockApi.loggedActivityPayloads.first['stopSlug'], equals('git-01'));
+    test(
+      '9. Logging lesson activity records once per day without duplicates',
+      () async {
+        final logged1 = await activityService.logLessonViewed(
+          userId: 'user_abc',
+          stopSlug: 'git-01',
+        );
+        expect(logged1, isTrue);
+        expect(mockApi.logActivityCallCount, equals(1));
+        expect(
+          mockApi.loggedActivityPayloads.first['type'],
+          equals('lesson_viewed'),
+        );
+        expect(
+          mockApi.loggedActivityPayloads.first['stopSlug'],
+          equals('git-01'),
+        );
 
-      // Immediate second call on same day is deduplicated
-      final logged2 = await activityService.logLessonViewed(
-        userId: 'user_abc',
-        stopSlug: 'git-01',
-      );
-      expect(logged2, isFalse);
-      expect(mockApi.logActivityCallCount, equals(1)); // No duplicate API request
-    });
+        // Immediate second call on same day is deduplicated
+        final logged2 = await activityService.logLessonViewed(
+          userId: 'user_abc',
+          stopSlug: 'git-01',
+        );
+        expect(logged2, isFalse);
+        expect(
+          mockApi.logActivityCallCount,
+          equals(1),
+        ); // No duplicate API request
+      },
+    );
 
     test('10. Logging animation completion records exactly once', () async {
       final logged = await activityService.logAnimationFinished(
@@ -433,8 +490,14 @@ void main() {
       );
       expect(logged, isTrue);
       expect(mockApi.logActivityCallCount, equals(1));
-      expect(mockApi.loggedActivityPayloads.first['type'], equals('animation_finished'));
-      expect(mockApi.loggedActivityPayloads.first['stopSlug'], equals('git-02'));
+      expect(
+        mockApi.loggedActivityPayloads.first['type'],
+        equals('animation_finished'),
+      );
+      expect(
+        mockApi.loggedActivityPayloads.first['stopSlug'],
+        equals('git-02'),
+      );
 
       // Repeating does not log again
       final loggedAgain = await activityService.logAnimationFinished(
@@ -445,26 +508,29 @@ void main() {
       expect(mockApi.logActivityCallCount, equals(1));
     });
 
-    test('11. Parsing activity history model from GET /api/activity response', () {
-      final json = {
-        'total': 12,
-        'days': [
-          {'date': '2026-10-28', 'count': 3},
-          {'date': '2026-10-29', 'count': 5},
-          {'date': '2026-10-30', 'count': 4},
-        ],
-      };
+    test(
+      '11. Parsing activity history model from GET /api/activity response',
+      () {
+        final json = {
+          'total': 12,
+          'days': [
+            {'date': '2026-10-28', 'count': 3},
+            {'date': '2026-10-29', 'count': 5},
+            {'date': '2026-10-30', 'count': 4},
+          ],
+        };
 
-      final history = ActivityHistoryModel.fromJson(json);
-      expect(history.total, equals(12));
-      expect(history.days.length, equals(3));
-      expect(history.days[0].date, equals('2026-10-28'));
-      expect(history.days[0].count, equals(3));
+        final history = ActivityHistoryModel.fromJson(json);
+        expect(history.total, equals(12));
+        expect(history.days.length, equals(3));
+        expect(history.days[0].date, equals('2026-10-28'));
+        expect(history.days[0].count, equals(3));
 
-      final map = history.toCountsMap();
-      expect(map['2026-10-29'], equals(5));
-      expect(map['2026-10-30'], equals(4));
-    });
+        final map = history.toCountsMap();
+        expect(map['2026-10-29'], equals(5));
+        expect(map['2026-10-30'], equals(4));
+      },
+    );
 
     testWidgets('12. Rendering an empty heatmap without exceptions', (
       WidgetTester tester,
@@ -478,10 +544,7 @@ void main() {
         MaterialApp(
           theme: AppTheme.darkTheme,
           home: Scaffold(
-            body: ActivityHeatmap(
-              apiClient: mockApi,
-              initialTimezone: 'UTC',
-            ),
+            body: ActivityHeatmap(apiClient: mockApi, initialTimezone: 'UTC'),
           ),
         ),
       );
@@ -490,7 +553,10 @@ void main() {
 
       // Renders title, subtitle, and 0 activities
       expect(find.text('Learning Activity'), findsOneWidget);
-      expect(find.text('Your learning activity over the past year.'), findsOneWidget);
+      expect(
+        find.text('Your learning activity over the past year.'),
+        findsOneWidget,
+      );
       expect(find.text('0'), findsOneWidget);
       expect(find.text('activities in the last year'), findsOneWidget);
       expect(find.text('Less'), findsOneWidget);
@@ -523,13 +589,28 @@ void main() {
   group('Phase 6 Review: ProgressService Synchronization Safety Edge Cases', () {
     test('1. Offline completion followed by successful server fetch (preserves completion)', () async {
       // Simulate offline: both toggle and fallback GET fail
-      mockApi.throwOnToggle = const ApiException(message: 'Offline', statusCode: 503);
-      mockApi.throwOnGetProgress = const ApiException(message: 'Offline', statusCode: 503);
+      mockApi.throwOnToggle = const ApiException(
+        message: 'Offline',
+        statusCode: 503,
+      );
+      mockApi.throwOnGetProgress = const ApiException(
+        message: 'Offline',
+        statusCode: 503,
+      );
 
-      final isDone = await progressService.toggleModuleCompletion('user_offline', 'git-01');
+      final isDone = await progressService.toggleModuleCompletion(
+        'user_offline',
+        'git-01',
+      );
       expect(isDone, isTrue);
-      expect(progressService.isModuleCompleted('user_offline', 'git-01'), isTrue);
-      expect(progressService.getSyncStatus('user_offline'), equals(SyncStatus.offline));
+      expect(
+        progressService.isModuleCompleted('user_offline', 'git-01'),
+        isTrue,
+      );
+      expect(
+        progressService.getSyncStatus('user_offline'),
+        equals(SyncStatus.offline),
+      );
       expect(progressService.isSynced('user_offline'), isFalse);
 
       // Verify pending change is tracked
@@ -548,23 +629,44 @@ void main() {
       // fetchUserProgress must reconcile pending local changes and NOT overwrite them with []
       final completed = await progressService.fetchUserProgress('user_offline');
       expect(completed, contains('git-01'));
-      expect(progressService.isModuleCompleted('user_offline', 'git-01'), isTrue);
-      expect(progressService.getSyncStatus('user_offline'), equals(SyncStatus.synced));
+      expect(
+        progressService.isModuleCompleted('user_offline', 'git-01'),
+        isTrue,
+      );
+      expect(
+        progressService.getSyncStatus('user_offline'),
+        equals(SyncStatus.synced),
+      );
     });
 
     test('2. Offline incompletion followed by successful server fetch (preserves incompletion)', () async {
       // Pre-condition: user has git-01 completed
       progressService.setCompletedModulesCache('user_offline_2', {'git-01'});
-      expect(progressService.isModuleCompleted('user_offline_2', 'git-01'), isTrue);
+      expect(
+        progressService.isModuleCompleted('user_offline_2', 'git-01'),
+        isTrue,
+      );
 
       // Go offline
-      mockApi.throwOnToggle = const ApiException(message: 'Offline', statusCode: 503);
-      mockApi.throwOnGetProgress = const ApiException(message: 'Offline', statusCode: 503);
+      mockApi.throwOnToggle = const ApiException(
+        message: 'Offline',
+        statusCode: 503,
+      );
+      mockApi.throwOnGetProgress = const ApiException(
+        message: 'Offline',
+        statusCode: 503,
+      );
 
       // User marks git-01 incomplete while offline
-      final isDone = await progressService.toggleModuleCompletion('user_offline_2', 'git-01');
+      final isDone = await progressService.toggleModuleCompletion(
+        'user_offline_2',
+        'git-01',
+      );
       expect(isDone, isFalse);
-      expect(progressService.isModuleCompleted('user_offline_2', 'git-01'), isFalse);
+      expect(
+        progressService.isModuleCompleted('user_offline_2', 'git-01'),
+        isFalse,
+      );
 
       final pending = progressService.getPendingChanges('user_offline_2');
       expect(pending['git-01'], isFalse);
@@ -579,33 +681,59 @@ void main() {
       };
 
       // fetchUserProgress must NOT blindly union and must NOT overwrite the local incompletion
-      final completed = await progressService.fetchUserProgress('user_offline_2');
+      final completed = await progressService.fetchUserProgress(
+        'user_offline_2',
+      );
       expect(completed, isNot(contains('git-01')));
-      expect(progressService.isModuleCompleted('user_offline_2', 'git-01'), isFalse);
+      expect(
+        progressService.isModuleCompleted('user_offline_2', 'git-01'),
+        isFalse,
+      );
     });
 
     test('3. Pending local changes are never silently discarded', () async {
-      mockApi.throwOnToggle = const ApiException(message: 'Offline', statusCode: 503);
-      mockApi.throwOnGetProgress = const ApiException(message: 'Offline', statusCode: 503);
+      mockApi.throwOnToggle = const ApiException(
+        message: 'Offline',
+        statusCode: 503,
+      );
+      mockApi.throwOnGetProgress = const ApiException(
+        message: 'Offline',
+        statusCode: 503,
+      );
 
       await progressService.toggleModuleCompletion('user_persist', 'git-02');
-      expect(progressService.isModuleCompleted('user_persist', 'git-02'), isTrue);
+      expect(
+        progressService.isModuleCompleted('user_persist', 'git-02'),
+        isTrue,
+      );
 
       // Check pending changes in service
-      expect(progressService.getPendingChanges('user_persist')['git-02'], isTrue);
+      expect(
+        progressService.getPendingChanges('user_persist')['git-02'],
+        isTrue,
+      );
 
       // Simulate app restart / memory cache wipe
       progressService.clearCache();
-      expect(progressService.isModuleCompleted('user_persist', 'git-02'), isFalse);
+      expect(
+        progressService.isModuleCompleted('user_persist', 'git-02'),
+        isFalse,
+      );
 
       // Reading stored progress must re-load pending changes from disk storage
-      final restored = await progressService.getCompletedModules('user_persist');
+      final restored = await progressService.getCompletedModules(
+        'user_persist',
+      );
       expect(restored, contains('git-02'));
-      expect(progressService.isModuleCompleted('user_persist', 'git-02'), isTrue);
+      expect(
+        progressService.isModuleCompleted('user_persist', 'git-02'),
+        isTrue,
+      );
     });
 
     test('4. Two rapid completions on different modules', () async {
-      mockApi.mockToggleProgressResponse = null; // Use dynamic logic if any or default
+      mockApi.mockToggleProgressResponse =
+          null; // Use dynamic logic if any or default
 
       final f1 = progressService.toggleModuleCompletion('user_rapid', 'git-01');
       final f2 = progressService.toggleModuleCompletion('user_rapid', 'git-02');
@@ -621,29 +749,56 @@ void main() {
 
     test('5. Two rapid operations on the same module', () async {
       // User rapidly clicks complete then undo
-      final f1 = progressService.toggleModuleCompletion('user_toggle_same', 'git-01');
-      final f2 = progressService.toggleModuleCompletion('user_toggle_same', 'git-01');
+      final f1 = progressService.toggleModuleCompletion(
+        'user_toggle_same',
+        'git-01',
+      );
+      final f2 = progressService.toggleModuleCompletion(
+        'user_toggle_same',
+        'git-01',
+      );
 
       final results = await Future.wait([f1, f2]);
       expect(results[0], isTrue);
       expect(results[1], isFalse);
 
-      expect(progressService.isModuleCompleted('user_toggle_same', 'git-01'), isFalse);
+      expect(
+        progressService.isModuleCompleted('user_toggle_same', 'git-01'),
+        isFalse,
+      );
       expect(mockApi.toggleProgressCallCount, equals(2));
     });
 
-    test('6. Concurrent setModuleCompleted() calls are serialized and idempotent', () async {
-      // 3 concurrent calls wanting the exact same state (completed: true)
-      final f1 = progressService.setModuleCompleted('user_idemp', 'git-01', true);
-      final f2 = progressService.setModuleCompleted('user_idemp', 'git-01', true);
-      final f3 = progressService.setModuleCompleted('user_idemp', 'git-01', true);
+    test(
+      '6. Concurrent setModuleCompleted() calls are serialized and idempotent',
+      () async {
+        // 3 concurrent calls wanting the exact same state (completed: true)
+        final f1 = progressService.setModuleCompleted(
+          'user_idemp',
+          'git-01',
+          true,
+        );
+        final f2 = progressService.setModuleCompleted(
+          'user_idemp',
+          'git-01',
+          true,
+        );
+        final f3 = progressService.setModuleCompleted(
+          'user_idemp',
+          'git-01',
+          true,
+        );
 
-      await Future.wait([f1, f2, f3]);
+        await Future.wait([f1, f2, f3]);
 
-      expect(progressService.isModuleCompleted('user_idemp', 'git-01'), isTrue);
-      // Only the first call actually triggered a toggle; the 2nd and 3rd safely no-oped
-      expect(mockApi.toggleProgressCallCount, equals(1));
-    });
+        expect(
+          progressService.isModuleCompleted('user_idemp', 'git-01'),
+          isTrue,
+        );
+        // Only the first call actually triggered a toggle; the 2nd and 3rd safely no-oped
+        expect(mockApi.toggleProgressCallCount, equals(1));
+      },
+    );
 
     test('7. Server response arriving while another mutation is pending does not overwrite newer state', () async {
       // Start with git-01 completed on server and locally
@@ -651,9 +806,15 @@ void main() {
       progressService.setCompletedModulesCache('user_race', {'git-01'});
 
       // Queue an unmark of git-01
-      final f1 = progressService.toggleModuleCompletion('user_race', 'git-01'); // desired: false
+      final f1 = progressService.toggleModuleCompletion(
+        'user_race',
+        'git-01',
+      ); // desired: false
       // Queue an addition of git-02
-      final f2 = progressService.toggleModuleCompletion('user_race', 'git-02'); // desired: true
+      final f2 = progressService.toggleModuleCompletion(
+        'user_race',
+        'git-02',
+      ); // desired: true
 
       await Future.wait([f1, f2]);
 
@@ -662,7 +823,10 @@ void main() {
     });
 
     test('8. Timeout followed by successful GET reconciliation', () async {
-      mockApi.throwOnToggle = const ApiException(message: 'Timeout', statusCode: 408);
+      mockApi.throwOnToggle = const ApiException(
+        message: 'Timeout',
+        statusCode: 408,
+      );
       // Safe GET reveals that backend actually committed the toggle!
       mockApi.mockGetProgressResponse = {
         'success': true,
@@ -670,34 +834,73 @@ void main() {
         'completedModules': ['git-03'],
       };
 
-      final isDone = await progressService.toggleModuleCompletion('user_timeout', 'git-03');
+      final isDone = await progressService.toggleModuleCompletion(
+        'user_timeout',
+        'git-03',
+      );
       expect(isDone, isTrue);
-      expect(progressService.isModuleCompleted('user_timeout', 'git-03'), isTrue);
-      expect(mockApi.toggleProgressCallCount, equals(1)); // Never retried toggle
-      expect(mockApi.getProgressCallCount, equals(1)); // Safe GET verified server
-      expect(progressService.getSyncStatus('user_timeout'), equals(SyncStatus.synced));
+      expect(
+        progressService.isModuleCompleted('user_timeout', 'git-03'),
+        isTrue,
+      );
+      expect(
+        mockApi.toggleProgressCallCount,
+        equals(1),
+      ); // Never retried toggle
+      expect(
+        mockApi.getProgressCallCount,
+        equals(1),
+      ); // Safe GET verified server
+      expect(
+        progressService.getSyncStatus('user_timeout'),
+        equals(SyncStatus.synced),
+      );
       expect(progressService.isSynced('user_timeout'), isTrue);
     });
 
     test('9. Timeout followed by failed GET keeps optimistic state and marks offline', () async {
-      mockApi.throwOnToggle = const ApiException(message: 'Timeout', statusCode: 408);
-      mockApi.throwOnGetProgress = const ApiException(message: 'Server error', statusCode: 500);
+      mockApi.throwOnToggle = const ApiException(
+        message: 'Timeout',
+        statusCode: 408,
+      );
+      mockApi.throwOnGetProgress = const ApiException(
+        message: 'Server error',
+        statusCode: 500,
+      );
 
-      final isDone = await progressService.toggleModuleCompletion('user_double_err', 'git-03');
+      final isDone = await progressService.toggleModuleCompletion(
+        'user_double_err',
+        'git-03',
+      );
       expect(isDone, isTrue);
       // Preserved optimistically
-      expect(progressService.isModuleCompleted('user_double_err', 'git-03'), isTrue);
-      expect(progressService.getSyncStatus('user_double_err'), equals(SyncStatus.offline));
+      expect(
+        progressService.isModuleCompleted('user_double_err', 'git-03'),
+        isTrue,
+      );
+      expect(
+        progressService.getSyncStatus('user_double_err'),
+        equals(SyncStatus.offline),
+      );
       expect(progressService.isSynced('user_double_err'), isFalse);
     });
 
     test('10. Guest progress correctly reported as local-only', () async {
-      final isDone = await progressService.toggleModuleCompletion('guest', 'git-01');
+      final isDone = await progressService.toggleModuleCompletion(
+        'guest',
+        'git-01',
+      );
       expect(isDone, isTrue);
       expect(progressService.isModuleCompleted('guest', 'git-01'), isTrue);
-      expect(progressService.getSyncStatus('guest'), equals(SyncStatus.localOnly));
+      expect(
+        progressService.getSyncStatus('guest'),
+        equals(SyncStatus.localOnly),
+      );
       expect(progressService.isSynced('guest'), isFalse);
-      expect(mockApi.toggleProgressCallCount, equals(0)); // Zero API requests made
+      expect(
+        mockApi.toggleProgressCallCount,
+        equals(0),
+      ); // Zero API requests made
     });
 
     test('11. Authenticated progress correctly reported as synced only after confirmation', () async {
@@ -709,9 +912,15 @@ void main() {
         'completedModules': ['git-01'],
       };
 
-      final isDone = await progressService.toggleModuleCompletion('user_auth', 'git-01');
+      final isDone = await progressService.toggleModuleCompletion(
+        'user_auth',
+        'git-01',
+      );
       expect(isDone, isTrue);
-      expect(progressService.getSyncStatus('user_auth'), equals(SyncStatus.synced));
+      expect(
+        progressService.getSyncStatus('user_auth'),
+        equals(SyncStatus.synced),
+      );
       expect(progressService.isSynced('user_auth'), isTrue);
     });
 
@@ -721,7 +930,10 @@ void main() {
       progressService.clearCache();
 
       // Memory cache is clean
-      expect(progressService.isModuleCompleted('user_logged_out', 'git-01'), isFalse);
+      expect(
+        progressService.isModuleCompleted('user_logged_out', 'git-01'),
+        isFalse,
+      );
       expect(progressService.isSynced('user_logged_out'), isFalse);
     });
 
@@ -730,9 +942,19 @@ void main() {
       await storage.saveToken('token_user_A');
 
       // Account A completes git-01
-      await progressService.setModuleCompleted('user_account_A', 'git-01', true);
-      expect(progressService.isModuleCompleted('user_account_A', 'git-01'), isTrue);
-      expect(progressService.isModuleCompleted('user_account_B', 'git-01'), isFalse);
+      await progressService.setModuleCompleted(
+        'user_account_A',
+        'git-01',
+        true,
+      );
+      expect(
+        progressService.isModuleCompleted('user_account_A', 'git-01'),
+        isTrue,
+      );
+      expect(
+        progressService.isModuleCompleted('user_account_B', 'git-01'),
+        isFalse,
+      );
 
       // Account A logs out
       progressService.clearCache();
@@ -743,9 +965,19 @@ void main() {
       await storage.saveToken('token_user_B');
 
       // Account B completes git-02
-      await progressService.setModuleCompleted('user_account_B', 'git-02', true);
-      expect(progressService.isModuleCompleted('user_account_B', 'git-02'), isTrue);
-      expect(progressService.isModuleCompleted('user_account_A', 'git-02'), isFalse);
+      await progressService.setModuleCompleted(
+        'user_account_B',
+        'git-02',
+        true,
+      );
+      expect(
+        progressService.isModuleCompleted('user_account_B', 'git-02'),
+        isTrue,
+      );
+      expect(
+        progressService.isModuleCompleted('user_account_A', 'git-02'),
+        isFalse,
+      );
 
       // Verify each account preserves its own distinct modules
       final setA = await progressService.getCompletedModules('user_account_A');
@@ -765,16 +997,20 @@ void main() {
 
       // Operation 1
       mockApi.toggleDelayCompleter = c1;
-      final f1 = progressService.toggleModuleCompletion('user_q', 'git-01').then((val) {
-        executionOrder.add('op1');
-        return val;
-      });
+      final f1 = progressService
+          .toggleModuleCompletion('user_q', 'git-01')
+          .then((val) {
+            executionOrder.add('op1');
+            return val;
+          });
 
       // Operation 2 queued while Op 1 is running
-      final f2 = progressService.toggleModuleCompletion('user_q', 'git-02').then((val) {
-        executionOrder.add('op2');
-        return val;
-      });
+      final f2 = progressService
+          .toggleModuleCompletion('user_q', 'git-02')
+          .then((val) {
+            executionOrder.add('op2');
+            return val;
+          });
 
       // Finish Op 1, Op 2 will start running
       mockApi.toggleDelayCompleter = c2;
@@ -784,16 +1020,20 @@ void main() {
       await Future.delayed(const Duration(milliseconds: 10));
 
       // Operation 3 arrives while Op 2 is actively running!
-      final f3 = progressService.toggleModuleCompletion('user_q', 'git-03').then((val) {
-        executionOrder.add('op3');
-        return val;
-      });
+      final f3 = progressService
+          .toggleModuleCompletion('user_q', 'git-03')
+          .then((val) {
+            executionOrder.add('op3');
+            return val;
+          });
 
       // Operation 4 queued behind Op 3
-      final f4 = progressService.toggleModuleCompletion('user_q', 'git-04').then((val) {
-        executionOrder.add('op4');
-        return val;
-      });
+      final f4 = progressService
+          .toggleModuleCompletion('user_q', 'git-04')
+          .then((val) {
+            executionOrder.add('op4');
+            return val;
+          });
 
       // Finish Op 2, then Op 3 and 4 can complete
       mockApi.toggleDelayCompleter = null;
@@ -812,21 +1052,33 @@ void main() {
       final List<String> executionOrder = [];
 
       // Op 1 succeeds
-      final f1 = progressService.toggleModuleCompletion('user_err_q', 'git-01').then((_) {
-        executionOrder.add('op1');
-      });
+      final f1 = progressService
+          .toggleModuleCompletion('user_err_q', 'git-01')
+          .then((_) {
+            executionOrder.add('op1');
+          });
 
       // Op 2 encounters server error
-      mockApi.throwOnToggle = const ApiException(message: 'Fatal network error', statusCode: 500);
-      mockApi.throwOnGetProgress = const ApiException(message: 'Fatal network error', statusCode: 500);
-      final f2 = progressService.toggleModuleCompletion('user_err_q', 'git-02').then((_) {
-        executionOrder.add('op2');
-      });
+      mockApi.throwOnToggle = const ApiException(
+        message: 'Fatal network error',
+        statusCode: 500,
+      );
+      mockApi.throwOnGetProgress = const ApiException(
+        message: 'Fatal network error',
+        statusCode: 500,
+      );
+      final f2 = progressService
+          .toggleModuleCompletion('user_err_q', 'git-02')
+          .then((_) {
+            executionOrder.add('op2');
+          });
 
       // Op 3 succeeds after Op 2
-      final f3 = progressService.toggleModuleCompletion('user_err_q', 'git-03').then((_) {
-        executionOrder.add('op3');
-      });
+      final f3 = progressService
+          .toggleModuleCompletion('user_err_q', 'git-03')
+          .then((_) {
+            executionOrder.add('op3');
+          });
 
       mockApi.throwOnToggle = null;
       mockApi.throwOnGetProgress = null;
@@ -949,12 +1201,18 @@ void main() {
       await expectLater(f1, throwsA(isA<StateError>()));
 
       // In-memory cache must not be updated by the stale server response
-      expect(progressService.isModuleCompleted('user_stale', 'git-01'), isFalse);
+      expect(
+        progressService.isModuleCompleted('user_stale', 'git-01'),
+        isFalse,
+      );
     });
 
     test('7. Session: Stale operation attempting fallback GET after logout aborts without extra API call', () async {
       // Toggle fails
-      mockApi.throwOnToggle = const ApiException(message: 'Timeout', statusCode: 408);
+      mockApi.throwOnToggle = const ApiException(
+        message: 'Timeout',
+        statusCode: 408,
+      );
       final c1 = Completer<void>();
       mockApi.toggleDelayCompleter = c1;
 
@@ -985,12 +1243,18 @@ void main() {
         'completedModules': ['git-01'],
       };
 
-      final isDone = await progressService.toggleModuleCompletion('user_val', 'git-01');
+      final isDone = await progressService.toggleModuleCompletion(
+        'user_val',
+        'git-01',
+      );
       expect(isDone, isTrue);
       expect(progressService.isModuleCompleted('user_val', 'git-01'), isTrue);
       expect(mockApi.toggleProgressCallCount, equals(1));
       expect(mockApi.getProgressCallCount, equals(1)); // Safe GET was called!
-      expect(progressService.getSyncStatus('user_val'), equals(SyncStatus.synced));
+      expect(
+        progressService.getSyncStatus('user_val'),
+        equals(SyncStatus.synced),
+      );
     });
 
     test('9. Response Validation: Missing completedModules is treated as unconfirmed and triggers safe GET', () async {
@@ -1005,75 +1269,108 @@ void main() {
         'completedModules': ['git-01'],
       };
 
-      final isDone = await progressService.toggleModuleCompletion('user_val', 'git-01');
+      final isDone = await progressService.toggleModuleCompletion(
+        'user_val',
+        'git-01',
+      );
       expect(isDone, isTrue);
       expect(mockApi.getProgressCallCount, equals(1)); // Verified via safe GET
-      expect(progressService.getSyncStatus('user_val'), equals(SyncStatus.synced));
+      expect(
+        progressService.getSyncStatus('user_val'),
+        equals(SyncStatus.synced),
+      );
     });
 
-    test('10. Response Validation: Malformed response is treated as unconfirmed', () async {
-      mockApi.mockToggleProgressResponse = {
-        'status': 'ok', // malformed schema
-      };
-      mockApi.mockGetProgressResponse = {
-        'success': true,
-        'pathwayId': 'git',
-        'completedModules': ['git-01'],
-      };
+    test(
+      '10. Response Validation: Malformed response is treated as unconfirmed',
+      () async {
+        mockApi.mockToggleProgressResponse = {
+          'status': 'ok', // malformed schema
+        };
+        mockApi.mockGetProgressResponse = {
+          'success': true,
+          'pathwayId': 'git',
+          'completedModules': ['git-01'],
+        };
 
-      final isDone = await progressService.toggleModuleCompletion('user_val', 'git-01');
-      expect(isDone, isTrue);
-      expect(mockApi.getProgressCallCount, equals(1));
-      expect(progressService.getSyncStatus('user_val'), equals(SyncStatus.synced));
-    });
+        final isDone = await progressService.toggleModuleCompletion(
+          'user_val',
+          'git-01',
+        );
+        expect(isDone, isTrue);
+        expect(mockApi.getProgressCallCount, equals(1));
+        expect(
+          progressService.getSyncStatus('user_val'),
+          equals(SyncStatus.synced),
+        );
+      },
+    );
 
     test('11. Response Validation: Failed GET reconciliation after unsuccessful response preserves local intent and marks offline', () async {
       mockApi.mockToggleProgressResponse = {
         'success': false,
         'message': 'Internal Server Error',
       };
-      mockApi.throwOnGetProgress = const ApiException(message: 'Server unreachable', statusCode: 503);
+      mockApi.throwOnGetProgress = const ApiException(
+        message: 'Server unreachable',
+        statusCode: 503,
+      );
 
-      final isDone = await progressService.toggleModuleCompletion('user_val_fail', 'git-01');
+      final isDone = await progressService.toggleModuleCompletion(
+        'user_val_fail',
+        'git-01',
+      );
       // Local optimistic intent is preserved!
       expect(isDone, isTrue);
-      expect(progressService.isModuleCompleted('user_val_fail', 'git-01'), isTrue);
+      expect(
+        progressService.isModuleCompleted('user_val_fail', 'git-01'),
+        isTrue,
+      );
       // Status is marked offline, NEVER claimed as synced!
-      expect(progressService.getSyncStatus('user_val_fail'), equals(SyncStatus.offline));
+      expect(
+        progressService.getSyncStatus('user_val_fail'),
+        equals(SyncStatus.offline),
+      );
       expect(progressService.isSynced('user_val_fail'), isFalse);
     });
   });
 
   group('Phase 6: Final Progress Synchronization & Deterministic Race-Condition Tests', () {
-    test('1. A fetch response arriving after logout cannot restore stale progress', () async {
-      mockApi.serverCompletedModulesByToken.clear();
-      mockApi.serverCompletedModulesByToken['token_user_A'] = {'git-01', 'git-02'};
-      await storage.saveToken('token_user_A');
+    test(
+      '1. A fetch response arriving after logout cannot restore stale progress',
+      () async {
+        mockApi.serverCompletedModulesByToken.clear();
+        mockApi.serverCompletedModulesByToken['token_user_A'] = {
+          'git-01',
+          'git-02',
+        };
+        await storage.saveToken('token_user_A');
 
-      final cGet = Completer<void>();
-      mockApi.getDelayCompleter = cGet;
+        final cGet = Completer<void>();
+        mockApi.getDelayCompleter = cGet;
 
-      // Start fetch for user_A
-      final fFetch = progressService.fetchUserProgress('user_A');
-      final checkFetch = expectLater(fFetch, throwsA(isA<StateError>()));
+        // Start fetch for user_A
+        final fFetch = progressService.fetchUserProgress('user_A');
+        final checkFetch = expectLater(fFetch, throwsA(isA<StateError>()));
 
-      await Future.delayed(const Duration(milliseconds: 5));
+        await Future.delayed(const Duration(milliseconds: 5));
 
-      // User logs out while fetch is waiting on the network
-      progressService.clearCache();
-      await storage.deleteToken();
+        // User logs out while fetch is waiting on the network
+        progressService.clearCache();
+        await storage.deleteToken();
 
-      // Server finally responds
-      cGet.complete();
-      mockApi.getDelayCompleter = null;
+        // Server finally responds
+        cGet.complete();
+        mockApi.getDelayCompleter = null;
 
-      // Caller receives cancellation error
-      await checkFetch;
+        // Caller receives cancellation error
+        await checkFetch;
 
-      // Verify user_A progress was NOT restored in memory
-      expect(progressService.isModuleCompleted('user_A', 'git-01'), isFalse);
-      expect(progressService.isModuleCompleted('user_A', 'git-02'), isFalse);
-    });
+        // Verify user_A progress was NOT restored in memory
+        expect(progressService.isModuleCompleted('user_A', 'git-01'), isFalse);
+        expect(progressService.isModuleCompleted('user_A', 'git-02'), isFalse);
+      },
+    );
 
     test('2. A fetch response arriving after account switching cannot modify the new account', () async {
       mockApi.serverCompletedModulesByToken.clear();
@@ -1112,111 +1409,202 @@ void main() {
       expect(progressService.isModuleCompleted('user_A', 'git-01'), isFalse);
     });
 
-    test('3. A fetch overlapping a mutation cannot overwrite newer progress', () async {
-      mockApi.serverCompletedModulesByToken.clear();
-      mockApi.serverCompletedModulesByToken['valid_test_jwt_token'] = {'git-01'};
+    test(
+      '3. A fetch overlapping a mutation cannot overwrite newer progress',
+      () async {
+        mockApi.serverCompletedModulesByToken.clear();
+        mockApi.serverCompletedModulesByToken['valid_test_jwt_token'] = {
+          'git-01',
+        };
 
-      final cGet = Completer<void>();
-      mockApi.getDelayCompleter = cGet;
+        final cGet = Completer<void>();
+        mockApi.getDelayCompleter = cGet;
 
-      // 1. Fetch started (server currently has git-01 completed)
-      final fFetch = progressService.fetchUserProgress('user_race_overlap');
+        // 1. Fetch started (server currently has git-01 completed)
+        final fFetch = progressService.fetchUserProgress('user_race_overlap');
 
-      // 2. User unmarks git-01 (desiredState: false)
-      final fToggle = progressService.toggleModuleCompletion('user_race_overlap', 'git-01');
+        // 2. User unmarks git-01 (desiredState: false)
+        final fToggle = progressService.toggleModuleCompletion(
+          'user_race_overlap',
+          'git-01',
+        );
 
-      // Release the fetch response
-      cGet.complete();
-      mockApi.getDelayCompleter = null;
+        // Release the fetch response
+        cGet.complete();
+        mockApi.getDelayCompleter = null;
 
-      await Future.wait([fFetch, fToggle]);
+        await Future.wait([fFetch, fToggle]);
 
-      // git-01 must reflect the newer mutation (false), not the stale fetch (true)!
-      expect(progressService.isModuleCompleted('user_race_overlap', 'git-01'), isFalse);
-    });
+        // git-01 must reflect the newer mutation (false), not the stale fetch (true)!
+        expect(
+          progressService.isModuleCompleted('user_race_overlap', 'git-01'),
+          isFalse,
+        );
+      },
+    );
 
-    test('4. Offline completion is uploaded after connectivity returns', () async {
-      mockApi.serverCompletedModulesByToken.clear();
-      mockApi.serverCompletedModulesByToken['token_offline'] = <String>{};
-      await storage.saveToken('token_offline');
+    test(
+      '4. Offline completion is uploaded after connectivity returns',
+      () async {
+        mockApi.serverCompletedModulesByToken.clear();
+        mockApi.serverCompletedModulesByToken['token_offline'] = <String>{};
+        await storage.saveToken('token_offline');
 
-      // Go offline
-      mockApi.throwOnToggle = const ApiException(message: 'Offline', statusCode: 503);
-      mockApi.throwOnGetProgress = const ApiException(message: 'Offline', statusCode: 503);
+        // Go offline
+        mockApi.throwOnToggle = const ApiException(
+          message: 'Offline',
+          statusCode: 503,
+        );
+        mockApi.throwOnGetProgress = const ApiException(
+          message: 'Offline',
+          statusCode: 503,
+        );
 
-      // User marks git-01 complete offline
-      final isDone = await progressService.toggleModuleCompletion('user_off_sync', 'git-01');
-      expect(isDone, isTrue);
-      expect(progressService.isModuleCompleted('user_off_sync', 'git-01'), isTrue);
-      expect(progressService.getSyncStatus('user_off_sync'), equals(SyncStatus.offline));
-      expect(progressService.getPendingChanges('user_off_sync')['git-01'], isTrue);
+        // User marks git-01 complete offline
+        final isDone = await progressService.toggleModuleCompletion(
+          'user_off_sync',
+          'git-01',
+        );
+        expect(isDone, isTrue);
+        expect(
+          progressService.isModuleCompleted('user_off_sync', 'git-01'),
+          isTrue,
+        );
+        expect(
+          progressService.getSyncStatus('user_off_sync'),
+          equals(SyncStatus.offline),
+        );
+        expect(
+          progressService.getPendingChanges('user_off_sync')['git-01'],
+          isTrue,
+        );
 
-      // Connectivity returns!
-      mockApi.throwOnToggle = null;
-      mockApi.throwOnGetProgress = null;
+        // Connectivity returns!
+        mockApi.throwOnToggle = null;
+        mockApi.throwOnGetProgress = null;
 
-      // fetchUserProgress runs: fetches server state ([]), discovers pending git-01, and uploads it
-      final reconciled = await progressService.fetchUserProgress('user_off_sync');
+        // fetchUserProgress runs: fetches server state ([]), discovers pending git-01, and uploads it
+        final reconciled = await progressService.fetchUserProgress(
+          'user_off_sync',
+        );
 
-      expect(reconciled, contains('git-01'));
-      expect(progressService.isModuleCompleted('user_off_sync', 'git-01'), isTrue);
-      // Pending change was successfully uploaded and confirmed!
-      expect(progressService.getPendingChanges('user_off_sync'), isEmpty);
-      expect(progressService.getSyncStatus('user_off_sync'), equals(SyncStatus.synced));
-      expect(progressService.isSynced('user_off_sync'), isTrue);
-      // Server DB now contains git-01
-      expect(mockApi.serverCompletedModulesByToken['token_offline'], contains('git-01'));
-    });
+        expect(reconciled, contains('git-01'));
+        expect(
+          progressService.isModuleCompleted('user_off_sync', 'git-01'),
+          isTrue,
+        );
+        // Pending change was successfully uploaded and confirmed!
+        expect(progressService.getPendingChanges('user_off_sync'), isEmpty);
+        expect(
+          progressService.getSyncStatus('user_off_sync'),
+          equals(SyncStatus.synced),
+        );
+        expect(progressService.isSynced('user_off_sync'), isTrue);
+        // Server DB now contains git-01
+        expect(
+          mockApi.serverCompletedModulesByToken['token_offline'],
+          contains('git-01'),
+        );
+      },
+    );
 
-    test('5. Offline incompletion is uploaded after connectivity returns', () async {
-      mockApi.serverCompletedModulesByToken.clear();
-      mockApi.serverCompletedModulesByToken['token_offline_2'] = {'git-01'};
-      await storage.saveToken('token_offline_2');
+    test(
+      '5. Offline incompletion is uploaded after connectivity returns',
+      () async {
+        mockApi.serverCompletedModulesByToken.clear();
+        mockApi.serverCompletedModulesByToken['token_offline_2'] = {'git-01'};
+        await storage.saveToken('token_offline_2');
 
-      // User starts with git-01 cached
-      progressService.setCompletedModulesCache('user_off_unmark', {'git-01'});
+        // User starts with git-01 cached
+        progressService.setCompletedModulesCache('user_off_unmark', {'git-01'});
 
-      // Go offline
-      mockApi.throwOnToggle = const ApiException(message: 'Offline', statusCode: 503);
-      mockApi.throwOnGetProgress = const ApiException(message: 'Offline', statusCode: 503);
+        // Go offline
+        mockApi.throwOnToggle = const ApiException(
+          message: 'Offline',
+          statusCode: 503,
+        );
+        mockApi.throwOnGetProgress = const ApiException(
+          message: 'Offline',
+          statusCode: 503,
+        );
 
-      // User unmarks git-01 offline
-      final isDone = await progressService.toggleModuleCompletion('user_off_unmark', 'git-01');
-      expect(isDone, isFalse);
-      expect(progressService.isModuleCompleted('user_off_unmark', 'git-01'), isFalse);
-      expect(progressService.getPendingChanges('user_off_unmark')['git-01'], isFalse);
+        // User unmarks git-01 offline
+        final isDone = await progressService.toggleModuleCompletion(
+          'user_off_unmark',
+          'git-01',
+        );
+        expect(isDone, isFalse);
+        expect(
+          progressService.isModuleCompleted('user_off_unmark', 'git-01'),
+          isFalse,
+        );
+        expect(
+          progressService.getPendingChanges('user_off_unmark')['git-01'],
+          isFalse,
+        );
 
-      // Connectivity returns!
-      mockApi.throwOnToggle = null;
-      mockApi.throwOnGetProgress = null;
+        // Connectivity returns!
+        mockApi.throwOnToggle = null;
+        mockApi.throwOnGetProgress = null;
 
-      // fetchUserProgress runs: discovers server has git-01 but local pending desires false, uploads toggle
-      final reconciled = await progressService.fetchUserProgress('user_off_unmark');
+        // fetchUserProgress runs: discovers server has git-01 but local pending desires false, uploads toggle
+        final reconciled = await progressService.fetchUserProgress(
+          'user_off_unmark',
+        );
 
-      expect(reconciled, isNot(contains('git-01')));
-      expect(progressService.isModuleCompleted('user_off_unmark', 'git-01'), isFalse);
-      expect(progressService.getPendingChanges('user_off_unmark'), isEmpty);
-      expect(progressService.getSyncStatus('user_off_unmark'), equals(SyncStatus.synced));
-      // Server DB no longer contains git-01
-      expect(mockApi.serverCompletedModulesByToken['token_offline_2'], isNot(contains('git-01')));
-    });
+        expect(reconciled, isNot(contains('git-01')));
+        expect(
+          progressService.isModuleCompleted('user_off_unmark', 'git-01'),
+          isFalse,
+        );
+        expect(progressService.getPendingChanges('user_off_unmark'), isEmpty);
+        expect(
+          progressService.getSyncStatus('user_off_unmark'),
+          equals(SyncStatus.synced),
+        );
+        // Server DB no longer contains git-01
+        expect(
+          mockApi.serverCompletedModulesByToken['token_offline_2'],
+          isNot(contains('git-01')),
+        );
+      },
+    );
 
-    test('6. A pending change is removed only after server confirmation', () async {
-      mockApi.serverCompletedModulesByToken.clear();
-      mockApi.serverCompletedModulesByToken['valid_test_jwt_token'] = <String>{};
+    test(
+      '6. A pending change is removed only after server confirmation',
+      () async {
+        mockApi.serverCompletedModulesByToken.clear();
+        mockApi.serverCompletedModulesByToken['valid_test_jwt_token'] =
+            <String>{};
 
-      // Toggle throws error
-      mockApi.throwOnToggle = const ApiException(message: 'Internal Error', statusCode: 500);
-      // Fallback GET also throws
-      mockApi.throwOnGetProgress = const ApiException(message: 'Internal Error', statusCode: 500);
+        // Toggle throws error
+        mockApi.throwOnToggle = const ApiException(
+          message: 'Internal Error',
+          statusCode: 500,
+        );
+        // Fallback GET also throws
+        mockApi.throwOnGetProgress = const ApiException(
+          message: 'Internal Error',
+          statusCode: 500,
+        );
 
-      await progressService.toggleModuleCompletion('user_pend_guard', 'git-02');
+        await progressService.toggleModuleCompletion(
+          'user_pend_guard',
+          'git-02',
+        );
 
-      // Must remain in pending!
-      expect(progressService.getPendingChanges('user_pend_guard')['git-02'], isTrue);
-      expect(progressService.getSyncStatus('user_pend_guard'), equals(SyncStatus.offline));
-      expect(progressService.isSynced('user_pend_guard'), isFalse);
-    });
+        // Must remain in pending!
+        expect(
+          progressService.getPendingChanges('user_pend_guard')['git-02'],
+          isTrue,
+        );
+        expect(
+          progressService.getSyncStatus('user_pend_guard'),
+          equals(SyncStatus.offline),
+        );
+        expect(progressService.isSynced('user_pend_guard'), isFalse);
+      },
+    );
 
     test('7. A successful but contradictory toggle response does not incorrectly mark progress synced', () async {
       // User requests git-01: true, but server mock buggy response returns completedModules: []
@@ -1237,49 +1625,93 @@ void main() {
       await progressService.toggleModuleCompletion('user_contradict', 'git-01');
 
       // Local optimistic intent preserved
-      expect(progressService.isModuleCompleted('user_contradict', 'git-01'), isTrue);
+      expect(
+        progressService.isModuleCompleted('user_contradict', 'git-01'),
+        isTrue,
+      );
       // Still pending because server contradictory response did NOT match desiredState
-      expect(progressService.getPendingChanges('user_contradict')['git-01'], isTrue);
-      expect(progressService.getSyncStatus('user_contradict'), equals(SyncStatus.pending));
+      expect(
+        progressService.getPendingChanges('user_contradict')['git-01'],
+        isTrue,
+      );
+      expect(
+        progressService.getSyncStatus('user_contradict'),
+        equals(SyncStatus.pending),
+      );
       expect(progressService.isSynced('user_contradict'), isFalse);
     });
 
-    test('8. A malformed toggle response triggers safe GET reconciliation', () async {
-      mockApi.mockToggleProgressResponse = {
-        'malformed': true,
-      };
-      mockApi.mockGetProgressResponse = {
-        'success': true,
-        'pathwayId': 'git',
-        'completedModules': ['git-01'],
-      };
+    test(
+      '8. A malformed toggle response triggers safe GET reconciliation',
+      () async {
+        mockApi.mockToggleProgressResponse = {'malformed': true};
+        mockApi.mockGetProgressResponse = {
+          'success': true,
+          'pathwayId': 'git',
+          'completedModules': ['git-01'],
+        };
 
-      await progressService.toggleModuleCompletion('user_malform', 'git-01');
+        await progressService.toggleModuleCompletion('user_malform', 'git-01');
 
-      expect(progressService.isModuleCompleted('user_malform', 'git-01'), isTrue);
-      expect(mockApi.getProgressCallCount, equals(1)); // Safe GET was called!
-      expect(progressService.getSyncStatus('user_malform'), equals(SyncStatus.synced));
-    });
+        expect(
+          progressService.isModuleCompleted('user_malform', 'git-01'),
+          isTrue,
+        );
+        expect(mockApi.getProgressCallCount, equals(1)); // Safe GET was called!
+        expect(
+          progressService.getSyncStatus('user_malform'),
+          equals(SyncStatus.synced),
+        );
+      },
+    );
 
-    test('9. An uncertain toggle outcome never triggers a blind retry', () async {
-      mockApi.throwOnToggle = const ApiException(message: 'Timeout', statusCode: 408);
-      mockApi.throwOnGetProgress = const ApiException(message: 'Server error', statusCode: 500);
+    test(
+      '9. An uncertain toggle outcome never triggers a blind retry',
+      () async {
+        mockApi.throwOnToggle = const ApiException(
+          message: 'Timeout',
+          statusCode: 408,
+        );
+        mockApi.throwOnGetProgress = const ApiException(
+          message: 'Server error',
+          statusCode: 500,
+        );
 
-      await progressService.toggleModuleCompletion('user_no_retry', 'git-01');
+        await progressService.toggleModuleCompletion('user_no_retry', 'git-01');
 
-      expect(mockApi.toggleProgressCallCount, equals(1)); // NEVER retried toggle!
-      expect(mockApi.getProgressCallCount, equals(1)); // Only safe GET attempted
-    });
+        expect(
+          mockApi.toggleProgressCallCount,
+          equals(1),
+        ); // NEVER retried toggle!
+        expect(
+          mockApi.getProgressCallCount,
+          equals(1),
+        ); // Only safe GET attempted
+      },
+    );
 
     test('10. setModuleCompleted() reconciles an already-matching local state when a pending change exists', () async {
       mockApi.serverCompletedModulesByToken.clear();
-      mockApi.serverCompletedModulesByToken['valid_test_jwt_token'] = <String>{};
+      mockApi.serverCompletedModulesByToken['valid_test_jwt_token'] =
+          <String>{};
 
       // Module git-01 was completed locally offline (pending: true)
-      mockApi.throwOnToggle = const ApiException(message: 'Offline', statusCode: 503);
-      mockApi.throwOnGetProgress = const ApiException(message: 'Offline', statusCode: 503);
-      await progressService.toggleModuleCompletion('user_idemp_recon', 'git-01');
-      expect(progressService.getPendingChanges('user_idemp_recon')['git-01'], isTrue);
+      mockApi.throwOnToggle = const ApiException(
+        message: 'Offline',
+        statusCode: 503,
+      );
+      mockApi.throwOnGetProgress = const ApiException(
+        message: 'Offline',
+        statusCode: 503,
+      );
+      await progressService.toggleModuleCompletion(
+        'user_idemp_recon',
+        'git-01',
+      );
+      expect(
+        progressService.getPendingChanges('user_idemp_recon')['git-01'],
+        isTrue,
+      );
 
       // Now back online
       mockApi.throwOnToggle = null;
@@ -1287,36 +1719,64 @@ void main() {
 
       // Calling setModuleCompleted with already-matching true must NOT blind-return;
       // it must safely reconcile the pending change!
-      await progressService.setModuleCompleted('user_idemp_recon', 'git-01', true);
+      await progressService.setModuleCompleted(
+        'user_idemp_recon',
+        'git-01',
+        true,
+      );
 
-      expect(progressService.isModuleCompleted('user_idemp_recon', 'git-01'), isTrue);
+      expect(
+        progressService.isModuleCompleted('user_idemp_recon', 'git-01'),
+        isTrue,
+      );
       expect(progressService.getPendingChanges('user_idemp_recon'), isEmpty);
-      expect(progressService.getSyncStatus('user_idemp_recon'), equals(SyncStatus.synced));
-      expect(mockApi.serverCompletedModulesByToken['valid_test_jwt_token'], contains('git-01'));
+      expect(
+        progressService.getSyncStatus('user_idemp_recon'),
+        equals(SyncStatus.synced),
+      );
+      expect(
+        mockApi.serverCompletedModulesByToken['valid_test_jwt_token'],
+        contains('git-01'),
+      );
     });
 
     test('11. Multiple pending changes reconcile sequentially', () async {
       mockApi.serverCompletedModulesByToken.clear();
-      mockApi.serverCompletedModulesByToken['valid_test_jwt_token'] = <String>{};
+      mockApi.serverCompletedModulesByToken['valid_test_jwt_token'] =
+          <String>{};
 
       // Offline: mark git-01 and git-02 complete
-      mockApi.throwOnToggle = const ApiException(message: 'Offline', statusCode: 503);
-      mockApi.throwOnGetProgress = const ApiException(message: 'Offline', statusCode: 503);
+      mockApi.throwOnToggle = const ApiException(
+        message: 'Offline',
+        statusCode: 503,
+      );
+      mockApi.throwOnGetProgress = const ApiException(
+        message: 'Offline',
+        statusCode: 503,
+      );
 
       await progressService.toggleModuleCompletion('user_multi_pend', 'git-01');
       await progressService.toggleModuleCompletion('user_multi_pend', 'git-02');
 
-      expect(progressService.getPendingChanges('user_multi_pend').length, equals(2));
+      expect(
+        progressService.getPendingChanges('user_multi_pend').length,
+        equals(2),
+      );
 
       // Back online
       mockApi.throwOnToggle = null;
       mockApi.throwOnGetProgress = null;
       mockApi.requestHistory.clear();
 
-      final reconciled = await progressService.fetchUserProgress('user_multi_pend');
+      final reconciled = await progressService.fetchUserProgress(
+        'user_multi_pend',
+      );
       expect(reconciled, containsAll(['git-01', 'git-02']));
       expect(progressService.getPendingChanges('user_multi_pend'), isEmpty);
-      expect(progressService.getSyncStatus('user_multi_pend'), equals(SyncStatus.synced));
+      expect(
+        progressService.getSyncStatus('user_multi_pend'),
+        equals(SyncStatus.synced),
+      );
 
       // Verifies GET was done first, then sequential POST toggles
       expect(mockApi.requestHistory, contains('GET:git'));
@@ -1325,26 +1785,46 @@ void main() {
     });
 
     test('12. Failed reconciliation preserves pending changes across cache clearing and reload', () async {
-      mockApi.throwOnToggle = const ApiException(message: 'Offline', statusCode: 503);
-      mockApi.throwOnGetProgress = const ApiException(message: 'Offline', statusCode: 503);
+      mockApi.throwOnToggle = const ApiException(
+        message: 'Offline',
+        statusCode: 503,
+      );
+      mockApi.throwOnGetProgress = const ApiException(
+        message: 'Offline',
+        statusCode: 503,
+      );
 
-      await progressService.toggleModuleCompletion('user_persist_pend', 'git-04');
-      expect(progressService.getPendingChanges('user_persist_pend')['git-04'], isTrue);
+      await progressService.toggleModuleCompletion(
+        'user_persist_pend',
+        'git-04',
+      );
+      expect(
+        progressService.getPendingChanges('user_persist_pend')['git-04'],
+        isTrue,
+      );
 
       // Memory cache wiped (e.g. app killed / restarted)
       progressService.clearCache();
 
       // Reloading from storage restores pending changes
-      final restored = await progressService.getCompletedModules('user_persist_pend');
+      final restored = await progressService.getCompletedModules(
+        'user_persist_pend',
+      );
       expect(restored, contains('git-04'));
-      expect(progressService.getPendingChanges('user_persist_pend')['git-04'], isTrue);
+      expect(
+        progressService.getPendingChanges('user_persist_pend')['git-04'],
+        isTrue,
+      );
     });
 
     test('13. A stale operation cannot write progress to disk after session invalidation', () async {
       final cToggle = Completer<void>();
       mockApi.toggleDelayCompleter = cToggle;
 
-      final fOp = progressService.toggleModuleCompletion('user_stale_disk', 'git-01');
+      final fOp = progressService.toggleModuleCompletion(
+        'user_stale_disk',
+        'git-01',
+      );
 
       // Logout occurs while toggle is awaiting
       progressService.clearCache();
@@ -1360,22 +1840,34 @@ void main() {
       expect(raw == null || !raw.contains('git-01'), isTrue);
     });
 
-    test('14. Repeated reconciliation does not toggle modules unnecessarily', () async {
-      mockApi.serverCompletedModulesByToken.clear();
-      mockApi.serverCompletedModulesByToken['valid_test_jwt_token'] = {'git-01'};
+    test(
+      '14. Repeated reconciliation does not toggle modules unnecessarily',
+      () async {
+        mockApi.serverCompletedModulesByToken.clear();
+        mockApi.serverCompletedModulesByToken['valid_test_jwt_token'] = {
+          'git-01',
+        };
 
-      // Sync user progress
-      await progressService.fetchUserProgress('user_idemp_check');
-      expect(progressService.isModuleCompleted('user_idemp_check', 'git-01'), isTrue);
-      expect(progressService.getPendingChanges('user_idemp_check'), isEmpty);
+        // Sync user progress
+        await progressService.fetchUserProgress('user_idemp_check');
+        expect(
+          progressService.isModuleCompleted('user_idemp_check', 'git-01'),
+          isTrue,
+        );
+        expect(progressService.getPendingChanges('user_idemp_check'), isEmpty);
 
-      // Now call setModuleCompleted with already-synced git-01: true
-      final beforeToggleCalls = mockApi.toggleProgressCallCount;
-      await progressService.setModuleCompleted('user_idemp_check', 'git-01', true);
+        // Now call setModuleCompleted with already-synced git-01: true
+        final beforeToggleCalls = mockApi.toggleProgressCallCount;
+        await progressService.setModuleCompleted(
+          'user_idemp_check',
+          'git-01',
+          true,
+        );
 
-      // Zero new toggle calls made!
-      expect(mockApi.toggleProgressCallCount, equals(beforeToggleCalls));
-    });
+        // Zero new toggle calls made!
+        expect(mockApi.toggleProgressCallCount, equals(beforeToggleCalls));
+      },
+    );
   });
 
   group('Phase 6 Final: Session-Safe Storage & Completer Regression Tests', () {
@@ -1447,7 +1939,10 @@ void main() {
       // Verify no cache, pending, or status mutation
       expect(progressService.isModuleCompleted('user_reg3', 'git-01'), isFalse);
       expect(progressService.getPendingChanges('user_reg3'), isEmpty);
-      expect(progressService.getSyncStatus('user_reg3'), equals(SyncStatus.offline));
+      expect(
+        progressService.getSyncStatus('user_reg3'),
+        equals(SyncStatus.offline),
+      );
       expect(mockApi.getProgressCallCount, equals(0));
     });
 
@@ -1458,16 +1953,34 @@ void main() {
 
       // Session 0 prepares pending change and starts saving
       final session0Gen = progressService.currentSessionGeneration;
-      progressService.recordPendingChangeForTesting('user_reg4', 'git', 'git-01', true);
-      final fSave0 = progressService.savePendingToDisk('user_reg4', 'git', sessionGeneration: session0Gen);
+      progressService.recordPendingChangeForTesting(
+        'user_reg4',
+        'git',
+        'git-01',
+        true,
+      );
+      final fSave0 = progressService.savePendingToDisk(
+        'user_reg4',
+        'git',
+        sessionGeneration: session0Gen,
+      );
 
       // Logout occurs (session generation increments)
       progressService.clearCache();
       final session1Gen = progressService.currentSessionGeneration;
 
       // In Session 1, newer pending data arrives (git-02: true) and saves
-      progressService.recordPendingChangeForTesting('user_reg4', 'git', 'git-02', true);
-      final fSave1 = progressService.savePendingToDisk('user_reg4', 'git', sessionGeneration: session1Gen);
+      progressService.recordPendingChangeForTesting(
+        'user_reg4',
+        'git',
+        'git-02',
+        true,
+      );
+      final fSave1 = progressService.savePendingToDisk(
+        'user_reg4',
+        'git',
+        sessionGeneration: session1Gen,
+      );
 
       // Release Session 0 paused write
       cWrite0.complete();
@@ -1489,14 +2002,18 @@ void main() {
 
       // Session 0 starts saving progress {'git-01'}
       final session0Gen = progressService.currentSessionGeneration;
-      final fSave0 = progressService.saveToDisk('user_reg5', 'git', {'git-01'}, sessionGeneration: session0Gen);
+      final fSave0 = progressService.saveToDisk('user_reg5', 'git', {
+        'git-01',
+      }, sessionGeneration: session0Gen);
 
       // Logout occurs
       progressService.clearCache();
       final session1Gen = progressService.currentSessionGeneration;
 
       // Session 1 saves newer progress {'git-05'}
-      final fSave1 = progressService.saveToDisk('user_reg5', 'git', {'git-05'}, sessionGeneration: session1Gen);
+      final fSave1 = progressService.saveToDisk('user_reg5', 'git', {
+        'git-05',
+      }, sessionGeneration: session1Gen);
 
       // Release Session 0 write
       cWrite0.complete();
@@ -1518,15 +2035,28 @@ void main() {
 
       // In session 0, pending is empty, so savePendingToDisk calls delete
       final session0Gen = progressService.currentSessionGeneration;
-      final fDelete0 = progressService.savePendingToDisk('user_reg6', 'git', sessionGeneration: session0Gen);
+      final fDelete0 = progressService.savePendingToDisk(
+        'user_reg6',
+        'git',
+        sessionGeneration: session0Gen,
+      );
 
       // Logout occurs
       progressService.clearCache();
       final session1Gen = progressService.currentSessionGeneration;
 
       // In Session 1, a new pending change is recorded (git-03: true) and saved
-      progressService.recordPendingChangeForTesting('user_reg6', 'git', 'git-03', true);
-      final fSave1 = progressService.savePendingToDisk('user_reg6', 'git', sessionGeneration: session1Gen);
+      progressService.recordPendingChangeForTesting(
+        'user_reg6',
+        'git',
+        'git-03',
+        true,
+      );
+      final fSave1 = progressService.savePendingToDisk(
+        'user_reg6',
+        'git',
+        sessionGeneration: session1Gen,
+      );
 
       // Release Session 0 delete
       cDelete0.complete();
@@ -1540,36 +2070,43 @@ void main() {
       expect(decoded['git-03'], isTrue);
     });
 
-    test('7. A stale operation cannot delete or overwrite another account\'s data', () async {
-      final keyA = 'devops_progress_user_A_git';
-      final keyB = 'devops_progress_user_B_git';
+    test(
+      '7. A stale operation cannot delete or overwrite another account\'s data',
+      () async {
+        final keyA = 'devops_progress_user_A_git';
+        final keyB = 'devops_progress_user_B_git';
 
-      final cWriteA = Completer<void>();
-      storage.writeCompleterByKey[keyA] = cWriteA;
+        final cWriteA = Completer<void>();
+        storage.writeCompleterByKey[keyA] = cWriteA;
 
-      // User A initiates write in session 0
-      final session0Gen = progressService.currentSessionGeneration;
-      final fSaveA = progressService.saveToDisk('user_A', 'git', {'git-01'}, sessionGeneration: session0Gen);
+        // User A initiates write in session 0
+        final session0Gen = progressService.currentSessionGeneration;
+        final fSaveA = progressService.saveToDisk('user_A', 'git', {
+          'git-01',
+        }, sessionGeneration: session0Gen);
 
-      // Logout occurs
-      progressService.clearCache();
-      final session1Gen = progressService.currentSessionGeneration;
+        // Logout occurs
+        progressService.clearCache();
+        final session1Gen = progressService.currentSessionGeneration;
 
-      // User B logs in (session 1) and writes progress {'git-07'}
-      final fSaveB = progressService.saveToDisk('user_B', 'git', {'git-07'}, sessionGeneration: session1Gen);
-      await fSaveB;
+        // User B logs in (session 1) and writes progress {'git-07'}
+        final fSaveB = progressService.saveToDisk('user_B', 'git', {
+          'git-07',
+        }, sessionGeneration: session1Gen);
+        await fSaveB;
 
-      // Release User A's paused write
-      cWriteA.complete();
-      await fSaveA;
+        // Release User A's paused write
+        cWriteA.complete();
+        await fSaveA;
 
-      // User B's storage must be intact and match git-07, not git-01
-      final rawB = await storage.read(keyB);
-      expect(rawB, isNotNull);
-      final List<dynamic> decodedB = json.decode(rawB!);
-      expect(decodedB, contains('git-07'));
-      expect(decodedB, isNot(contains('git-01')));
-    });
+        // User B's storage must be intact and match git-07, not git-01
+        final rawB = await storage.read(keyB);
+        expect(rawB, isNotNull);
+        final List<dynamic> decodedB = json.decode(rawB!);
+        expect(decodedB, contains('git-07'));
+        expect(decodedB, isNot(contains('git-01')));
+      },
+    );
   });
 
   group('Phase 6 Audit: Listener & Session Race Condition Tests', () {
@@ -1578,6 +2115,7 @@ void main() {
       void listener() {
         notifyCount++;
       }
+
       progressService.addListener(listener);
 
       final pendingKey = 'devops_pending_guest_git';
@@ -1610,6 +2148,7 @@ void main() {
       void listener() {
         notifyCount++;
       }
+
       progressService.addListener(listener);
 
       await storage.deleteToken(); // unauthenticated user
@@ -1617,7 +2156,10 @@ void main() {
       final cWrite = Completer<void>();
       storage.writeCompleterByKey[pendingKey] = cWrite;
 
-      final fToggle = progressService.toggleModuleCompletion('user_notoken', 'git-01');
+      final fToggle = progressService.toggleModuleCompletion(
+        'user_notoken',
+        'git-01',
+      );
       final checkError = expectLater(fToggle, throwsA(isA<StateError>()));
 
       // Logout occurs while write is in flight
@@ -1630,7 +2172,10 @@ void main() {
       await checkError;
 
       expect(notifyCount, equals(countAfterClear));
-      expect(progressService.isModuleCompleted('user_notoken', 'git-01'), isFalse);
+      expect(
+        progressService.isModuleCompleted('user_notoken', 'git-01'),
+        isFalse,
+      );
       progressService.removeListener(listener);
     });
 
@@ -1639,6 +2184,7 @@ void main() {
       void listener() {
         notifyCount++;
       }
+
       progressService.addListener(listener);
 
       await storage.saveToken('token_recon');
@@ -1655,7 +2201,10 @@ void main() {
       final cWrite = Completer<void>();
       storage.writeCompleterByKey[progressKey] = cWrite;
 
-      final fToggle = progressService.toggleModuleCompletion('user_recon', 'git-01');
+      final fToggle = progressService.toggleModuleCompletion(
+        'user_recon',
+        'git-01',
+      );
       final checkError = expectLater(fToggle, throwsA(isA<StateError>()));
 
       // Logout occurs while _saveToDisk in _reconcileServerResponse is in flight
@@ -1668,7 +2217,10 @@ void main() {
       await checkError;
 
       expect(notifyCount, equals(countAfterClear));
-      expect(progressService.isModuleCompleted('user_recon', 'git-01'), isFalse);
+      expect(
+        progressService.isModuleCompleted('user_recon', 'git-01'),
+        isFalse,
+      );
       progressService.removeListener(listener);
     });
 
@@ -1677,6 +2229,7 @@ void main() {
       void listener() {
         notifyCount++;
       }
+
       progressService.addListener(listener);
 
       await storage.saveToken('token_recon2');
@@ -1693,7 +2246,10 @@ void main() {
       final cWrite = Completer<void>();
       storage.writeCompleterByKey[pendingKey] = cWrite;
 
-      final fToggle = progressService.toggleModuleCompletion('user_recon2', 'git-01');
+      final fToggle = progressService.toggleModuleCompletion(
+        'user_recon2',
+        'git-01',
+      );
       final checkError = expectLater(fToggle, throwsA(isA<StateError>()));
 
       // Logout occurs while _savePendingToDisk in _reconcileServerResponse is in flight
@@ -1706,7 +2262,10 @@ void main() {
       await checkError;
 
       expect(notifyCount, equals(countAfterClear));
-      expect(progressService.isModuleCompleted('user_recon2', 'git-01'), isFalse);
+      expect(
+        progressService.isModuleCompleted('user_recon2', 'git-01'),
+        isFalse,
+      );
       progressService.removeListener(listener);
     });
 
@@ -1715,10 +2274,14 @@ void main() {
       void listener() {
         notifyCount++;
       }
+
       progressService.addListener(listener);
 
       await storage.saveToken('token_fetch_recon');
-      mockApi.serverCompletedModulesByToken['token_fetch_recon'] = {'git-01', 'git-02'};
+      mockApi.serverCompletedModulesByToken['token_fetch_recon'] = {
+        'git-01',
+        'git-02',
+      };
 
       final progressKey = 'devops_progress_user_fetch_recon_git';
       final cWrite = Completer<void>();
@@ -1737,7 +2300,10 @@ void main() {
       await checkError;
 
       expect(notifyCount, equals(countAfterClear));
-      expect(progressService.isModuleCompleted('user_fetch_recon', 'git-01'), isFalse);
+      expect(
+        progressService.isModuleCompleted('user_fetch_recon', 'git-01'),
+        isFalse,
+      );
       progressService.removeListener(listener);
     });
   });
@@ -1746,7 +2312,10 @@ void main() {
     test('1. Logout/account switch while hasToken() is pending returns false without making request', () async {
       storage.hasTokenDelayCompleter = Completer<void>();
 
-      final fLog = activityService.logLessonViewed(userId: 'user_hastoken', stopSlug: 'module-1');
+      final fLog = activityService.logLessonViewed(
+        userId: 'user_hastoken',
+        stopSlug: 'module-1',
+      );
 
       // Logout occurs while hasToken is pending
       activityService.clearCache();
@@ -1758,13 +2327,23 @@ void main() {
       final result = await fLog;
       expect(result, isFalse);
       expect(mockApi.logActivityCallCount, equals(0));
-      expect(activityService.hasLoggedEvent(userId: 'user_hastoken', type: 'lesson_viewed', stopSlug: 'module-1'), isFalse);
+      expect(
+        activityService.hasLoggedEvent(
+          userId: 'user_hastoken',
+          type: 'lesson_viewed',
+          stopSlug: 'module-1',
+        ),
+        isFalse,
+      );
     });
 
     test('2. Logout/account switch while logActivity() is pending returns false and discards result', () async {
       mockApi.logActivityDelayCompleter = Completer<void>();
 
-      final fLog = activityService.logLessonViewed(userId: 'user_pending', stopSlug: 'module-1');
+      final fLog = activityService.logLessonViewed(
+        userId: 'user_pending',
+        stopSlug: 'module-1',
+      );
 
       // Allow request to reach logActivity
       await Future.delayed(const Duration(milliseconds: 5));
@@ -1781,66 +2360,141 @@ void main() {
 
       final result = await fLog;
       expect(result, isFalse);
-      expect(activityService.hasLoggedEvent(userId: 'user_pending', type: 'lesson_viewed', stopSlug: 'module-1'), isFalse);
+      expect(
+        activityService.hasLoggedEvent(
+          userId: 'user_pending',
+          type: 'lesson_viewed',
+          stopSlug: 'module-1',
+        ),
+        isFalse,
+      );
     });
 
     test('3. Failed lesson event removes key to allow later retry', () async {
-      mockApi.throwOnLogActivity = const ApiException(message: 'Connection failed', statusCode: 503);
+      mockApi.throwOnLogActivity = const ApiException(
+        message: 'Connection failed',
+        statusCode: 503,
+      );
 
       // First attempt fails due to network error
-      final res1 = await activityService.logLessonViewed(userId: 'user_retry_lesson', stopSlug: 'module-1');
+      final res1 = await activityService.logLessonViewed(
+        userId: 'user_retry_lesson',
+        stopSlug: 'module-1',
+      );
       expect(res1, isFalse);
       expect(mockApi.logActivityCallCount, equals(1));
-      expect(activityService.hasLoggedEvent(userId: 'user_retry_lesson', type: 'lesson_viewed', stopSlug: 'module-1'), isFalse);
+      expect(
+        activityService.hasLoggedEvent(
+          userId: 'user_retry_lesson',
+          type: 'lesson_viewed',
+          stopSlug: 'module-1',
+        ),
+        isFalse,
+      );
 
       // Network recovers
       mockApi.throwOnLogActivity = null;
 
       // Retry attempt succeeds
-      final res2 = await activityService.logLessonViewed(userId: 'user_retry_lesson', stopSlug: 'module-1');
+      final res2 = await activityService.logLessonViewed(
+        userId: 'user_retry_lesson',
+        stopSlug: 'module-1',
+      );
       expect(res2, isTrue);
       expect(mockApi.logActivityCallCount, equals(2));
-      expect(activityService.hasLoggedEvent(userId: 'user_retry_lesson', type: 'lesson_viewed', stopSlug: 'module-1'), isTrue);
+      expect(
+        activityService.hasLoggedEvent(
+          userId: 'user_retry_lesson',
+          type: 'lesson_viewed',
+          stopSlug: 'module-1',
+        ),
+        isTrue,
+      );
     });
 
-    test('4. Failed animation event removes key to allow later retry', () async {
-      mockApi.mockLogActivityResponse = {'success': false, 'logged': false};
+    test(
+      '4. Failed animation event removes key to allow later retry',
+      () async {
+        mockApi.mockLogActivityResponse = {'success': false, 'logged': false};
 
-      // First attempt receives unsuccessful response from server
-      final res1 = await activityService.logAnimationFinished(userId: 'user_retry_anim', stopSlug: 'module-2');
-      expect(res1, isFalse);
-      expect(mockApi.logActivityCallCount, equals(1));
-      expect(activityService.hasLoggedEvent(userId: 'user_retry_anim', type: 'animation_finished', stopSlug: 'module-2'), isFalse);
+        // First attempt receives unsuccessful response from server
+        final res1 = await activityService.logAnimationFinished(
+          userId: 'user_retry_anim',
+          stopSlug: 'module-2',
+        );
+        expect(res1, isFalse);
+        expect(mockApi.logActivityCallCount, equals(1));
+        expect(
+          activityService.hasLoggedEvent(
+            userId: 'user_retry_anim',
+            type: 'animation_finished',
+            stopSlug: 'module-2',
+          ),
+          isFalse,
+        );
 
-      // Server succeeds
-      mockApi.mockLogActivityResponse = {'success': true, 'logged': true};
+        // Server succeeds
+        mockApi.mockLogActivityResponse = {'success': true, 'logged': true};
 
-      // Retry attempt succeeds
-      final res2 = await activityService.logAnimationFinished(userId: 'user_retry_anim', stopSlug: 'module-2');
-      expect(res2, isTrue);
-      expect(mockApi.logActivityCallCount, equals(2));
-      expect(activityService.hasLoggedEvent(userId: 'user_retry_anim', type: 'animation_finished', stopSlug: 'module-2'), isTrue);
-    });
+        // Retry attempt succeeds
+        final res2 = await activityService.logAnimationFinished(
+          userId: 'user_retry_anim',
+          stopSlug: 'module-2',
+        );
+        expect(res2, isTrue);
+        expect(mockApi.logActivityCallCount, equals(2));
+        expect(
+          activityService.hasLoggedEvent(
+            userId: 'user_retry_anim',
+            type: 'animation_finished',
+            stopSlug: 'module-2',
+          ),
+          isTrue,
+        );
+      },
+    );
 
-    test('5. Successful event remains deduplicated and avoids redundant requests', () async {
-      mockApi.mockLogActivityResponse = {'success': true, 'logged': true};
+    test(
+      '5. Successful event remains deduplicated and avoids redundant requests',
+      () async {
+        mockApi.mockLogActivityResponse = {'success': true, 'logged': true};
 
-      final res1 = await activityService.logLessonViewed(userId: 'user_dedup_test', stopSlug: 'module-3');
-      expect(res1, isTrue);
-      expect(mockApi.logActivityCallCount, equals(1));
-      expect(activityService.hasLoggedEvent(userId: 'user_dedup_test', type: 'lesson_viewed', stopSlug: 'module-3'), isTrue);
+        final res1 = await activityService.logLessonViewed(
+          userId: 'user_dedup_test',
+          stopSlug: 'module-3',
+        );
+        expect(res1, isTrue);
+        expect(mockApi.logActivityCallCount, equals(1));
+        expect(
+          activityService.hasLoggedEvent(
+            userId: 'user_dedup_test',
+            type: 'lesson_viewed',
+            stopSlug: 'module-3',
+          ),
+          isTrue,
+        );
 
-      // Same event called again on the same day
-      final res2 = await activityService.logLessonViewed(userId: 'user_dedup_test', stopSlug: 'module-3');
-      expect(res2, isFalse);
-      expect(mockApi.logActivityCallCount, equals(1)); // No second request made!
-    });
+        // Same event called again on the same day
+        final res2 = await activityService.logLessonViewed(
+          userId: 'user_dedup_test',
+          stopSlug: 'module-3',
+        );
+        expect(res2, isFalse);
+        expect(
+          mockApi.logActivityCallCount,
+          equals(1),
+        ); // No second request made!
+      },
+    );
 
     test('6. Old-session request completing after account switch does not pollute new session', () async {
       mockApi.logActivityDelayCompleter = Completer<void>();
 
       // User A initiates event in session 0
-      final fUserA = activityService.logLessonViewed(userId: 'user_A', stopSlug: 'module-4');
+      final fUserA = activityService.logLessonViewed(
+        userId: 'user_A',
+        stopSlug: 'module-4',
+      );
 
       // Allow User A's call to reach logActivity
       await Future.delayed(const Duration(milliseconds: 5));
@@ -1850,7 +2504,10 @@ void main() {
       await storage.saveToken('token_user_B');
 
       // User B logs event for module-4
-      final fUserB = activityService.logLessonViewed(userId: 'user_B', stopSlug: 'module-4');
+      final fUserB = activityService.logLessonViewed(
+        userId: 'user_B',
+        stopSlug: 'module-4',
+      );
 
       // User A's network request returns
       mockApi.logActivityDelayCompleter!.complete();
@@ -1861,8 +2518,22 @@ void main() {
 
       expect(resA, isFalse); // Old session operation rejected
       expect(resB, isTrue); // New session operation succeeds
-      expect(activityService.hasLoggedEvent(userId: 'user_B', type: 'lesson_viewed', stopSlug: 'module-4'), isTrue);
-      expect(activityService.hasLoggedEvent(userId: 'user_A', type: 'lesson_viewed', stopSlug: 'module-4'), isFalse);
+      expect(
+        activityService.hasLoggedEvent(
+          userId: 'user_B',
+          type: 'lesson_viewed',
+          stopSlug: 'module-4',
+        ),
+        isTrue,
+      );
+      expect(
+        activityService.hasLoggedEvent(
+          userId: 'user_A',
+          type: 'lesson_viewed',
+          stopSlug: 'module-4',
+        ),
+        isFalse,
+      );
     });
   });
 
@@ -1919,7 +2590,9 @@ void main() {
 
       // Verify FIFO ordering within User B's session
       final userBRequests = mockApi.requestHistory
-          .where((r) => r.startsWith('POST:git-03') || r.startsWith('POST:git-04'))
+          .where(
+            (r) => r.startsWith('POST:git-03') || r.startsWith('POST:git-04'),
+          )
           .toList();
       expect(userBRequests, equals(['POST:git-03:git', 'POST:git-04:git']));
 
@@ -1974,11 +2647,16 @@ void main() {
       // 3. User B logs in and performs mutations
       await storage.saveToken('token_user_B');
       mockApi.toggleDelayCompleter = null;
-      final fB = await progressService.toggleModuleCompletion('user_B', 'git-05');
+      final fB = await progressService.toggleModuleCompletion(
+        'user_B',
+        'git-05',
+      );
       expect(fB, isTrue);
 
       // 4. Release cA1 with an exception
-      cA1.completeError(const ApiException(message: 'Socket timeout', statusCode: 504));
+      cA1.completeError(
+        const ApiException(message: 'Socket timeout', statusCode: 504),
+      );
 
       // Wait a tick to ensure no unhandled asynchronous errors or state corruptions occur
       await Future.delayed(const Duration(milliseconds: 10));
@@ -1990,4 +2668,169 @@ void main() {
       expect(progressService.queuedMutationCount, equals(0));
     });
   });
+
+  group('Cross-Platform AWS Synchronization & Activity Timestamp Tests', () {
+    test('Web-to-Mobile sync via fetchAllPathwaysStatus hydrates AWS modules and preserves pending edits', () async {
+      final crossApi = _CrossPlatformSyncApiClient(storageService: storage);
+      final svc = ProgressService();
+      svc.init(apiClient: crossApi, storageService: storage);
+      svc.clearCache();
+
+      // Simulate user having an offline/pending toggle for aws-04 while server already has aws-01..aws-03
+      await svc.saveToDisk('user_cross', 'aws', {'aws-01', 'aws-02'});
+      svc.recordPendingChangeForTesting('user_cross', 'aws', 'aws-04', true);
+      await svc.savePendingToDisk('user_cross', 'aws');
+
+      crossApi.pathwaysResponse = {
+        'success': true,
+        'pathways': {
+          'git': {
+            'isLocked': false,
+            'isCompleted': true,
+            'completedModules': ProgressService.pathwayModules['git'],
+            'lastActivityAt': '2026-03-01T10:00:00.000Z',
+          },
+          'linux': {
+            'isLocked': false,
+            'isCompleted': true,
+            'completedModules': ProgressService.pathwayModules['linux'],
+            'lastActivityAt': '2026-03-02T10:00:00.000Z',
+          },
+          'docker': {
+            'isLocked': false,
+            'isCompleted': true,
+            'completedModules': ProgressService.pathwayModules['docker'],
+            'lastActivityAt': '2026-03-03T10:00:00.000Z',
+          },
+          'cicd': {
+            'isLocked': false,
+            'isCompleted': true,
+            'completedModules': ProgressService.pathwayModules['cicd'],
+            'lastActivityAt': '2026-03-04T10:00:00.000Z',
+          },
+          'aws': {
+            'isLocked': false,
+            'isCompleted': false,
+            'completedModules': ['aws-01', 'aws-02', 'aws-03'],
+            'lastActivityAt': '2026-03-05T15:30:00.000Z',
+          },
+        },
+      };
+
+      await svc.fetchAllPathwaysStatus('user_cross');
+
+      // AWS is unlocked and contains both server completions and preserved local pending change
+      expect(
+        svc.isPathwayUnlocked(pathway: 'aws', userId: 'user_cross'),
+        isTrue,
+      );
+      final awsModules = svc.getCompletedModulesSync(
+        'user_cross',
+        pathway: 'aws',
+      );
+      expect(awsModules, containsAll(['aws-01', 'aws-02', 'aws-03', 'aws-04']));
+      expect(
+        svc.getPendingChanges('user_cross', pathway: 'aws')['aws-04'],
+        isTrue,
+      );
+      expect(
+        svc.getSyncStatus('user_cross', pathway: 'aws'),
+        SyncStatus.pending,
+      );
+
+      // Continue Learning selects AWS using server timestamp and shows next uncompleted module
+      final rec = svc.getContinueLearningRecommendation('user_cross');
+      expect(rec.state, ContinueLearningState.inProgress);
+      expect(rec.pathwayId, 'aws');
+      expect(rec.nextModuleId, 'aws-05');
+      expect(rec.lastActivityAt, DateTime.utc(2026, 3, 5, 15, 30));
+
+      svc.clearCache();
+    });
+  });
+
+  group('Cross-Platform AWS Synchronization & Activity Timestamp Tests', () {
+    test(
+      'Web-to-Mobile sync via fetchAllPathwaysStatus hydrates AWS modules and preserves pending edits',
+      () async {
+        final crossApi = _CrossPlatformSyncApiClient(storageService: storage);
+        final svc = ProgressService();
+        svc.init(apiClient: crossApi, storageService: storage);
+        svc.clearCache();
+
+        // Simulate user having an offline/pending toggle for aws-04 while server already has aws-01..aws-03
+        await svc.saveToDisk('user_cross', 'aws', {'aws-01', 'aws-02'});
+        svc.recordPendingChangeForTesting('user_cross', 'aws', 'aws-04', true);
+        await svc.savePendingToDisk('user_cross', 'aws');
+
+        crossApi.pathwaysResponse = {
+          'success': true,
+          'pathways': {
+            'git': {
+              'isLocked': false,
+              'isCompleted': true,
+              'completedModules': ProgressService.pathwayModules['git'],
+              'lastActivityAt': '2026-03-01T10:00:00.000Z',
+            },
+            'linux': {
+              'isLocked': false,
+              'isCompleted': true,
+              'completedModules': ProgressService.pathwayModules['linux'],
+              'lastActivityAt': '2026-03-02T10:00:00.000Z',
+            },
+            'docker': {
+              'isLocked': false,
+              'isCompleted': true,
+              'completedModules': ProgressService.pathwayModules['docker'],
+              'lastActivityAt': '2026-03-03T10:00:00.000Z',
+            },
+            'cicd': {
+              'isLocked': false,
+              'isCompleted': true,
+              'completedModules': ProgressService.pathwayModules['cicd'],
+              'lastActivityAt': '2026-03-04T10:00:00.000Z',
+            },
+            'aws': {
+              'isLocked': false,
+              'isCompleted': false,
+              'completedModules': ['aws-01', 'aws-02', 'aws-03'],
+              'lastActivityAt': '2026-03-05T15:30:00.000Z',
+            },
+          },
+        };
+
+        await svc.fetchAllPathwaysStatus('user_cross');
+
+        // AWS is unlocked and contains both server completions and preserved local pending change
+        expect(svc.isPathwayUnlocked(pathway: 'aws', userId: 'user_cross'), isTrue);
+        final awsModules = svc.getCompletedModulesSync('user_cross', pathway: 'aws');
+        expect(awsModules, containsAll(['aws-01', 'aws-02', 'aws-03', 'aws-04']));
+        expect(svc.getPendingChanges('user_cross', pathway: 'aws')['aws-04'], isTrue);
+        expect(svc.getSyncStatus('user_cross', pathway: 'aws'), SyncStatus.pending);
+
+        // Continue Learning selects AWS using server timestamp and shows next uncompleted module
+        final rec = svc.getContinueLearningRecommendation('user_cross');
+        expect(rec.state, ContinueLearningState.inProgress);
+        expect(rec.pathwayId, 'aws');
+        expect(rec.nextModuleId, 'aws-05');
+        expect(
+          rec.lastActivityAt,
+          DateTime.utc(2026, 3, 5, 15, 30),
+        );
+
+        svc.clearCache();
+      },
+    );
+  });
+}
+
+class _CrossPlatformSyncApiClient extends MockSyncApiClient {
+  Map<String, dynamic>? pathwaysResponse;
+
+  _CrossPlatformSyncApiClient({required super.storageService});
+
+  @override
+  Future<Map<String, dynamic>> getPathwaysStatus() async {
+    return pathwaysResponse ?? {'success': true, 'pathways': {}};
+  }
 }

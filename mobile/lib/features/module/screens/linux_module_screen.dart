@@ -60,7 +60,8 @@ class _LinuxModuleScreenState extends State<LinuxModuleScreen> {
   void initState() {
     super.initState();
     _selectedSubtopicIndex = widget.initialSubtopicIndex;
-    final cached = widget.initialModules ?? LinuxCurriculumRepository.cachedModules;
+    final cached =
+        widget.initialModules ?? LinuxCurriculumRepository.cachedModules;
     if (cached != null && cached.isNotEmpty) {
       _modules = cached;
       _resolveCurrentModule();
@@ -102,8 +103,10 @@ class _LinuxModuleScreenState extends State<LinuxModuleScreen> {
     }
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
-    final completed =
-        ProgressService().getCompletedModulesSync(userId, pathway: 'linux');
+    final completed = ProgressService().getCompletedModulesSync(
+      userId,
+      pathway: 'linux',
+    );
     final effectiveCompleted = completed.isNotEmpty
         ? completed
         : const <String>{};
@@ -115,23 +118,25 @@ class _LinuxModuleScreenState extends State<LinuxModuleScreen> {
   }
 
   void _checkLockAndRedirect() {
+    if (_isLoading) return;
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
-    final isPathwayLocked = (widget.initialModules == null) &&
+    final isPathwayLocked =
+        (widget.initialModules == null) &&
         !ProgressService().isPathwayUnlocked(pathway: 'linux', userId: userId);
 
     if ((isPathwayLocked || _isLocked) && mounted) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           final msg = isPathwayLocked
-              ? (ProgressService().getPathwayLockReason(pathway: 'linux', userId: userId) ??
-                  'Linux pathway is locked.')
+              ? (ProgressService().getPathwayLockReason(
+                      pathway: 'linux',
+                      userId: userId,
+                    ) ??
+                    'Linux pathway is locked.')
               : 'Complete the previous module to unlock this module.';
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(msg),
-              duration: const Duration(seconds: 2),
-            ),
+            SnackBar(content: Text(msg), duration: const Duration(seconds: 2)),
           );
           try {
             if (context.canPop()) {
@@ -162,6 +167,7 @@ class _LinuxModuleScreenState extends State<LinuxModuleScreen> {
     if (_currentModule == null) return;
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
+    ProgressService().recordPathwayActivity(userId, pathway: 'linux');
     ActivityService().logLessonViewed(
       userId: userId,
       stopSlug: _currentModule!.id,
@@ -183,11 +189,13 @@ class _LinuxModuleScreenState extends State<LinuxModuleScreen> {
   Future<void> _loadData() async {
     // 1. Fast-path: Preload Linux animations independently and trigger UI refresh as soon as ready
     if (AnimationLoader.cachedModules(pathway: 'linux') == null) {
-      AnimationLoader.loadAnimations(pathway: 'linux').then((_) {
-        if (mounted) setState(() {});
-      }).catchError((e) {
-        debugPrint('[LinuxModuleScreen] Animation load error: $e');
-      });
+      AnimationLoader.loadAnimations(pathway: 'linux')
+          .then((_) {
+            if (mounted) setState(() {});
+          })
+          .catchError((e) {
+            debugPrint('[LinuxModuleScreen] Animation load error: $e');
+          });
     }
 
     // 2. Handle passed initialModules
@@ -248,7 +256,10 @@ class _LinuxModuleScreenState extends State<LinuxModuleScreen> {
 
   void _resolveCurrentModule() {
     if (_modules.isEmpty) return;
-    final found = LinuxCurriculumRepository.findModule(_modules, widget.moduleId);
+    final found = LinuxCurriculumRepository.findModule(
+      _modules,
+      widget.moduleId,
+    );
     _currentModule = found ?? _modules.first;
 
     final subtopicCount = _currentModule?.sections.length ?? 0;
@@ -309,8 +320,10 @@ class _LinuxModuleScreenState extends State<LinuxModuleScreen> {
   void _navigateToModule(CurriculumModule module) {
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
-    final completed =
-        ProgressService().getCompletedModulesSync(userId, pathway: 'linux');
+    final completed = ProgressService().getCompletedModulesSync(
+      userId,
+      pathway: 'linux',
+    );
     if (!ProgressService.isModuleUnlocked(
       pathway: 'linux',
       moduleId: module.id,
@@ -369,10 +382,7 @@ class _LinuxModuleScreenState extends State<LinuxModuleScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppHeaderBar(
-        user: user,
-        authProvider: authProvider,
-      ),
+      appBar: AppHeaderBar(user: user, authProvider: authProvider),
       bottomNavigationBar: AppBottomNavBar(
         currentIndex: 1,
         onTabSelected: _handleBottomNavTap,
@@ -395,11 +405,17 @@ class _LinuxModuleScreenState extends State<LinuxModuleScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.lock_rounded, size: 48, color: AppColors.textSubtle),
+              const Icon(
+                Icons.lock_rounded,
+                size: 48,
+                color: AppColors.textSubtle,
+              ),
               const SizedBox(height: 16),
               Text(
                 'Module Locked',
-                style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.bold),
+                style: AppTypography.titleLarge.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
               const Text(
@@ -426,12 +442,17 @@ class _LinuxModuleScreenState extends State<LinuxModuleScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline_rounded,
-                  color: AppColors.error, size: 48),
+              const Icon(
+                Icons.error_outline_rounded,
+                color: AppColors.error,
+                size: 48,
+              ),
               const SizedBox(height: 16),
               Text(
                 _error ?? 'Module not found: ${widget.moduleId}',
-                style: AppTypography.bodyMedium.copyWith(color: AppColors.error),
+                style: AppTypography.bodyMedium.copyWith(
+                  color: AppColors.error,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
@@ -454,13 +475,15 @@ class _LinuxModuleScreenState extends State<LinuxModuleScreen> {
     final module = _currentModule!;
     final currentIndex = _modules.indexOf(module);
     final prevModule = currentIndex > 0 ? _modules[currentIndex - 1] : null;
-    final nextModule =
-        currentIndex < _modules.length - 1 ? _modules[currentIndex + 1] : null;
+    final nextModule = currentIndex < _modules.length - 1
+        ? _modules[currentIndex + 1]
+        : null;
 
     final CurriculumSection? activeSection =
-        module.sections.isNotEmpty && _selectedSubtopicIndex < module.sections.length
-            ? module.sections[_selectedSubtopicIndex]
-            : null;
+        module.sections.isNotEmpty &&
+            _selectedSubtopicIndex < module.sections.length
+        ? module.sections[_selectedSubtopicIndex]
+        : null;
 
     return SingleChildScrollView(
       controller: _scrollController,
@@ -547,10 +570,7 @@ class _LinuxModuleScreenState extends State<LinuxModuleScreen> {
       decoration: BoxDecoration(
         color: const Color(0x1A10B981),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0x5910B981),
-          width: 1.5,
-        ),
+        border: Border.all(color: const Color(0x5910B981), width: 1.5),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF10B981).withValues(alpha: 0.08),
