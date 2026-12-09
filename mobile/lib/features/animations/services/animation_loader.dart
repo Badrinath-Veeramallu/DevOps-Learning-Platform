@@ -20,7 +20,10 @@ class AnimationLoader {
   static String _cacheKey(String pathway, {bool isMobile = false}) {
     final norm = pathway.toLowerCase().trim();
     return (isMobile &&
-            (norm == 'cicd' || norm == 'aws' || norm == 'kubernetes'))
+            (norm == 'cicd' ||
+                norm == 'aws' ||
+                norm == 'kubernetes' ||
+                norm == 'terraform'))
         ? '${norm}_mobile'
         : norm;
   }
@@ -64,11 +67,16 @@ class AnimationLoader {
             ? 'assets/data/kubernetes_animations.mobile.json'
             : 'assets/data/kubernetes_animations.json';
         break;
+      case 'terraform':
+        assetPath = isMobile
+            ? 'assets/data/terraform_animations.mobile.json'
+            : 'assets/data/terraform_animations.json';
+        break;
       default:
         throw ArgumentError.value(
           pathway,
           'pathway',
-          'Unsupported animation pathway "$pathway". Supported pathways are git, docker, linux, cicd, aws, kubernetes.',
+          'Unsupported animation pathway "$pathway". Supported pathways are git, docker, linux, cicd, aws, kubernetes, terraform.',
         );
     }
 

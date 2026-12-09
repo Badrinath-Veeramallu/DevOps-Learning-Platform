@@ -11,11 +11,7 @@ class CodeBlockView extends StatefulWidget {
   final String code;
   final String language;
 
-  const CodeBlockView({
-    super.key,
-    required this.code,
-    this.language = 'bash',
-  });
+  const CodeBlockView({super.key, required this.code, this.language = 'bash'});
 
   @override
   State<CodeBlockView> createState() => _CodeBlockViewState();
@@ -92,9 +88,7 @@ class _CodeBlockViewState extends State<CodeBlockView> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          _isCopied
-                              ? Icons.check_rounded
-                              : Icons.copy_rounded,
+                          _isCopied ? Icons.check_rounded : Icons.copy_rounded,
                           size: 13,
                           color: _isCopied
                               ? const Color(0xFF4ADE80)

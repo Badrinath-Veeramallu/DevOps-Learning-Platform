@@ -90,18 +90,10 @@ class ActorModel {
     return ActorModel(
       id: id,
       k: patch['k']?.toString() ?? k,
-      x: patch.containsKey('x')
-          ? (patch['x'] as num).toDouble()
-          : x,
-      y: patch.containsKey('y')
-          ? (patch['y'] as num).toDouble()
-          : y,
-      w: patch.containsKey('w')
-          ? (patch['w'] as num?)?.toDouble()
-          : w,
-      h: patch.containsKey('h')
-          ? (patch['h'] as num?)?.toDouble()
-          : h,
+      x: patch.containsKey('x') ? (patch['x'] as num).toDouble() : x,
+      y: patch.containsKey('y') ? (patch['y'] as num).toDouble() : y,
+      w: patch.containsKey('w') ? (patch['w'] as num?)?.toDouble() : w,
+      h: patch.containsKey('h') ? (patch['h'] as num?)?.toDouble() : h,
       text: patch.containsKey('text') ? patch['text']?.toString() : text,
       sub: patch.containsKey('sub') ? patch['sub']?.toString() : sub,
       ic: patch.containsKey('ic') ? patch['ic']?.toString() : ic,
@@ -111,9 +103,7 @@ class ActorModel {
       delay: patch.containsKey('delay')
           ? (patch['delay'] as num?)?.toInt() ?? 0
           : 0,
-      bar: patch.containsKey('bar')
-          ? (patch['bar'] as num?)?.toDouble()
-          : bar,
+      bar: patch.containsKey('bar') ? (patch['bar'] as num?)?.toDouble() : bar,
       title: patch.containsKey('title') ? patch['title']?.toString() : title,
       lines: patch.containsKey('lines')
           ? patch['lines'] as List<dynamic>?

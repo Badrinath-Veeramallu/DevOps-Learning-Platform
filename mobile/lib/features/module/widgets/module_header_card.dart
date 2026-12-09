@@ -164,4 +164,3 @@ class ModuleHeaderCard extends StatelessWidget {
     );
   }
 }
-

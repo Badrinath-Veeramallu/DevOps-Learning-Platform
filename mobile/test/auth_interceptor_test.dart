@@ -112,7 +112,8 @@ void main() {
   setUp(() {
     storage = ControllableSecureStorage();
     adapter = ControllableHttpClientAdapter();
-    dio = Dio(BaseOptions(baseUrl: 'https://test.api'))..httpClientAdapter = adapter;
+    dio = Dio(BaseOptions(baseUrl: 'https://test.api'))
+      ..httpClientAdapter = adapter;
     apiClient = ApiClient(dio: dio, storageService: storage);
   });
 
@@ -130,20 +131,20 @@ void main() {
 
     test('2. Unauthenticated request proceeds without Authorization header when no token exists', () async {
       adapter.onFetch = (opts) => ResponseBody.fromString(
-            jsonEncode({
-              'token': 'new_jwt_456',
-              'user': {
-                'id': 'u2',
-                'name': 'User 2',
-                'email': 'u2@test.com',
-                'isVerified': true,
-              },
-            }),
-            200,
-            headers: {
-              Headers.contentTypeHeader: [Headers.jsonContentType],
-            },
-          );
+        jsonEncode({
+          'token': 'new_jwt_456',
+          'user': {
+            'id': 'u2',
+            'name': 'User 2',
+            'email': 'u2@test.com',
+            'isVerified': true,
+          },
+        }),
+        200,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      );
 
       final result = await apiClient.login(
         email: 'u2@test.com',
@@ -181,11 +182,13 @@ void main() {
       // Expect request to be rejected with cancellation DioException / ApiException
       await expectLater(
         requestFuture,
-        throwsA(isA<ApiException>().having(
-          (e) => e.message,
-          'message',
-          contains('cancelled'),
-        )),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.message,
+            'message',
+            contains('cancelled'),
+          ),
+        ),
       );
 
       // Verify the request was NEVER sent over the network
@@ -216,17 +219,22 @@ void main() {
       // Request must be rejected because storage was modified during token retrieval
       await expectLater(
         requestFuture,
-        throwsA(isA<ApiException>().having(
-          (e) => e.message,
-          'message',
-          contains('cancelled'),
-        )),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.message,
+            'message',
+            contains('cancelled'),
+          ),
+        ),
       );
 
       // CRITICAL ASSERTION: The request was NEVER sent with User B's token!
       expect(adapter.executedRequests, isEmpty);
       for (final req in adapter.executedRequests) {
-        expect(req.headers['Authorization'], isNot(equals('Bearer token_user_B')));
+        expect(
+          req.headers['Authorization'],
+          isNot(equals('Bearer token_user_B')),
+        );
       }
     });
 
@@ -306,18 +314,18 @@ void main() {
 
       // 5. User A's delayed server response finally arrives
       adapter.onFetch = (opts) => ResponseBody.fromString(
-            jsonEncode({
-              'success': true,
-              'pathwayId': 'git',
-              'moduleId': 'git-01',
-              'isCompleted': true,
-              'completedModules': ['git-01'],
-            }),
-            200,
-            headers: {
-              Headers.contentTypeHeader: [Headers.jsonContentType],
-            },
-          );
+        jsonEncode({
+          'success': true,
+          'pathwayId': 'git',
+          'moduleId': 'git-01',
+          'isCompleted': true,
+          'completedModules': ['git-01'],
+        }),
+        200,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      );
       responseDelay.complete();
 
       // Allow any microtasks and event loops to settle

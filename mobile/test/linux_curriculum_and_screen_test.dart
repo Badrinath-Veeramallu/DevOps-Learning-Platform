@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -31,10 +32,7 @@ class MockLinuxApiClient extends FakeApiClient {
 
   @override
   Future<Map<String, dynamic>> getProgress({String pathwayId = 'git'}) async {
-    return {
-      'success': true,
-      'completedModules': completedModules.toList(),
-    };
+    return {'success': true, 'completedModules': completedModules.toList()};
   }
 
   @override
@@ -47,10 +45,7 @@ class MockLinuxApiClient extends FakeApiClient {
     } else {
       completedModules.add(moduleId);
     }
-    return {
-      'success': true,
-      'completedModules': completedModules.toList(),
-    };
+    return {'success': true, 'completedModules': completedModules.toList()};
   }
 
   @override
@@ -67,11 +62,7 @@ class MockLinuxApiClient extends FakeApiClient {
     return {
       'success': true,
       'activities': [],
-      'stats': {
-        'totalLessons': 0,
-        'currentStreak': 0,
-        'longestStreak': 0,
-      },
+      'stats': {'totalLessons': 0, 'currentStreak': 0, 'longestStreak': 0},
     };
   }
 }
@@ -85,10 +76,7 @@ Widget _wrapScreen({
     data: MediaQueryData(size: screenSize),
     child: ChangeNotifierProvider<AuthProvider>.value(
       value: authProvider,
-      child: MaterialApp(
-        theme: AppTheme.darkTheme,
-        home: child,
-      ),
+      child: MaterialApp(theme: AppTheme.darkTheme, home: child),
     ),
   );
 }
@@ -102,8 +90,7 @@ void main() {
   late AuthProvider authProvider;
 
   setUpAll(() {
-    final raw =
-        File('assets/data/linux_curriculum.json').readAsStringSync();
+    final raw = File('assets/data/linux_curriculum.json').readAsStringSync();
     final List<dynamic> decoded = json.decode(raw) as List<dynamic>;
     linuxModules = decoded
         .map((m) => CurriculumModule.fromJson(m as Map<String, dynamic>))
@@ -129,16 +116,10 @@ void main() {
       password: 'password123',
     );
 
-    ProgressService().init(
-      apiClient: mockApi,
-      storageService: storageService,
-    );
+    ProgressService().init(apiClient: mockApi, storageService: storageService);
     ProgressService().clearCache();
 
-    ActivityService().init(
-      apiClient: mockApi,
-      storageService: storageService,
-    );
+    ActivityService().init(apiClient: mockApi, storageService: storageService);
     ActivityService().clearCache();
   });
 
@@ -197,34 +178,53 @@ void main() {
       expect(DockerCurriculumRepository.cachedModules, isNull);
     });
 
-    test('4. CurriculumSection correctly parses table data in modules 2 and 5', () {
-      final m2 = LinuxCurriculumRepository.findModule(linuxModules, 'linux-02')!;
-      final sec1 = m2.sections.first;
-      expect(sec1.table, isNotNull);
-      expect(sec1.table!.headers, ['Permission', 'Meaning']);
-      expect(sec1.table!.rows.length, 3);
-      expect(sec1.table!.rows[0], ['`r`', 'Read']);
+    test(
+      '4. CurriculumSection correctly parses table data in modules 2 and 5',
+      () {
+        final m2 = LinuxCurriculumRepository.findModule(
+          linuxModules,
+          'linux-02',
+        )!;
+        final sec1 = m2.sections.first;
+        expect(sec1.table, isNotNull);
+        expect(sec1.table!.headers, ['Permission', 'Meaning']);
+        expect(sec1.table!.rows.length, 3);
+        expect(sec1.table!.rows[0], ['`r`', 'Read']);
 
-      final m5 = LinuxCurriculumRepository.findModule(linuxModules, 'linux-05')!;
-      final sec2 = m5.sections[1];
-      expect(sec2.table, isNotNull);
-      expect(sec2.table!.headers, ['Command', 'Action']);
-      expect(sec2.table!.rows.length, 4);
-      expect(sec2.table!.rows[0], ['`:w`', 'Save']);
-    });
+        final m5 = LinuxCurriculumRepository.findModule(
+          linuxModules,
+          'linux-05',
+        )!;
+        final sec2 = m5.sections[1];
+        expect(sec2.table, isNotNull);
+        expect(sec2.table!.headers, ['Command', 'Action']);
+        expect(sec2.table!.rows.length, 4);
+        expect(sec2.table!.rows[0], ['`:w`', 'Save']);
+      },
+    );
 
-    test('5. CurriculumModule correctly parses moduleCompletion on module 6', () {
-      final m6 = LinuxCurriculumRepository.findModule(linuxModules, 'linux-06')!;
-      expect(m6.moduleCompletion, isNotNull);
-      expect(m6.moduleCompletion!.title, 'Module Completion');
-      expect(m6.moduleCompletion!.paragraphs, isNotEmpty);
-      expect(m6.moduleCompletion!.paragraphs.first, contains('Linux Essentials'));
-    });
+    test(
+      '5. CurriculumModule correctly parses moduleCompletion on module 6',
+      () {
+        final m6 = LinuxCurriculumRepository.findModule(
+          linuxModules,
+          'linux-06',
+        )!;
+        expect(m6.moduleCompletion, isNotNull);
+        expect(m6.moduleCompletion!.title, 'Module Completion');
+        expect(m6.moduleCompletion!.paragraphs, isNotEmpty);
+        expect(
+          m6.moduleCompletion!.paragraphs.first,
+          contains('Linux Essentials'),
+        );
+      },
+    );
   });
 
   group('Linux Pathway & Screen UI Tests', () {
-    testWidgets('1. LinuxPathwayScreen renders header, badges, and 6 stops',
-        (tester) async {
+    testWidgets('1. LinuxPathwayScreen renders header, badges, and 6 stops', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrapScreen(
           authProvider: authProvider,
@@ -245,141 +245,158 @@ void main() {
       expect(find.text('START'), findsOneWidget);
       expect(find.text('FINISH'), findsOneWidget);
 
-      expect(find.text('Linux Fundamentals & File System Navigation'),
-          findsOneWidget);
+      expect(
+        find.text('Linux Fundamentals & File System Navigation'),
+        findsOneWidget,
+      );
       expect(find.text('Shell Scripting & Automation'), findsOneWidget);
     });
 
-    testWidgets('2. LinuxModuleScreen renders metadata, objectives, and table',
-        (tester) async {
-      final m2 = LinuxCurriculumRepository.findModule(linuxModules, 'linux-02')!;
+    testWidgets(
+      '2. LinuxModuleScreen renders metadata, objectives, and table',
+      (tester) async {
+        final m2 = LinuxCurriculumRepository.findModule(
+          linuxModules,
+          'linux-02',
+        )!;
 
-      await tester.pumpWidget(
-        _wrapScreen(
-          authProvider: authProvider,
-          child: LinuxModuleScreen(
-            moduleId: 'linux-02',
-            initialModules: linuxModules,
+        await tester.pumpWidget(
+          _wrapScreen(
+            authProvider: authProvider,
+            child: LinuxModuleScreen(
+              moduleId: 'linux-02',
+              initialModules: linuxModules,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text(m2.title), findsOneWidget);
-      expect(find.text('Stop 2 of 6'), findsOneWidget);
-      expect(find.text('${m2.estimatedMinutes} min read'), findsOneWidget);
-      expect(find.text('Objectives'), findsOneWidget);
-      expect(find.text('Permission'), findsOneWidget);
-      expect(find.text('Meaning'), findsOneWidget);
-      expect(find.text('Read'), findsOneWidget);
-      expect(find.text('Write'), findsOneWidget);
-      expect(find.text('Execute'), findsOneWidget);
-    });
+        expect(find.text(m2.title), findsOneWidget);
+        expect(find.text('Stop 2 of 6'), findsOneWidget);
+        expect(find.text('${m2.estimatedMinutes} min read'), findsOneWidget);
+        expect(find.text('Objectives'), findsOneWidget);
+        expect(find.text('Permission'), findsOneWidget);
+        expect(find.text('Meaning'), findsOneWidget);
+        expect(find.text('Read'), findsOneWidget);
+        expect(find.text('Write'), findsOneWidget);
+        expect(find.text('Execute'), findsOneWidget);
+      },
+    );
 
-    testWidgets('3. LinuxModuleScreen renders Module Completion card on Module 6',
-        (tester) async {
-      await tester.pumpWidget(
-        _wrapScreen(
-          authProvider: authProvider,
-          child: LinuxModuleScreen(
-            moduleId: 'linux-06',
-            initialModules: linuxModules,
+    testWidgets(
+      '3. LinuxModuleScreen renders Module Completion card on Module 6',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrapScreen(
+            authProvider: authProvider,
+            child: LinuxModuleScreen(
+              moduleId: 'linux-06',
+              initialModules: linuxModules,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Module Completion'), findsOneWidget);
-      expect(find.textContaining('After completing Linux Essentials'), findsOneWidget);
-    });
+        expect(find.text('Module Completion'), findsOneWidget);
+        expect(
+          find.textContaining('After completing Linux Essentials'),
+          findsOneWidget,
+        );
+      },
+    );
 
-    testWidgets('4. Linux module completion toggles state and isolates from Git/Docker',
-        (tester) async {
-      await tester.pumpWidget(
-        _wrapScreen(
-          authProvider: authProvider,
-          child: LinuxModuleScreen(
-            moduleId: 'linux-01',
-            initialModules: linuxModules,
+    testWidgets(
+      '4. Linux module completion toggles state and isolates from Git/Docker',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrapScreen(
+            authProvider: authProvider,
+            child: LinuxModuleScreen(
+              moduleId: 'linux-01',
+              initialModules: linuxModules,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Scroll until completion button is visible, then tap
-      final markBtn = find.text('Mark Stop as Completed');
-      await tester.scrollUntilVisible(
-        markBtn,
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(markBtn, findsOneWidget);
+        // Scroll until completion button is visible, then tap
+        final markBtn = find.text('Mark Stop as Completed');
+        await tester.scrollUntilVisible(
+          markBtn,
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(markBtn, findsOneWidget);
 
-      await tester.tap(markBtn);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+        await tester.tap(markBtn);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('Completed (Click to Undo)'), findsOneWidget);
+        expect(find.text('Completed (Click to Undo)'), findsOneWidget);
 
-      final isLinuxDone = ProgressService().isModuleCompleted(
-        'test-user-123',
-        'linux-01',
-        pathway: 'linux',
-      );
-      expect(isLinuxDone, isTrue);
+        final isLinuxDone = ProgressService().isModuleCompleted(
+          'test-user-123',
+          'linux-01',
+          pathway: 'linux',
+        );
+        expect(isLinuxDone, isTrue);
 
-      final isGitDone = ProgressService().isModuleCompleted(
-        'test-user-123',
-        'linux-01',
-        pathway: 'git',
-      );
-      expect(isGitDone, isFalse);
+        final isGitDone = ProgressService().isModuleCompleted(
+          'test-user-123',
+          'linux-01',
+          pathway: 'git',
+        );
+        expect(isGitDone, isFalse);
 
-      final isDockerDone = ProgressService().isModuleCompleted(
-        'test-user-123',
-        'linux-01',
-        pathway: 'docker',
-      );
-      expect(isDockerDone, isFalse);
-    });
+        final isDockerDone = ProgressService().isModuleCompleted(
+          'test-user-123',
+          'linux-01',
+          pathway: 'docker',
+        );
+        expect(isDockerDone, isFalse);
+      },
+    );
 
-    testWidgets('5. AppRouter protects /pathways/linux against unauthenticated users',
-        (tester) async {
-      final unauthStorage = MockSecureStorageService();
-      final unauthProvider = AuthProvider(
-        apiClient: FakeApiClient(storageService: unauthStorage),
-        storageService: unauthStorage,
-      );
-      await unauthProvider.checkAuthStatus();
+    testWidgets(
+      '5. AppRouter protects /pathways/linux against unauthenticated users',
+      (tester) async {
+        final unauthStorage = MockSecureStorageService();
+        final unauthProvider = AuthProvider(
+          apiClient: FakeApiClient(storageService: unauthStorage),
+          storageService: unauthStorage,
+        );
+        await unauthProvider.checkAuthStatus();
 
-      final router = AppRouter.createRouter(unauthProvider);
+        final router = AppRouter.createRouter(unauthProvider);
 
-      await tester.pumpWidget(
-        ChangeNotifierProvider<AuthProvider>.value(
-          value: unauthProvider,
-          child: MaterialApp.router(
-            theme: AppTheme.darkTheme,
-            routerConfig: router,
+        await tester.pumpWidget(
+          ChangeNotifierProvider<AuthProvider>.value(
+            value: unauthProvider,
+            child: MaterialApp.router(
+              theme: AppTheme.darkTheme,
+              routerConfig: router,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Attempt navigation to /pathways/linux
-      router.go(RouteNames.linuxPathway);
-      await tester.pumpAndSettle();
+        // Attempt navigation to /pathways/linux
+        router.go(RouteNames.linuxPathway);
+        await tester.pumpAndSettle();
 
-      expect(router.state.matchedLocation, RouteNames.login);
+        expect(router.state.matchedLocation, RouteNames.login);
 
-      // Attempt navigation to /pathways/linux/linux-01
-      router.go('/pathways/linux/linux-01');
-      await tester.pumpAndSettle();
+        // Attempt navigation to /pathways/linux/linux-01
+        router.go('/pathways/linux/linux-01');
+        await tester.pumpAndSettle();
 
-      expect(router.state.matchedLocation, RouteNames.login);
-    });
+        expect(router.state.matchedLocation, RouteNames.login);
+      },
+    );
 
-    testWidgets('6. Dashboard track card for Linux links to Linux pathway',
-        (tester) async {
+    testWidgets('6. Dashboard track card for Linux links to Linux pathway', (
+      tester,
+    ) async {
       final linuxTrack = LearningPathTrack.defaultTracks.firstWhere(
         (t) => t.id == 'linux',
       );
@@ -447,7 +464,10 @@ void main() {
         expect(stackFinder, findsWidgets);
 
         final painter = customPaint.painter! as PathwayTrackPainter;
-        expect(painter.points.length, equals(linuxModules.length + 2)); // 6 stops + START + FINISH = 8 points
+        expect(
+          painter.points.length,
+          equals(linuxModules.length + 2),
+        ); // 6 stops + START + FINISH = 8 points
       },
     );
 
@@ -488,8 +508,14 @@ void main() {
         expect(find.text('Start Learning'), findsOneWidget); // linux-02 button
 
         // Sequential Unlocking: linux-03 through linux-06 are locked
-        expect(find.text('Locked'), findsNWidgets(8)); // 4 status pills + 4 buttons
-        expect(find.text('Complete the previous module to unlock this module.'), findsNWidgets(4));
+        expect(
+          find.text('Locked'),
+          findsNWidgets(8),
+        ); // 4 status pills + 4 buttons
+        expect(
+          find.text('Complete the previous module to unlock this module.'),
+          findsNWidgets(4),
+        );
       },
     );
 
@@ -517,7 +543,10 @@ void main() {
         expect(find.text('START'), findsOneWidget);
         expect(find.text('FINISH'), findsOneWidget);
         expect(find.text('Journey Kickoff'), findsOneWidget);
-        expect(find.text('Linux System Administration Mastered!'), findsOneWidget);
+        expect(
+          find.text('Linux System Administration Mastered!'),
+          findsOneWidget,
+        );
       },
     );
 

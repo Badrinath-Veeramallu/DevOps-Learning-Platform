@@ -45,9 +45,7 @@ class AppButton extends StatelessWidget {
         child: CircularProgressIndicator(
           strokeWidth: 2.2,
           valueColor: AlwaysStoppedAnimation<Color>(
-            variant == ButtonVariant.primary
-                ? Colors.white
-                : AppColors.primary,
+            variant == ButtonVariant.primary ? Colors.white : AppColors.primary,
           ),
         ),
       );
@@ -108,9 +106,7 @@ class AppButton extends StatelessWidget {
             foregroundColor: AppColors.primary,
             disabledForegroundColor: AppColors.textSubtle,
             side: BorderSide(
-              color: enabled
-                  ? AppColors.borderDefault
-                  : AppColors.borderSubtle,
+              color: enabled ? AppColors.borderDefault : AppColors.borderSubtle,
               width: 1.2,
             ),
             padding: const EdgeInsets.symmetric(horizontal: 24),

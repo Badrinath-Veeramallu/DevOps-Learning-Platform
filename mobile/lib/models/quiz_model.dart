@@ -1,4 +1,3 @@
-
 class QuizQuestion {
   final String id;
   final String moduleId;

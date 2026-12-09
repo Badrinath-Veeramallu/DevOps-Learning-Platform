@@ -30,4 +30,3 @@ class K8sAnimationPlayer extends StatelessWidget {
     );
   }
 }
-

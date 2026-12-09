@@ -240,11 +240,7 @@ class ApiClient {
     try {
       final response = await _dio.post(
         '/activity/log',
-        data: {
-          'type': type,
-          'pathwayId': pathwayId,
-          'stopSlug': stopSlug,
-        },
+        data: {'type': type, 'pathwayId': pathwayId, 'stopSlug': stopSlug},
       );
       return response.data as Map<String, dynamic>;
     } on DioException catch (e) {
@@ -287,7 +283,9 @@ class ApiClient {
   /// Get current quiz status and eligibility.
   ///
   /// Calls `GET /api/quiz/:pathwayId/status`.
-  Future<Map<String, dynamic>> getQuizStatus({required String pathwayId}) async {
+  Future<Map<String, dynamic>> getQuizStatus({
+    required String pathwayId,
+  }) async {
     try {
       final response = await _dio.get(
         '/quiz/${Uri.encodeComponent(pathwayId)}/status',
@@ -317,10 +315,13 @@ class ApiClient {
       throw ApiException.fromDioException(e);
     }
   }
+
   /// Fetch fast-track quiz questions for a pathway.
   ///
   /// Calls `GET /api/quiz/:pathwayId/fast-track`.
-  Future<Map<String, dynamic>> getFastTrackQuiz({required String pathwayId}) async {
+  Future<Map<String, dynamic>> getFastTrackQuiz({
+    required String pathwayId,
+  }) async {
     try {
       final response = await _dio.get(
         '/quiz/${Uri.encodeComponent(pathwayId)}/fast-track',

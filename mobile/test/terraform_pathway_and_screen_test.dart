@@ -188,9 +188,8 @@ void main() {
   late AuthProvider authProvider;
 
   setUpAll(() {
-    final rawCurr = File(
-      'assets/data/terraform_curriculum.json',
-    ).readAsStringSync();
+    final rawCurr = File('assets/data/terraform_curriculum.json')
+        .readAsStringSync();
     final List<dynamic> decodedCurr = json.decode(rawCurr) as List<dynamic>;
     tfModules = decodedCurr
         .map((m) => CurriculumModule.fromJson(m as Map<String, dynamic>))
@@ -244,10 +243,7 @@ void main() {
           '03. Terraform Configuration and Core Resources',
         );
         expect(tfModules[3].id, 'terraform-04');
-        expect(
-          tfModules[3].title,
-          '04. Variables, Outputs and Expressions',
-        );
+        expect(tfModules[3].title, '04. Variables, Outputs and Expressions');
         expect(tfModules[4].id, 'terraform-05');
         expect(
           tfModules[4].title,
@@ -328,11 +324,10 @@ void main() {
       expect(rec.totalModules, 7);
       expect(rec.nextModuleId, 'terraform-01');
 
-      ProgressService().setCompletedModulesCache(
-        userId,
-        {'terraform-01', 'terraform-02'},
-        pathway: 'terraform',
-      );
+      ProgressService().setCompletedModulesCache(userId, {
+        'terraform-01',
+        'terraform-02',
+      }, pathway: 'terraform');
       await ProgressService().recordPathwayActivity(
         userId,
         pathway: 'terraform',
@@ -357,26 +352,27 @@ void main() {
   });
 
   group('Terraform Pathway Screen Widgets & Interactions', () {
-    testWidgets('Renders locked state when Kubernetes prerequisites are incomplete', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrapScreen(
-          tester: tester,
-          child: const TerraformPathwayScreen(),
-          authProvider: authProvider,
-        ),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'Renders locked state when Kubernetes prerequisites are incomplete',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrapScreen(
+            tester: tester,
+            child: const TerraformPathwayScreen(),
+            authProvider: authProvider,
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Pathway Locked'), findsOneWidget);
-      expect(
-        find.text('Terraform — Infrastructure as Code Pathway'),
-        findsOneWidget,
-      );
-      expect(find.text('Go to Git Pathway'), findsOneWidget);
-      expect(find.text('Back to Dashboard'), findsOneWidget);
-    });
+        expect(find.text('Pathway Locked'), findsOneWidget);
+        expect(
+          find.text('Terraform — Infrastructure as Code Pathway'),
+          findsOneWidget,
+        );
+        expect(find.text('Go to Git Pathway'), findsOneWidget);
+        expect(find.text('Back to Dashboard'), findsOneWidget);
+      },
+    );
 
     testWidgets(
       'Renders unlocked Terraform pathway when prerequisites (Git..Kubernetes) are complete',
@@ -435,205 +431,216 @@ void main() {
     );
   });
 
-  group('Terraform Module Screen Content, Ordered Lists, Tables, HCL & Completion', () {
-    testWidgets(
-      'Renders Module 01 orderedList, table, and HCL code snippet cleanly',
-      (tester) async {
-        _unlockTerraformPrerequisites(mockApi, 'test-tf-user-1');
+  group(
+    'Terraform Module Screen Content, Ordered Lists, Tables, HCL & Completion',
+    () {
+      testWidgets(
+        'Renders Module 01 orderedList, table, and HCL code snippet cleanly',
+        (tester) async {
+          _unlockTerraformPrerequisites(mockApi, 'test-tf-user-1');
 
-        await tester.pumpWidget(
-          _wrapScreen(
-            tester: tester,
-            screenSize: const Size(390, 844),
-            child: const TerraformModuleScreen(moduleId: 'terraform-01'),
-            authProvider: authProvider,
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(
-          find.text('01. Introduction to Infrastructure as Code and Terraform'),
-          findsWidgets,
-        );
-        expect(find.text('Objectives'), findsOneWidget);
-        expect(find.text('Back to Terraform Pathway'), findsOneWidget);
-        expect(find.text('1. What Is Infrastructure as Code?'), findsOneWidget);
-
-        // Navigate to subtopic 3 ("How Terraform Works" orderedList + HCL block)
-        final sub3Tab = find.text('How Terraform Works');
-        await tester.ensureVisible(sub3Tab);
-        await tester.tap(sub3Tab);
-        await tester.pumpAndSettle();
-        expect(find.text('1.'), findsOneWidget);
-        expect(find.text('Write configuration files.'), findsOneWidget);
-        expect(find.byType(CodeBlockView), findsOneWidget);
-        expect(
-          find.textContaining('resource "aws_s3_bucket" "example"'),
-          findsOneWidget,
-        );
-
-        // Navigate to subtopic 4 ("Declarative vs Imperative Approach" table)
-        final sub4Tab = find.text('Declarative vs Imperative Approach');
-        await tester.ensureVisible(sub4Tab);
-        await tester.tap(sub4Tab);
-        await tester.pumpAndSettle();
-        expect(find.text('Describes the desired state'), findsOneWidget);
-        expect(find.text('Describes the steps to execute'), findsOneWidget);
-
-        expect(tester.takeException(), isNull);
-      },
-    );
-
-    testWidgets(
-      'Renders Module 07 Practical Project & toggles completion + navigates to Final Quiz',
-      (tester) async {
-        _unlockTerraformPrerequisites(mockApi, 'test-tf-user-1');
-        final completedSix = {
-          'terraform-01',
-          'terraform-02',
-          'terraform-03',
-          'terraform-04',
-          'terraform-05',
-          'terraform-06',
-        };
-        mockApi.completedByPathway['terraform'] = completedSix;
-        ProgressService().setCompletedModulesCache(
-          'test-tf-user-1',
-          completedSix,
-          pathway: 'terraform',
-        );
-
-        final router = GoRouter(
-          initialLocation: '/pathways/terraform/terraform-07',
-          routes: [
-            GoRoute(
-              path: '/pathways/terraform/terraform-07',
-              builder: (ctx, state) => const TerraformModuleScreen(
-                moduleId: 'terraform-07',
-                initialSubtopicIndex: 5,
-              ),
+          await tester.pumpWidget(
+            _wrapScreen(
+              tester: tester,
+              screenSize: const Size(390, 844),
+              child: const TerraformModuleScreen(moduleId: 'terraform-01'),
+              authProvider: authProvider,
             ),
-            GoRoute(
-              path: '/pathways/terraform/quiz',
-              builder: (ctx, state) => const Scaffold(
-                body: Text('Terraform Quiz Destination Reached'),
-              ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(
+            find.text(
+              '01. Introduction to Infrastructure as Code and Terraform',
             ),
-          ],
-        );
+            findsWidgets,
+          );
+          expect(find.text('Objectives'), findsOneWidget);
+          expect(find.text('Back to Terraform Pathway'), findsOneWidget);
+          expect(
+            find.text('1. What Is Infrastructure as Code?'),
+            findsOneWidget,
+          );
 
-        await tester.pumpWidget(
-          MediaQuery(
-            data: const MediaQueryData(size: Size(390, 844)),
-            child: ChangeNotifierProvider<AuthProvider>.value(
-              value: authProvider,
-              child: MaterialApp.router(
-                theme: AppTheme.lightTheme,
-                routerConfig: router,
-              ),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
+          // Navigate to subtopic 3 ("How Terraform Works" orderedList + HCL block)
+          final sub3Tab = find.text('How Terraform Works');
+          await tester.ensureVisible(sub3Tab);
+          await tester.tap(sub3Tab);
+          await tester.pumpAndSettle();
+          expect(find.text('1.'), findsOneWidget);
+          expect(find.text('Write configuration files.'), findsOneWidget);
+          expect(find.byType(CodeBlockView), findsOneWidget);
+          expect(
+            find.textContaining('resource "aws_s3_bucket" "example"'),
+            findsOneWidget,
+          );
 
-        expect(find.text('6. Create the S3 Bucket'), findsOneWidget);
-        expect(
-          find.textContaining('resource "aws_s3_bucket" "demo"'),
-          findsOneWidget,
-        );
+          // Navigate to subtopic 4 ("Declarative vs Imperative Approach" table)
+          final sub4Tab = find.text('Declarative vs Imperative Approach');
+          await tester.ensureVisible(sub4Tab);
+          await tester.tap(sub4Tab);
+          await tester.pumpAndSettle();
+          expect(find.text('Describes the desired state'), findsOneWidget);
+          expect(find.text('Describes the steps to execute'), findsOneWidget);
 
-        final completeBtn = find.text('Mark Stop as Completed');
-        await tester.ensureVisible(completeBtn);
-        await tester.tap(completeBtn);
-        await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        },
+      );
 
-        expect(
-          ProgressService().isModuleCompleted(
+      testWidgets(
+        'Renders Module 07 Practical Project & toggles completion + navigates to Final Quiz',
+        (tester) async {
+          _unlockTerraformPrerequisites(mockApi, 'test-tf-user-1');
+          final completedSix = {
+            'terraform-01',
+            'terraform-02',
+            'terraform-03',
+            'terraform-04',
+            'terraform-05',
+            'terraform-06',
+          };
+          mockApi.completedByPathway['terraform'] = completedSix;
+          ProgressService().setCompletedModulesCache(
             'test-tf-user-1',
-            'terraform-07',
+            completedSix,
             pathway: 'terraform',
-          ),
-          isTrue,
-        );
-        expect(
-          ProgressService().isPathwayCompleted(
-            pathway: 'terraform',
-            userId: 'test-tf-user-1',
-          ),
-          isTrue,
-        );
+          );
 
-        final quizBtn = find.text('Final Quiz');
-        await tester.ensureVisible(quizBtn);
-        await tester.tap(quizBtn);
-        await tester.pumpAndSettle();
+          final router = GoRouter(
+            initialLocation: '/pathways/terraform/terraform-07',
+            routes: [
+              GoRoute(
+                path: '/pathways/terraform/terraform-07',
+                builder: (ctx, state) => const TerraformModuleScreen(
+                  moduleId: 'terraform-07',
+                  initialSubtopicIndex: 5,
+                ),
+              ),
+              GoRoute(
+                path: '/pathways/terraform/quiz',
+                builder: (ctx, state) => const Scaffold(
+                  body: Text('Terraform Quiz Destination Reached'),
+                ),
+              ),
+            ],
+          );
 
-        expect(
-          find.text('Terraform Quiz Destination Reached'),
-          findsOneWidget,
-        );
-      },
-    );
-
-    testWidgets(
-      'Renders TerraformModuleScreen without overflow on compact 320x640 screens',
-      (tester) async {
-        _unlockTerraformPrerequisites(mockApi, 'test-tf-user-1');
-
-        await tester.pumpWidget(
-          _wrapScreen(
-            tester: tester,
-            screenSize: const Size(320, 640),
-            child: const TerraformModuleScreen(moduleId: 'terraform-04'),
-            authProvider: authProvider,
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.text('1. What Are Terraform Variables?'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      },
-    );
-
-    testWidgets(
-      'Terraform PathwayQuizScreen loads and submits fast-track assessment cleanly',
-      (tester) async {
-        _unlockTerraformPrerequisites(mockApi, 'test-tf-user-1');
-
-        await tester.pumpWidget(
-          _wrapScreen(
-            tester: tester,
-            screenSize: const Size(390, 844),
-            child: const PathwayQuizScreen(
-              pathwayId: 'terraform',
-              isFastTrack: true,
-              autoStart: true,
+          await tester.pumpWidget(
+            MediaQuery(
+              data: const MediaQueryData(size: Size(390, 844)),
+              child: ChangeNotifierProvider<AuthProvider>.value(
+                value: authProvider,
+                child: MaterialApp.router(
+                  theme: AppTheme.lightTheme,
+                  routerConfig: router,
+                ),
+              ),
             ),
-            authProvider: authProvider,
-          ),
-        );
-        await tester.pumpAndSettle();
+          );
+          await tester.pumpAndSettle();
 
-        expect(find.text('TERRAFORM — INFRASTRUCTURE AS CODE'), findsOneWidget);
-        expect(find.text('Pathway Assessment'), findsOneWidget);
-        expect(find.text('Sample Terraform Question 1?'), findsOneWidget);
+          expect(find.text('6. Create the S3 Bucket'), findsOneWidget);
+          expect(
+            find.textContaining('resource "aws_s3_bucket" "demo"'),
+            findsOneWidget,
+          );
 
-        await tester.ensureVisible(find.text('Submit'));
-        await tester.tap(find.text('Submit'));
-        await tester.pumpAndSettle();
+          final completeBtn = find.text('Mark Stop as Completed');
+          await tester.ensureVisible(completeBtn);
+          await tester.tap(completeBtn);
+          await tester.pumpAndSettle();
 
-        await tester.tap(find.widgetWithText(ElevatedButton, 'Submit Quiz'));
-        await tester.pumpAndSettle();
+          expect(
+            ProgressService().isModuleCompleted(
+              'test-tf-user-1',
+              'terraform-07',
+              pathway: 'terraform',
+            ),
+            isTrue,
+          );
+          expect(
+            ProgressService().isPathwayCompleted(
+              pathway: 'terraform',
+              userId: 'test-tf-user-1',
+            ),
+            isTrue,
+          );
 
-        expect(find.text('Congratulations! You Passed!'), findsOneWidget);
-        expect(
-          ProgressService().isPathwayCompleted(
-            pathway: 'terraform',
-            userId: 'test-tf-user-1',
-          ),
-          isTrue,
-        );
-      },
-    );
-  });
+          final quizBtn = find.text('Final Quiz');
+          await tester.ensureVisible(quizBtn);
+          await tester.tap(quizBtn);
+          await tester.pumpAndSettle();
+
+          expect(
+            find.text('Terraform Quiz Destination Reached'),
+            findsOneWidget,
+          );
+        },
+      );
+
+      testWidgets(
+        'Renders TerraformModuleScreen without overflow on compact 320x640 screens',
+        (tester) async {
+          _unlockTerraformPrerequisites(mockApi, 'test-tf-user-1');
+
+          await tester.pumpWidget(
+            _wrapScreen(
+              tester: tester,
+              screenSize: const Size(320, 640),
+              child: const TerraformModuleScreen(moduleId: 'terraform-04'),
+              authProvider: authProvider,
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.text('1. What Are Terraform Variables?'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        },
+      );
+
+      testWidgets(
+        'Terraform PathwayQuizScreen loads and submits fast-track assessment cleanly',
+        (tester) async {
+          _unlockTerraformPrerequisites(mockApi, 'test-tf-user-1');
+
+          await tester.pumpWidget(
+            _wrapScreen(
+              tester: tester,
+              screenSize: const Size(390, 844),
+              child: const PathwayQuizScreen(
+                pathwayId: 'terraform',
+                isFastTrack: true,
+                autoStart: true,
+              ),
+              authProvider: authProvider,
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(
+            find.text('TERRAFORM — INFRASTRUCTURE AS CODE'),
+            findsOneWidget,
+          );
+          expect(find.text('Pathway Assessment'), findsOneWidget);
+          expect(find.text('Sample Terraform Question 1?'), findsOneWidget);
+
+          await tester.ensureVisible(find.text('Submit'));
+          await tester.tap(find.text('Submit'));
+          await tester.pumpAndSettle();
+
+          await tester.tap(find.widgetWithText(ElevatedButton, 'Submit Quiz'));
+          await tester.pumpAndSettle();
+
+          expect(find.text('Congratulations! You Passed!'), findsOneWidget);
+          expect(
+            ProgressService().isPathwayCompleted(
+              pathway: 'terraform',
+              userId: 'test-tf-user-1',
+            ),
+            isTrue,
+          );
+        },
+      );
+    },
+  );
 }

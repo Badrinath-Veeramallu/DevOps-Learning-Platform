@@ -29,9 +29,9 @@ class PathwayTrackPainter extends CustomPainter {
     this.dashLength = 10.0,
     this.dashSpace = 10.0,
     this.curveTension = 0.54,
-  })  : cushionColor = cushionColor ?? AppColors.roadCushion,
-        baseColor = baseColor ?? AppColors.paleBlush,
-        dashColor = dashColor ?? AppColors.roadDash;
+  }) : cushionColor = cushionColor ?? AppColors.roadCushion,
+       baseColor = baseColor ?? AppColors.paleBlush,
+       dashColor = dashColor ?? AppColors.roadDash;
 
   /// Builds a C1-smooth continuous cubic-Bézier [Path] visiting every anchor.
   Path buildRoadPath() {
@@ -140,15 +140,7 @@ class PathwayRoadGeometry {
   static const double xStart = 34.0;
   static const double xFinish = 34.0;
 
-  static const List<double> nodeX = [
-    26.0,
-    42.0,
-    26.0,
-    42.0,
-    26.0,
-    42.0,
-    30.0,
-  ];
+  static const List<double> nodeX = [26.0, 42.0, 26.0, 42.0, 26.0, 42.0, 30.0];
 
   static double getNodeX(int moduleIndex) {
     if (moduleIndex < 0 || moduleIndex >= nodeX.length) return 34.0;
@@ -187,9 +179,9 @@ class ContinuousRoadSegmentPainter extends CustomPainter {
     Color? cushionColor,
     Color? baseColor,
     Color? dashColor,
-  })  : cushionColor = cushionColor ?? AppColors.roadCushion,
-        baseColor = baseColor ?? AppColors.paleBlush,
-        dashColor = dashColor ?? AppColors.roadDash;
+  }) : cushionColor = cushionColor ?? AppColors.roadCushion,
+       baseColor = baseColor ?? AppColors.paleBlush,
+       dashColor = dashColor ?? AppColors.roadDash;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -213,28 +205,14 @@ class ContinuousRoadSegmentPainter extends CustomPainter {
       const double xEnd = PathwayRoadGeometry.xFinish;
 
       path.moveTo(xIn, 0);
-      path.cubicTo(
-        xIn,
-        26 * 0.45,
-        xEnd,
-        26 * 0.55,
-        xEnd,
-        26,
-      );
+      path.cubicTo(xIn, 26 * 0.45, xEnd, 26 * 0.55, xEnd, 26);
     } else {
       final double xIn = PathwayRoadGeometry.getEntryX(moduleIndex);
       final double xNode = PathwayRoadGeometry.getNodeX(moduleIndex);
       final double xOut = PathwayRoadGeometry.getExitX(moduleIndex);
 
       path.moveTo(xIn, 0);
-      path.cubicTo(
-        xIn,
-        32 * 0.55,
-        xNode,
-        32 * 0.45,
-        xNode,
-        32,
-      );
+      path.cubicTo(xIn, 32 * 0.55, xNode, 32 * 0.45, xNode, 32);
 
       final double dy = size.height - 32;
       path.cubicTo(

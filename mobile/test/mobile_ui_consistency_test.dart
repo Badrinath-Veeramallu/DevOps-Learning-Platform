@@ -22,8 +22,8 @@ List<CurriculumModule> _buildTestModules({bool varyHeights = false}) {
     final order = index + 1;
     final summary = varyHeights && index.isEven
         ? 'Extended overview for module $order covering multi-branch workflows, '
-            'object internals, pull requests, continuous integration checks, '
-            'and clean commit hygiene across distributed engineering teams.'
+              'object internals, pull requests, continuous integration checks, '
+              'and clean commit hygiene across distributed engineering teams.'
         : 'Concise summary for module $order.';
 
     return CurriculumModule(
@@ -78,10 +78,7 @@ void main() {
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      AppButton(
-                        text: 'Continue Learning',
-                        onPressed: () {},
-                      ),
+                      AppButton(text: 'Continue Learning', onPressed: () {}),
                       const SizedBox(height: 12),
                       AppButton(
                         text: 'Secondary Action',
@@ -100,7 +97,9 @@ void main() {
         final primaryText = tester.widget<Text>(find.text('Continue Learning'));
         expect(primaryText.style?.color, Colors.white);
 
-        final secondaryText = tester.widget<Text>(find.text('Secondary Action'));
+        final secondaryText = tester.widget<Text>(
+          find.text('Secondary Action'),
+        );
         expect(secondaryText.style?.color, AppColors.primary);
       },
     );
@@ -191,10 +190,7 @@ void main() {
           matching: find.byType(Stack),
         );
         final roadmapStack = tester.widget<Stack>(stackFinder.first);
-        expect(
-          roadmapStack.children.first,
-          isA<Positioned>(),
-        );
+        expect(roadmapStack.children.first, isA<Positioned>());
 
         // 2. Painter uses pale blush road + muted burgundy dashed center line
         final painter = customPaint.painter! as PathwayTrackPainter;
@@ -214,7 +210,10 @@ void main() {
         // 4. Built road path uses smooth curves longer than straight line chords
         final path = painter.buildRoadPath();
         final metrics = path.computeMetrics().toList();
-        expect(metrics.length, 1); // Single continuous path across entire roadmap
+        expect(
+          metrics.length,
+          1,
+        ); // Single continuous path across entire roadmap
         double chordLength = 0;
         for (int i = 0; i < painter.points.length - 1; i++) {
           chordLength += (painter.points[i + 1] - painter.points[i]).distance;
@@ -224,7 +223,10 @@ void main() {
         // 5. Dynamic completion states + tap navigation still work
         expect(find.text('Completed'), findsNWidgets(2));
         expect(find.text('Current Focus'), findsOneWidget);
-        expect(find.text('Locked'), findsNWidgets(8)); // 4 status pills + 4 buttons
+        expect(
+          find.text('Locked'),
+          findsNWidgets(8),
+        ); // 4 status pills + 4 buttons
 
         await tester.ensureVisible(find.text('Start Learning'));
         await tester.tap(find.text('Start Learning'));
@@ -312,7 +314,10 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          expect(find.text('Docker & Container Learning Pathway'), findsOneWidget);
+          expect(
+            find.text('Docker & Container Learning Pathway'),
+            findsOneWidget,
+          );
           expect(tester.takeException(), isNull);
         },
       );

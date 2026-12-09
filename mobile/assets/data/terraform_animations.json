@@ -1,0 +1,5996 @@
+{
+ "course": "Terraform — Infrastructure as Code",
+ "version": 1,
+ "stage": {
+  "width": 1000,
+  "height": 400
+ },
+ "modules": [
+  {
+   "id": "01",
+   "title": "Introduction to Infrastructure as Code and Terraform",
+   "subtopics": [
+    {
+     "id": "01.1",
+     "title": "What Is Infrastructure as Code?",
+     "steps": [
+      {
+       "say": "Traditionally, administrators configure servers, networks and security manually inside cloud provider dashboards.",
+       "actors": {
+        "adm": {
+         "k": "box",
+         "text": "Administrator",
+         "x": 16,
+         "y": 48,
+         "tone": "plain",
+         "sub": "manual clicks",
+         "w": 18
+        },
+        "con": {
+         "k": "zone",
+         "text": "Cloud Provider Console",
+         "x": 64,
+         "y": 48,
+         "w": 56,
+         "h": 72,
+         "tone": "warn"
+        },
+        "ec2": {
+         "k": "box",
+         "text": "EC2 Settings",
+         "x": 52,
+         "y": 36,
+         "tone": "warn",
+         "sub": "OS · type · network",
+         "w": 22
+        },
+        "dev": {
+         "k": "box",
+         "text": "Dev Env",
+         "x": 78,
+         "y": 30,
+         "tone": "dim",
+         "sub": "clicked by hand",
+         "w": 18
+        },
+        "prd": {
+         "k": "box",
+         "text": "Prod Env",
+         "x": 78,
+         "y": 66,
+         "tone": "warn",
+         "sub": "config drift!",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "adm",
+         "ec2",
+         "manual steps",
+         "warn"
+        ],
+        [
+         "ec2",
+         "dev"
+        ],
+        [
+         "ec2",
+         "prd",
+         "drift",
+         "warn"
+        ]
+       ]
+      },
+      {
+       "say": "Managing hundreds of resources across multiple environments by hand quickly becomes slow and error-prone.",
+       "actors": {
+        "adm": {
+         "tone": "bad",
+         "sub": "repetitive work"
+        },
+        "dev": {
+         "tone": "bad",
+         "sub": "inconsistent"
+        },
+        "prd": {
+         "tone": "bad",
+         "sub": "hard to repeat"
+        }
+       }
+      },
+      {
+       "say": "Infrastructure as Code (IaC) replaces manual clicks with version-controlled configuration files describing your infrastructure.",
+       "actors": {
+        "con": null,
+        "ec2": null,
+        "dev": null,
+        "prd": null,
+        "adm": {
+         "text": "Engineer",
+         "sub": "writes code",
+         "tone": "soft",
+         "x": 14,
+         "y": 48
+        },
+        "tf": {
+         "k": "file",
+         "text": "main.tf",
+         "x": 40,
+         "y": 48,
+         "tone": "brand",
+         "sub": "HCL config",
+         "w": 13
+        },
+        "git": {
+         "k": "box",
+         "text": "Git Repository",
+         "x": 66,
+         "y": 48,
+         "tone": "soft",
+         "sub": "version control",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "adm",
+         "tf",
+         "writes",
+         "base"
+        ],
+        [
+         "tf",
+         "git",
+         "tracked",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "From one reusable configuration, IaC provisions automated, consistent Dev, Staging and Production environments at scale.",
+       "actors": {
+        "git": {
+         "x": 60,
+         "y": 24
+        },
+        "tf": {
+         "x": 34,
+         "y": 48
+        },
+        "dev": {
+         "k": "box",
+         "text": "Dev",
+         "x": 84,
+         "y": 22,
+         "tone": "ok",
+         "sub": "consistent",
+         "w": 16
+        },
+        "stg": {
+         "k": "box",
+         "text": "Staging",
+         "x": 84,
+         "y": 50,
+         "tone": "ok",
+         "sub": "consistent",
+         "w": 16
+        },
+        "prd": {
+         "k": "box",
+         "text": "Production",
+         "x": 84,
+         "y": 78,
+         "tone": "ok",
+         "sub": "consistent",
+         "w": 16
+        }
+       },
+       "edges": [
+        [
+         "adm",
+         "tf",
+         "writes",
+         "base"
+        ],
+        [
+         "tf",
+         "git",
+         "versioned"
+        ],
+        [
+         "tf",
+         "dev",
+         "",
+         "ok"
+        ],
+        [
+         "tf",
+         "stg",
+         "",
+         "ok"
+        ],
+        [
+         "tf",
+         "prd",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "01.2",
+     "title": "What Is Terraform?",
+     "steps": [
+      {
+       "say": "Terraform is an Infrastructure as Code tool by HashiCorp that uses human-readable HCL configuration files.",
+       "actors": {
+        "hcl": {
+         "k": "code",
+         "title": "main.tf (HCL)",
+         "lines": [
+          "resource \"aws_instance\" \"web\" {",
+          "  ami           = \"ami-0abc123\"",
+          "  instance_type = \"t3.micro\"",
+          "}"
+         ],
+         "x": 25,
+         "y": 50,
+         "w": 38
+        },
+        "tf": {
+         "k": "box",
+         "text": "Terraform CLI",
+         "x": 60,
+         "y": 50,
+         "tone": "brand",
+         "sub": "HashiCorp IaC",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "hcl",
+         "tf",
+         "reads HCL",
+         "base"
+        ]
+       ]
+      },
+      {
+       "say": "Terraform communicates with external platforms through provider plugins across clouds and services.",
+       "actors": {
+        "hcl": {
+         "x": 19,
+         "y": 50,
+         "w": 32
+        },
+        "tf": {
+         "x": 50,
+         "y": 50,
+         "glow": true
+        },
+        "aws": {
+         "k": "pill",
+         "text": "AWS",
+         "x": 82,
+         "y": 18,
+         "tone": "soft"
+        },
+        "az": {
+         "k": "pill",
+         "text": "Azure",
+         "x": 82,
+         "y": 34,
+         "tone": "soft"
+        },
+        "gcp": {
+         "k": "pill",
+         "text": "GCP",
+         "x": 82,
+         "y": 50,
+         "tone": "soft"
+        },
+        "k8s": {
+         "k": "pill",
+         "text": "Kubernetes",
+         "x": 82,
+         "y": 66,
+         "tone": "soft"
+        },
+        "gh": {
+         "k": "pill",
+         "text": "GitHub",
+         "x": 82,
+         "y": 82,
+         "tone": "soft"
+        }
+       },
+       "edges": [
+        [
+         "hcl",
+         "tf",
+         "reads"
+        ],
+        [
+         "tf",
+         "aws"
+        ],
+        [
+         "tf",
+         "az"
+        ],
+        [
+         "tf",
+         "gcp"
+        ],
+        [
+         "tf",
+         "k8s"
+        ],
+        [
+         "tf",
+         "gh"
+        ]
+       ]
+      },
+      {
+       "say": "Instead of clicking inside the AWS Console, Terraform calls the AWS provider API directly from your configuration.",
+       "actors": {
+        "az": {
+         "tone": "dim"
+        },
+        "gcp": {
+         "tone": "dim"
+        },
+        "k8s": {
+         "tone": "dim"
+        },
+        "gh": {
+         "tone": "dim"
+        },
+        "aws": {
+         "tone": "brand",
+         "text": "AWS Provider"
+        }
+       },
+       "edges": [
+        [
+         "hcl",
+         "tf",
+         "parses"
+        ],
+        [
+         "tf",
+         "aws",
+         "API call",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "The AWS EC2 instance is provisioned automatically and tracked by Terraform.",
+       "actors": {
+        "az": null,
+        "gcp": null,
+        "k8s": null,
+        "gh": null,
+        "ec2": {
+         "k": "box",
+         "text": "AWS EC2 Instance",
+         "x": 82,
+         "y": 58,
+         "tone": "ok",
+         "sub": "t3.micro running",
+         "w": 22
+        }
+       },
+       "edges": [
+        [
+         "hcl",
+         "tf",
+         "parses"
+        ],
+        [
+         "tf",
+         "aws",
+         "API call",
+         "ok"
+        ],
+        [
+         "aws",
+         "ec2",
+         "creates",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "01.3",
+     "title": "How Terraform Works",
+     "steps": [
+      {
+       "say": "Step 1: Write a declarative configuration file describing the AWS S3 bucket you want.",
+       "actors": {
+        "cfg": {
+         "k": "code",
+         "title": "main.tf",
+         "lines": [
+          "resource \"aws_s3_bucket\" \"example\" {",
+          "  bucket = \"my-terraform-demo-bucket\"",
+          "}"
+         ],
+         "x": 20,
+         "y": 48,
+         "w": 34
+        }
+       }
+      },
+      {
+       "say": "Step 2: Run terraform init to initialize the project and download the required provider plugin.",
+       "actors": {
+        "tf": {
+         "k": "box",
+         "text": "Terraform Core",
+         "x": 54,
+         "y": 48,
+         "tone": "brand",
+         "sub": "AWS plugin ready",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "tf",
+         "reads config"
+        ]
+       ],
+       "term": [
+        "$ terraform init",
+        "+ Downloading hashicorp/aws...",
+        "+ Terraform initialized!"
+       ]
+      },
+      {
+       "say": "Step 3: Run terraform plan to preview what actions Terraform will take to reach the desired state.",
+       "actors": {
+        "pln": {
+         "k": "box",
+         "text": "Execution Plan",
+         "x": 84,
+         "y": 24,
+         "tone": "warn",
+         "sub": "+1 to add",
+         "w": 20
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "tf",
+         "reads"
+        ],
+        [
+         "tf",
+         "pln",
+         "computes diff",
+         "dash"
+        ]
+       ],
+       "term": [
+        "$ terraform plan",
+        "+ aws_s3_bucket.example will be created"
+       ]
+      },
+      {
+       "say": "Step 4: Run terraform apply so Terraform creates the S3 bucket in AWS.",
+       "actors": {
+        "pln": {
+         "tone": "ok",
+         "sub": "approved"
+        },
+        "s3": {
+         "k": "vol",
+         "text": "S3 Bucket",
+         "x": 84,
+         "y": 62,
+         "tone": "ok",
+         "sub": "my-terraform-demo-bucket",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "tf",
+         "reads"
+        ],
+        [
+         "tf",
+         "s3",
+         "creates",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform apply -auto-approve",
+        "+ Apply complete! Resources: 1 added."
+       ]
+      },
+      {
+       "say": "Terraform records the created bucket in state so future plans know the infrastructure already exists.",
+       "actors": {
+        "st": {
+         "k": "file",
+         "text": "terraform.tfstate",
+         "x": 56,
+         "y": 82,
+         "tone": "soft",
+         "sub": "tracks example",
+         "w": 16
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "tf"
+        ],
+        [
+         "tf",
+         "s3",
+         "managed",
+         "ok"
+        ],
+        [
+         "tf",
+         "st",
+         "updates",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "01.4",
+     "title": "Declarative vs Imperative Approach",
+     "steps": [
+      {
+       "say": "An imperative script focuses on the process: you write every step the computer must execute in order.",
+       "actors": {
+        "iz": {
+         "k": "zone",
+         "text": "Imperative · Shell Script",
+         "x": 26,
+         "y": 50,
+         "w": 44,
+         "h": 78,
+         "tone": "warn"
+        },
+        "ic": {
+         "k": "code",
+         "title": "deploy.sh",
+         "lines": [
+          "1. Check if bucket exists",
+          "2. If missing, run create-bucket",
+          "3. Apply encryption & tags"
+         ],
+         "x": 26,
+         "y": 52,
+         "w": 38
+        }
+       }
+      },
+      {
+       "say": "With imperative scripts, you must manually handle conditionals, ordering and re-run safety.",
+       "actors": {
+        "ierr": {
+         "k": "pill",
+         "text": "breaks if step 2 already exists!",
+         "x": 26,
+         "y": 82,
+         "tone": "bad"
+        }
+       }
+      },
+      {
+       "say": "A declarative configuration focuses on the final result: you describe only the desired infrastructure state.",
+       "actors": {
+        "dz": {
+         "k": "zone",
+         "text": "Declarative · Terraform",
+         "x": 74,
+         "y": 50,
+         "w": 44,
+         "h": 78,
+         "tone": "soft"
+        },
+        "dc": {
+         "k": "code",
+         "title": "main.tf",
+         "lines": [
+          "resource \"aws_s3_bucket\" \"demo\" {",
+          "  bucket = \"demo-bucket\"",
+          "}"
+         ],
+         "x": 74,
+         "y": 42,
+         "w": 38
+        }
+       }
+      },
+      {
+       "say": "Terraform compares current reality against your desired state and determines the required actions automatically.",
+       "actors": {
+        "tf": {
+         "k": "box",
+         "text": "Terraform Engine",
+         "x": 74,
+         "y": 74,
+         "tone": "brand",
+         "sub": "figures out actions",
+         "w": 28
+        }
+       },
+       "edges": [
+        [
+         "dc",
+         "tf",
+         "desired state",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "01.5",
+     "title": "Terraform vs Manual Infrastructure Management",
+     "steps": [
+      {
+       "say": "Manual management relies on cloud dashboards, making configuration repetitive and hard to replicate.",
+       "actors": {
+        "mz": {
+         "k": "zone",
+         "text": "Manual Management",
+         "x": 25,
+         "y": 50,
+         "w": 42,
+         "h": 78,
+         "tone": "warn"
+        },
+        "m1": {
+         "k": "box",
+         "text": "Cloud Dashboard",
+         "x": 25,
+         "y": 36,
+         "tone": "warn",
+         "sub": "click-by-click setup",
+         "w": 28
+        },
+        "m2": {
+         "k": "box",
+         "text": "No Audit Trail",
+         "x": 25,
+         "y": 68,
+         "tone": "bad",
+         "sub": "hard to track changes",
+         "w": 28
+        }
+       },
+       "edges": [
+        [
+         "m1",
+         "m2",
+         "undocumented",
+         "warn"
+        ]
+       ]
+      },
+      {
+       "say": "Terraform defines infrastructure as reusable HCL code stored alongside application source files.",
+       "actors": {
+        "tz": {
+         "k": "zone",
+         "text": "Terraform IaC",
+         "x": 75,
+         "y": 50,
+         "w": 42,
+         "h": 78,
+         "tone": "soft"
+        },
+        "t1": {
+         "k": "file",
+         "text": "main.tf",
+         "x": 61,
+         "y": 34,
+         "tone": "brand",
+         "sub": "reusable code",
+         "w": 13
+        },
+        "c1": {
+         "k": "commit",
+         "text": "v1",
+         "x": 76,
+         "y": 34,
+         "tone": "soft",
+         "sub": "Git commit",
+         "w": 6
+        }
+       },
+       "edges": [
+        [
+         "m1",
+         "m2",
+         "undocumented",
+         "warn"
+        ],
+        [
+         "t1",
+         "c1",
+         "tracked",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Every infrastructure modification is committed to Git for review, history and rollback.",
+       "actors": {
+        "c2": {
+         "k": "commit",
+         "text": "v2",
+         "x": 89,
+         "y": 34,
+         "tone": "brand",
+         "sub": "PR review",
+         "w": 6
+        }
+       },
+       "edges": [
+        [
+         "m1",
+         "m2",
+         "undocumented",
+         "warn"
+        ],
+        [
+         "t1",
+         "c1"
+        ],
+        [
+         "c1",
+         "c2",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Terraform provisions consistent environments every time, eliminating manual drift.",
+       "actors": {
+        "env": {
+         "k": "box",
+         "text": "Consistent Environments",
+         "x": 75,
+         "y": 70,
+         "tone": "ok",
+         "sub": "Dev = Staging = Prod",
+         "w": 30
+        }
+       },
+       "edges": [
+        [
+         "m1",
+         "m2",
+         "undocumented",
+         "warn"
+        ],
+        [
+         "c1",
+         "c2",
+         "",
+         "ok"
+        ],
+        [
+         "t1",
+         "env",
+         "provisions",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "02",
+   "title": "Terraform Installation, Providers and Workflow",
+   "subtopics": [
+    {
+     "id": "02.1",
+     "title": "Installing Terraform",
+     "steps": [
+      {
+       "say": "Terraform is distributed as a single CLI binary for Windows, macOS and Linux.",
+       "actors": {
+        "win": {
+         "k": "pill",
+         "text": "Windows",
+         "x": 22,
+         "y": 24,
+         "tone": "soft"
+        },
+        "mac": {
+         "k": "pill",
+         "text": "macOS",
+         "x": 50,
+         "y": 24,
+         "tone": "soft"
+        },
+        "lnx": {
+         "k": "pill",
+         "text": "Linux",
+         "x": 78,
+         "y": 24,
+         "tone": "soft"
+        },
+        "bin": {
+         "k": "box",
+         "text": "terraform binary",
+         "x": 50,
+         "y": 62,
+         "tone": "brand",
+         "sub": "single executable",
+         "w": 24
+        }
+       },
+       "edges": [
+        [
+         "win",
+         "bin"
+        ],
+        [
+         "mac",
+         "bin"
+        ],
+        [
+         "lnx",
+         "bin"
+        ]
+       ]
+      },
+      {
+       "say": "Once installed on your system PATH, the terraform CLI is available from any terminal.",
+       "actors": {
+        "ws": {
+         "k": "zone",
+         "text": "Local Workstation",
+         "x": 50,
+         "y": 64,
+         "w": 52,
+         "h": 50,
+         "tone": "soft"
+        },
+        "bin": {
+         "text": "terraform CLI",
+         "sub": "ready in PATH",
+         "glow": true
+        }
+       }
+      },
+      {
+       "say": "Run terraform version to verify the installation and inspect the installed version.",
+       "actors": {
+        "ok": {
+         "k": "box",
+         "text": "Verified",
+         "x": 82,
+         "y": 62,
+         "tone": "ok",
+         "sub": "CLI installed",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "bin",
+         "ok",
+         "verified",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform version",
+        "+ Terraform v1.9.8",
+        "on linux_amd64"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "02.2",
+     "title": "Understanding Terraform Providers",
+     "steps": [
+      {
+       "say": "A provider is a plugin that translates Terraform configurations into API calls for an external platform.",
+       "actors": {
+        "tf": {
+         "k": "box",
+         "text": "Terraform Core",
+         "x": 18,
+         "y": 50,
+         "tone": "brand",
+         "sub": "reads .tf files",
+         "w": 20
+        },
+        "aws": {
+         "k": "box",
+         "text": "AWS Provider",
+         "x": 50,
+         "y": 22,
+         "tone": "soft",
+         "sub": "manages AWS",
+         "w": 20
+        },
+        "az": {
+         "k": "box",
+         "text": "Azure Provider",
+         "x": 50,
+         "y": 50,
+         "tone": "soft",
+         "sub": "manages Azure",
+         "w": 20
+        },
+        "k8s": {
+         "k": "box",
+         "text": "Kubernetes Provider",
+         "x": 50,
+         "y": 78,
+         "tone": "soft",
+         "sub": "manages K8s",
+         "w": 22
+        }
+       },
+       "edges": [
+        [
+         "tf",
+         "aws"
+        ],
+        [
+         "tf",
+         "az"
+        ],
+        [
+         "tf",
+         "k8s"
+        ]
+       ]
+      },
+      {
+       "say": "In provider.tf, declare required_providers with source and version, plus the provider region.",
+       "actors": {
+        "az": null,
+        "k8s": null,
+        "tf": {
+         "x": 16,
+         "y": 26
+        },
+        "aws": {
+         "x": 16,
+         "y": 74,
+         "tone": "brand"
+        },
+        "cfg": {
+         "k": "code",
+         "title": "provider.tf",
+         "lines": [
+          "terraform {",
+          "  required_providers {",
+          "    aws = { source = \"hashicorp/aws\", version = \"~> 5.0\" }",
+          "  }",
+          "}",
+          "provider \"aws\" { region = \"ap-south-1\" }"
+         ],
+         "x": 58,
+         "y": 50,
+         "w": 46
+        }
+       },
+       "edges": [
+        [
+         "tf",
+         "aws",
+         "uses"
+        ]
+       ]
+      },
+      {
+       "say": "Running terraform init downloads the hashicorp/aws provider plugin from the Terraform Registry.",
+       "actors": {
+        "cfg": {
+         "x": 52,
+         "y": 50,
+         "w": 40
+        },
+        "reg": {
+         "k": "box",
+         "text": "Terraform Registry",
+         "x": 86,
+         "y": 26,
+         "tone": "soft",
+         "sub": "hashicorp/aws",
+         "w": 20
+        },
+        "aws": {
+         "x": 86,
+         "y": 74,
+         "sub": "cached in .terraform/"
+        }
+       },
+       "edges": [
+        [
+         "reg",
+         "aws",
+         "downloads",
+         "dash"
+        ],
+        [
+         "tf",
+         "aws",
+         "loads",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform init",
+        "+ Installing hashicorp/aws v5.x..."
+       ]
+      },
+      {
+       "say": "The AWS provider now connects Terraform directly to AWS in the ap-south-1 (Mumbai) region.",
+       "actors": {
+        "api": {
+         "k": "box",
+         "text": "AWS API (ap-south-1)",
+         "x": 86,
+         "y": 50,
+         "tone": "ok",
+         "sub": "Mumbai region",
+         "w": 22
+        },
+        "reg": null,
+        "aws": {
+         "x": 52,
+         "y": 82
+        },
+        "cfg": {
+         "y": 34
+        }
+       },
+       "edges": [
+        [
+         "tf",
+         "cfg",
+         "reads"
+        ],
+        [
+         "cfg",
+         "aws"
+        ],
+        [
+         "aws",
+         "api",
+         "HTTPS API",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "02.3",
+     "title": "Configuring AWS Credentials",
+     "steps": [
+      {
+       "say": "Never hardcode AWS Access Keys or Secret Keys inside .tf files—that leaks credentials in Git!",
+       "actors": {
+        "bad": {
+         "k": "code",
+         "title": "provider.tf (UNSAFE)",
+         "lines": [
+          "provider \"aws\" {",
+          "  access_key = \"AKIA...\"  # DO NOT DO THIS",
+          "  secret_key = \"wJal...\"  # SECURITY RISK",
+          "}"
+         ],
+         "x": 50,
+         "y": 44,
+         "w": 48
+        },
+        "warn": {
+         "k": "pill",
+         "text": "Secrets exposed if committed!",
+         "x": 50,
+         "y": 82,
+         "tone": "bad"
+        }
+       }
+      },
+      {
+       "say": "Instead, configure credentials securely outside your code using the AWS CLI command aws configure.",
+       "actors": {
+        "bad": null,
+        "warn": null,
+        "cli": {
+         "k": "box",
+         "text": "AWS CLI",
+         "x": 20,
+         "y": 48,
+         "tone": "brand",
+         "sub": "aws configure",
+         "w": 20
+        },
+        "cred": {
+         "k": "file",
+         "text": "~/.aws/credentials",
+         "x": 54,
+         "y": 48,
+         "tone": "soft",
+         "sub": "Key ID · Secret · ap-south-1",
+         "w": 22
+        }
+       },
+       "edges": [
+        [
+         "cli",
+         "cred",
+         "stores locally",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ aws configure",
+        "AWS Access Key ID: ****",
+        "Default region: ap-south-1"
+       ]
+      },
+      {
+       "say": "Verify which AWS IAM identity your terminal is using with aws sts get-caller-identity.",
+       "actors": {
+        "sts": {
+         "k": "box",
+         "text": "AWS STS Identity",
+         "x": 84,
+         "y": 48,
+         "tone": "ok",
+         "sub": "Account · IAM ARN",
+         "w": 20
+        }
+       },
+       "edges": [
+        [
+         "cli",
+         "cred",
+         "stores"
+        ],
+        [
+         "cred",
+         "sts",
+         "verifies",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ aws sts get-caller-identity",
+        "+ \"Account\": \"123456789012\""
+       ]
+      },
+      {
+       "say": "Terraform automatically reads ~/.aws/credentials when running plan or apply, keeping .tf code clean.",
+       "actors": {
+        "tf": {
+         "k": "box",
+         "text": "Terraform AWS Provider",
+         "x": 20,
+         "y": 80,
+         "tone": "brand",
+         "sub": "reads env / profile",
+         "w": 24
+        }
+       },
+       "edges": [
+        [
+         "tf",
+         "cred",
+         "reads keys",
+         "ok"
+        ],
+        [
+         "cred",
+         "sts",
+         "authenticates",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "02.4",
+     "title": "Understanding the Terraform Workflow",
+     "steps": [
+      {
+       "say": "Step 1 (terraform init): Initializes the working directory and downloads required provider plugins.",
+       "actors": {
+        "s1": {
+         "k": "box",
+         "text": "1. init",
+         "x": 12,
+         "y": 34,
+         "tone": "brand",
+         "sub": "download providers",
+         "w": 15
+        }
+       },
+       "term": [
+        "$ terraform init",
+        "+ Provider plugins installed"
+       ]
+      },
+      {
+       "say": "Step 2 (terraform fmt): Automatically formats .tf files to standard Terraform style.",
+       "actors": {
+        "s1": {
+         "tone": "ok"
+        },
+        "s2": {
+         "k": "box",
+         "text": "2. fmt",
+         "x": 31,
+         "y": 34,
+         "tone": "brand",
+         "sub": "format HCL",
+         "w": 15
+        }
+       },
+       "edges": [
+        [
+         "s1",
+         "s2",
+         "",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform fmt",
+        "main.tf"
+       ]
+      },
+      {
+       "say": "Step 3 (terraform validate): Checks syntax and internal consistency of the configuration.",
+       "actors": {
+        "s2": {
+         "tone": "ok"
+        },
+        "s3": {
+         "k": "box",
+         "text": "3. validate",
+         "x": 50,
+         "y": 34,
+         "tone": "brand",
+         "sub": "check syntax",
+         "w": 15
+        }
+       },
+       "edges": [
+        [
+         "s1",
+         "s2",
+         "",
+         "ok"
+        ],
+        [
+         "s2",
+         "s3",
+         "",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform validate",
+        "+ Success! Configuration valid."
+       ]
+      },
+      {
+       "say": "Step 4 (terraform plan): Previews the exact infrastructure changes Terraform intends to make.",
+       "actors": {
+        "s3": {
+         "tone": "ok"
+        },
+        "s4": {
+         "k": "box",
+         "text": "4. plan",
+         "x": 69,
+         "y": 34,
+         "tone": "warn",
+         "sub": "preview changes",
+         "w": 15
+        }
+       },
+       "edges": [
+        [
+         "s1",
+         "s2",
+         "",
+         "ok"
+        ],
+        [
+         "s2",
+         "s3",
+         "",
+         "ok"
+        ],
+        [
+         "s3",
+         "s4",
+         "",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform plan",
+        "+ Plan: 1 to add, 0 to change"
+       ]
+      },
+      {
+       "say": "Step 5 (terraform apply): Applies the execution plan after confirmation to create or update cloud resources.",
+       "actors": {
+        "s4": {
+         "tone": "ok"
+        },
+        "s5": {
+         "k": "box",
+         "text": "5. apply",
+         "x": 88,
+         "y": 34,
+         "tone": "ok",
+         "sub": "create infra",
+         "w": 15
+        },
+        "inf": {
+         "k": "vol",
+         "text": "Cloud Resources",
+         "x": 88,
+         "y": 74,
+         "tone": "ok",
+         "sub": "provisioned",
+         "w": 16
+        }
+       },
+       "edges": [
+        [
+         "s1",
+         "s2",
+         "",
+         "ok"
+        ],
+        [
+         "s2",
+         "s3",
+         "",
+         "ok"
+        ],
+        [
+         "s3",
+         "s4",
+         "",
+         "ok"
+        ],
+        [
+         "s4",
+         "s5",
+         "",
+         "ok"
+        ],
+        [
+         "s5",
+         "inf",
+         "provisions",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform apply",
+        "+ Apply complete!"
+       ]
+      },
+      {
+       "say": "Step 6 (terraform destroy): Tears down all managed infrastructure cleanly after confirmation.",
+       "actors": {
+        "s6": {
+         "k": "box",
+         "text": "6. destroy",
+         "x": 50,
+         "y": 74,
+         "tone": "bad",
+         "sub": "tear down infra",
+         "w": 18
+        },
+        "inf": {
+         "tone": "dim",
+         "sub": "destroyed"
+        }
+       },
+       "edges": [
+        [
+         "s5",
+         "s6",
+         "cleanup",
+         "warn"
+        ],
+        [
+         "s6",
+         "inf",
+         "destroys",
+         "warn"
+        ]
+       ],
+       "term": [
+        "$ terraform destroy",
+        "! Destroy complete!"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "02.5",
+     "title": "Understanding the Terraform Project Structure",
+     "steps": [
+      {
+       "say": "A Terraform project lives in a dedicated working directory such as terraform-project/.",
+       "actors": {
+        "dir": {
+         "k": "zone",
+         "text": "terraform-project/",
+         "x": 42,
+         "y": 50,
+         "w": 74,
+         "h": 82,
+         "tone": "soft"
+        }
+       }
+      },
+      {
+       "say": "Core .tf files organize responsibilities: provider.tf for providers, main.tf for resources, variables.tf and outputs.tf for I/O.",
+       "actors": {
+        "p": {
+         "k": "file",
+         "text": "provider.tf",
+         "x": 19,
+         "y": 36,
+         "tone": "soft",
+         "sub": "cloud plugin",
+         "w": 13
+        },
+        "m": {
+         "k": "file",
+         "text": "main.tf",
+         "x": 38,
+         "y": 36,
+         "tone": "brand",
+         "sub": "resources",
+         "w": 13
+        },
+        "v": {
+         "k": "file",
+         "text": "variables.tf",
+         "x": 57,
+         "y": 36,
+         "tone": "soft",
+         "sub": "inputs",
+         "w": 13
+        },
+        "o": {
+         "k": "file",
+         "text": "outputs.tf",
+         "x": 28,
+         "y": 70,
+         "tone": "soft",
+         "sub": "exports",
+         "w": 13
+        }
+       }
+      },
+      {
+       "say": "terraform.tfvars supplies variable values, while .gitignore keeps .terraform/ and sensitive state files out of Git.",
+       "actors": {
+        "tv": {
+         "k": "file",
+         "text": "terraform.tfvars",
+         "x": 48,
+         "y": 70,
+         "tone": "warn",
+         "sub": "var values",
+         "w": 14
+        },
+        "gi": {
+         "k": "file",
+         "text": ".gitignore",
+         "x": 67,
+         "y": 70,
+         "tone": "dim",
+         "sub": "excludes state",
+         "w": 13
+        }
+       }
+      },
+      {
+       "say": "When you run Terraform commands, Terraform automatically loads and merges all *.tf files in the directory.",
+       "actors": {
+        "eng": {
+         "k": "box",
+         "text": "Terraform CLI",
+         "x": 90,
+         "y": 50,
+         "tone": "ok",
+         "sub": "auto-loads *.tf",
+         "w": 16
+        }
+       },
+       "edges": [
+        [
+         "dir",
+         "eng",
+         "merges *.tf",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "03",
+   "title": "Terraform Configuration and Core Resources",
+   "subtopics": [
+    {
+     "id": "03.1",
+     "title": "What Is HCL?",
+     "steps": [
+      {
+       "say": "HashiCorp Configuration Language (HCL) describes infrastructure using readable blocks, arguments and expressions.",
+       "actors": {
+        "hcl": {
+         "k": "code",
+         "title": "main.tf (HCL)",
+         "lines": [
+          "resource \"aws_s3_bucket\" \"example\" {",
+          "  bucket = \"my-terraform-demo-bucket\"",
+          "}"
+         ],
+         "x": 32,
+         "y": 48,
+         "w": 46
+        }
+       }
+      },
+      {
+       "say": "The block keyword \"resource\" declares an infrastructure object, and \"aws_s3_bucket\" specifies its provider resource type.",
+       "actors": {
+        "b1": {
+         "k": "box",
+         "text": "resource",
+         "x": 74,
+         "y": 24,
+         "tone": "brand",
+         "sub": "block type",
+         "w": 22
+        },
+        "b2": {
+         "k": "box",
+         "text": "aws_s3_bucket",
+         "x": 74,
+         "y": 52,
+         "tone": "soft",
+         "sub": "resource type",
+         "w": 22
+        }
+       },
+       "edges": [
+        [
+         "hcl",
+         "b1"
+        ],
+        [
+         "hcl",
+         "b2"
+        ]
+       ]
+      },
+      {
+       "say": "\"example\" is the local name inside your module, and bucket = \"...\" is a configuration argument inside the block.",
+       "actors": {
+        "b1": {
+         "x": 74,
+         "y": 18
+        },
+        "b2": {
+         "x": 74,
+         "y": 42
+        },
+        "b3": {
+         "k": "box",
+         "text": "example",
+         "x": 74,
+         "y": 66,
+         "tone": "soft",
+         "sub": "local resource name",
+         "w": 22
+        },
+        "b4": {
+         "k": "box",
+         "text": "bucket = \"...\"",
+         "x": 74,
+         "y": 88,
+         "tone": "plain",
+         "sub": "argument",
+         "w": 22
+        }
+       },
+       "edges": [
+        [
+         "hcl",
+         "b1"
+        ],
+        [
+         "hcl",
+         "b2"
+        ],
+        [
+         "hcl",
+         "b3"
+        ],
+        [
+         "hcl",
+         "b4"
+        ]
+       ]
+      },
+      {
+       "say": "Together, resource type and local name form the unique Terraform resource address: aws_s3_bucket.example.",
+       "actors": {
+        "b1": null,
+        "b2": null,
+        "b3": null,
+        "b4": null,
+        "addr": {
+         "k": "box",
+         "text": "aws_s3_bucket.example",
+         "x": 76,
+         "y": 48,
+         "tone": "ok",
+         "sub": "unique resource address",
+         "w": 28
+        }
+       },
+       "edges": [
+        [
+         "hcl",
+         "addr",
+         "identifies",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "03.2",
+     "title": "Understanding Terraform Resources",
+     "steps": [
+      {
+       "say": "Resources are the core infrastructure objects Terraform creates and manages: EC2, S3, VPCs, Security Groups and IAM roles.",
+       "actors": {
+        "tf": {
+         "k": "box",
+         "text": "Terraform Resources",
+         "x": 50,
+         "y": 20,
+         "tone": "brand",
+         "sub": "managed objects",
+         "w": 26
+        },
+        "r1": {
+         "k": "pill",
+         "text": "EC2 instances",
+         "x": 14,
+         "y": 58,
+         "tone": "soft"
+        },
+        "r2": {
+         "k": "pill",
+         "text": "S3 buckets",
+         "x": 34,
+         "y": 58,
+         "tone": "soft"
+        },
+        "r3": {
+         "k": "pill",
+         "text": "VPCs",
+         "x": 52,
+         "y": 58,
+         "tone": "soft"
+        },
+        "r4": {
+         "k": "pill",
+         "text": "Security groups",
+         "x": 70,
+         "y": 58,
+         "tone": "soft"
+        },
+        "r5": {
+         "k": "pill",
+         "text": "IAM roles",
+         "x": 88,
+         "y": 58,
+         "tone": "soft"
+        }
+       },
+       "edges": [
+        [
+         "tf",
+         "r1"
+        ],
+        [
+         "tf",
+         "r2"
+        ],
+        [
+         "tf",
+         "r3"
+        ],
+        [
+         "tf",
+         "r4"
+        ],
+        [
+         "tf",
+         "r5"
+        ]
+       ]
+      },
+      {
+       "say": "An aws_instance block specifies the AMI (valid for the chosen AWS region), instance type and tags.",
+       "actors": {
+        "tf": null,
+        "r1": null,
+        "r2": null,
+        "r3": null,
+        "r4": null,
+        "r5": null,
+        "cfg": {
+         "k": "code",
+         "title": "main.tf",
+         "lines": [
+          "resource \"aws_instance\" \"web\" {",
+          "  ami           = \"ami-xxxxxxxx\"",
+          "  instance_type = \"t3.micro\"",
+          "  tags = { Name = \"Terraform-Web-Server\" }",
+          "}"
+         ],
+         "x": 24,
+         "y": 50,
+         "w": 40
+        }
+       }
+      },
+      {
+       "say": "The AWS Provider validates the AMI in the target region and calls the EC2 API.",
+       "actors": {
+        "prv": {
+         "k": "box",
+         "text": "AWS Provider",
+         "x": 60,
+         "y": 50,
+         "tone": "brand",
+         "sub": "ap-south-1 API",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "prv",
+         "creates"
+        ]
+       ]
+      },
+      {
+       "say": "Terraform provisions the EC2 instance (aws_instance.web) with the Terraform-Web-Server tag.",
+       "actors": {
+        "ec2": {
+         "k": "box",
+         "text": "EC2: web",
+         "x": 86,
+         "y": 50,
+         "tone": "ok",
+         "sub": "t3.micro · tagged",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "prv"
+        ],
+        [
+         "prv",
+         "ec2",
+         "provisions",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "03.3",
+     "title": "Understanding Data Sources",
+     "steps": [
+      {
+       "say": "Unlike resource blocks, a data source reads information about existing infrastructure without creating or managing it.",
+       "actors": {
+        "ds": {
+         "k": "box",
+         "text": "Data Source",
+         "x": 22,
+         "y": 48,
+         "tone": "soft",
+         "sub": "read-only query",
+         "w": 20
+        },
+        "ex": {
+         "k": "box",
+         "text": "Existing AWS Infra",
+         "x": 78,
+         "y": 48,
+         "tone": "plain",
+         "sub": "already exists",
+         "w": 22
+        }
+       },
+       "edges": [
+        [
+         "ds",
+         "ex",
+         "reads only",
+         "dash"
+        ]
+       ]
+      },
+      {
+       "say": "Example: data \"aws_caller_identity\" \"current\" queries AWS for the active account credentials.",
+       "actors": {
+        "ds": null,
+        "ex": null,
+        "cfg": {
+         "k": "code",
+         "title": "data.tf",
+         "lines": [
+          "data \"aws_caller_identity\" \"current\" {}",
+          "",
+          "output \"account_id\" {",
+          "  value = data.aws_caller_identity.current.account_id",
+          "}"
+         ],
+         "x": 32,
+         "y": 50,
+         "w": 48
+        }
+       }
+      },
+      {
+       "say": "Terraform calls AWS STS during plan/apply to fetch the account ID without modifying any cloud resource.",
+       "actors": {
+        "sts": {
+         "k": "box",
+         "text": "AWS STS",
+         "x": 76,
+         "y": 28,
+         "tone": "brand",
+         "sub": "returns account_id",
+         "w": 22
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "sts",
+         "queries",
+         "dash"
+        ]
+       ]
+      },
+      {
+       "say": "The output block exposes data.aws_caller_identity.current.account_id for reuse or inspection.",
+       "actors": {
+        "out": {
+         "k": "box",
+         "text": "output.account_id",
+         "x": 76,
+         "y": 72,
+         "tone": "ok",
+         "sub": "123456789012",
+         "w": 24
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "sts",
+         "queries",
+         "dash"
+        ],
+        [
+         "sts",
+         "out",
+         "exposes",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "03.4",
+     "title": "Resource Dependencies",
+     "steps": [
+      {
+       "say": "Terraform automatically detects implicit dependencies when one resource references an attribute of another.",
+       "actors": {
+        "cfg": {
+         "k": "code",
+         "title": "main.tf",
+         "lines": [
+          "resource \"aws_security_group\" \"web\" { ... }",
+          "",
+          "resource \"aws_instance\" \"web\" {",
+          "  vpc_security_group_ids = [aws_security_group.web.id]",
+          "}"
+         ],
+         "x": 32,
+         "y": 50,
+         "w": 48
+        }
+       }
+      },
+      {
+       "say": "Because aws_instance.web references aws_security_group.web.id, Terraform builds a dependency edge in its graph.",
+       "actors": {
+        "sg": {
+         "k": "box",
+         "text": "aws_security_group.web",
+         "x": 78,
+         "y": 26,
+         "tone": "soft",
+         "sub": "must exist first",
+         "w": 26
+        },
+        "ec2": {
+         "k": "box",
+         "text": "aws_instance.web",
+         "x": 78,
+         "y": 74,
+         "tone": "plain",
+         "sub": "depends on SG id",
+         "w": 26
+        }
+       },
+       "edges": [
+        [
+         "sg",
+         "ec2",
+         "implicit ref",
+         "dash"
+        ]
+       ]
+      },
+      {
+       "say": "Step 1: Terraform creates the Security Group first and obtains its sg-0123abcd ID.",
+       "actors": {
+        "sg": {
+         "tone": "ok",
+         "sub": "created · sg-0123abcd"
+        }
+       },
+       "edges": [
+        [
+         "sg",
+         "ec2",
+         "passes sg.id",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Step 2: Terraform creates the EC2 instance attached to that Security Group. Use depends_on for hidden dependencies.",
+       "actors": {
+        "ec2": {
+         "tone": "ok",
+         "sub": "attached to sg-0123abcd"
+        },
+        "note": {
+         "k": "pill",
+         "text": "depends_on handles explicit order",
+         "x": 32,
+         "y": 84,
+         "tone": "soft"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "03.5",
+     "title": "Inspecting Resources",
+     "steps": [
+      {
+       "say": "Terraform stores details of all created infrastructure in its state file (terraform.tfstate).",
+       "actors": {
+        "st": {
+         "k": "vol",
+         "text": "terraform.tfstate",
+         "x": 18,
+         "y": 50,
+         "tone": "brand",
+         "sub": "resource inventory",
+         "w": 18
+        },
+        "r1": {
+         "k": "box",
+         "text": "aws_s3_bucket.example",
+         "x": 52,
+         "y": 32,
+         "tone": "soft",
+         "sub": "tracked resource",
+         "w": 24
+        },
+        "r2": {
+         "k": "box",
+         "text": "aws_instance.web",
+         "x": 52,
+         "y": 68,
+         "tone": "soft",
+         "sub": "tracked resource",
+         "w": 24
+        }
+       },
+       "edges": [
+        [
+         "st",
+         "r1"
+        ],
+        [
+         "st",
+         "r2"
+        ]
+       ]
+      },
+      {
+       "say": "Run terraform state list to print the addresses of every resource tracked in state.",
+       "actors": {
+        "out": {
+         "k": "box",
+         "text": "CLI Inspection",
+         "x": 84,
+         "y": 50,
+         "tone": "soft",
+         "sub": "2 resource addresses",
+         "w": 20
+        }
+       },
+       "edges": [
+        [
+         "st",
+         "r1"
+        ],
+        [
+         "st",
+         "r2"
+        ],
+        [
+         "r1",
+         "out",
+         "lists"
+        ]
+       ],
+       "term": [
+        "$ terraform state list",
+        "aws_s3_bucket.example",
+        "aws_instance.web"
+       ]
+      },
+      {
+       "say": "Run terraform state show <address> to inspect all attributes of a single resource.",
+       "actors": {
+        "r1": {
+         "tone": "brand",
+         "glow": true
+        },
+        "out": {
+         "tone": "ok",
+         "text": "Bucket Details",
+         "sub": "id · arn · region"
+        }
+       },
+       "edges": [
+        [
+         "st",
+         "r1"
+        ],
+        [
+         "r1",
+         "out",
+         "shows attrs",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform state show aws_s3_bucket.example",
+        "+ bucket = \"my-terraform-demo-bucket\""
+       ]
+      },
+      {
+       "say": "Run terraform show to display the entire human-readable Terraform-managed state.",
+       "actors": {
+        "r1": {
+         "tone": "ok",
+         "glow": false
+        },
+        "r2": {
+         "tone": "ok"
+        },
+        "out": {
+         "text": "Full State View",
+         "sub": "all managed resources"
+        }
+       },
+       "edges": [
+        [
+         "st",
+         "r1",
+         "",
+         "ok"
+        ],
+        [
+         "st",
+         "r2",
+         "",
+         "ok"
+        ],
+        [
+         "r1",
+         "out",
+         "",
+         "ok"
+        ],
+        [
+         "r2",
+         "out",
+         "",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform show",
+        "+ # aws_s3_bucket.example: ..."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "04",
+   "title": "Variables, Outputs and Expressions",
+   "subtopics": [
+    {
+     "id": "04.1",
+     "title": "What Are Terraform Variables?",
+     "steps": [
+      {
+       "say": "Hardcoding values like region = \"ap-south-1\" inside provider.tf forces edits whenever you deploy elsewhere.",
+       "actors": {
+        "hc": {
+         "k": "code",
+         "title": "provider.tf (Hardcoded)",
+         "lines": [
+          "provider \"aws\" {",
+          "  region = \"ap-south-1\" # fixed!",
+          "}"
+         ],
+         "x": 50,
+         "y": 44,
+         "w": 42
+        },
+        "w": {
+         "k": "pill",
+         "text": "Inflexible across environments",
+         "x": 50,
+         "y": 78,
+         "tone": "warn"
+        }
+       }
+      },
+      {
+       "say": "Define an input variable in variables.tf with description, type and an optional default value.",
+       "actors": {
+        "hc": null,
+        "w": null,
+        "vr": {
+         "k": "code",
+         "title": "variables.tf",
+         "lines": [
+          "variable \"aws_region\" {",
+          "  description = \"AWS deployment region\"",
+          "  type        = string",
+          "  default     = \"ap-south-1\"",
+          "}"
+         ],
+         "x": 26,
+         "y": 50,
+         "w": 40
+        }
+       }
+      },
+      {
+       "say": "Reference the variable anywhere in your configuration using var.aws_region.",
+       "actors": {
+        "pr": {
+         "k": "code",
+         "title": "provider.tf",
+         "lines": [
+          "provider \"aws\" {",
+          "  region = var.aws_region",
+          "}"
+         ],
+         "x": 74,
+         "y": 34,
+         "w": 38
+        }
+       },
+       "edges": [
+        [
+         "vr",
+         "pr",
+         "var.aws_region",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Now the exact same code can deploy to ap-south-1, us-east-1 or any region without editing main files.",
+       "actors": {
+        "d1": {
+         "k": "box",
+         "text": "ap-south-1",
+         "x": 64,
+         "y": 76,
+         "tone": "ok",
+         "sub": "Mumbai",
+         "w": 18
+        },
+        "d2": {
+         "k": "box",
+         "text": "us-east-1",
+         "x": 86,
+         "y": 76,
+         "tone": "soft",
+         "sub": "Virginia",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "vr",
+         "pr",
+         "var.aws_region",
+         "ok"
+        ],
+        [
+         "pr",
+         "d1",
+         "",
+         "ok"
+        ],
+        [
+         "pr",
+         "d2",
+         "reusable",
+         "dash"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "04.2",
+     "title": "Types of Terraform Variables",
+     "steps": [
+      {
+       "say": "Terraform supports primitive variable types: string (text), number (numeric) and bool (true/false).",
+       "actors": {
+        "pz": {
+         "k": "zone",
+         "text": "Primitive Types",
+         "x": 26,
+         "y": 48,
+         "w": 42,
+         "h": 74,
+         "tone": "soft"
+        },
+        "t1": {
+         "k": "box",
+         "text": "string",
+         "x": 26,
+         "y": 28,
+         "tone": "plain",
+         "sub": "\"production\"",
+         "w": 26
+        },
+        "t2": {
+         "k": "box",
+         "text": "number",
+         "x": 26,
+         "y": 50,
+         "tone": "plain",
+         "sub": "3",
+         "w": 26
+        },
+        "t3": {
+         "k": "box",
+         "text": "bool",
+         "x": 26,
+         "y": 72,
+         "tone": "plain",
+         "sub": "true",
+         "w": 26
+        }
+       }
+      },
+      {
+       "say": "Terraform also supports collection and structural types: list, map and object.",
+       "actors": {
+        "cz": {
+         "k": "zone",
+         "text": "Collection & Structural Types",
+         "x": 74,
+         "y": 48,
+         "w": 42,
+         "h": 74,
+         "tone": "soft"
+        },
+        "c1": {
+         "k": "box",
+         "text": "list",
+         "x": 74,
+         "y": 28,
+         "tone": "plain",
+         "sub": "[\"dev\", \"prod\"]",
+         "w": 28
+        },
+        "c2": {
+         "k": "box",
+         "text": "map",
+         "x": 74,
+         "y": 50,
+         "tone": "plain",
+         "sub": "{ env = \"dev\" }",
+         "w": 28
+        },
+        "c3": {
+         "k": "box",
+         "text": "object",
+         "x": 74,
+         "y": 72,
+         "tone": "plain",
+         "sub": "named attributes",
+         "w": 28
+        }
+       }
+      },
+      {
+       "say": "Declaring type = number enforces that instance_count receives a numeric value such as default = 2.",
+       "actors": {
+        "pz": null,
+        "t1": null,
+        "t2": null,
+        "t3": null,
+        "cz": null,
+        "c1": null,
+        "c2": null,
+        "c3": null,
+        "cfg": {
+         "k": "code",
+         "title": "variables.tf",
+         "lines": [
+          "variable \"instance_count\" {",
+          "  type    = number",
+          "  default = 2",
+          "}"
+         ],
+         "x": 32,
+         "y": 48,
+         "w": 42
+        }
+       }
+      },
+      {
+       "say": "Terraform validates inputs against their declared type, rejecting mismatches early.",
+       "actors": {
+        "bad": {
+         "k": "box",
+         "text": "\"two\"",
+         "x": 76,
+         "y": 30,
+         "tone": "bad",
+         "sub": "rejected: not a number",
+         "w": 26
+        },
+        "ok": {
+         "k": "box",
+         "text": "2",
+         "x": 76,
+         "y": 70,
+         "tone": "ok",
+         "sub": "accepted: valid number",
+         "w": 26
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "bad",
+         "invalid",
+         "warn"
+        ],
+        [
+         "cfg",
+         "ok",
+         "valid",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "04.3",
+     "title": "Using terraform.tfvars",
+     "steps": [
+      {
+       "say": "variables.tf declares the schema for your inputs (aws_region, instance_count).",
+       "actors": {
+        "vtf": {
+         "k": "code",
+         "title": "variables.tf",
+         "lines": [
+          "variable \"aws_region\" { type = string }",
+          "variable \"instance_count\" { type = number }"
+         ],
+         "x": 28,
+         "y": 30,
+         "w": 44
+        }
+       }
+      },
+      {
+       "say": "Store concrete environment values in a terraform.tfvars file without touching main.tf.",
+       "actors": {
+        "tv": {
+         "k": "code",
+         "title": "terraform.tfvars",
+         "lines": [
+          "aws_region     = \"ap-south-1\"",
+          "instance_count = 2"
+         ],
+         "x": 28,
+         "y": 72,
+         "w": 44
+        }
+       }
+      },
+      {
+       "say": "Terraform automatically loads terraform.tfvars and binds each value to its matching variable.",
+       "actors": {
+        "tf": {
+         "k": "box",
+         "text": "Terraform Engine",
+         "x": 64,
+         "y": 50,
+         "tone": "brand",
+         "sub": "auto-loads .tfvars",
+         "w": 20
+        }
+       },
+       "edges": [
+        [
+         "vtf",
+         "tf",
+         "schema"
+        ],
+        [
+         "tv",
+         "tf",
+         "values",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Your main.tf uses var.aws_region and var.instance_count to provision 2 instances in ap-south-1.",
+       "actors": {
+        "res": {
+         "k": "box",
+         "text": "2 × EC2 Instances",
+         "x": 88,
+         "y": 50,
+         "tone": "ok",
+         "sub": "in ap-south-1",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "vtf",
+         "tf",
+         "schema"
+        ],
+        [
+         "tv",
+         "tf",
+         "values",
+         "ok"
+        ],
+        [
+         "tf",
+         "res",
+         "provisions",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "04.4",
+     "title": "What Are Output Values?",
+     "steps": [
+      {
+       "say": "After Terraform creates an EC2 instance, AWS assigns dynamic attributes such as its public IP address.",
+       "actors": {
+        "ec2": {
+         "k": "box",
+         "text": "aws_instance.web",
+         "x": 16,
+         "y": 48,
+         "tone": "ok",
+         "sub": "public_ip = 13.232.45.10",
+         "w": 20
+        }
+       }
+      },
+      {
+       "say": "An output block in outputs.tf selects values to expose once infrastructure is provisioned.",
+       "actors": {
+        "out": {
+         "k": "code",
+         "title": "outputs.tf",
+         "lines": [
+          "output \"instance_public_ip\" {",
+          "  description = \"Public IP address\"",
+          "  value       = aws_instance.web.public_ip",
+          "}"
+         ],
+         "x": 52,
+         "y": 48,
+         "w": 38
+        }
+       },
+       "edges": [
+        [
+         "ec2",
+         "out",
+         "reads attr"
+        ]
+       ]
+      },
+      {
+       "say": "Terraform stores output values in state and displays them after apply.",
+       "actors": {
+        "st": {
+         "k": "vol",
+         "text": "State Outputs",
+         "x": 88,
+         "y": 48,
+         "tone": "brand",
+         "sub": "13.232.45.10",
+         "w": 16
+        }
+       },
+       "edges": [
+        [
+         "ec2",
+         "out",
+         "reads"
+        ],
+        [
+         "out",
+         "st",
+         "exports",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Run terraform output or terraform output instance_public_ip to retrieve outputs anytime.",
+       "actors": {
+        "st": {
+         "tone": "ok",
+         "glow": true
+        }
+       },
+       "term": [
+        "$ terraform output",
+        "instance_public_ip = \"13.232.45.10\"",
+        "$ terraform output instance_public_ip",
+        "+ \"13.232.45.10\""
+       ]
+      }
+     ]
+    },
+    {
+     "id": "04.5",
+     "title": "What Are Local Values?",
+     "steps": [
+      {
+       "say": "Local values assign reusable expressions to named identifiers inside a configuration.",
+       "actors": {
+        "loc": {
+         "k": "code",
+         "title": "locals.tf",
+         "lines": [
+          "locals {",
+          "  project_name = \"devops-platform\"",
+          "  environment  = \"development\"",
+          "  common_tags  = {",
+          "    Project = local.project_name",
+          "    Env     = local.environment",
+          "  }",
+          "}"
+         ],
+         "x": 28,
+         "y": 50,
+         "w": 44
+        }
+       }
+      },
+      {
+       "say": "Instead of repeating the same tag map across multiple resources, reference local.common_tags.",
+       "actors": {
+        "s3": {
+         "k": "code",
+         "title": "main.tf",
+         "lines": [
+          "resource \"aws_s3_bucket\" \"example\" {",
+          "  bucket = \"my-terraform-demo-bucket\"",
+          "  tags   = local.common_tags",
+          "}"
+         ],
+         "x": 74,
+         "y": 30,
+         "w": 40
+        }
+       },
+       "edges": [
+        [
+         "loc",
+         "s3",
+         "local.common_tags",
+         "base"
+        ]
+       ]
+      },
+      {
+       "say": "Multiple resources can share the exact same computed local values consistently.",
+       "actors": {
+        "ec2": {
+         "k": "box",
+         "text": "aws_instance.web",
+         "x": 74,
+         "y": 72,
+         "tone": "soft",
+         "sub": "tags = local.common_tags",
+         "w": 28
+        }
+       },
+       "edges": [
+        [
+         "loc",
+         "s3",
+         "local.common_tags"
+        ],
+        [
+         "loc",
+         "ec2",
+         "local.common_tags"
+        ]
+       ]
+      },
+      {
+       "say": "Updating a local value in one place updates every resource referencing it cleanly.",
+       "actors": {
+        "s3": {
+         "glow": true
+        },
+        "ec2": {
+         "tone": "ok",
+         "sub": "Project · Env tags synced"
+        }
+       },
+       "edges": [
+        [
+         "loc",
+         "s3",
+         "synced",
+         "ok"
+        ],
+        [
+         "loc",
+         "ec2",
+         "synced",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "04.6",
+     "title": "Conditional Expressions",
+     "steps": [
+      {
+       "say": "Conditional expressions pick between two values using the syntax: condition ? true_val : false_val.",
+       "actors": {
+        "cfg": {
+         "k": "code",
+         "title": "main.tf",
+         "lines": [
+          "variable \"environment\" {",
+          "  default = \"development\"",
+          "}",
+          "locals {",
+          "  instance_type = var.environment == \"production\"",
+          "                  ? \"t3.small\" : \"t3.micro\"",
+          "}"
+         ],
+         "x": 32,
+         "y": 50,
+         "w": 48
+        }
+       }
+      },
+      {
+       "say": "When var.environment is \"development\", the condition is false and Terraform selects \"t3.micro\".",
+       "actors": {
+        "inp": {
+         "k": "box",
+         "text": "var.environment",
+         "x": 78,
+         "y": 24,
+         "tone": "soft",
+         "sub": "\"development\"",
+         "w": 24
+        },
+        "res": {
+         "k": "box",
+         "text": "instance_type",
+         "x": 78,
+         "y": 72,
+         "tone": "ok",
+         "sub": "\"t3.micro\" (false branch)",
+         "w": 26
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "inp"
+        ],
+        [
+         "inp",
+         "res",
+         "false -> t3.micro",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "When var.environment changes to \"production\", the condition is true and Terraform selects \"t3.small\".",
+       "actors": {
+        "inp": {
+         "tone": "brand",
+         "sub": "\"production\""
+        },
+        "res": {
+         "tone": "brand",
+         "sub": "\"t3.small\" (true branch)"
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "inp"
+        ],
+        [
+         "inp",
+         "res",
+         "true -> t3.small",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "One configuration adapts instance sizing automatically per environment.",
+       "actors": {
+        "res": {
+         "tone": "ok",
+         "text": "EC2 Sized Automatically"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "05",
+   "title": "Terraform State Management and Remote Backends",
+   "subtopics": [
+    {
+     "id": "05.1",
+     "title": "What Is Terraform State?",
+     "steps": [
+      {
+       "say": "Terraform state is a JSON record stored by default in terraform.tfstate.",
+       "actors": {
+        "cfg": {
+         "k": "file",
+         "text": "main.tf",
+         "x": 18,
+         "y": 30,
+         "tone": "soft",
+         "sub": "desired config",
+         "w": 14
+        },
+        "st": {
+         "k": "vol",
+         "text": "terraform.tfstate",
+         "x": 50,
+         "y": 52,
+         "tone": "brand",
+         "sub": "resource record",
+         "w": 20
+        },
+        "aws": {
+         "k": "box",
+         "text": "AWS Infrastructure",
+         "x": 82,
+         "y": 30,
+         "tone": "ok",
+         "sub": "real resources",
+         "w": 22
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "st",
+         "maps"
+        ],
+        [
+         "st",
+         "aws",
+         "tracks IDs",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "State records which resources Terraform manages, their cloud IDs, relationships and last known values.",
+       "actors": {
+        "st": {
+         "sub": "IDs · deps · attributes",
+         "glow": true
+        },
+        "p1": {
+         "k": "pill",
+         "text": "managed resources",
+         "x": 24,
+         "y": 82,
+         "tone": "soft"
+        },
+        "p2": {
+         "k": "pill",
+         "text": "resource IDs",
+         "x": 50,
+         "y": 82,
+         "tone": "soft"
+        },
+        "p3": {
+         "k": "pill",
+         "text": "dependencies",
+         "x": 76,
+         "y": 82,
+         "tone": "soft"
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "st"
+        ],
+        [
+         "st",
+         "aws",
+         "",
+         "ok"
+        ],
+        [
+         "st",
+         "p1"
+        ],
+        [
+         "st",
+         "p2"
+        ],
+        [
+         "st",
+         "p3"
+        ]
+       ]
+      },
+      {
+       "say": "When you run terraform plan, Terraform compares Config, State and real Cloud infrastructure.",
+       "actors": {
+        "p1": null,
+        "p2": null,
+        "p3": null,
+        "pln": {
+         "k": "box",
+         "text": "terraform plan",
+         "x": 50,
+         "y": 84,
+         "tone": "warn",
+         "sub": "compares all 3",
+         "w": 22
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "pln",
+         "desired"
+        ],
+        [
+         "st",
+         "pln",
+         "known"
+        ],
+        [
+         "aws",
+         "pln",
+         "actual",
+         "dash"
+        ]
+       ]
+      },
+      {
+       "say": "From that comparison, Terraform determines the exact create, update or destroy actions needed.",
+       "actors": {
+        "pln": {
+         "tone": "ok",
+         "sub": "exact diff computed"
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "pln",
+         "",
+         "ok"
+        ],
+        [
+         "st",
+         "pln",
+         "",
+         "ok"
+        ],
+        [
+         "aws",
+         "pln",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "05.2",
+     "title": "Why Is Terraform State Important?",
+     "steps": [
+      {
+       "say": "Suppose Terraform creates three EC2 instances and saves their unique AWS IDs in terraform.tfstate.",
+       "actors": {
+        "st": {
+         "k": "vol",
+         "text": "terraform.tfstate",
+         "x": 20,
+         "y": 50,
+         "tone": "brand",
+         "sub": "tracks i-01, i-02, i-03",
+         "w": 20
+        },
+        "e1": {
+         "k": "box",
+         "text": "EC2 i-01",
+         "x": 62,
+         "y": 22,
+         "tone": "ok",
+         "sub": "tracked",
+         "w": 18
+        },
+        "e2": {
+         "k": "box",
+         "text": "EC2 i-02",
+         "x": 62,
+         "y": 50,
+         "tone": "ok",
+         "sub": "tracked",
+         "w": 18
+        },
+        "e3": {
+         "k": "box",
+         "text": "EC2 i-03",
+         "x": 62,
+         "y": 78,
+         "tone": "ok",
+         "sub": "tracked",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "st",
+         "e1"
+        ],
+        [
+         "st",
+         "e2"
+        ],
+        [
+         "st",
+         "e3"
+        ]
+       ]
+      },
+      {
+       "say": "Later, you change your configuration from 3 instances down to 2 instances.",
+       "actors": {
+        "cfg": {
+         "k": "file",
+         "text": "main.tf",
+         "x": 20,
+         "y": 18,
+         "tone": "soft",
+         "sub": "count = 2",
+         "w": 14
+        },
+        "e3": {
+         "tone": "warn",
+         "sub": "marked for removal"
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "st",
+         "diff"
+        ],
+        [
+         "st",
+         "e1"
+        ],
+        [
+         "st",
+         "e2"
+        ],
+        [
+         "st",
+         "e3",
+         "remove",
+         "warn"
+        ]
+       ]
+      },
+      {
+       "say": "Because state remembers each instance ID, Terraform cleanly removes only i-03 and keeps i-01 and i-02.",
+       "actors": {
+        "e3": {
+         "tone": "dim",
+         "sub": "destroyed cleanly"
+        },
+        "ok": {
+         "k": "box",
+         "text": "Lifecycle Managed",
+         "x": 88,
+         "y": 50,
+         "tone": "ok",
+         "sub": "no duplicates",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "st",
+         "e1",
+         "",
+         "ok"
+        ],
+        [
+         "st",
+         "e2",
+         "",
+         "ok"
+        ],
+        [
+         "e1",
+         "ok",
+         "",
+         "ok"
+        ],
+        [
+         "e2",
+         "ok",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Without reliable state, Terraform could lose track of existing resources and create duplicates or orphans.",
+       "actors": {
+        "ok": {
+         "tone": "bad",
+         "text": "Without State",
+         "sub": "duplicates & lost tracking"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "05.3",
+     "title": "Common State Commands",
+     "steps": [
+      {
+       "say": "terraform state list lists every resource address recorded in terraform.tfstate.",
+       "actors": {
+        "st": {
+         "k": "vol",
+         "text": "terraform.tfstate",
+         "x": 20,
+         "y": 50,
+         "tone": "brand",
+         "sub": "state file",
+         "w": 18
+        },
+        "c1": {
+         "k": "box",
+         "text": "state list",
+         "x": 56,
+         "y": 22,
+         "tone": "brand",
+         "sub": "list addresses",
+         "w": 20
+        },
+        "c2": {
+         "k": "box",
+         "text": "state show",
+         "x": 56,
+         "y": 50,
+         "tone": "soft",
+         "sub": "inspect 1 resource",
+         "w": 20
+        },
+        "c3": {
+         "k": "box",
+         "text": "show / refresh",
+         "x": 56,
+         "y": 78,
+         "tone": "soft",
+         "sub": "full state & sync",
+         "w": 20
+        }
+       },
+       "edges": [
+        [
+         "st",
+         "c1",
+         "reads",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform state list",
+        "aws_s3_bucket.example"
+       ]
+      },
+      {
+       "say": "terraform state show inspects all recorded attributes of a specific resource.",
+       "actors": {
+        "c1": {
+         "tone": "ok"
+        },
+        "c2": {
+         "tone": "brand",
+         "glow": true
+        }
+       },
+       "edges": [
+        [
+         "st",
+         "c2",
+         "inspects",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform state show aws_s3_bucket.example",
+        "+ arn = \"arn:aws:s3:::my-demo\""
+       ]
+      },
+      {
+       "say": "terraform show prints the full state in a readable format.",
+       "actors": {
+        "c2": {
+         "tone": "ok",
+         "glow": false
+        },
+        "c3": {
+         "tone": "brand",
+         "text": "terraform show"
+        }
+       },
+       "edges": [
+        [
+         "st",
+         "c3",
+         "prints",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform show"
+       ]
+      },
+      {
+       "say": "terraform plan -refresh-only syncs state with real cloud values without changing infrastructure.",
+       "actors": {
+        "c3": {
+         "tone": "ok",
+         "text": "-refresh-only",
+         "sub": "detects out-of-band diffs"
+        },
+        "aws": {
+         "k": "box",
+         "text": "AWS Reality",
+         "x": 86,
+         "y": 50,
+         "tone": "ok",
+         "sub": "read-only check",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "st",
+         "c3",
+         "updates",
+         "ok"
+        ],
+        [
+         "aws",
+         "c3",
+         "reads",
+         "dash"
+        ]
+       ],
+       "term": [
+        "$ terraform plan -refresh-only",
+        "+ State refreshed safely"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "05.4",
+     "title": "Local vs Remote State",
+     "steps": [
+      {
+       "say": "With Local State, terraform.tfstate lives on a single laptop—fine for solo tests, risky for teams.",
+       "actors": {
+        "d1": {
+         "k": "box",
+         "text": "Developer A",
+         "x": 20,
+         "y": 26,
+         "tone": "plain",
+         "sub": "has local tfstate",
+         "w": 20
+        },
+        "ls": {
+         "k": "vol",
+         "text": "Local tfstate",
+         "x": 20,
+         "y": 68,
+         "tone": "warn",
+         "sub": "on Laptop A only",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "d1",
+         "ls",
+         "reads/writes"
+        ]
+       ]
+      },
+      {
+       "say": "If Developer B runs terraform apply without Developer A’s local file, conflicts or duplicate resources occur.",
+       "actors": {
+        "d2": {
+         "k": "box",
+         "text": "Developer B",
+         "x": 48,
+         "y": 26,
+         "tone": "bad",
+         "sub": "missing state!",
+         "w": 20
+        },
+        "ls": {
+         "tone": "bad"
+        }
+       },
+       "edges": [
+        [
+         "d1",
+         "ls"
+        ],
+        [
+         "d2",
+         "ls",
+         "out of sync",
+         "warn"
+        ]
+       ]
+      },
+      {
+       "say": "Remote State stores terraform.tfstate in a shared backend such as Amazon S3.",
+       "actors": {
+        "ls": null,
+        "rz": {
+         "k": "zone",
+         "text": "Remote Backend (Team)",
+         "x": 78,
+         "y": 50,
+         "w": 36,
+         "h": 78,
+         "tone": "soft"
+        },
+        "s3": {
+         "k": "vol",
+         "text": "Amazon S3 Backend",
+         "x": 78,
+         "y": 52,
+         "tone": "brand",
+         "sub": "shared terraform.tfstate",
+         "w": 24
+        }
+       }
+      },
+      {
+       "say": "Both developers read and write the same central remote state safely.",
+       "actors": {
+        "d1": {
+         "x": 24,
+         "y": 28,
+         "tone": "ok",
+         "sub": "connected to S3"
+        },
+        "d2": {
+         "x": 24,
+         "y": 72,
+         "tone": "ok",
+         "sub": "connected to S3"
+        },
+        "s3": {
+         "tone": "ok"
+        }
+       },
+       "edges": [
+        [
+         "d1",
+         "s3",
+         "shared state",
+         "ok"
+        ],
+        [
+         "d2",
+         "s3",
+         "shared state",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "05.5",
+     "title": "Remote State and State Locking",
+     "steps": [
+      {
+       "say": "When two engineers run terraform apply simultaneously on shared state, concurrent writes risk corruption.",
+       "actors": {
+        "d1": {
+         "k": "box",
+         "text": "Engineer A",
+         "x": 16,
+         "y": 28,
+         "tone": "soft",
+         "sub": "terraform apply",
+         "w": 18
+        },
+        "d2": {
+         "k": "box",
+         "text": "Engineer B",
+         "x": 16,
+         "y": 72,
+         "tone": "soft",
+         "sub": "terraform apply",
+         "w": 18
+        },
+        "s3": {
+         "k": "vol",
+         "text": "S3 Remote State",
+         "x": 80,
+         "y": 50,
+         "tone": "brand",
+         "sub": "encrypted + versioned",
+         "w": 22
+        }
+       },
+       "edges": [
+        [
+         "d1",
+         "s3",
+         "apply"
+        ],
+        [
+         "d2",
+         "s3",
+         "apply"
+        ]
+       ]
+      },
+      {
+       "say": "State locking grants an exclusive lock to Engineer A before modifying terraform.tfstate.",
+       "actors": {
+        "lk": {
+         "k": "box",
+         "text": "State Lock",
+         "x": 48,
+         "y": 50,
+         "tone": "warn",
+         "sub": "LOCKED by Engineer A",
+         "w": 22
+        },
+        "d1": {
+         "tone": "brand"
+        }
+       },
+       "edges": [
+        [
+         "d1",
+         "lk",
+         "acquires lock",
+         "ok"
+        ],
+        [
+         "lk",
+         "s3",
+         "writes",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Engineer B’s concurrent operation is safely blocked until the lock is released.",
+       "actors": {
+        "d2": {
+         "tone": "bad",
+         "sub": "blocked by lock"
+        }
+       },
+       "edges": [
+        [
+         "d1",
+         "lk",
+         "holds lock",
+         "ok"
+        ],
+        [
+         "d2",
+         "lk",
+         "blocked!",
+         "warn"
+        ],
+        [
+         "lk",
+         "s3",
+         "writes",
+         "ok"
+        ]
+       ],
+       "term": [
+        "! Error acquiring the state lock",
+        "! Lock Info: Who: Engineer A"
+       ]
+      },
+      {
+       "say": "Once Engineer A finishes, the lock releases. Always protect remote state with IAM permissions, encryption and backups.",
+       "actors": {
+        "d1": {
+         "tone": "ok",
+         "sub": "apply complete"
+        },
+        "d2": {
+         "tone": "ok",
+         "sub": "can run next"
+        },
+        "lk": {
+         "tone": "ok",
+         "text": "Lock Released",
+         "sub": "IAM · TLS · Encryption"
+        },
+        "s3": {
+         "tone": "ok"
+        }
+       },
+       "edges": [
+        [
+         "d1",
+         "s3",
+         "done",
+         "ok"
+        ],
+        [
+         "d2",
+         "s3",
+         "ready",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "05.6",
+     "title": "Understanding Infrastructure Drift",
+     "steps": [
+      {
+       "say": "Initially, Config, State and real AWS infrastructure are in complete agreement (t3.micro).",
+       "actors": {
+        "cfg": {
+         "k": "file",
+         "text": "main.tf",
+         "x": 16,
+         "y": 48,
+         "tone": "ok",
+         "sub": "t3.micro",
+         "w": 14
+        },
+        "st": {
+         "k": "vol",
+         "text": "terraform.tfstate",
+         "x": 50,
+         "y": 48,
+         "tone": "ok",
+         "sub": "t3.micro",
+         "w": 18
+        },
+        "aws": {
+         "k": "box",
+         "text": "AWS EC2",
+         "x": 84,
+         "y": 48,
+         "tone": "ok",
+         "sub": "t3.micro",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "st",
+         "matches",
+         "ok"
+        ],
+        [
+         "st",
+         "aws",
+         "matches",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Drift occurs when someone changes infrastructure manually in the AWS Console (e.g., resizing to t3.large).",
+       "actors": {
+        "aws": {
+         "tone": "warn",
+         "sub": "t3.large (manual edit!)"
+        },
+        "adm": {
+         "k": "pill",
+         "text": "Manual Console Change",
+         "x": 84,
+         "y": 18,
+         "tone": "bad"
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "st",
+         "matches",
+         "ok"
+        ],
+        [
+         "adm",
+         "aws",
+         "outside TF",
+         "warn"
+        ]
+       ]
+      },
+      {
+       "say": "During terraform plan, Terraform checks AWS and detects the difference between code and reality.",
+       "actors": {
+        "adm": null,
+        "pln": {
+         "k": "box",
+         "text": "Drift Detected",
+         "x": 50,
+         "y": 82,
+         "tone": "warn",
+         "sub": "~ t3.large -> t3.micro",
+         "w": 26
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "pln",
+         "wants micro"
+        ],
+        [
+         "aws",
+         "pln",
+         "has large",
+         "warn"
+        ]
+       ],
+       "term": [
+        "$ terraform plan",
+        "~ instance_type: \"t3.large\" -> \"t3.micro\""
+       ]
+      },
+      {
+       "say": "Running terraform apply reconciles the EC2 instance back to t3.micro so reality matches code.",
+       "actors": {
+        "aws": {
+         "tone": "ok",
+         "sub": "t3.micro restored"
+        },
+        "pln": {
+         "tone": "ok",
+         "text": "In Sync Again",
+         "sub": "drift eliminated"
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "st",
+         "synced",
+         "ok"
+        ],
+        [
+         "st",
+         "aws",
+         "restored",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform apply -auto-approve",
+        "+ Apply complete! Resources: 0 added, 1 changed."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "05.7",
+     "title": "Importing Existing Infrastructure",
+     "steps": [
+      {
+       "say": "An existing S3 bucket (my-existing-bucket) was created manually and is not yet tracked by Terraform.",
+       "actors": {
+        "s3": {
+         "k": "vol",
+         "text": "my-existing-bucket",
+         "x": 84,
+         "y": 48,
+         "tone": "warn",
+         "sub": "unmanaged in AWS",
+         "w": 18
+        },
+        "st": {
+         "k": "vol",
+         "text": "terraform.tfstate",
+         "x": 54,
+         "y": 48,
+         "tone": "dim",
+         "sub": "empty state",
+         "w": 18
+        }
+       }
+      },
+      {
+       "say": "First, write the matching resource block in main.tf to represent the existing bucket.",
+       "actors": {
+        "cfg": {
+         "k": "code",
+         "title": "main.tf",
+         "lines": [
+          "resource \"aws_s3_bucket\" \"example\" {",
+          "  bucket = \"my-existing-bucket\"",
+          "}"
+         ],
+         "x": 20,
+         "y": 48,
+         "w": 34
+        }
+       }
+      },
+      {
+       "say": "Run terraform import aws_s3_bucket.example my-existing-bucket to record the bucket in state.",
+       "actors": {
+        "st": {
+         "tone": "brand",
+         "sub": "mapped to example"
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "st",
+         "address"
+        ],
+        [
+         "s3",
+         "st",
+         "imported ID",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform import aws_s3_bucket.example my-existing-bucket",
+        "+ Import successful!"
+       ]
+      },
+      {
+       "say": "Run terraform plan to confirm your configuration matches the imported resource with zero unexpected changes.",
+       "actors": {
+        "st": {
+         "tone": "ok",
+         "sub": "tracks example"
+        },
+        "s3": {
+         "tone": "ok",
+         "sub": "managed by Terraform"
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "st",
+         "in sync",
+         "ok"
+        ],
+        [
+         "st",
+         "s3",
+         "managed",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform plan",
+        "+ No changes. Infrastructure matches configuration."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "06",
+   "title": "Terraform Modules, Workspaces and Best Practices",
+   "subtopics": [
+    {
+     "id": "06.1",
+     "title": "What Are Terraform Modules?",
+     "steps": [
+      {
+       "say": "Without modules, teams copy-paste the same VPC configuration across every application, inviting drift.",
+       "actors": {
+        "a1": {
+         "k": "box",
+         "text": "App A VPC",
+         "x": 20,
+         "y": 24,
+         "tone": "warn",
+         "sub": "copied HCL",
+         "w": 18
+        },
+        "a2": {
+         "k": "box",
+         "text": "App B VPC",
+         "x": 20,
+         "y": 50,
+         "tone": "warn",
+         "sub": "copied HCL",
+         "w": 18
+        },
+        "a3": {
+         "k": "box",
+         "text": "App C VPC",
+         "x": 20,
+         "y": 76,
+         "tone": "warn",
+         "sub": "copied HCL",
+         "w": 18
+        }
+       }
+      },
+      {
+       "say": "A Terraform module groups related .tf files together into one reusable infrastructure package.",
+       "actors": {
+        "mod": {
+         "k": "box",
+         "text": "VPC Module",
+         "x": 54,
+         "y": 50,
+         "tone": "brand",
+         "sub": "main · vars · outputs",
+         "w": 24
+        }
+       }
+      },
+      {
+       "say": "Applications call the shared VPC module with different inputs instead of duplicating resource blocks.",
+       "actors": {
+        "a1": {
+         "x": 84,
+         "y": 22,
+         "tone": "soft",
+         "sub": "calls VPC module"
+        },
+        "a2": {
+         "x": 84,
+         "y": 50,
+         "tone": "soft",
+         "sub": "calls VPC module"
+        },
+        "a3": {
+         "x": 84,
+         "y": 78,
+         "tone": "soft",
+         "sub": "calls VPC module"
+        }
+       },
+       "edges": [
+        [
+         "mod",
+         "a1",
+         "reused"
+        ],
+        [
+         "mod",
+         "a2",
+         "reused"
+        ],
+        [
+         "mod",
+         "a3",
+         "reused"
+        ]
+       ]
+      },
+      {
+       "say": "Every application receives standardized, maintainable infrastructure from a single source of truth.",
+       "actors": {
+        "mod": {
+         "tone": "ok"
+        },
+        "a1": {
+         "tone": "ok",
+         "sub": "standardized VPC"
+        },
+        "a2": {
+         "tone": "ok",
+         "sub": "standardized VPC"
+        },
+        "a3": {
+         "tone": "ok",
+         "sub": "standardized VPC"
+        }
+       },
+       "edges": [
+        [
+         "mod",
+         "a1",
+         "",
+         "ok"
+        ],
+        [
+         "mod",
+         "a2",
+         "",
+         "ok"
+        ],
+        [
+         "mod",
+         "a3",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "06.2",
+     "title": "Root and Child Modules",
+     "steps": [
+      {
+       "say": "The Root Module is the main directory (terraform-project/) where you execute Terraform CLI commands.",
+       "actors": {
+        "rz": {
+         "k": "zone",
+         "text": "Root Module · terraform-project/",
+         "x": 32,
+         "y": 50,
+         "w": 44,
+         "h": 78,
+         "tone": "soft"
+        },
+        "rm": {
+         "k": "file",
+         "text": "main.tf",
+         "x": 18,
+         "y": 38,
+         "tone": "brand",
+         "sub": "root config",
+         "w": 12
+        },
+        "rv": {
+         "k": "file",
+         "text": "variables.tf",
+         "x": 32,
+         "y": 64,
+         "tone": "soft",
+         "sub": "root vars",
+         "w": 13
+        },
+        "ro": {
+         "k": "file",
+         "text": "outputs.tf",
+         "x": 46,
+         "y": 38,
+         "tone": "soft",
+         "sub": "root outputs",
+         "w": 13
+        }
+       }
+      },
+      {
+       "say": "A Child Module lives inside a subfolder (such as modules/s3/) with its own main.tf, variables.tf and outputs.tf.",
+       "actors": {
+        "cz": {
+         "k": "zone",
+         "text": "Child Module · modules/s3/",
+         "x": 78,
+         "y": 50,
+         "w": 38,
+         "h": 78,
+         "tone": "brand"
+        },
+        "cm": {
+         "k": "file",
+         "text": "main.tf",
+         "x": 68,
+         "y": 38,
+         "tone": "brand",
+         "sub": "s3 resource",
+         "w": 12
+        },
+        "cv": {
+         "k": "file",
+         "text": "variables.tf",
+         "x": 78,
+         "y": 64,
+         "tone": "soft",
+         "sub": "module inputs",
+         "w": 13
+        },
+        "co": {
+         "k": "file",
+         "text": "outputs.tf",
+         "x": 88,
+         "y": 38,
+         "tone": "soft",
+         "sub": "module outputs",
+         "w": 13
+        }
+       }
+      },
+      {
+       "say": "Root main.tf calls the child module using a module block pointing to source = \"./modules/s3\".",
+       "actors": {
+        "rm": {
+         "glow": true
+        }
+       },
+       "edges": [
+        [
+         "rm",
+         "cz",
+         "source = ./modules/s3",
+         "dash"
+        ]
+       ]
+      },
+      {
+       "say": "Running Terraform in the root directory automatically composes and manages the child module resources.",
+       "actors": {
+        "rm": {
+         "glow": false,
+         "tone": "ok"
+        },
+        "cm": {
+         "tone": "ok"
+        }
+       },
+       "edges": [
+        [
+         "rm",
+         "cz",
+         "invokes",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "06.3",
+     "title": "Creating a Module",
+     "steps": [
+      {
+       "say": "Inside modules/s3/, variables.tf declares bucket_name and main.tf creates aws_s3_bucket.this using var.bucket_name.",
+       "actors": {
+        "cm": {
+         "k": "code",
+         "title": "modules/s3/main.tf + variables.tf",
+         "lines": [
+          "variable \"bucket_name\" { type = string }",
+          "resource \"aws_s3_bucket\" \"this\" {",
+          "  bucket = var.bucket_name",
+          "}"
+         ],
+         "x": 74,
+         "y": 34,
+         "w": 44
+        }
+       }
+      },
+      {
+       "say": "The root module calls the child module and passes bucket_name = \"my-terraform-demo-bucket\" as an input.",
+       "actors": {
+        "rt": {
+         "k": "code",
+         "title": "root main.tf",
+         "lines": [
+          "module \"storage\" {",
+          "  source      = \"./modules/s3\"",
+          "  bucket_name = \"my-terraform-demo-bucket\"",
+          "}"
+         ],
+         "x": 26,
+         "y": 48,
+         "w": 42
+        }
+       },
+       "edges": [
+        [
+         "rt",
+         "cm",
+         "bucket_name",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Terraform provisions the S3 bucket inside the child module.",
+       "actors": {
+        "s3": {
+         "k": "vol",
+         "text": "aws_s3_bucket.this",
+         "x": 74,
+         "y": 76,
+         "tone": "ok",
+         "sub": "created in AWS",
+         "w": 24
+        }
+       },
+       "edges": [
+        [
+         "rt",
+         "cm",
+         "inputs"
+        ],
+        [
+         "cm",
+         "s3",
+         "creates",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "modules/s3/outputs.tf exports bucket_id so the root module can read module.storage.bucket_id.",
+       "actors": {
+        "out": {
+         "k": "box",
+         "text": "output \"bucket_id\"",
+         "x": 26,
+         "y": 82,
+         "tone": "soft",
+         "sub": "module.storage.bucket_id",
+         "w": 28
+        }
+       },
+       "edges": [
+        [
+         "rt",
+         "cm",
+         "inputs"
+        ],
+        [
+         "cm",
+         "s3",
+         "creates",
+         "ok"
+        ],
+        [
+         "s3",
+         "out",
+         "returns ID",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "06.4",
+     "title": "What Are Terraform Workspaces?",
+     "steps": [
+      {
+       "say": "Workspaces let one Terraform configuration maintain multiple separate state instances.",
+       "actors": {
+        "cfg": {
+         "k": "file",
+         "text": "main.tf",
+         "x": 18,
+         "y": 48,
+         "tone": "brand",
+         "sub": "single codebase",
+         "w": 15
+        },
+        "def": {
+         "k": "vol",
+         "text": "default state",
+         "x": 56,
+         "y": 30,
+         "tone": "soft",
+         "sub": "default workspace",
+         "w": 20
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "def",
+         "uses"
+        ]
+       ]
+      },
+      {
+       "say": "Run terraform workspace new development to create an isolated state for the development workspace.",
+       "actors": {
+        "dev": {
+         "k": "vol",
+         "text": "development state",
+         "x": 56,
+         "y": 70,
+         "tone": "brand",
+         "sub": "new workspace",
+         "w": 22
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "def"
+        ],
+        [
+         "cfg",
+         "dev",
+         "switched",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform workspace new development",
+        "+ Created and switched to workspace \"development\"!"
+       ]
+      },
+      {
+       "say": "Use terraform workspace list, select and show to inspect or switch between active workspaces.",
+       "actors": {
+        "def": {
+         "tone": "dim"
+        },
+        "dev": {
+         "tone": "ok",
+         "glow": true
+        }
+       },
+       "term": [
+        "$ terraform workspace list",
+        "  default",
+        "* development",
+        "$ terraform workspace show",
+        "development"
+       ]
+      },
+      {
+       "say": "Workspaces separate state, though complex production setups often use separate directories or backends for full isolation.",
+       "actors": {
+        "dev": {
+         "glow": false
+        },
+        "note": {
+         "k": "box",
+         "text": "Production Tip",
+         "x": 86,
+         "y": 50,
+         "tone": "warn",
+         "sub": "separate backends for prod",
+         "w": 20
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "def"
+        ],
+        [
+         "cfg",
+         "dev",
+         "active",
+         "ok"
+        ],
+        [
+         "dev",
+         "note",
+         "consider",
+         "dash"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "06.5",
+     "title": "Lifecycle Rules",
+     "steps": [
+      {
+       "say": "Lifecycle rules inside a resource block control how Terraform creates, updates or destroys that resource.",
+       "actors": {
+        "cfg": {
+         "k": "code",
+         "title": "main.tf",
+         "lines": [
+          "resource \"aws_s3_bucket\" \"example\" {",
+          "  bucket = \"my-terraform-demo-bucket\"",
+          "  lifecycle { prevent_destroy = true }",
+          "}"
+         ],
+         "x": 32,
+         "y": 34,
+         "w": 46
+        },
+        "s3": {
+         "k": "vol",
+         "text": "S3 Bucket",
+         "x": 78,
+         "y": 34,
+         "tone": "ok",
+         "sub": "protected",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "s3",
+         "protects",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "With prevent_destroy = true, Terraform refuses to destroy the bucket while the rule stays in configuration.",
+       "actors": {
+        "s3": {
+         "tone": "brand",
+         "glow": true
+        }
+       },
+       "term": [
+        "$ terraform destroy",
+        "! Error: Instance cannot be destroyed (prevent_destroy)"
+       ]
+      },
+      {
+       "say": "create_before_destroy provisions the replacement resource first before deleting the old one.",
+       "actors": {
+        "s3": {
+         "glow": false
+        },
+        "cbd": {
+         "k": "box",
+         "text": "create_before_destroy",
+         "x": 32,
+         "y": 76,
+         "tone": "soft",
+         "sub": "new created -> old deleted",
+         "w": 30
+        }
+       }
+      },
+      {
+       "say": "ignore_changes tells Terraform to ignore changes to specified attributes during planning.",
+       "actors": {
+        "ign": {
+         "k": "box",
+         "text": "ignore_changes",
+         "x": 76,
+         "y": 76,
+         "tone": "soft",
+         "sub": "skips listed attrs",
+         "w": 26
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "06.6",
+     "title": "Terraform Best Practices",
+     "steps": [
+      {
+       "say": "Organize code with reusable modules, variables instead of hardcoded values, and pinned provider versions.",
+       "actors": {
+        "p1": {
+         "k": "box",
+         "text": "Modular & Parameterized",
+         "x": 24,
+         "y": 28,
+         "tone": "brand",
+         "sub": "modules · vars · ~> 5.0",
+         "w": 28
+        }
+       }
+      },
+      {
+       "say": "Store .tf files in Git, and NEVER commit credentials or sensitive .tfvars files.",
+       "actors": {
+        "p2": {
+         "k": "box",
+         "text": "Git & Secret Hygiene",
+         "x": 76,
+         "y": 28,
+         "tone": "soft",
+         "sub": "commit .tf · ignore secrets",
+         "w": 28
+        },
+        "sec": {
+         "k": "pill",
+         "text": "No hardcoded keys!",
+         "x": 76,
+         "y": 56,
+         "tone": "bad"
+        }
+       },
+       "edges": [
+        [
+         "p1",
+         "p2"
+        ]
+       ]
+      },
+      {
+       "say": "Always review terraform plan before applying changes, and protect remote state with encryption and locking.",
+       "actors": {
+        "p3": {
+         "k": "box",
+         "text": "Plan Before Apply",
+         "x": 24,
+         "y": 76,
+         "tone": "warn",
+         "sub": "review every diff",
+         "w": 28
+        },
+        "p4": {
+         "k": "box",
+         "text": "Protected Remote State",
+         "x": 76,
+         "y": 76,
+         "tone": "ok",
+         "sub": "encrypted · locked · backed up",
+         "w": 28
+        }
+       },
+       "edges": [
+        [
+         "p1",
+         "p3"
+        ],
+        [
+         "p2",
+         "p4",
+         "",
+         "ok"
+        ],
+        [
+         "p3",
+         "p4",
+         "safe apply",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Follow the principle of least privilege for cloud IAM permissions across all Terraform workflows.",
+       "actors": {
+        "p1": {
+         "tone": "ok"
+        },
+        "p2": {
+         "tone": "ok"
+        },
+        "p3": {
+         "tone": "ok"
+        },
+        "sec": {
+         "tone": "ok",
+         "text": "Least-Privilege IAM"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "07",
+   "title": "Real-World Terraform Project and Deployment",
+   "subtopics": [
+    {
+     "id": "07.1",
+     "title": "Project Overview",
+     "steps": [
+      {
+       "say": "In this practical project, you provision an AWS S3 bucket using Terraform files instead of the AWS Console.",
+       "actors": {
+        "pz": {
+         "k": "zone",
+         "text": "Project Files",
+         "x": 24,
+         "y": 50,
+         "w": 38,
+         "h": 78,
+         "tone": "soft"
+        },
+        "f1": {
+         "k": "file",
+         "text": "provider.tf",
+         "x": 15,
+         "y": 34,
+         "tone": "soft",
+         "sub": "AWS plugin",
+         "w": 12
+        },
+        "f2": {
+         "k": "file",
+         "text": "variables.tf",
+         "x": 33,
+         "y": 34,
+         "tone": "soft",
+         "sub": "inputs",
+         "w": 12
+        },
+        "f3": {
+         "k": "file",
+         "text": "main.tf",
+         "x": 15,
+         "y": 66,
+         "tone": "brand",
+         "sub": "S3 bucket",
+         "w": 12
+        },
+        "f4": {
+         "k": "file",
+         "text": "outputs.tf",
+         "x": 33,
+         "y": 66,
+         "tone": "soft",
+         "sub": "ARN & name",
+         "w": 12
+        }
+       }
+      },
+      {
+       "say": "You will initialize Terraform, validate the configuration and inspect the execution plan.",
+       "actors": {
+        "wf": {
+         "k": "box",
+         "text": "init -> plan -> apply",
+         "x": 58,
+         "y": 50,
+         "tone": "brand",
+         "sub": "Terraform workflow",
+         "w": 22
+        }
+       },
+       "edges": [
+        [
+         "pz",
+         "wf",
+         "runs",
+         "base"
+        ]
+       ]
+      },
+      {
+       "say": "Terraform deploys the S3 bucket to AWS and prints its name and ARN outputs.",
+       "actors": {
+        "s3": {
+         "k": "vol",
+         "text": "AWS S3 Bucket",
+         "x": 86,
+         "y": 32,
+         "tone": "ok",
+         "sub": "provisioned",
+         "w": 18
+        },
+        "out": {
+         "k": "box",
+         "text": "Outputs",
+         "x": 86,
+         "y": 70,
+         "tone": "soft",
+         "sub": "bucket name & ARN",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "pz",
+         "wf"
+        ],
+        [
+         "wf",
+         "s3",
+         "creates",
+         "ok"
+        ],
+        [
+         "wf",
+         "out",
+         "prints",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Finally, you inspect Terraform state and clean up the learning bucket with terraform destroy.",
+       "actors": {
+        "wf": {
+         "tone": "ok",
+         "sub": "deploy + cleanup"
+        },
+        "s3": {
+         "sub": "verified & cleaned up"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "07.2",
+     "title": "Prerequisites",
+     "steps": [
+      {
+       "say": "Before starting, make sure Terraform CLI and AWS CLI are both installed on your workstation.",
+       "actors": {
+        "tf": {
+         "k": "box",
+         "text": "Terraform CLI",
+         "x": 24,
+         "y": 28,
+         "tone": "brand",
+         "sub": "installed",
+         "w": 22
+        },
+        "cli": {
+         "k": "box",
+         "text": "AWS CLI",
+         "x": 76,
+         "y": 28,
+         "tone": "soft",
+         "sub": "installed",
+         "w": 22
+        }
+       }
+      },
+      {
+       "say": "Configure AWS credentials (aws configure) connected to an active AWS account.",
+       "actors": {
+        "cred": {
+         "k": "box",
+         "text": "AWS Credentials",
+         "x": 50,
+         "y": 58,
+         "tone": "soft",
+         "sub": "account authenticated",
+         "w": 26
+        }
+       },
+       "edges": [
+        [
+         "cli",
+         "cred",
+         "configures",
+         "ok"
+        ],
+        [
+         "tf",
+         "cred",
+         "uses"
+        ]
+       ]
+      },
+      {
+       "say": "Ensure your IAM user or role has permissions to create, tag and delete S3 buckets.",
+       "actors": {
+        "iam": {
+         "k": "box",
+         "text": "IAM S3 Permissions",
+         "x": 50,
+         "y": 84,
+         "tone": "ok",
+         "sub": "s3:Create · Tag · Delete",
+         "w": 30
+        }
+       },
+       "edges": [
+        [
+         "cred",
+         "iam",
+         "authorizes",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "With all prerequisites verified, you are ready to build the Terraform S3 project.",
+       "actors": {
+        "tf": {
+         "tone": "ok"
+        },
+        "cli": {
+         "tone": "ok"
+        },
+        "cred": {
+         "tone": "ok"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "07.3",
+     "title": "Create the Project Directory",
+     "steps": [
+      {
+       "say": "Start in your workspace root directory before creating project configuration files.",
+       "actors": {
+        "ws": {
+         "k": "zone",
+         "text": "Workspace",
+         "x": 50,
+         "y": 50,
+         "w": 74,
+         "h": 76,
+         "tone": "soft"
+        },
+        "cwd": {
+         "k": "pill",
+         "text": "Current folder: ~/",
+         "x": 50,
+         "y": 32,
+         "tone": "plain"
+        }
+       }
+      },
+      {
+       "say": "Run mkdir terraform-s3-project to create an isolated directory for the project.",
+       "actors": {
+        "dir": {
+         "k": "box",
+         "text": "terraform-s3-project/",
+         "x": 50,
+         "y": 68,
+         "tone": "brand",
+         "sub": "new project root",
+         "w": 28
+        }
+       },
+       "edges": [
+        [
+         "cwd",
+         "dir",
+         "mkdir",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ mkdir terraform-s3-project"
+       ]
+      },
+      {
+       "say": "Run cd terraform-s3-project so every Terraform command operates inside this root module.",
+       "actors": {
+        "cwd": {
+         "text": "CWD: terraform-s3-project/",
+         "tone": "ok"
+        },
+        "dir": {
+         "tone": "ok",
+         "sub": "active working directory"
+        }
+       },
+       "edges": [
+        [
+         "cwd",
+         "dir",
+         "entered",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ cd terraform-s3-project"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "07.4",
+     "title": "Configure the AWS Provider",
+     "steps": [
+      {
+       "say": "Create provider.tf inside terraform-s3-project/ to configure the AWS provider.",
+       "actors": {
+        "pf": {
+         "k": "file",
+         "text": "provider.tf",
+         "x": 14,
+         "y": 48,
+         "tone": "brand",
+         "sub": "terraform-s3-project/",
+         "w": 14
+        }
+       }
+      },
+      {
+       "say": "Pin hashicorp/aws with version = \"~> 5.0\" inside terraform { required_providers }.",
+       "actors": {
+        "code": {
+         "k": "code",
+         "title": "provider.tf",
+         "lines": [
+          "terraform {",
+          "  required_providers {",
+          "    aws = {",
+          "      source  = \"hashicorp/aws\"",
+          "      version = \"~> 5.0\"",
+          "    }",
+          "  }",
+          "}",
+          "provider \"aws\" {",
+          "  region = var.aws_region",
+          "}"
+         ],
+         "x": 48,
+         "y": 50,
+         "w": 40
+        }
+       },
+       "edges": [
+        [
+         "pf",
+         "code",
+         "defines"
+        ]
+       ]
+      },
+      {
+       "say": "Set region = var.aws_region so the deployment region is parameterized via variables.",
+       "actors": {
+        "vr": {
+         "k": "box",
+         "text": "var.aws_region",
+         "x": 86,
+         "y": 62,
+         "tone": "soft",
+         "sub": "from variables.tf",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "pf",
+         "code"
+        ],
+        [
+         "vr",
+         "code",
+         "supplies region",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "provider.tf is now ready to connect Terraform to AWS.",
+       "actors": {
+        "pf": {
+         "tone": "ok"
+        },
+        "vr": {
+         "tone": "ok"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "07.5",
+     "title": "Create Variables",
+     "steps": [
+      {
+       "say": "Create variables.tf declaring aws_region (default \"ap-south-1\") and bucket_name (no default).",
+       "actors": {
+        "vtf": {
+         "k": "code",
+         "title": "variables.tf",
+         "lines": [
+          "variable \"aws_region\" {",
+          "  type    = string",
+          "  default = \"ap-south-1\"",
+          "}",
+          "variable \"bucket_name\" {",
+          "  type = string",
+          "}"
+         ],
+         "x": 26,
+         "y": 48,
+         "w": 42
+        }
+       }
+      },
+      {
+       "say": "Create terraform.tfvars to supply a globally unique bucket_name value.",
+       "actors": {
+        "tv": {
+         "k": "code",
+         "title": "terraform.tfvars",
+         "lines": [
+          "bucket_name = \"my-unique-terraform-demo-bucket\""
+         ],
+         "x": 74,
+         "y": 30,
+         "w": 44
+        }
+       },
+       "edges": [
+        [
+         "tv",
+         "vtf",
+         "sets bucket_name",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Terraform merges terraform.tfvars with defaults in variables.tf at runtime.",
+       "actors": {
+        "res": {
+         "k": "box",
+         "text": "Resolved Inputs",
+         "x": 74,
+         "y": 72,
+         "tone": "brand",
+         "sub": "region=ap-south-1 · bucket=...",
+         "w": 28
+        }
+       },
+       "edges": [
+        [
+         "vtf",
+         "res",
+         "default region"
+        ],
+        [
+         "tv",
+         "res",
+         "bucket_name",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Remember: S3 bucket names must be globally unique across all AWS accounts.",
+       "actors": {
+        "res": {
+         "tone": "ok",
+         "sub": "globally unique name set"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "07.6",
+     "title": "Create the S3 Bucket",
+     "steps": [
+      {
+       "say": "Create main.tf to define the S3 bucket resource.",
+       "actors": {
+        "mf": {
+         "k": "file",
+         "text": "main.tf",
+         "x": 14,
+         "y": 48,
+         "tone": "brand",
+         "sub": "resource config",
+         "w": 14
+        }
+       }
+      },
+      {
+       "say": "Declare resource \"aws_s3_bucket\" \"demo\" and set bucket = var.bucket_name.",
+       "actors": {
+        "code": {
+         "k": "code",
+         "title": "main.tf",
+         "lines": [
+          "resource \"aws_s3_bucket\" \"demo\" {",
+          "  bucket = var.bucket_name",
+          "  tags = {",
+          "    Name        = \"Terraform Demo Bucket\"",
+          "    Environment = \"Learning\"",
+          "    ManagedBy   = \"Terraform\"",
+          "  }",
+          "}"
+         ],
+         "x": 48,
+         "y": 50,
+         "w": 40
+        }
+       },
+       "edges": [
+        [
+         "mf",
+         "code",
+         "defines"
+        ]
+       ]
+      },
+      {
+       "say": "Resource tags label the bucket with Name, Environment and ManagedBy metadata.",
+       "actors": {
+        "tags": {
+         "k": "pill",
+         "text": "Name · Env · ManagedBy",
+         "x": 86,
+         "y": 50,
+         "tone": "soft"
+        }
+       },
+       "edges": [
+        [
+         "mf",
+         "code"
+        ],
+        [
+         "code",
+         "tags",
+         "attaches",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "main.tf now describes the complete desired aws_s3_bucket.demo resource.",
+       "actors": {
+        "mf": {
+         "tone": "ok"
+        },
+        "tags": {
+         "tone": "ok"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "07.7",
+     "title": "Configure Output Values",
+     "steps": [
+      {
+       "say": "Create outputs.tf to display useful details after the S3 bucket is created.",
+       "actors": {
+        "of": {
+         "k": "file",
+         "text": "outputs.tf",
+         "x": 18,
+         "y": 48,
+         "tone": "brand",
+         "sub": "post-apply outputs",
+         "w": 16
+        }
+       }
+      },
+      {
+       "say": "Define output \"s3_bucket_name\" and output \"s3_bucket_arn\" referencing aws_s3_bucket.demo.",
+       "actors": {
+        "code": {
+         "k": "code",
+         "title": "outputs.tf",
+         "lines": [
+          "output \"s3_bucket_name\" {",
+          "  value = aws_s3_bucket.demo.bucket",
+          "}",
+          "output \"s3_bucket_arn\" {",
+          "  value = aws_s3_bucket.demo.arn",
+          "}"
+         ],
+         "x": 58,
+         "y": 48,
+         "w": 44
+        }
+       },
+       "edges": [
+        [
+         "of",
+         "code",
+         "defines"
+        ]
+       ]
+      },
+      {
+       "say": "After apply, Terraform reads the bucket name and ARN directly from the created resource.",
+       "actors": {
+        "o1": {
+         "k": "box",
+         "text": "s3_bucket_name",
+         "x": 34,
+         "y": 84,
+         "tone": "ok",
+         "sub": "my-unique-...",
+         "w": 22
+        },
+        "o2": {
+         "k": "box",
+         "text": "s3_bucket_arn",
+         "x": 68,
+         "y": 84,
+         "tone": "ok",
+         "sub": "arn:aws:s3:::...",
+         "w": 22
+        }
+       },
+       "edges": [
+        [
+         "code",
+         "o1",
+         "exports",
+         "ok"
+        ],
+        [
+         "code",
+         "o2",
+         "exports",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Both outputs are saved in state and printed cleanly in your terminal.",
+       "actors": {
+        "of": {
+         "tone": "ok"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "07.8",
+     "title": "Initialize Terraform",
+     "steps": [
+      {
+       "say": "Your project directory now contains provider.tf, variables.tf, main.tf, outputs.tf and terraform.tfvars.",
+       "actors": {
+        "pj": {
+         "k": "box",
+         "text": "terraform-s3-project/",
+         "x": 20,
+         "y": 48,
+         "tone": "soft",
+         "sub": "5 config files",
+         "w": 22
+        },
+        "reg": {
+         "k": "box",
+         "text": "Terraform Registry",
+         "x": 80,
+         "y": 28,
+         "tone": "soft",
+         "sub": "hashicorp/aws",
+         "w": 22
+        }
+       }
+      },
+      {
+       "say": "Run terraform init so Terraform reads required_providers from provider.tf.",
+       "actors": {
+        "tf": {
+         "k": "box",
+         "text": "terraform init",
+         "x": 50,
+         "y": 48,
+         "tone": "brand",
+         "sub": "initializing...",
+         "w": 20
+        }
+       },
+       "edges": [
+        [
+         "pj",
+         "tf",
+         "reads provider.tf"
+        ],
+        [
+         "reg",
+         "tf",
+         "fetches plugin",
+         "dash"
+        ]
+       ],
+       "term": [
+        "$ terraform init",
+        "Initializing provider plugins..."
+       ]
+      },
+      {
+       "say": "Terraform downloads hashicorp/aws into .terraform/ and records exact versions in .terraform.lock.hcl.",
+       "actors": {
+        "dot": {
+         "k": "file",
+         "text": ".terraform/",
+         "x": 50,
+         "y": 82,
+         "tone": "ok",
+         "sub": "AWS plugin cached",
+         "w": 16
+        },
+        "lck": {
+         "k": "file",
+         "text": ".terraform.lock.hcl",
+         "x": 80,
+         "y": 74,
+         "tone": "soft",
+         "sub": "pinned version",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "tf",
+         "dot",
+         "installs",
+         "ok"
+        ],
+        [
+         "tf",
+         "lck",
+         "locks",
+         "ok"
+        ]
+       ],
+       "term": [
+        "+ Installed hashicorp/aws v5.x"
+       ]
+      },
+      {
+       "say": "Initialization succeeds—the project is ready for validation and planning.",
+       "actors": {
+        "tf": {
+         "tone": "ok",
+         "sub": "initialized!"
+        }
+       },
+       "term": [
+        "+ Terraform has been successfully initialized!"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "07.9",
+     "title": "Validate Configuration",
+     "steps": [
+      {
+       "say": "Before planning infrastructure, format and validate your .tf files locally.",
+       "actors": {
+        "tf": {
+         "k": "box",
+         "text": ".tf Configuration Files",
+         "x": 20,
+         "y": 48,
+         "tone": "soft",
+         "sub": "provider · vars · main · outputs",
+         "w": 24
+        }
+       }
+      },
+      {
+       "say": "Run terraform fmt to enforce canonical HCL indentation and spacing across files.",
+       "actors": {
+        "fmt": {
+         "k": "box",
+         "text": "terraform fmt",
+         "x": 54,
+         "y": 30,
+         "tone": "brand",
+         "sub": "formats HCL style",
+         "w": 22
+        }
+       },
+       "edges": [
+        [
+         "tf",
+         "fmt",
+         "formats",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform fmt",
+        "main.tf",
+        "provider.tf"
+       ]
+      },
+      {
+       "say": "Run terraform validate to verify HCL syntax, variable types and resource attribute references.",
+       "actors": {
+        "fmt": {
+         "tone": "ok"
+        },
+        "val": {
+         "k": "box",
+         "text": "terraform validate",
+         "x": 54,
+         "y": 70,
+         "tone": "brand",
+         "sub": "checks syntax & refs",
+         "w": 22
+        }
+       },
+       "edges": [
+        [
+         "tf",
+         "fmt",
+         "",
+         "ok"
+        ],
+        [
+         "tf",
+         "val",
+         "validates"
+        ]
+       ],
+       "term": [
+        "$ terraform validate"
+       ]
+      },
+      {
+       "say": "Terraform confirms the configuration is syntactically valid and internally consistent.",
+       "actors": {
+        "val": {
+         "tone": "ok"
+        },
+        "ok": {
+         "k": "box",
+         "text": "Valid Configuration",
+         "x": 86,
+         "y": 50,
+         "tone": "ok",
+         "sub": "ready for plan",
+         "w": 20
+        }
+       },
+       "edges": [
+        [
+         "tf",
+         "val",
+         "",
+         "ok"
+        ],
+        [
+         "val",
+         "ok",
+         "passed",
+         "ok"
+        ]
+       ],
+       "term": [
+        "+ Success! The configuration is valid."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "07.10",
+     "title": "Review the Execution Plan",
+     "steps": [
+      {
+       "say": "Run terraform plan to preview infrastructure changes without modifying AWS yet.",
+       "actors": {
+        "cfg": {
+         "k": "file",
+         "text": "*.tf + .tfvars",
+         "x": 16,
+         "y": 28,
+         "tone": "soft",
+         "sub": "desired bucket",
+         "w": 16
+        },
+        "st": {
+         "k": "vol",
+         "text": "State (empty)",
+         "x": 16,
+         "y": 72,
+         "tone": "dim",
+         "sub": "0 resources",
+         "w": 16
+        },
+        "eng": {
+         "k": "box",
+         "text": "terraform plan",
+         "x": 44,
+         "y": 50,
+         "tone": "brand",
+         "sub": "computes diff",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "eng",
+         "desired"
+        ],
+        [
+         "st",
+         "eng",
+         "current"
+        ]
+       ],
+       "term": [
+        "$ terraform plan"
+       ]
+      },
+      {
+       "say": "Terraform evaluates var.bucket_name and resource tags for aws_s3_bucket.demo.",
+       "actors": {
+        "eng": {
+         "glow": true,
+         "sub": "resolving variables"
+        }
+       }
+      },
+      {
+       "say": "The plan shows \"+ create\" for aws_s3_bucket.demo: 1 to add, 0 to change, 0 to destroy.",
+       "actors": {
+        "eng": {
+         "glow": false
+        },
+        "pln": {
+         "k": "code",
+         "title": "Execution Plan",
+         "lines": [
+          "+ resource \"aws_s3_bucket\" \"demo\" {",
+          "  + bucket = \"my-unique-terraform-demo-bucket\"",
+          "  + arn    = (known after apply)",
+          "}",
+          "Plan: 1 to add, 0 to change, 0 to destroy."
+         ],
+         "x": 79,
+         "y": 50,
+         "w": 34
+        }
+       },
+       "edges": [
+        [
+         "cfg",
+         "eng"
+        ],
+        [
+         "st",
+         "eng"
+        ],
+        [
+         "eng",
+         "pln",
+         "+1 to add",
+         "ok"
+        ]
+       ],
+       "term": [
+        "+ aws_s3_bucket.demo will be created",
+        "+ Plan: 1 to add, 0 to change, 0 to destroy."
+       ]
+      },
+      {
+       "say": "Always review the execution plan before running terraform apply.",
+       "actors": {
+        "pln": {
+         "glow": true
+        },
+        "eng": {
+         "tone": "ok",
+         "sub": "safe dry-run complete"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "07.11",
+     "title": "Deploy Infrastructure",
+     "steps": [
+      {
+       "say": "Run terraform apply—Terraform displays the plan and waits for your explicit confirmation.",
+       "actors": {
+        "tf": {
+         "k": "box",
+         "text": "terraform apply",
+         "x": 20,
+         "y": 48,
+         "tone": "brand",
+         "sub": "Enter a value: yes",
+         "w": 22
+        }
+       },
+       "term": [
+        "$ terraform apply",
+        "Do you want to perform these actions?",
+        "Enter a value: yes"
+       ]
+      },
+      {
+       "say": "After you confirm yes, the AWS provider sends the CreateBucket request to AWS S3 in ap-south-1.",
+       "actors": {
+        "prv": {
+         "k": "box",
+         "text": "AWS Provider",
+         "x": 52,
+         "y": 48,
+         "tone": "soft",
+         "sub": "CreateBucket API",
+         "w": 20
+        }
+       },
+       "edges": [
+        [
+         "tf",
+         "prv",
+         "confirmed",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "AWS provisions my-unique-terraform-demo-bucket with your Learning tags.",
+       "actors": {
+        "s3": {
+         "k": "vol",
+         "text": "S3 Bucket Created",
+         "x": 84,
+         "y": 30,
+         "tone": "ok",
+         "sub": "my-unique-...",
+         "w": 20
+        }
+       },
+       "edges": [
+        [
+         "tf",
+         "prv",
+         "",
+         "ok"
+        ],
+        [
+         "prv",
+         "s3",
+         "creates",
+         "ok"
+        ]
+       ],
+       "term": [
+        "+ aws_s3_bucket.demo: Creation complete"
+       ]
+      },
+      {
+       "say": "Terraform writes the new bucket to terraform.tfstate and prints Apply complete! Resources: 1 added.",
+       "actors": {
+        "st": {
+         "k": "file",
+         "text": "terraform.tfstate",
+         "x": 84,
+         "y": 74,
+         "tone": "ok",
+         "sub": "1 resource tracked",
+         "w": 18
+        },
+        "tf": {
+         "tone": "ok",
+         "sub": "1 added, 0 changed"
+        }
+       },
+       "edges": [
+        [
+         "tf",
+         "prv",
+         "",
+         "ok"
+        ],
+        [
+         "prv",
+         "s3",
+         "",
+         "ok"
+        ],
+        [
+         "tf",
+         "st",
+         "updates state",
+         "ok"
+        ]
+       ],
+       "term": [
+        "+ Apply complete! Resources: 1 added, 0 changed, 0 destroyed."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "07.12",
+     "title": "Verify the Deployment",
+     "steps": [
+      {
+       "say": "Verify your deployment first with terraform output to inspect the exported bucket name and ARN.",
+       "actors": {
+        "st": {
+         "k": "vol",
+         "text": "terraform.tfstate",
+         "x": 18,
+         "y": 48,
+         "tone": "soft",
+         "sub": "stores outputs",
+         "w": 18
+        },
+        "out": {
+         "k": "box",
+         "text": "terraform output",
+         "x": 52,
+         "y": 28,
+         "tone": "brand",
+         "sub": "reads state outputs",
+         "w": 22
+        }
+       },
+       "edges": [
+        [
+         "st",
+         "out",
+         "reads",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform output",
+        "s3_bucket_arn = \"arn:aws:s3:::my-unique-...\"",
+        "s3_bucket_name = \"my-unique-...\""
+       ]
+      },
+      {
+       "say": "Both s3_bucket_name and s3_bucket_arn match the created bucket.",
+       "actors": {
+        "out": {
+         "tone": "ok"
+        }
+       }
+      },
+      {
+       "say": "Next, verify directly against AWS using the AWS CLI command aws s3 ls.",
+       "actors": {
+        "cli": {
+         "k": "box",
+         "text": "aws s3 ls",
+         "x": 52,
+         "y": 72,
+         "tone": "brand",
+         "sub": "queries AWS directly",
+         "w": 22
+        },
+        "aws": {
+         "k": "vol",
+         "text": "AWS S3 Service",
+         "x": 84,
+         "y": 50,
+         "tone": "ok",
+         "sub": "live bucket found!",
+         "w": 20
+        }
+       },
+       "edges": [
+        [
+         "st",
+         "out",
+         "",
+         "ok"
+        ],
+        [
+         "cli",
+         "aws",
+         "lists buckets",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ aws s3 ls",
+        "+ 2026-12-09 my-unique-terraform-demo-bucket"
+       ]
+      },
+      {
+       "say": "Both Terraform outputs and the AWS CLI confirm your bucket is live.",
+       "actors": {
+        "cli": {
+         "tone": "ok"
+        }
+       },
+       "edges": [
+        [
+         "st",
+         "out",
+         "",
+         "ok"
+        ],
+        [
+         "out",
+         "aws",
+         "matches",
+         "ok"
+        ],
+        [
+         "cli",
+         "aws",
+         "confirmed",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "07.13",
+     "title": "Understand the Terraform State",
+     "steps": [
+      {
+       "say": "After deployment, terraform.tfstate tracks aws_s3_bucket.demo and all its live AWS attributes.",
+       "actors": {
+        "st": {
+         "k": "vol",
+         "text": "terraform.tfstate",
+         "x": 20,
+         "y": 48,
+         "tone": "brand",
+         "sub": "1 managed resource",
+         "w": 20
+        }
+       }
+      },
+      {
+       "say": "Run terraform state list to view every resource address tracked in state.",
+       "actors": {
+        "lst": {
+         "k": "box",
+         "text": "terraform state list",
+         "x": 56,
+         "y": 28,
+         "tone": "brand",
+         "sub": "aws_s3_bucket.demo",
+         "w": 24
+        }
+       },
+       "edges": [
+        [
+         "st",
+         "lst",
+         "lists",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform state list",
+        "aws_s3_bucket.demo"
+       ]
+      },
+      {
+       "say": "Run terraform state show aws_s3_bucket.demo to inspect the bucket’s ARN, ID, region and tags.",
+       "actors": {
+        "lst": {
+         "tone": "ok"
+        },
+        "shw": {
+         "k": "code",
+         "title": "state show output",
+         "lines": [
+          "# aws_s3_bucket.demo:",
+          "arn    = \"arn:aws:s3:::my-unique-...\"",
+          "bucket = \"my-unique-terraform-demo-bucket\"",
+          "tags   = { ManagedBy = \"Terraform\" }"
+         ],
+         "x": 68,
+         "y": 72,
+         "w": 46
+        }
+       },
+       "edges": [
+        [
+         "st",
+         "lst",
+         "",
+         "ok"
+        ],
+        [
+         "st",
+         "shw",
+         "inspects",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ terraform state show aws_s3_bucket.demo"
+       ]
+      },
+      {
+       "say": "Terraform now maintains an exact record of the bucket for future updates or destruction.",
+       "actors": {
+        "st": {
+         "tone": "ok",
+         "glow": true
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "07.14",
+     "title": "Destroy Infrastructure",
+     "steps": [
+      {
+       "say": "When your learning exercise is complete, run terraform destroy to remove the managed S3 bucket.",
+       "actors": {
+        "tf": {
+         "k": "box",
+         "text": "terraform destroy",
+         "x": 20,
+         "y": 48,
+         "tone": "warn",
+         "sub": "plans -1 to destroy",
+         "w": 22
+        },
+        "s3": {
+         "k": "vol",
+         "text": "my-unique-bucket",
+         "x": 56,
+         "y": 30,
+         "tone": "ok",
+         "sub": "currently live",
+         "w": 20
+        },
+        "st": {
+         "k": "file",
+         "text": "terraform.tfstate",
+         "x": 56,
+         "y": 72,
+         "tone": "soft",
+         "sub": "tracks demo bucket",
+         "w": 18
+        }
+       },
+       "edges": [
+        [
+         "tf",
+         "s3",
+         "plans - destroy",
+         "warn"
+        ],
+        [
+         "st",
+         "tf",
+         "reads"
+        ]
+       ],
+       "term": [
+        "$ terraform destroy",
+        "- aws_s3_bucket.demo will be destroyed",
+        "Plan: 0 to add, 0 to change, 1 to destroy."
+       ]
+      },
+      {
+       "say": "Warning: Never run terraform destroy against shared or production infrastructure without verifying impact!",
+       "actors": {
+        "warn": {
+         "k": "box",
+         "text": "Safety Check",
+         "x": 84,
+         "y": 48,
+         "tone": "bad",
+         "sub": "confirm yes only for lab!",
+         "w": 22
+        }
+       },
+       "term": [
+        "Enter a value: yes"
+       ]
+      },
+      {
+       "say": "After confirmation, Terraform instructs AWS to delete the learning S3 bucket.",
+       "actors": {
+        "s3": {
+         "tone": "bad",
+         "sub": "deleting..."
+        }
+       },
+       "edges": [
+        [
+         "tf",
+         "s3",
+         "deletes",
+         "warn"
+        ]
+       ],
+       "term": [
+        "! aws_s3_bucket.demo: Destroying..."
+       ]
+      },
+      {
+       "say": "The bucket is removed from AWS and terraform.tfstate is cleared cleanly (1 destroyed).",
+       "actors": {
+        "s3": {
+         "tone": "dim",
+         "sub": "deleted from AWS"
+        },
+        "st": {
+         "tone": "ok",
+         "sub": "0 resources remaining"
+        },
+        "tf": {
+         "tone": "ok",
+         "sub": "Destroy complete!"
+        },
+        "warn": {
+         "tone": "ok",
+         "text": "Clean Up Complete",
+         "sub": "no stray AWS charges"
+        }
+       },
+       "edges": [
+        [
+         "tf",
+         "st",
+         "cleared",
+         "ok"
+        ]
+       ],
+       "term": [
+        "+ Destroy complete! Resources: 1 destroyed."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

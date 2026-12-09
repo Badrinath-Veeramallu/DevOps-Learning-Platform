@@ -33,8 +33,8 @@ class AnimationControls extends StatelessWidget {
     final String playLabel = isPlaying
         ? '❚❚ Pause'
         : isAtLast
-            ? '↻ Replay'
-            : '▶ Play';
+        ? '↻ Replay'
+        : '▶ Play';
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -85,8 +85,10 @@ class AnimationControls extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                       side: const BorderSide(
@@ -130,14 +132,17 @@ class AnimationControls extends StatelessWidget {
                 final Color dotColor = isCurrent
                     ? AppColors.primary
                     : isDone
-                        ? AppColors.primaryLight
-                        : AppColors.borderHover;
+                    ? AppColors.primaryLight
+                    : AppColors.borderHover;
 
                 return InkWell(
                   onTap: () => onJumpToStep(idx),
                   borderRadius: BorderRadius.circular(6),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 3,
+                      vertical: 4,
+                    ),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       width: isCurrent ? 12 : 7,
@@ -148,7 +153,9 @@ class AnimationControls extends StatelessWidget {
                         boxShadow: isCurrent
                             ? [
                                 BoxShadow(
-                                  color: AppColors.primary.withValues(alpha: 0.6),
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.6,
+                                  ),
                                   blurRadius: 5,
                                   spreadRadius: 1,
                                 ),

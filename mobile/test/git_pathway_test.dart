@@ -21,8 +21,7 @@ List<CurriculumModule> createSampleCurriculum() {
       number: '01',
       title: 'DevOps Foundations & Git Core Architecture',
       shortTitle: 'DevOps & Git Foundations',
-      summary:
-          'Explore why Git is the foundation of modern DevOps and CI/CD pipelines.',
+      summary: 'Explore why Git is the foundation of modern DevOps and CI/CD pipelines.',
       estimatedMinutes: 15,
       objectives: ['Obj 1', 'Obj 2', 'Obj 3', 'Obj 4'],
       sections: [],
@@ -162,39 +161,36 @@ void main() {
 
         // Next stop hint: Stop 3
         expect(
-          find.text(
-            'Next: Stop 3 · Git Under the Hood: Objects & Hashes',
-          ),
+          find.text('Next: Stop 3 · Git Under the Hood: Objects & Hashes'),
           findsOneWidget,
         );
       },
     );
 
-    testWidgets(
-      'GitPathwayMap renders START and FINISH monuments',
-      (WidgetTester tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.darkTheme,
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: GitPathwayMap(
-                  modules: sampleModules,
-                  completedModuleIds: const {},
-                  onSelectModule: (_) {},
-                ),
+    testWidgets('GitPathwayMap renders START and FINISH monuments', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.darkTheme,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: GitPathwayMap(
+                modules: sampleModules,
+                completedModuleIds: const {},
+                onSelectModule: (_) {},
               ),
             ),
           ),
-        );
-        await tester.pumpAndSettle();
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        expect(find.text('START'), findsOneWidget);
-        expect(find.text('FINISH'), findsOneWidget);
-        expect(find.text('Journey Kickoff'), findsOneWidget);
-        expect(find.text('Pathway Milestone Finish'), findsOneWidget);
-      },
-    );
+      expect(find.text('START'), findsOneWidget);
+      expect(find.text('FINISH'), findsOneWidget);
+      expect(find.text('Journey Kickoff'), findsOneWidget);
+      expect(find.text('Pathway Milestone Finish'), findsOneWidget);
+    });
 
     testWidgets(
       'GitPathwayMap renders all 7 module stops in exact curriculum order',
@@ -233,8 +229,14 @@ void main() {
         expect(find.text('Start Learning'), findsOneWidget); // git-02 button
 
         // Sequential Unlocking: git-03 through git-07 are locked
-        expect(find.text('Locked'), findsNWidgets(10)); // 5 status pills + 5 buttons
-        expect(find.text('Complete the previous module to unlock this module.'), findsNWidgets(5));
+        expect(
+          find.text('Locked'),
+          findsNWidgets(10),
+        ); // 5 status pills + 5 buttons
+        expect(
+          find.text('Complete the previous module to unlock this module.'),
+          findsNWidgets(5),
+        );
       },
     );
 
@@ -346,4 +348,3 @@ void main() {
     );
   });
 }
-

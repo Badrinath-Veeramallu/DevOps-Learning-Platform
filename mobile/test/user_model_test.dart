@@ -94,7 +94,9 @@ void main() {
       final serialized = user.toJson();
       expect(serialized['createdAt'], '2026-10-25T14:30:00.000Z');
 
-      final copied = user.copyWith(createdAt: DateTime.parse('2026-10-26T00:00:00.000Z'));
+      final copied = user.copyWith(
+        createdAt: DateTime.parse('2026-10-26T00:00:00.000Z'),
+      );
       expect(copied.createdAt, DateTime.parse('2026-10-26T00:00:00.000Z'));
     });
 

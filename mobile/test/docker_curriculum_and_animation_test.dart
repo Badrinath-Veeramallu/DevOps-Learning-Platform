@@ -18,36 +18,43 @@ void main() {
       CurriculumRepository.clearCache();
     });
 
-    test('1. Loads all 7 Docker modules from JSON asset with full fidelity',
-        () async {
-      final modules = await DockerCurriculumRepository.loadCurriculum();
+    test(
+      '1. Loads all 7 Docker modules from JSON asset with full fidelity',
+      () async {
+        final modules = await DockerCurriculumRepository.loadCurriculum();
 
-      expect(modules.length, 7);
-      expect(modules[0].id, 'docker-01');
-      expect(modules[0].number, '01');
-      expect(modules[0].title, contains('Docker & Containerization'));
-      expect(modules[0].shortTitle, 'Introduction to Docker & Containerization');
+        expect(modules.length, 7);
+        expect(modules[0].id, 'docker-01');
+        expect(modules[0].number, '01');
+        expect(modules[0].title, contains('Docker & Containerization'));
+        expect(
+          modules[0].shortTitle,
+          'Introduction to Docker & Containerization',
+        );
 
-      expect(modules[6].id, 'docker-07');
-      expect(modules[6].number, '07');
-      expect(modules[6].title, contains('DevOps Workflow'));
+        expect(modules[6].id, 'docker-07');
+        expect(modules[6].number, '07');
+        expect(modules[6].title, contains('DevOps Workflow'));
 
-      // Verify total sections across all 7 modules equals 34
-      final totalSections =
-          modules.fold<int>(0, (sum, m) => sum + m.sections.length);
-      expect(totalSections, 34);
+        // Verify total sections across all 7 modules equals 34
+        final totalSections = modules.fold<int>(
+          0,
+          (sum, m) => sum + m.sections.length,
+        );
+        expect(totalSections, 34);
 
-      // Verify all sections have required fields
-      for (final mod in modules) {
-        expect(mod.objectives.isNotEmpty, isTrue);
-        expect(mod.summary.isNotEmpty, isTrue);
-        for (final sec in mod.sections) {
-          expect(sec.number, greaterThan(0));
-          expect(sec.title.isNotEmpty, isTrue);
-          expect(sec.paragraphs.isNotEmpty, isTrue);
+        // Verify all sections have required fields
+        for (final mod in modules) {
+          expect(mod.objectives.isNotEmpty, isTrue);
+          expect(mod.summary.isNotEmpty, isTrue);
+          for (final sec in mod.sections) {
+            expect(sec.number, greaterThan(0));
+            expect(sec.title.isNotEmpty, isTrue);
+            expect(sec.paragraphs.isNotEmpty, isTrue);
+          }
         }
-      }
-    });
+      },
+    );
 
     test('2. Finds module by id and order number', () async {
       final modules = await DockerCurriculumRepository.loadCurriculum();
@@ -65,31 +72,35 @@ void main() {
         'Docker Compose & Multi-Container Applications',
       );
 
-      final notFound =
-          DockerCurriculumRepository.findModule(modules, 'unknown-99');
+      final notFound = DockerCurriculumRepository.findModule(
+        modules,
+        'unknown-99',
+      );
       expect(notFound, isNull);
     });
 
-    test('3. Docker and Git curriculum repositories maintain isolated caches',
-        () async {
-      final gitModules = await GitCurriculumRepository.loadCurriculum();
-      final dockerModules = await DockerCurriculumRepository.loadCurriculum();
+    test(
+      '3. Docker and Git curriculum repositories maintain isolated caches',
+      () async {
+        final gitModules = await GitCurriculumRepository.loadCurriculum();
+        final dockerModules = await DockerCurriculumRepository.loadCurriculum();
 
-      expect(gitModules.length, 7);
-      expect(dockerModules.length, 7);
+        expect(gitModules.length, 7);
+        expect(dockerModules.length, 7);
 
-      expect(gitModules[0].id, 'git-01');
-      expect(dockerModules[0].id, 'docker-01');
+        expect(gitModules[0].id, 'git-01');
+        expect(dockerModules[0].id, 'docker-01');
 
-      expect(GitCurriculumRepository.cachedModules?[0].id, 'git-01');
-      expect(DockerCurriculumRepository.cachedModules?[0].id, 'docker-01');
+        expect(GitCurriculumRepository.cachedModules?[0].id, 'git-01');
+        expect(DockerCurriculumRepository.cachedModules?[0].id, 'docker-01');
 
-      // Clearing Git cache leaves Docker cache intact
-      GitCurriculumRepository.clearCache();
-      expect(GitCurriculumRepository.cachedModules, isNull);
-      expect(DockerCurriculumRepository.cachedModules, isNotNull);
-      expect(DockerCurriculumRepository.cachedModules?[0].id, 'docker-01');
-    });
+        // Clearing Git cache leaves Docker cache intact
+        GitCurriculumRepository.clearCache();
+        expect(GitCurriculumRepository.cachedModules, isNull);
+        expect(DockerCurriculumRepository.cachedModules, isNotNull);
+        expect(DockerCurriculumRepository.cachedModules?[0].id, 'docker-01');
+      },
+    );
   });
 
   group('Docker Animation System & Engine Tests', () {
@@ -97,51 +108,57 @@ void main() {
       AnimationLoader.clearCache();
     });
 
-    test('1. Loads all 7 modules, 34 subtopics, and 139 steps from JSON asset',
-        () async {
-      final modules =
-          await AnimationLoader.loadAnimations(pathway: 'docker');
+    test(
+      '1. Loads all 7 modules, 34 subtopics, and 139 steps from JSON asset',
+      () async {
+        final modules = await AnimationLoader.loadAnimations(pathway: 'docker');
 
-      expect(modules.length, 7);
+        expect(modules.length, 7);
 
-      final totalSubtopics =
-          modules.fold<int>(0, (sum, m) => sum + m.subtopics.length);
-      expect(totalSubtopics, 34);
+        final totalSubtopics = modules.fold<int>(
+          0,
+          (sum, m) => sum + m.subtopics.length,
+        );
+        expect(totalSubtopics, 34);
 
-      final totalSteps = modules.fold<int>(
-        0,
-        (sum, m) =>
-            sum +
-            m.subtopics.fold<int>(0, (sSum, s) => sSum + s.steps.length),
-      );
-      expect(totalSteps, 139);
-    });
+        final totalSteps = modules.fold<int>(
+          0,
+          (sum, m) =>
+              sum +
+              m.subtopics.fold<int>(0, (sSum, s) => sSum + s.steps.length),
+        );
+        expect(totalSteps, 139);
+      },
+    );
 
-    test('2. Subtopics correctly parse mobile portrait stage dimensions',
-        () async {
-      final modules =
-          await AnimationLoader.loadAnimations(pathway: 'docker');
+    test(
+      '2. Subtopics correctly parse mobile portrait stage dimensions',
+      () async {
+        final modules = await AnimationLoader.loadAnimations(pathway: 'docker');
 
-      final firstSubtopic = modules[0].subtopics[0];
-      expect(firstSubtopic.stageWidth, 360.0);
-      expect(firstSubtopic.stageHeight, 640.0);
+        final firstSubtopic = modules[0].subtopics[0];
+        expect(firstSubtopic.stageWidth, 360.0);
+        expect(firstSubtopic.stageHeight, 640.0);
 
-      // Verify all subtopics have valid mobile portrait dimensions
-      for (final mod in modules) {
-        for (final sub in mod.subtopics) {
-          expect(sub.stageWidth, 360.0);
-          expect(sub.stageHeight, anyOf(600.0, 640.0, 720.0));
+        // Verify all subtopics have valid mobile portrait dimensions
+        for (final mod in modules) {
+          for (final sub in mod.subtopics) {
+            expect(sub.stageWidth, 360.0);
+            expect(sub.stageHeight, anyOf(600.0, 640.0, 720.0));
+          }
         }
-      }
-    });
+      },
+    );
 
     test('3. AnimationLoader isolates Git and Docker lookups', () async {
       await AnimationLoader.loadAnimations(pathway: 'git');
       await AnimationLoader.loadAnimations(pathway: 'docker');
 
       final gitAnim = AnimationLoader.findAnimation('01.1', pathway: 'git');
-      final dockerAnim =
-          AnimationLoader.findAnimation('01.1', pathway: 'docker');
+      final dockerAnim = AnimationLoader.findAnimation(
+        '01.1',
+        pathway: 'docker',
+      );
 
       expect(gitAnim, isNotNull);
       expect(dockerAnim, isNotNull);
@@ -156,8 +173,7 @@ void main() {
       expect(dockerAnim.stageHeight, 640.0);
     });
 
-    test('4. StepEngine correctly computes halfSize and geometry on portrait stage',
-        () {
+    test('4. StepEngine correctly computes halfSize and geometry on portrait stage', () {
       const volActor = ActorModel(
         id: 'db-vol',
         k: 'vol',
@@ -206,8 +222,9 @@ void main() {
       expect(edgeGeom.y2.isFinite, isTrue);
     });
 
-    testWidgets('5. ActorWidget renders vol and layer shapes properly',
-        (tester) async {
+    testWidgets('5. ActorWidget renders vol and layer shapes properly', (
+      tester,
+    ) async {
       const volActor = ActorModel(
         id: 'vol-1',
         k: 'vol',
@@ -259,8 +276,9 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
     });
 
-    testWidgets('6. StageCanvas scales portrait stages without overflow',
-        (tester) async {
+    testWidgets('6. StageCanvas scales portrait stages without overflow', (
+      tester,
+    ) async {
       final frame = AnimationFrame(
         actors: {
           'host': const ActorModel(

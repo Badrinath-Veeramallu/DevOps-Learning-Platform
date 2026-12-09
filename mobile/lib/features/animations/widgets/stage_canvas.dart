@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -61,9 +62,7 @@ class StageCanvas extends StatelessWidget {
             children: [
               // 1. Subtle Engineering Grid Pattern
               Positioned.fill(
-                child: CustomPaint(
-                  painter: _GridBackgroundPainter(),
-                ),
+                child: CustomPaint(painter: _GridBackgroundPainter()),
               ),
 
               // 2. Background Zones Layer
@@ -135,4 +134,3 @@ class _GridBackgroundPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
-

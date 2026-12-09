@@ -46,7 +46,8 @@ class _GitPathwayScreenState extends State<GitPathwayScreen> {
   @override
   void initState() {
     super.initState();
-    final cached = widget.initialModules ?? GitCurriculumRepository.cachedModules;
+    final cached =
+        widget.initialModules ?? GitCurriculumRepository.cachedModules;
     if (cached != null && cached.isNotEmpty) {
       _modules = cached;
       _completedIds = widget.initialCompletedIds ?? const {};
@@ -95,13 +96,16 @@ class _GitPathwayScreenState extends State<GitPathwayScreen> {
       final userId = authProvider.user?.id ?? 'guest';
 
       // Warm local completed set immediately
-      final localCompleted = await ProgressService().getCompletedModules(userId);
+      final localCompleted = await ProgressService().getCompletedModules(
+        userId,
+      );
       if (mounted && localCompleted.isNotEmpty && _completedIds.isEmpty) {
         setState(() => _completedIds = localCompleted);
       }
 
       final modules = await GitCurriculumRepository.loadCurriculum();
-      final completed = widget.initialCompletedIds ??
+      final completed =
+          widget.initialCompletedIds ??
           await ProgressService().fetchUserProgress(userId);
 
       if (mounted) {
@@ -169,10 +173,7 @@ class _GitPathwayScreenState extends State<GitPathwayScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppHeaderBar(
-        user: user,
-        authProvider: authProvider,
-      ),
+      appBar: AppHeaderBar(user: user, authProvider: authProvider),
       bottomNavigationBar: AppBottomNavBar(
         currentIndex: 1,
         onTabSelected: _handleBottomNavTap,
@@ -184,102 +185,108 @@ class _GitPathwayScreenState extends State<GitPathwayScreen> {
                 child: CircularProgressIndicator(color: AppColors.primary),
               )
             : _error != null
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        size: 48,
+                        color: AppColors.error,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        _error!,
+                        textAlign: TextAlign.center,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: _loadData,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                        ),
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Pathway Hero Header Card
+                    PathwayHeaderCard(
+                      completedCount: _modules
+                          .where((m) => _completedIds.contains(m.id))
+                          .length,
+                      totalCount: _modules.length,
+                      modules: _modules,
+                      completedIds: _completedIds,
+                      onBack: _handleBackToDashboard,
+                    ),
+                    if (_modules
+                            .where((m) => _completedIds.contains(m.id))
+                            .length <
+                        _modules.length)
+                      PathwayFastTrackBanner(
+                        pathwayTitle: 'Git & GitHub',
+                        onAttemptQuiz: () =>
+                            context.push('/pathways/git/quiz?fastTrack=true'),
+                      ),
+                    const SizedBox(height: 36),
+
+                    // Section Header
+                    Center(
                       child: Column(
-                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
-                            Icons.error_outline_rounded,
-                            size: 48,
-                            color: AppColors.error,
-                          ),
-                          const SizedBox(height: 12),
                           Text(
-                            _error!,
-                            textAlign: TextAlign.center,
-                            style: AppTypography.bodyMedium.copyWith(
-                              color: AppColors.textMuted,
+                            'Learning Journey',
+                            style: AppTypography.displayMedium.copyWith(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textMain,
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          ElevatedButton(
-                            onPressed: _loadData,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
+                          const SizedBox(height: 6),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 520),
+                            child: Text(
+                              'Click any stop along the path to open its complete educational module, commands, and interactive visual slots.',
+                              textAlign: TextAlign.center,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppColors.textMuted,
+                                height: 1.45,
+                                fontSize: 13,
+                              ),
                             ),
-                            child: const Text('Retry'),
                           ),
                         ],
                       ),
                     ),
-                  )
-                : SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 16,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Pathway Hero Header Card
-                        PathwayHeaderCard(
-                          completedCount: _modules.where((m) => _completedIds.contains(m.id)).length,
-                          totalCount: _modules.length,
-                          modules: _modules,
-                          completedIds: _completedIds,
-                          onBack: _handleBackToDashboard,
-                        ),
-                        if (_modules.where((m) => _completedIds.contains(m.id)).length < _modules.length)
-                          PathwayFastTrackBanner(
-                            pathwayTitle: 'Git & GitHub',
-                            onAttemptQuiz: () => context.push('/pathways/git/quiz?fastTrack=true'),
-                          ),
-                        const SizedBox(height: 36),
+                    const SizedBox(height: 28),
 
-                        // Section Header
-                        Center(
-                          child: Column(
-                            children: [
-                              Text(
-                                'Learning Journey',
-                                style: AppTypography.displayMedium.copyWith(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textMain,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 520),
-                                child: Text(
-                                  'Click any stop along the path to open its complete educational module, commands, and interactive visual slots.',
-                                  textAlign: TextAlign.center,
-                                  style: AppTypography.bodySmall.copyWith(
-                                    color: AppColors.textMuted,
-                                    height: 1.45,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 28),
-
-                        // Winding Pathway Roadmap
-                        GitPathwayMap(
-                          modules: _modules,
-                          completedModuleIds: _completedIds,
-                          onSelectModule: _handleSelectModule,
-                          onFinishTap: () => context.push('/pathways/git/quiz'),
-                        ),
-                        const SizedBox(height: 48),
-                      ],
+                    // Winding Pathway Roadmap
+                    GitPathwayMap(
+                      modules: _modules,
+                      completedModuleIds: _completedIds,
+                      onSelectModule: _handleSelectModule,
+                      onFinishTap: () => context.push('/pathways/git/quiz'),
                     ),
-                  ),
+                    const SizedBox(height: 48),
+                  ],
+                ),
+              ),
       ),
     );
   }

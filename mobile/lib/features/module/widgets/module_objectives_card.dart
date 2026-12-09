@@ -7,10 +7,7 @@ import '../../../core/theme/app_typography.dart';
 class ModuleObjectivesCard extends StatelessWidget {
   final List<String> objectives;
 
-  const ModuleObjectivesCard({
-    super.key,
-    required this.objectives,
-  });
+  const ModuleObjectivesCard({super.key, required this.objectives});
 
   @override
   Widget build(BuildContext context) {
@@ -99,4 +96,3 @@ class ModuleObjectivesCard extends StatelessWidget {
     );
   }
 }
-

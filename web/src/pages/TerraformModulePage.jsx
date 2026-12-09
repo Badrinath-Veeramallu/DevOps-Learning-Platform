@@ -9,6 +9,7 @@ import {
   fetchUserProgress,
 } from "../services/progressService";
 import { activityAPI } from "../services/api";
+import TerraformAnimation from "../components/animations/TerraformAnimation";
 
 /**
  * Renders inline markdown-style bold (**text**) and inline code (`code`) safely.
@@ -396,6 +397,22 @@ export const TerraformModulePage = () => {
 
                     return null;
                   })}
+
+                {/* Step-by-Step Interactive Animation */}
+                <div className="section-animation-container">
+                  <TerraformAnimation
+                    key={`${currentModule.id}-anim-${section.number}`}
+                    id={
+                      section.animationId ||
+                      `${currentModule.number}.${section.number}`
+                    }
+                    fallbackTitle={
+                      section.title
+                        ? section.title.replace(/^\d+\.\s*/, "").trim()
+                        : undefined
+                    }
+                  />
+                </div>
               </section>
             );
           })}

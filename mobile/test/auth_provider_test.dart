@@ -85,7 +85,8 @@ class FakeApiClient extends ApiClient {
 
   @override
   Future<UserModel> updateProfile({required String name}) async {
-    final current = mockUser ??
+    final current =
+        mockUser ??
         const UserModel(
           id: 'usr_orig',
           name: 'Original Name',
@@ -212,10 +213,30 @@ class FakeApiClient extends ApiClient {
     return {
       'success': true,
       'pathways': {
-        'git': {'isUnlocked': true, 'isCompleted': false, 'completedCount': 0, 'totalModules': 7},
-        'linux': {'isUnlocked': false, 'isCompleted': false, 'completedCount': 0, 'totalModules': 6},
-        'docker': {'isUnlocked': false, 'isCompleted': false, 'completedCount': 0, 'totalModules': 7},
-        'cicd': {'isUnlocked': false, 'isCompleted': false, 'completedCount': 0, 'totalModules': 7},
+        'git': {
+          'isUnlocked': true,
+          'isCompleted': false,
+          'completedCount': 0,
+          'totalModules': 7,
+        },
+        'linux': {
+          'isUnlocked': false,
+          'isCompleted': false,
+          'completedCount': 0,
+          'totalModules': 6,
+        },
+        'docker': {
+          'isUnlocked': false,
+          'isCompleted': false,
+          'completedCount': 0,
+          'totalModules': 7,
+        },
+        'cicd': {
+          'isUnlocked': false,
+          'isCompleted': false,
+          'completedCount': 0,
+          'totalModules': 7,
+        },
       },
     };
   }

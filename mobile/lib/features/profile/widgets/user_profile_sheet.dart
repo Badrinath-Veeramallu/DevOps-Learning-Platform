@@ -30,14 +30,21 @@ class UserProfileSheet extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         side: BorderSide(color: AppColors.primaryBorder, width: 1),
       ),
-      builder: (ctx) => UserProfileSheet(user: user, authProvider: authProvider),
+      builder: (ctx) =>
+          UserProfileSheet(user: user, authProvider: authProvider),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final initials = user.name.isNotEmpty
-        ? user.name.trim().split(' ').map((p) => p.isEmpty ? '' : p[0]).take(2).join().toUpperCase()
+        ? user.name
+              .trim()
+              .split(' ')
+              .map((p) => p.isEmpty ? '' : p[0])
+              .take(2)
+              .join()
+              .toUpperCase()
         : 'U';
 
     return SafeArea(

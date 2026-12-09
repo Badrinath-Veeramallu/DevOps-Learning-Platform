@@ -12,10 +12,7 @@ void main() {
 
       // Build our app and trigger a frame.
       await tester.pumpWidget(
-        DevOpsLearningApp(
-          storageService: storage,
-          apiClient: api,
-        ),
+        DevOpsLearningApp(storageService: storage, apiClient: api),
       );
       await tester.pumpAndSettle();
 

@@ -2750,77 +2750,83 @@ void main() {
   });
 
   group('Cross-Platform AWS Synchronization & Activity Timestamp Tests', () {
-    test(
-      'Web-to-Mobile sync via fetchAllPathwaysStatus hydrates AWS modules and preserves pending edits',
-      () async {
-        final crossApi = _CrossPlatformSyncApiClient(storageService: storage);
-        final svc = ProgressService();
-        svc.init(apiClient: crossApi, storageService: storage);
-        svc.clearCache();
+    test('Web-to-Mobile sync via fetchAllPathwaysStatus hydrates AWS modules and preserves pending edits', () async {
+      final crossApi = _CrossPlatformSyncApiClient(storageService: storage);
+      final svc = ProgressService();
+      svc.init(apiClient: crossApi, storageService: storage);
+      svc.clearCache();
 
-        // Simulate user having an offline/pending toggle for aws-04 while server already has aws-01..aws-03
-        await svc.saveToDisk('user_cross', 'aws', {'aws-01', 'aws-02'});
-        svc.recordPendingChangeForTesting('user_cross', 'aws', 'aws-04', true);
-        await svc.savePendingToDisk('user_cross', 'aws');
+      // Simulate user having an offline/pending toggle for aws-04 while server already has aws-01..aws-03
+      await svc.saveToDisk('user_cross', 'aws', {'aws-01', 'aws-02'});
+      svc.recordPendingChangeForTesting('user_cross', 'aws', 'aws-04', true);
+      await svc.savePendingToDisk('user_cross', 'aws');
 
-        crossApi.pathwaysResponse = {
-          'success': true,
-          'pathways': {
-            'git': {
-              'isLocked': false,
-              'isCompleted': true,
-              'completedModules': ProgressService.pathwayModules['git'],
-              'lastActivityAt': '2026-03-01T10:00:00.000Z',
-            },
-            'linux': {
-              'isLocked': false,
-              'isCompleted': true,
-              'completedModules': ProgressService.pathwayModules['linux'],
-              'lastActivityAt': '2026-03-02T10:00:00.000Z',
-            },
-            'docker': {
-              'isLocked': false,
-              'isCompleted': true,
-              'completedModules': ProgressService.pathwayModules['docker'],
-              'lastActivityAt': '2026-03-03T10:00:00.000Z',
-            },
-            'cicd': {
-              'isLocked': false,
-              'isCompleted': true,
-              'completedModules': ProgressService.pathwayModules['cicd'],
-              'lastActivityAt': '2026-03-04T10:00:00.000Z',
-            },
-            'aws': {
-              'isLocked': false,
-              'isCompleted': false,
-              'completedModules': ['aws-01', 'aws-02', 'aws-03'],
-              'lastActivityAt': '2026-03-05T15:30:00.000Z',
-            },
+      crossApi.pathwaysResponse = {
+        'success': true,
+        'pathways': {
+          'git': {
+            'isLocked': false,
+            'isCompleted': true,
+            'completedModules': ProgressService.pathwayModules['git'],
+            'lastActivityAt': '2026-03-01T10:00:00.000Z',
           },
-        };
+          'linux': {
+            'isLocked': false,
+            'isCompleted': true,
+            'completedModules': ProgressService.pathwayModules['linux'],
+            'lastActivityAt': '2026-03-02T10:00:00.000Z',
+          },
+          'docker': {
+            'isLocked': false,
+            'isCompleted': true,
+            'completedModules': ProgressService.pathwayModules['docker'],
+            'lastActivityAt': '2026-03-03T10:00:00.000Z',
+          },
+          'cicd': {
+            'isLocked': false,
+            'isCompleted': true,
+            'completedModules': ProgressService.pathwayModules['cicd'],
+            'lastActivityAt': '2026-03-04T10:00:00.000Z',
+          },
+          'aws': {
+            'isLocked': false,
+            'isCompleted': false,
+            'completedModules': ['aws-01', 'aws-02', 'aws-03'],
+            'lastActivityAt': '2026-03-05T15:30:00.000Z',
+          },
+        },
+      };
 
-        await svc.fetchAllPathwaysStatus('user_cross');
+      await svc.fetchAllPathwaysStatus('user_cross');
 
-        // AWS is unlocked and contains both server completions and preserved local pending change
-        expect(svc.isPathwayUnlocked(pathway: 'aws', userId: 'user_cross'), isTrue);
-        final awsModules = svc.getCompletedModulesSync('user_cross', pathway: 'aws');
-        expect(awsModules, containsAll(['aws-01', 'aws-02', 'aws-03', 'aws-04']));
-        expect(svc.getPendingChanges('user_cross', pathway: 'aws')['aws-04'], isTrue);
-        expect(svc.getSyncStatus('user_cross', pathway: 'aws'), SyncStatus.pending);
+      // AWS is unlocked and contains both server completions and preserved local pending change
+      expect(
+        svc.isPathwayUnlocked(pathway: 'aws', userId: 'user_cross'),
+        isTrue,
+      );
+      final awsModules = svc.getCompletedModulesSync(
+        'user_cross',
+        pathway: 'aws',
+      );
+      expect(awsModules, containsAll(['aws-01', 'aws-02', 'aws-03', 'aws-04']));
+      expect(
+        svc.getPendingChanges('user_cross', pathway: 'aws')['aws-04'],
+        isTrue,
+      );
+      expect(
+        svc.getSyncStatus('user_cross', pathway: 'aws'),
+        SyncStatus.pending,
+      );
 
-        // Continue Learning selects AWS using server timestamp and shows next uncompleted module
-        final rec = svc.getContinueLearningRecommendation('user_cross');
-        expect(rec.state, ContinueLearningState.inProgress);
-        expect(rec.pathwayId, 'aws');
-        expect(rec.nextModuleId, 'aws-05');
-        expect(
-          rec.lastActivityAt,
-          DateTime.utc(2026, 3, 5, 15, 30),
-        );
+      // Continue Learning selects AWS using server timestamp and shows next uncompleted module
+      final rec = svc.getContinueLearningRecommendation('user_cross');
+      expect(rec.state, ContinueLearningState.inProgress);
+      expect(rec.pathwayId, 'aws');
+      expect(rec.nextModuleId, 'aws-05');
+      expect(rec.lastActivityAt, DateTime.utc(2026, 3, 5, 15, 30));
 
-        svc.clearCache();
-      },
-    );
+      svc.clearCache();
+    });
   });
 }
 

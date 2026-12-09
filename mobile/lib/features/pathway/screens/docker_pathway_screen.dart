@@ -45,7 +45,8 @@ class _DockerPathwayScreenState extends State<DockerPathwayScreen> {
   @override
   void initState() {
     super.initState();
-    final cached = widget.initialModules ?? DockerCurriculumRepository.cachedModules;
+    final cached =
+        widget.initialModules ?? DockerCurriculumRepository.cachedModules;
     if (cached != null && cached.isNotEmpty) {
       _modules = cached;
       _completedIds = widget.initialCompletedIds ?? const {};
@@ -64,9 +65,9 @@ class _DockerPathwayScreenState extends State<DockerPathwayScreen> {
   void _onProgressChanged() {
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
-    ProgressService()
-        .getCompletedModules(userId, pathway: 'docker')
-        .then((completed) {
+    ProgressService().getCompletedModules(userId, pathway: 'docker').then((
+      completed,
+    ) {
       if (mounted) {
         setState(() => _completedIds = completed);
       }
@@ -96,15 +97,18 @@ class _DockerPathwayScreenState extends State<DockerPathwayScreen> {
       final userId = authProvider.user?.id ?? 'guest';
 
       // Warm local completed set immediately
-      final localCompleted = await ProgressService().getCompletedModules(userId, pathway: 'docker');
+      final localCompleted = await ProgressService().getCompletedModules(
+        userId,
+        pathway: 'docker',
+      );
       if (mounted && localCompleted.isNotEmpty && _completedIds.isEmpty) {
         setState(() => _completedIds = localCompleted);
       }
 
       final modules = await DockerCurriculumRepository.loadCurriculum();
-      final completed = widget.initialCompletedIds ??
-          await ProgressService()
-              .fetchUserProgress(userId, pathway: 'docker');
+      final completed =
+          widget.initialCompletedIds ??
+          await ProgressService().fetchUserProgress(userId, pathway: 'docker');
 
       if (mounted) {
         setState(() {
@@ -170,7 +174,8 @@ class _DockerPathwayScreenState extends State<DockerPathwayScreen> {
     final user = authProvider.user;
     final userId = user?.id ?? 'guest';
 
-    final isUnlocked = (widget.initialModules != null) ||
+    final isUnlocked =
+        (widget.initialModules != null) ||
         ProgressService().isPathwayUnlocked(pathway: 'docker', userId: userId);
 
     if (!isUnlocked) {
@@ -178,13 +183,13 @@ class _DockerPathwayScreenState extends State<DockerPathwayScreen> {
         pathway: 'docker',
         userId: userId,
       );
-      final isGitDone = ProgressService().isPathwayCompleted(pathway: 'git', userId: userId);
+      final isGitDone = ProgressService().isPathwayCompleted(
+        pathway: 'git',
+        userId: userId,
+      );
       return Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppHeaderBar(
-          user: user,
-          authProvider: authProvider,
-        ),
+        appBar: AppHeaderBar(user: user, authProvider: authProvider),
         bottomNavigationBar: AppBottomNavBar(
           currentIndex: 0,
           onTabSelected: _handleBottomNavTap,
@@ -218,7 +223,10 @@ class _DockerPathwayScreenState extends State<DockerPathwayScreen> {
                   ),
                   const SizedBox(height: 16),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF1F5F9),
                       borderRadius: BorderRadius.circular(999),
@@ -261,21 +269,37 @@ class _DockerPathwayScreenState extends State<DockerPathwayScreen> {
                     alignment: WrapAlignment.center,
                     children: [
                       ElevatedButton.icon(
-                        onPressed: () => context.push(!isGitDone ? RouteNames.gitPathway : RouteNames.linuxPathway),
+                        onPressed: () => context.push(
+                          !isGitDone
+                              ? RouteNames.gitPathway
+                              : RouteNames.linuxPathway,
+                        ),
                         icon: const Icon(Icons.arrow_forward_rounded, size: 16),
-                        label: Text(!isGitDone ? 'Go to Git Pathway' : 'Go to Linux Pathway'),
+                        label: Text(
+                          !isGitDone
+                              ? 'Go to Git Pathway'
+                              : 'Go to Linux Pathway',
+                        ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
                         ),
                       ),
                       OutlinedButton(
                         onPressed: _handleBackToDashboard,
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.textMain,
-                          side: const BorderSide(color: AppColors.borderDefault),
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                          side: const BorderSide(
+                            color: AppColors.borderDefault,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
                         ),
                         child: const Text('Back to Dashboard'),
                       ),
@@ -291,10 +315,7 @@ class _DockerPathwayScreenState extends State<DockerPathwayScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppHeaderBar(
-        user: user,
-        authProvider: authProvider,
-      ),
+      appBar: AppHeaderBar(user: user, authProvider: authProvider),
       bottomNavigationBar: AppBottomNavBar(
         currentIndex: 0,
         onTabSelected: _handleBottomNavTap,
@@ -306,109 +327,107 @@ class _DockerPathwayScreenState extends State<DockerPathwayScreen> {
                 child: CircularProgressIndicator(color: AppColors.primary),
               )
             : _error != null
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        size: 48,
+                        color: AppColors.error,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        _error!,
+                        textAlign: TextAlign.center,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: _loadData,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                        ),
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Pathway Hero Header Card
+                    PathwayHeaderCard(
+                      completedCount: _modules
+                          .where((m) => _completedIds.contains(m.id))
+                          .length,
+                      totalCount: _modules.length,
+                      modules: _modules,
+                      completedIds: _completedIds,
+                      onBack: _handleBackToDashboard,
+                      title: 'Docker & Container Learning Pathway',
+                      description: 'A structured, visual journey from container isolation and images to multi-stage builds, persistent volumes, networking, and production orchestration.',
+                      badgeText: 'Containerization Pathway',
+                      allDoneText:
+                          "🎉 You've completed all ${_modules.length} Docker stops!",
+                    ),
+                    const SizedBox(height: 36),
+
+                    // Section Header
+                    Center(
                       child: Column(
-                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
-                            Icons.error_outline_rounded,
-                            size: 48,
-                            color: AppColors.error,
-                          ),
-                          const SizedBox(height: 12),
                           Text(
-                            _error!,
-                            textAlign: TextAlign.center,
-                            style: AppTypography.bodyMedium.copyWith(
-                              color: AppColors.textMuted,
+                            'Learning Journey',
+                            style: AppTypography.displayMedium.copyWith(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textMain,
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          ElevatedButton(
-                            onPressed: _loadData,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
+                          const SizedBox(height: 6),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 520),
+                            child: Text(
+                              'Click any stop along the path to open its complete educational module, commands, and interactive visual slots.',
+                              textAlign: TextAlign.center,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppColors.textMuted,
+                                height: 1.45,
+                                fontSize: 13,
+                              ),
                             ),
-                            child: const Text('Retry'),
                           ),
                         ],
                       ),
                     ),
-                  )
-                : SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 16,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Pathway Hero Header Card
-                        PathwayHeaderCard(
-                          completedCount: _modules.where((m) => _completedIds.contains(m.id)).length,
-                          totalCount: _modules.length,
-                          modules: _modules,
-                          completedIds: _completedIds,
-                          onBack: _handleBackToDashboard,
-                          title: 'Docker & Container Learning Pathway',
-                          description:
-                              'A structured, visual journey from container isolation and images to multi-stage builds, persistent volumes, networking, and production orchestration.',
-                          badgeText: 'Containerization Pathway',
-                          allDoneText:
-                              "🎉 You've completed all ${_modules.length} Docker stops!",
-                        ),
-                        const SizedBox(height: 36),
+                    const SizedBox(height: 28),
 
-                        // Section Header
-                        Center(
-                          child: Column(
-                            children: [
-                              Text(
-                                'Learning Journey',
-                                style: AppTypography.displayMedium.copyWith(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textMain,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              ConstrainedBox(
-                                constraints:
-                                    const BoxConstraints(maxWidth: 520),
-                                child: Text(
-                                  'Click any stop along the path to open its complete educational module, commands, and interactive visual slots.',
-                                  textAlign: TextAlign.center,
-                                  style: AppTypography.bodySmall.copyWith(
-                                    color: AppColors.textMuted,
-                                    height: 1.45,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 28),
-
-                        // Winding Pathway Roadmap
-                        GitPathwayMap(
-                          modules: _modules,
-                          completedModuleIds: _completedIds,
-                          onSelectModule: _handleSelectModule,
-                          onFinishTap: () =>
-                              context.push('/pathways/docker/quiz'),
-                          finishText:
-                              'Containerization & Docker Architecture Mastered!',
-                        ),
-                        const SizedBox(height: 48),
-                      ],
+                    // Winding Pathway Roadmap
+                    GitPathwayMap(
+                      modules: _modules,
+                      completedModuleIds: _completedIds,
+                      onSelectModule: _handleSelectModule,
+                      onFinishTap: () => context.push('/pathways/docker/quiz'),
+                      finishText:
+                          'Containerization & Docker Architecture Mastered!',
                     ),
-                  ),
+                    const SizedBox(height: 48),
+                  ],
+                ),
+              ),
       ),
     );
   }
 }
-

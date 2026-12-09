@@ -36,7 +36,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     final authProvider = context.read<AuthProvider>();
-    _nameController = TextEditingController(text: authProvider.user?.name ?? '');
+    _nameController = TextEditingController(
+      text: authProvider.user?.name ?? '',
+    );
   }
 
   @override
@@ -126,8 +128,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String _formatMemberSince(DateTime? createdAt) {
     if (createdAt == null) return 'N/A';
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     final month = months[createdAt.month - 1];
     return '$month ${createdAt.day}, ${createdAt.year}';
@@ -140,12 +152,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     final initials = user?.name.isNotEmpty == true
         ? user!.name
-            .trim()
-            .split(RegExp(r'\s+'))
-            .map((p) => p.isEmpty ? '' : p[0])
-            .take(2)
-            .join()
-            .toUpperCase()
+              .trim()
+              .split(RegExp(r'\s+'))
+              .map((p) => p.isEmpty ? '' : p[0])
+              .take(2)
+              .join()
+              .toUpperCase()
         : 'U';
 
     final authMethod = user?.authProvider == 'google'
@@ -156,10 +168,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppHeaderBar(
-        user: user,
-        authProvider: authProvider,
-      ),
+      appBar: AppHeaderBar(user: user, authProvider: authProvider),
       bottomNavigationBar: AppBottomNavBar(
         currentIndex: 2,
         onTabSelected: _handleBottomNavTap,
@@ -214,7 +223,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               // Feedback alerts
               if (_successMessage != null) ...[
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.successBg,
                     borderRadius: BorderRadius.circular(10),
@@ -222,12 +234,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.check_circle_outline, color: AppColors.success, size: 18),
+                      const Icon(
+                        Icons.check_circle_outline,
+                        color: AppColors.success,
+                        size: 18,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           _successMessage!,
-                          style: AppTypography.bodySmall.copyWith(color: AppColors.success),
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.success,
+                          ),
                         ),
                       ),
                     ],
@@ -238,7 +256,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
               if (_nameError != null) ...[
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.errorBg,
                     borderRadius: BorderRadius.circular(10),
@@ -246,12 +267,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline, color: AppColors.error, size: 18),
+                      const Icon(
+                        Icons.error_outline,
+                        color: AppColors.error,
+                        size: 18,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           _nameError!,
-                          style: AppTypography.bodySmall.copyWith(color: AppColors.error),
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.error,
+                          ),
                         ),
                       ),
                     ],
@@ -328,16 +355,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         style: const TextStyle(color: AppColors.textMain),
                         decoration: InputDecoration(
                           hintText: 'Enter your full name',
-                          hintStyle: const TextStyle(color: AppColors.textSubtle),
+                          hintStyle: const TextStyle(
+                            color: AppColors.textSubtle,
+                          ),
                           filled: true,
                           fillColor: AppColors.inputBackground,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: const BorderSide(color: AppColors.borderDefault),
+                            borderSide: const BorderSide(
+                              color: AppColors.borderDefault,
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: const BorderSide(color: AppColors.accent),
+                            borderSide: const BorderSide(
+                              color: AppColors.accent,
+                            ),
                           ),
                         ),
                       ),
@@ -345,17 +378,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Row(
                         children: [
                           ElevatedButton(
-                            onPressed: _isSavingName ? null : _handleSaveProfile,
+                            onPressed: _isSavingName
+                                ? null
+                                : _handleSaveProfile,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 10,
+                              ),
                             ),
                             child: _isSavingName
                                 ? const SizedBox(
                                     width: 16,
                                     height: 16,
-                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
                                   )
                                 : const Text('Save'),
                           ),
@@ -387,7 +428,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ],
 
                     const SizedBox(height: 14),
-                    _buildInfoRow(label: 'Email Address', value: user?.email ?? '—'),
+                    _buildInfoRow(
+                      label: 'Email Address',
+                      value: user?.email ?? '—',
+                    ),
                     const SizedBox(height: 14),
                     _buildInfoRow(label: 'Sign-in Method', value: authMethod),
                     const SizedBox(height: 14),

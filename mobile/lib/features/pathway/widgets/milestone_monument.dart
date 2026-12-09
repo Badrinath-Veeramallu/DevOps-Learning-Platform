@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 
@@ -34,9 +35,7 @@ class MilestoneMonument extends StatelessWidget {
     final circleBorder = isStart
         ? AppColors.primary
         : (isFinishDone ? Colors.white : Colors.white);
-    final iconColor = isStart
-        ? AppColors.primary
-        : Colors.white;
+    final iconColor = isStart ? AppColors.primary : Colors.white;
 
     // Pill badge colors
     final pillBg = isStart
@@ -73,7 +72,9 @@ class MilestoneMonument extends StatelessWidget {
             child: isStart
                 ? Icon(Icons.flag_rounded, color: iconColor, size: 24)
                 : Icon(
-                    isFinishDone ? Icons.sports_score_rounded : Icons.outlined_flag_rounded,
+                    isFinishDone
+                        ? Icons.sports_score_rounded
+                        : Icons.outlined_flag_rounded,
                     color: iconColor,
                     size: 24,
                   ),

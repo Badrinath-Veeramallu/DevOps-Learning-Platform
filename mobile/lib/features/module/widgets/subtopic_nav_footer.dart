@@ -67,10 +67,13 @@ class SubtopicNavFooter extends StatelessWidget {
                   foregroundColor: hasPrevSubtopic
                       ? AppColors.primary
                       : AppColors.textSubtle,
-                  disabledForegroundColor:
-                      AppColors.textSubtle.withValues(alpha: 0.4),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  disabledForegroundColor: AppColors.textSubtle.withValues(
+                    alpha: 0.4,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
                 ),
               ),
 
@@ -96,10 +99,13 @@ class SubtopicNavFooter extends StatelessWidget {
                   foregroundColor: hasNextSubtopic
                       ? AppColors.primary
                       : AppColors.textSubtle,
-                  disabledForegroundColor:
-                      AppColors.textSubtle.withValues(alpha: 0.4),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  disabledForegroundColor: AppColors.textSubtle.withValues(
+                    alpha: 0.4,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
                 ),
               ),
             ],
@@ -193,8 +199,10 @@ class SubtopicNavFooter extends StatelessWidget {
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.textMuted,
                   side: const BorderSide(color: AppColors.borderDefault),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -216,15 +224,14 @@ class SubtopicNavFooter extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: onReturnToPathway,
               icon: const Icon(Icons.map_outlined, size: 14),
-              label: const Text(
-                'Pathway',
-                style: TextStyle(fontSize: 12),
-              ),
+              label: const Text('Pathway', style: TextStyle(fontSize: 12)),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
                 side: const BorderSide(color: AppColors.primaryBorder),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
               ),
             ),
 
@@ -254,14 +261,20 @@ class SubtopicNavFooter extends StatelessWidget {
                         ? AppColors.borderDefault
                         : AppColors.primaryBorder,
                   ),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (isNextLocked) ...[
-                      const Icon(Icons.lock_rounded, size: 12, color: AppColors.textSubtle),
+                      const Icon(
+                        Icons.lock_rounded,
+                        size: 12,
+                        color: AppColors.textSubtle,
+                      ),
                       const SizedBox(width: 4),
                     ],
                     Flexible(
@@ -273,7 +286,9 @@ class SubtopicNavFooter extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 12,
-                          fontWeight: isNextLocked ? FontWeight.normal : FontWeight.w600,
+                          fontWeight: isNextLocked
+                              ? FontWeight.normal
+                              : FontWeight.w600,
                         ),
                       ),
                     ),
@@ -281,7 +296,9 @@ class SubtopicNavFooter extends StatelessWidget {
                     Icon(
                       Icons.arrow_forward_rounded,
                       size: 14,
-                      color: isNextLocked ? AppColors.textSubtle : AppColors.primary,
+                      color: isNextLocked
+                          ? AppColors.textSubtle
+                          : AppColors.primary,
                     ),
                   ],
                 ),
@@ -293,16 +310,15 @@ class SubtopicNavFooter extends StatelessWidget {
                 icon: const Icon(Icons.quiz_outlined, size: 14),
                 label: const Text(
                   'Final Quiz',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.success,
                   foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),

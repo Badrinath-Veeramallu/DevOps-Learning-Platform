@@ -33,10 +33,7 @@ class MonthLabelData {
   final String label;
   final int weekIndex;
 
-  const MonthLabelData({
-    required this.label,
-    required this.weekIndex,
-  });
+  const MonthLabelData({required this.label, required this.weekIndex});
 }
 
 /// Interactive 52-week activity heatmap card matching Web's `ActivityHeatmap.jsx`.
@@ -47,11 +44,7 @@ class ActivityHeatmap extends StatefulWidget {
   final ApiClient? apiClient;
   final String? initialTimezone;
 
-  const ActivityHeatmap({
-    super.key,
-    this.apiClient,
-    this.initialTimezone,
-  });
+  const ActivityHeatmap({super.key, this.apiClient, this.initialTimezone});
 
   @override
   State<ActivityHeatmap> createState() => _ActivityHeatmapState();
@@ -65,8 +58,18 @@ class _ActivityHeatmapState extends State<ActivityHeatmap> {
   final ScrollController _scrollController = ScrollController();
 
   static const List<String> _monthNames = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
 
   @override
@@ -88,11 +91,12 @@ class _ActivityHeatmapState extends State<ActivityHeatmap> {
     });
 
     try {
-      final client = widget.apiClient ??
-          ApiClient(storageService: SecureStorageService());
+      final client =
+          widget.apiClient ?? ApiClient(storageService: SecureStorageService());
 
       // Resolve timezone identifier or fallback safely to UTC
-      final tz = widget.initialTimezone ??
+      final tz =
+          widget.initialTimezone ??
           (DateTime.now().timeZoneName.isNotEmpty
               ? DateTime.now().timeZoneName
               : 'UTC');
@@ -172,7 +176,7 @@ class _ActivityHeatmapState extends State<ActivityHeatmap> {
   }
 
   ({List<List<HeatmapCellData>> weeks, List<MonthLabelData> monthLabels})
-      _buildGrid(Map<String, int> countsMap) {
+  _buildGrid(Map<String, int> countsMap) {
     final now = DateTime.now();
     final todayUtc = DateTime.utc(now.year, now.month, now.day, 12);
     final todayStr = _formatDateString(now);
@@ -181,8 +185,7 @@ class _ActivityHeatmapState extends State<ActivityHeatmap> {
     final startDateUtc = todayUtc.subtract(const Duration(days: 364));
     // In Dart weekday is 1=Mon, 7=Sun. Sunday in 0-indexed is `weekday % 7`.
     final startDayOfWeek = startDateUtc.weekday % 7;
-    final gridStartUtc =
-        startDateUtc.subtract(Duration(days: startDayOfWeek));
+    final gridStartUtc = startDateUtc.subtract(Duration(days: startDayOfWeek));
 
     final List<List<HeatmapCellData>> generatedWeeks = [];
     var cur = gridStartUtc;
@@ -239,8 +242,9 @@ class _ActivityHeatmapState extends State<ActivityHeatmap> {
     final List<MonthLabelData> rawMonthLabels = [];
     for (int wIdx = 0; wIdx < generatedWeeks.length; wIdx++) {
       final week = generatedWeeks[wIdx];
-      final firstOfMonth =
-          week.where((d) => d.dayOfMonth == 1 && !d.isFuture).firstOrNull;
+      final firstOfMonth = week
+          .where((d) => d.dayOfMonth == 1 && !d.isFuture)
+          .firstOrNull;
 
       if (firstOfMonth != null) {
         rawMonthLabels.add(
@@ -256,8 +260,9 @@ class _ActivityHeatmapState extends State<ActivityHeatmap> {
     final List<MonthLabelData> filteredMonthLabels = [];
     for (int i = 0; i < rawMonthLabels.length; i++) {
       final current = rawMonthLabels[i];
-      final prev =
-          filteredMonthLabels.isNotEmpty ? filteredMonthLabels.last : null;
+      final prev = filteredMonthLabels.isNotEmpty
+          ? filteredMonthLabels.last
+          : null;
       if (prev != null && (current.weekIndex - prev.weekIndex < 3)) {
         continue;
       }
@@ -448,18 +453,20 @@ class _ActivityHeatmapState extends State<ActivityHeatmap> {
                         Row(
                           children: grid.weeks.map((week) {
                             return Padding(
-                              padding: const EdgeInsets.only(right: cellSpacing),
+                              padding: const EdgeInsets.only(
+                                right: cellSpacing,
+                              ),
                               child: Column(
                                 children: week.map((cell) {
                                   return Padding(
-                                    padding:
-                                        const EdgeInsets.only(bottom: cellSpacing),
+                                    padding: const EdgeInsets.only(
+                                      bottom: cellSpacing,
+                                    ),
                                     child: InkWell(
                                       onTap: cell.isFuture
                                           ? null
                                           : () => _showCellTooltip(cell),
-                                      borderRadius:
-                                          BorderRadius.circular(2.5),
+                                      borderRadius: BorderRadius.circular(2.5),
                                       child: Container(
                                         width: cellSize,
                                         height: cellSize,
@@ -468,8 +475,9 @@ class _ActivityHeatmapState extends State<ActivityHeatmap> {
                                             cell.level,
                                             isFuture: cell.isFuture,
                                           ),
-                                          borderRadius:
-                                              BorderRadius.circular(2.5),
+                                          borderRadius: BorderRadius.circular(
+                                            2.5,
+                                          ),
                                           border: Border.all(
                                             color: _resolveCellBorderColor(
                                               cell.level,

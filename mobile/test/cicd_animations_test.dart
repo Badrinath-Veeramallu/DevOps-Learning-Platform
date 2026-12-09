@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,11 +29,7 @@ Widget _wrapWidget({
     data: MediaQueryData(size: screenSize),
     child: MaterialApp(
       theme: AppTheme.darkTheme,
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: child,
-        ),
-      ),
+      home: Scaffold(body: SingleChildScrollView(child: child)),
     ),
   );
 }
@@ -46,8 +43,8 @@ void main() {
   late List<SubtopicAnimation> mobileSubtopics;
 
   setUpAll(() {
-    final desktopJson =
-        File('assets/data/cicd_animations.json').readAsStringSync();
+    final desktopJson = File('assets/data/cicd_animations.json')
+        .readAsStringSync();
     final Map<String, dynamic> decodedDesktop =
         json.decode(desktopJson) as Map<String, dynamic>;
     final rawDesktop = decodedDesktop['modules'] as List? ?? [];
@@ -56,8 +53,8 @@ void main() {
         .toList();
     desktopSubtopics = cicdDesktopModules.expand((m) => m.subtopics).toList();
 
-    final mobileJson =
-        File('assets/data/cicd_animations.mobile.json').readAsStringSync();
+    final mobileJson = File('assets/data/cicd_animations.mobile.json')
+        .readAsStringSync();
     final Map<String, dynamic> decodedMobile =
         json.decode(mobileJson) as Map<String, dynamic>;
     final rawMobile = decodedMobile['modules'] as List? ?? [];
@@ -69,8 +66,16 @@ void main() {
 
   setUp(() {
     AnimationLoader.clearCache(pathway: 'cicd');
-    AnimationLoader.setCachedModules(cicdDesktopModules, pathway: 'cicd', isMobile: false);
-    AnimationLoader.setCachedModules(cicdMobileModules, pathway: 'cicd', isMobile: true);
+    AnimationLoader.setCachedModules(
+      cicdDesktopModules,
+      pathway: 'cicd',
+      isMobile: false,
+    );
+    AnimationLoader.setCachedModules(
+      cicdMobileModules,
+      pathway: 'cicd',
+      isMobile: true,
+    );
   });
 
   tearDown(() {
@@ -127,7 +132,11 @@ void main() {
           pathway: 'cicd',
           isMobile: false,
         );
-        expect(desktopAnim, isNotNull, reason: 'Desktop anim for ${s.id} should not be null');
+        expect(
+          desktopAnim,
+          isNotNull,
+          reason: 'Desktop anim for ${s.id} should not be null',
+        );
         expect(desktopAnim!.id, s.id);
         expect(desktopAnim.stageWidth, 1000);
 
@@ -136,81 +145,107 @@ void main() {
           pathway: 'cicd',
           isMobile: true,
         );
-        expect(mobileAnim, isNotNull, reason: 'Mobile anim for ${s.id} should not be null');
+        expect(
+          mobileAnim,
+          isNotNull,
+          reason: 'Mobile anim for ${s.id} should not be null',
+        );
         expect(mobileAnim!.id, s.id);
         expect(mobileAnim.stageWidth, 360);
       }
     });
 
-    test('5. AnimationLoader supports title and unpadded ID lookups for CI/CD', () {
-      final byUnpadded = AnimationLoader.findAnimation('1.1', pathway: 'cicd', isMobile: false);
-      expect(byUnpadded, isNotNull);
-      expect(byUnpadded!.id, '01.1');
+    test(
+      '5. AnimationLoader supports title and unpadded ID lookups for CI/CD',
+      () {
+        final byUnpadded = AnimationLoader.findAnimation(
+          '1.1',
+          pathway: 'cicd',
+          isMobile: false,
+        );
+        expect(byUnpadded, isNotNull);
+        expect(byUnpadded!.id, '01.1');
 
-      final first = desktopSubtopics.first;
-      final byTitle = AnimationLoader.findAnimation(first.title, pathway: 'cicd', isMobile: false);
-      expect(byTitle, isNotNull);
-      expect(byTitle!.id, first.id);
-    });
+        final first = desktopSubtopics.first;
+        final byTitle = AnimationLoader.findAnimation(
+          first.title,
+          pathway: 'cicd',
+          isMobile: false,
+        );
+        expect(byTitle, isNotNull);
+        expect(byTitle!.id, first.id);
+      },
+    );
   });
 
   group('SubtopicAnimationCard CI/CD Integration', () {
-    testWidgets('6. SubtopicAnimationCard renders StepAnimationPlayer for CI/CD on mobile', (tester) async {
-      await tester.pumpWidget(
-        _wrapWidget(
-          tester: tester,
-          screenSize: const Size(400, 900),
-          child: const SubtopicAnimationCard(
-            animationKey: '01.1',
-            fallbackTitle: 'Introduction to CI/CD',
-            pathway: 'cicd',
+    testWidgets(
+      '6. SubtopicAnimationCard renders StepAnimationPlayer for CI/CD on mobile',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrapWidget(
+            tester: tester,
+            screenSize: const Size(400, 900),
+            child: const SubtopicAnimationCard(
+              animationKey: '01.1',
+              fallbackTitle: 'Introduction to CI/CD',
+              pathway: 'cicd',
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(StepAnimationPlayer), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.byType(StepAnimationPlayer), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-    testWidgets('7. SubtopicAnimationCard renders StepAnimationPlayer for CI/CD on desktop', (tester) async {
-      await tester.pumpWidget(
-        _wrapWidget(
-          tester: tester,
-          screenSize: const Size(1024, 800),
-          child: const SubtopicAnimationCard(
-            animationKey: '01.1',
-            fallbackTitle: 'Introduction to CI/CD',
-            pathway: 'cicd',
+    testWidgets(
+      '7. SubtopicAnimationCard renders StepAnimationPlayer for CI/CD on desktop',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrapWidget(
+            tester: tester,
+            screenSize: const Size(1024, 800),
+            child: const SubtopicAnimationCard(
+              animationKey: '01.1',
+              fallbackTitle: 'Introduction to CI/CD',
+              pathway: 'cicd',
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(StepAnimationPlayer), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.byType(StepAnimationPlayer), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-    testWidgets('8. SubtopicAnimationCard returns SizedBox.shrink for unknown animation', (tester) async {
-      await tester.pumpWidget(
-        _wrapWidget(
-          tester: tester,
-          child: const SubtopicAnimationCard(
-            animationKey: '99.99',
-            fallbackTitle: 'Non Existent Subtopic',
-            pathway: 'cicd',
+    testWidgets(
+      '8. SubtopicAnimationCard returns SizedBox.shrink for unknown animation',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrapWidget(
+            tester: tester,
+            child: const SubtopicAnimationCard(
+              animationKey: '99.99',
+              fallbackTitle: 'Non Existent Subtopic',
+              pathway: 'cicd',
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(StepAnimationPlayer), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.byType(StepAnimationPlayer), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 
   group('LearningStreakPill Palette Tests', () {
-    testWidgets('9. Active streak renders with approved Burgundy palette', (tester) async {
+    testWidgets('9. Active streak renders with approved Burgundy palette', (
+      tester,
+    ) async {
       const activeStreak = StreakModel(
         currentStreak: 5,
         longestStreak: 10,
@@ -255,7 +290,9 @@ void main() {
       expect(labelWidget.style?.fontWeight, FontWeight.w500);
     });
 
-    testWidgets('10. Inactive streak renders with approved Burgundy palette', (tester) async {
+    testWidgets('10. Inactive streak renders with approved Burgundy palette', (
+      tester,
+    ) async {
       const inactiveStreak = StreakModel(
         currentStreak: 0,
         longestStreak: 0,
@@ -292,4 +329,3 @@ void main() {
     });
   });
 }
-

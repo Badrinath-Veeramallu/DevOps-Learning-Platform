@@ -35,7 +35,8 @@ class ActivityService {
     _storageService = storageService;
   }
 
-  static final ISecureStorageService _defaultStorage = _InMemoryStorageService();
+  static final ISecureStorageService _defaultStorage =
+      _InMemoryStorageService();
 
   ISecureStorageService get _effectiveStorage =>
       _storageService ?? _defaultStorage;

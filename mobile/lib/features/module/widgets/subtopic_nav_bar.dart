@@ -144,4 +144,3 @@ class SubtopicNavBar extends StatelessWidget {
     );
   }
 }
-

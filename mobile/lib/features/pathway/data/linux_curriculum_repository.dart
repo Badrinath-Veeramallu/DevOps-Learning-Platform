@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+
 import '../../../models/curriculum_model.dart';
 import 'curriculum_repository.dart';
 
@@ -9,9 +10,7 @@ class LinuxCurriculumRepository {
   LinuxCurriculumRepository._();
 
   /// Asynchronously loads all 6 Linux curriculum modules from bundled assets.
-  static Future<List<CurriculumModule>> loadCurriculum({
-    AssetBundle? bundle,
-  }) {
+  static Future<List<CurriculumModule>> loadCurriculum({AssetBundle? bundle}) {
     return CurriculumRepository.loadCurriculum(
       pathway: 'linux',
       bundle: bundle,
@@ -40,4 +39,3 @@ class LinuxCurriculumRepository {
     CurriculumRepository.setCachedModules(modules, pathway: 'linux');
   }
 }
-

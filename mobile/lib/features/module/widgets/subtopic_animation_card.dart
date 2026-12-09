@@ -52,12 +52,19 @@ class _SubtopicAnimationCardState extends State<SubtopicAnimationCard> {
     final isMobile = _isMobile(context);
 
     // 1. Warm cache: Synchronously render player immediately (0 frames latency, no flicker)
-    if (AnimationLoader.cachedModules(pathway: widget.pathway, isMobile: isMobile) != null) {
+    if (AnimationLoader.cachedModules(
+          pathway: widget.pathway,
+          isMobile: isMobile,
+        ) !=
+        null) {
       return _buildPlayer(isMobile);
     }
 
     // 2. Cold cache: Asynchronously load animations and render player once ready
-    _loadFuture ??= AnimationLoader.loadAnimations(pathway: widget.pathway, isMobile: isMobile);
+    _loadFuture ??= AnimationLoader.loadAnimations(
+      pathway: widget.pathway,
+      isMobile: isMobile,
+    );
 
     return FutureBuilder<List<AnimationModule>>(
       future: _loadFuture,
@@ -72,8 +79,16 @@ class _SubtopicAnimationCardState extends State<SubtopicAnimationCard> {
 
   Widget _buildPlayer(bool isMobile) {
     final SubtopicAnimation? animation =
-        AnimationLoader.findAnimation(widget.animationKey, pathway: widget.pathway, isMobile: isMobile) ??
-        AnimationLoader.findAnimation(widget.fallbackTitle, pathway: widget.pathway, isMobile: isMobile);
+        AnimationLoader.findAnimation(
+          widget.animationKey,
+          pathway: widget.pathway,
+          isMobile: isMobile,
+        ) ??
+        AnimationLoader.findAnimation(
+          widget.fallbackTitle,
+          pathway: widget.pathway,
+          isMobile: isMobile,
+        );
 
     if (animation == null) {
       debugPrint(
@@ -87,7 +102,9 @@ class _SubtopicAnimationCardState extends State<SubtopicAnimationCard> {
     );
 
     return StepAnimationPlayer(
-      key: ValueKey('${widget.pathway}_${animation.id}_${isMobile ? "m" : "d"}'),
+      key: ValueKey(
+        '${widget.pathway}_${animation.id}_${isMobile ? "m" : "d"}',
+      ),
       animation: animation,
       onFinish: widget.onFinish,
     );

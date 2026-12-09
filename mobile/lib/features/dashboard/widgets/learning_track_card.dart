@@ -98,7 +98,10 @@ class LearningTrackCard extends StatelessWidget {
             if (isLocked && lockReason != null) ...[
               const SizedBox(height: 10),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFEF3C7),
                   borderRadius: BorderRadius.circular(6),
@@ -172,7 +175,9 @@ class LearningTrackCard extends StatelessWidget {
                         : (isActive ? 'Active Path' : 'Start Learning'),
                     variant: hasPathway
                         ? ButtonVariant.primary
-                        : (isActive ? ButtonVariant.secondary : ButtonVariant.ghost),
+                        : (isActive
+                              ? ButtonVariant.secondary
+                              : ButtonVariant.ghost),
                     isFullWidth: false,
                     height: 38,
                     onPressed: onSelect,

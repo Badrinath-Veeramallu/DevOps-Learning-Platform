@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -162,13 +163,7 @@ class StageEdgesPainter extends CustomPainter {
     canvas.drawRRect(pillRect, bgPaint);
     canvas.drawRRect(pillRect, borderPaint);
 
-    textPainter.paint(
-      canvas,
-      Offset(
-        pillRect.left + 5,
-        pillRect.top + 2,
-      ),
-    );
+    textPainter.paint(canvas, Offset(pillRect.left + 5, pillRect.top + 2));
   }
 
   @override
@@ -179,4 +174,3 @@ class StageEdgesPainter extends CustomPainter {
         oldDelegate.stageHeight != stageHeight;
   }
 }
-

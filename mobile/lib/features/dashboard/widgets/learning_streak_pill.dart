@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../models/streak_model.dart';
 
 /// Clean, minimal streak pill matching Web's `LearningStreak.jsx` (variant="pill").
@@ -7,11 +8,7 @@ class LearningStreakPill extends StatelessWidget {
   final StreakModel? streak;
   final bool isLoading;
 
-  const LearningStreakPill({
-    super.key,
-    this.streak,
-    this.isLoading = false,
-  });
+  const LearningStreakPill({super.key, this.streak, this.isLoading = false});
 
   @override
   Widget build(BuildContext context) {
@@ -99,10 +96,7 @@ class LucideFlameIcon extends StatelessWidget {
       height: size,
       child: CustomPaint(
         size: Size(size, size),
-        painter: _LucideFlamePainter(
-          color: color,
-          strokeWidth: strokeWidth,
-        ),
+        painter: _LucideFlamePainter(color: color, strokeWidth: strokeWidth),
       ),
     );
   }
@@ -112,10 +106,7 @@ class _LucideFlamePainter extends CustomPainter {
   final Color color;
   final double strokeWidth;
 
-  _LucideFlamePainter({
-    required this.color,
-    required this.strokeWidth,
-  });
+  _LucideFlamePainter({required this.color, required this.strokeWidth});
 
   @override
   void paint(Canvas canvas, Size size) {

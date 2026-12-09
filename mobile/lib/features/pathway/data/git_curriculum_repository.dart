@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+
 import '../../../models/curriculum_model.dart';
 import 'curriculum_repository.dart';
 
@@ -9,9 +10,7 @@ class GitCurriculumRepository {
   GitCurriculumRepository._();
 
   /// Asynchronously loads all 7 Git curriculum modules from bundled assets.
-  static Future<List<CurriculumModule>> loadCurriculum({
-    AssetBundle? bundle,
-  }) {
+  static Future<List<CurriculumModule>> loadCurriculum({AssetBundle? bundle}) {
     return CurriculumRepository.loadCurriculum(pathway: 'git', bundle: bundle);
   }
 

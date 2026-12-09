@@ -27,8 +27,7 @@ class AuthInterceptor extends Interceptor {
         DioException(
           requestOptions: options,
           type: DioExceptionType.cancel,
-          message:
-              'Request cancelled: authentication state changed during token retrieval',
+          message: 'Request cancelled: authentication state changed during token retrieval',
         ),
       );
     }

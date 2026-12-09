@@ -6,6 +6,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../models/curriculum_model.dart';
 import '../../animations/widgets/aws_animation_player.dart';
 import '../../animations/widgets/k8s_animation_player.dart';
+import '../../animations/widgets/terraform_animation_player.dart';
 import 'code_block_view.dart';
 import 'subtopic_animation_card.dart';
 
@@ -484,7 +485,14 @@ class LearningContentRenderer extends StatelessWidget {
                 animationId: '07.6',
                 onFinish: onAnimationFinish,
               ),
-          ] else if (pathway.toLowerCase() != 'terraform')
+          ] else if (pathway.toLowerCase() == 'terraform') ...[
+            TerraformAnimationPlayer(
+              animationId:
+                  section.animationId ?? '$moduleNumber.${section.number}',
+              fallbackTitle: section.title,
+              onFinish: onAnimationFinish,
+            ),
+          ] else
             SubtopicAnimationCard(
               animationKey:
                   section.animationId ?? '$moduleNumber.${section.number}',

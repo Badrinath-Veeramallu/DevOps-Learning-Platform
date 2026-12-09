@@ -9,6 +9,7 @@ import '../../../core/widgets/app_bottom_nav_bar.dart';
 import '../../../core/widgets/app_header_bar.dart';
 import '../../../models/curriculum_model.dart';
 import '../../../providers/auth_provider.dart';
+import '../../animations/services/animation_loader.dart';
 import '../../pathway/data/activity_service.dart';
 import '../../pathway/data/progress_service.dart';
 import '../../pathway/data/terraform_curriculum_repository.dart';
@@ -170,6 +171,19 @@ class _TerraformModuleScreenState extends State<TerraformModuleScreen> {
   }
 
   Future<void> _loadData() async {
+    if (AnimationLoader.cachedModules(pathway: 'terraform', isMobile: true) ==
+        null) {
+      AnimationLoader.loadAnimations(pathway: 'terraform', isMobile: true)
+          .then((_) {
+            if (mounted) setState(() {});
+          })
+          .catchError((e) {
+            debugPrint(
+              '[TerraformModuleScreen] Non-fatal animation preload warning: $e',
+            );
+          });
+    }
+
     if (widget.initialModules != null) {
       _modules = widget.initialModules!;
       _resolveCurrentModule();

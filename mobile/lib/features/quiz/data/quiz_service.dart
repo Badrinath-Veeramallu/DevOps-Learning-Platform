@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_exceptions.dart';
 import '../../../core/storage/secure_storage_service.dart';
@@ -62,9 +63,7 @@ class QuizService extends ChangeNotifier {
     } on ApiException catch (e) {
       if (e.statusCode == 403) {
         throw QuizPrerequisiteException(
-          e.message.isNotEmpty
-              ? e.message
-              : 'You must complete all pathway modules before taking the final quiz.',
+          e.message.isNotEmpty ? e.message : 'You must complete all pathway modules before taking the final quiz.',
         );
       }
       rethrow;
@@ -72,9 +71,8 @@ class QuizService extends ChangeNotifier {
   }
 
   /// Fetches fast-track quiz questions and user status for a pathway.
-  Future<({List<QuizQuestion> questions, QuizStatus status})> fetchFastTrackQuiz(
-    String pathwayId,
-  ) async {
+  Future<({List<QuizQuestion> questions, QuizStatus status})>
+  fetchFastTrackQuiz(String pathwayId) async {
     final normPathway = pathwayId.toLowerCase();
     try {
       final res = await _client.getFastTrackQuiz(pathwayId: normPathway);
@@ -99,9 +97,7 @@ class QuizService extends ChangeNotifier {
     } on ApiException catch (e) {
       if (e.statusCode == 403) {
         throw QuizPrerequisiteException(
-          e.message.isNotEmpty
-              ? e.message
-              : 'You must complete prerequisite pathways before taking this assessment.',
+          e.message.isNotEmpty ? e.message : 'You must complete prerequisite pathways before taking this assessment.',
         );
       }
       rethrow;
@@ -138,9 +134,7 @@ class QuizService extends ChangeNotifier {
     } on ApiException catch (e) {
       if (e.statusCode == 403) {
         throw QuizPrerequisiteException(
-          e.message.isNotEmpty
-              ? e.message
-              : 'Submission rejected: modules must be complete before submitting.',
+          e.message.isNotEmpty ? e.message : 'Submission rejected: modules must be complete before submitting.',
         );
       }
       rethrow;
@@ -174,9 +168,7 @@ class QuizService extends ChangeNotifier {
     } on ApiException catch (e) {
       if (e.statusCode == 403) {
         throw QuizPrerequisiteException(
-          e.message.isNotEmpty
-              ? e.message
-              : 'Assessment submission rejected: prerequisite pathways must be completed before submitting.',
+          e.message.isNotEmpty ? e.message : 'Assessment submission rejected: prerequisite pathways must be completed before submitting.',
         );
       }
       rethrow;

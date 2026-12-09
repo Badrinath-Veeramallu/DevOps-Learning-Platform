@@ -60,13 +60,13 @@ class _TerraformPathwayScreenState extends State<TerraformPathwayScreen> {
   void _onProgressChanged() {
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
-    ProgressService()
-        .getCompletedModules(userId, pathway: 'terraform')
-        .then((completed) {
-          if (mounted) {
-            setState(() => _completedIds = completed);
-          }
-        });
+    ProgressService().getCompletedModules(userId, pathway: 'terraform').then((
+      completed,
+    ) {
+      if (mounted) {
+        setState(() => _completedIds = completed);
+      }
+    });
   }
 
   Future<void> _loadData() async {
@@ -319,8 +319,7 @@ class _TerraformPathwayScreenState extends State<TerraformPathwayScreen> {
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 400),
                     child: Text(
-                      lockReason ??
-                          'Complete all 7 Kubernetes modules to unlock the Terraform pathway.',
+                      lockReason ?? 'Complete all 7 Kubernetes modules to unlock the Terraform pathway.',
                       textAlign: TextAlign.center,
                       style: AppTypography.bodyMedium.copyWith(
                         color: AppColors.textMuted,
@@ -435,11 +434,9 @@ class _TerraformPathwayScreenState extends State<TerraformPathwayScreen> {
                       completedIds: _completedIds,
                       onBack: _handleBackToDashboard,
                       title: 'Terraform — Infrastructure as Code Pathway',
-                      description:
-                          'Master Infrastructure as Code with Terraform: declarative HCL configurations, providers, variables, outputs, state management, reusable modules, workspaces, and real-world AWS provisioning.',
+                      description: 'Master Infrastructure as Code with Terraform: declarative HCL configurations, providers, variables, outputs, state management, reusable modules, workspaces, and real-world AWS provisioning.',
                       badgeText: 'Advanced Pathway',
-                      allDoneText:
-                          '🎉 You have completed all stops in this pathway! Excellent work.',
+                      allDoneText: '🎉 You have completed all stops in this pathway! Excellent work.',
                     ),
                     if (_modules
                             .where((m) => _completedIds.contains(m.id))

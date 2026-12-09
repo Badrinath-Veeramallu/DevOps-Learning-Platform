@@ -9,11 +9,7 @@ class TerminalView extends StatefulWidget {
   final List<String> lines;
   final int step;
 
-  const TerminalView({
-    super.key,
-    required this.lines,
-    required this.step,
-  });
+  const TerminalView({super.key, required this.lines, required this.step});
 
   @override
   State<TerminalView> createState() => _TerminalViewState();
@@ -128,7 +124,7 @@ class _TerminalViewState extends State<TerminalView> {
 
   Widget _buildTerminalLine(String line) {
     final bool isCmd = line.startsWith(r'$ ');
-    final String tone = !isCmd && line.isNotEmpty && r'+~!' .contains(line[0])
+    final String tone = !isCmd && line.isNotEmpty && r'+~!'.contains(line[0])
         ? line[0]
         : '';
     final String text = tone.isNotEmpty ? line.substring(1) : line;
@@ -184,4 +180,3 @@ class _TerminalViewState extends State<TerminalView> {
     );
   }
 }
-

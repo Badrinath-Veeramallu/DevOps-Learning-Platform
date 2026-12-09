@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../models/curriculum_model.dart';
@@ -77,7 +78,9 @@ class PathwayStopNode extends StatelessWidget {
                 if (context != null) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Complete the previous module to unlock this module.'),
+                      content: Text(
+                        'Complete the previous module to unlock this module.',
+                      ),
                       duration: Duration(seconds: 2),
                     ),
                   );
@@ -121,20 +124,20 @@ class PathwayStopNode extends StatelessWidget {
                     size: nodeSize * 0.46,
                   )
                 : (isLocked
-                    ? Icon(
-                        Icons.lock_rounded,
-                        color: AppColors.textSubtle,
-                        size: nodeSize * 0.44,
-                      )
-                    : Text(
-                        '${module.order}',
-                        style: TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: nodeSize * 0.34,
-                          fontWeight: FontWeight.w700,
-                          color: contentColor,
-                        ),
-                      )),
+                      ? Icon(
+                          Icons.lock_rounded,
+                          color: AppColors.textSubtle,
+                          size: nodeSize * 0.44,
+                        )
+                      : Text(
+                          '${module.order}',
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: nodeSize * 0.34,
+                            fontWeight: FontWeight.w700,
+                            color: contentColor,
+                          ),
+                        )),
           ),
         ),
       ),
@@ -282,7 +285,9 @@ class PathwayStopNode extends StatelessWidget {
                           ? () {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                  content: Text('Complete the previous module to unlock this module.'),
+                                  content: Text(
+                                    'Complete the previous module to unlock this module.',
+                                  ),
                                   duration: Duration(seconds: 2),
                                 ),
                               );
@@ -291,7 +296,9 @@ class PathwayStopNode extends StatelessWidget {
                       child: Text(
                         module.shortTitle,
                         style: AppTypography.titleMedium.copyWith(
-                          color: isLocked ? AppColors.textMuted : AppColors.textMain,
+                          color: isLocked
+                              ? AppColors.textMuted
+                              : AppColors.textMain,
                           fontWeight: FontWeight.w700,
                           fontSize: 15.5,
                           height: 1.3,
@@ -304,7 +311,9 @@ class PathwayStopNode extends StatelessWidget {
                     Text(
                       module.summary,
                       style: AppTypography.bodyMedium.copyWith(
-                        color: isLocked ? AppColors.textSubtle : AppColors.textMuted,
+                        color: isLocked
+                            ? AppColors.textSubtle
+                            : AppColors.textMuted,
                         fontSize: 13,
                         height: 1.45,
                       ),
@@ -313,7 +322,11 @@ class PathwayStopNode extends StatelessWidget {
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          const Icon(Icons.lock_outline_rounded, size: 13, color: AppColors.textSubtle),
+                          const Icon(
+                            Icons.lock_outline_rounded,
+                            size: 13,
+                            color: AppColors.textSubtle,
+                          ),
                           const SizedBox(width: 5),
                           Expanded(
                             child: Text(
@@ -503,7 +516,9 @@ class PathwayStopNode extends StatelessWidget {
             ? () {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Complete the previous module to unlock this module.'),
+                    content: Text(
+                      'Complete the previous module to unlock this module.',
+                    ),
                     duration: Duration(seconds: 2),
                   ),
                 );

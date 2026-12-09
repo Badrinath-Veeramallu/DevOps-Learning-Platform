@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+
 import '../../../models/curriculum_model.dart';
 import 'curriculum_repository.dart';
 
@@ -9,13 +10,8 @@ class CicdCurriculumRepository {
   CicdCurriculumRepository._();
 
   /// Asynchronously loads all 7 CI/CD curriculum modules from bundled assets.
-  static Future<List<CurriculumModule>> loadCurriculum({
-    AssetBundle? bundle,
-  }) {
-    return CurriculumRepository.loadCurriculum(
-      pathway: 'cicd',
-      bundle: bundle,
-    );
+  static Future<List<CurriculumModule>> loadCurriculum({AssetBundle? bundle}) {
+    return CurriculumRepository.loadCurriculum(pathway: 'cicd', bundle: bundle);
   }
 
   /// Synchronously returns cached modules, or null if not yet loaded.

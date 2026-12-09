@@ -132,7 +132,9 @@ void main() {
       expect(find.text('Next: Stop 2 · Git Module 2'), findsOneWidget);
     });
 
-    testWidgets('3 of 7 completed = 43% (User Request Scenario)', (tester) async {
+    testWidgets('3 of 7 completed = 43% (User Request Scenario)', (
+      tester,
+    ) async {
       // User scenario: Stop 1, 2, 3 completed, Stop 4 current focus, 5-7 not completed.
       // Must display 3 of 7 Completed (43%), NOT 4 of 7 Completed (57%)!
       await tester.pumpWidget(
@@ -286,155 +288,192 @@ void main() {
       );
     });
 
-    testWidgets('GitPathwayMap renders Module 1 as Current Focus and Modules 2-7 as Locked initially', (tester) async {
-      String? tappedId;
+    testWidgets(
+      'GitPathwayMap renders Module 1 as Current Focus and Modules 2-7 as Locked initially',
+      (tester) async {
+        String? tappedId;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.darkTheme,
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: GitPathwayMap(
-                modules: gitModules,
-                completedModuleIds: const {},
-                onSelectModule: (id) => tappedId = id,
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: GitPathwayMap(
+                  modules: gitModules,
+                  completedModuleIds: const {},
+                  onSelectModule: (id) => tappedId = id,
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Stop 1: Current Focus
-      expect(find.text('Current Focus'), findsOneWidget);
-      expect(find.text('Start Learning'), findsOneWidget);
+        // Stop 1: Current Focus
+        expect(find.text('Current Focus'), findsOneWidget);
+        expect(find.text('Start Learning'), findsOneWidget);
 
-      // Stops 2-7: Locked (6 stops * (1 status pill + 1 action button) = 12 'Locked' text widgets)
-      expect(find.text('Locked'), findsNWidgets(12));
-      expect(
-        find.text('Complete the previous module to unlock this module.'),
-        findsNWidgets(6),
-      );
+        // Stops 2-7: Locked (6 stops * (1 status pill + 1 action button) = 12 'Locked' text widgets)
+        expect(find.text('Locked'), findsNWidgets(12));
+        expect(
+          find.text('Complete the previous module to unlock this module.'),
+          findsNWidgets(6),
+        );
 
-      // Tapping locked module 2 shows snackbar and does NOT invoke onSelectModule
-      await tester.ensureVisible(find.text('Git Module 2'));
-      await tester.tap(find.text('Git Module 2'));
-      await tester.pumpAndSettle();
+        // Tapping locked module 2 shows snackbar and does NOT invoke onSelectModule
+        await tester.ensureVisible(find.text('Git Module 2'));
+        await tester.tap(find.text('Git Module 2'));
+        await tester.pumpAndSettle();
 
-      expect(tappedId, isNull);
-      expect(
-        find.text('Complete the previous module to unlock this module.'),
-        findsWidgets,
-      );
+        expect(tappedId, isNull);
+        expect(
+          find.text('Complete the previous module to unlock this module.'),
+          findsWidgets,
+        );
 
-      // Tapping Stop 1 calls onSelectModule
-      await tester.ensureVisible(find.text('Start Learning'));
-      await tester.tap(find.text('Start Learning'));
-      expect(tappedId, equals('git-01'));
-    });
+        // Tapping Stop 1 calls onSelectModule
+        await tester.ensureVisible(find.text('Start Learning'));
+        await tester.tap(find.text('Start Learning'));
+        expect(tappedId, equals('git-01'));
+      },
+    );
 
-    testWidgets('After completing Module 1: Module 1 is Review, Module 2 is Current, Modules 3-7 are Locked', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.darkTheme,
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: GitPathwayMap(
-                modules: gitModules,
-                completedModuleIds: const {'git-01'},
-                onSelectModule: (_) {},
+    testWidgets(
+      'After completing Module 1: Module 1 is Review, Module 2 is Current, Modules 3-7 are Locked',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: GitPathwayMap(
+                  modules: gitModules,
+                  completedModuleIds: const {'git-01'},
+                  onSelectModule: (_) {},
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Stop 1: Completed
-      expect(find.text('Completed'), findsOneWidget);
-      expect(find.text('Review Module'), findsOneWidget);
+        // Stop 1: Completed
+        expect(find.text('Completed'), findsOneWidget);
+        expect(find.text('Review Module'), findsOneWidget);
 
-      // Stop 2: Current Focus
-      expect(find.text('Current Focus'), findsOneWidget);
-      expect(find.text('Start Learning'), findsOneWidget);
+        // Stop 2: Current Focus
+        expect(find.text('Current Focus'), findsOneWidget);
+        expect(find.text('Start Learning'), findsOneWidget);
 
-      // Stops 3-7: Locked (5 stops * 2 = 10)
-      expect(find.text('Locked'), findsNWidgets(10));
-    });
+        // Stops 3-7: Locked (5 stops * 2 = 10)
+        expect(find.text('Locked'), findsNWidgets(10));
+      },
+    );
 
-    testWidgets('LinuxPathwayMap applies identical sequential unlocking for 6 stops', (tester) async {
-      final linuxModules = createSampleLinuxModules();
+    testWidgets(
+      'LinuxPathwayMap applies identical sequential unlocking for 6 stops',
+      (tester) async {
+        final linuxModules = createSampleLinuxModules();
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.darkTheme,
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: LinuxPathwayMap(
-                modules: linuxModules,
-                completedModuleIds: const {'linux-01', 'linux-02'},
-                onSelectModule: (_) {},
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: LinuxPathwayMap(
+                  modules: linuxModules,
+                  completedModuleIds: const {'linux-01', 'linux-02'},
+                  onSelectModule: (_) {},
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Stops 1 and 2: Completed
-      expect(find.text('Completed'), findsNWidgets(2));
-      expect(find.text('Review Module'), findsNWidgets(2));
+        // Stops 1 and 2: Completed
+        expect(find.text('Completed'), findsNWidgets(2));
+        expect(find.text('Review Module'), findsNWidgets(2));
 
-      // Stop 3: Current Focus
-      expect(find.text('Current Focus'), findsOneWidget);
-      expect(find.text('Start Learning'), findsOneWidget);
+        // Stop 3: Current Focus
+        expect(find.text('Current Focus'), findsOneWidget);
+        expect(find.text('Start Learning'), findsOneWidget);
 
-      // Stops 4-6: Locked (3 stops * 2 = 6)
-      expect(find.text('Locked'), findsNWidgets(6));
-    });
+        // Stops 4-6: Locked (3 stops * 2 = 6)
+        expect(find.text('Locked'), findsNWidgets(6));
+      },
+    );
   });
 
-  group('Part 3: Cross-Platform Offline Reconciliation Sequential Validation', () {
-    late MockSecureStorageService storage;
-    late MockSequentialApiClient mockApi;
-    late ProgressService progressService;
+  group(
+    'Part 3: Cross-Platform Offline Reconciliation Sequential Validation',
+    () {
+      late MockSecureStorageService storage;
+      late MockSequentialApiClient mockApi;
+      late ProgressService progressService;
 
-    setUp(() async {
-      storage = MockSecureStorageService();
-      mockApi = MockSequentialApiClient(storageService: storage);
-      progressService = ProgressService();
-      progressService.init(apiClient: mockApi, storageService: storage);
-      progressService.clearCache();
-      await storage.saveToken('token_test');
-    });
+      setUp(() async {
+        storage = MockSecureStorageService();
+        mockApi = MockSequentialApiClient(storageService: storage);
+        progressService = ProgressService();
+        progressService.init(apiClient: mockApi, storageService: storage);
+        progressService.clearCache();
+        await storage.saveToken('token_test');
+      });
 
-    test('Reconciliation discards out-of-order pending completion if preceding module is not completed on server', () async {
-      // Server currently has no modules completed
-      mockApi.serverModules.clear();
+      test('Reconciliation discards out-of-order pending completion if preceding module is not completed on server', () async {
+        // Server currently has no modules completed
+        mockApi.serverModules.clear();
 
-      // User has an out-of-order pending completion for git-03 (e.g. injected or corrupted offline state)
-      progressService.recordPendingChangeForTesting('user_test', 'git', 'git-03', true);
+        // User has an out-of-order pending completion for git-03 (e.g. injected or corrupted offline state)
+        progressService.recordPendingChangeForTesting(
+          'user_test',
+          'git',
+          'git-03',
+          true,
+        );
 
-      // fetchUserProgress runs: fetches server state ([]), discovers git-03 is locked, and discards it!
-      final reconciled = await progressService.fetchUserProgress('user_test', pathway: 'git');
+        // fetchUserProgress runs: fetches server state ([]), discovers git-03 is locked, and discards it!
+        final reconciled = await progressService.fetchUserProgress(
+          'user_test',
+          pathway: 'git',
+        );
 
-      // git-03 was NOT marked completed and was pruned from pending changes
-      expect(reconciled.contains('git-03'), isFalse);
-      expect(progressService.getPendingChanges('user_test', pathway: 'git'), isEmpty);
-    });
+        // git-03 was NOT marked completed and was pruned from pending changes
+        expect(reconciled.contains('git-03'), isFalse);
+        expect(
+          progressService.getPendingChanges('user_test', pathway: 'git'),
+          isEmpty,
+        );
+      });
 
-    test('Reconciliation accepts sequential pending completions in order', () async {
-      // Server currently has git-01 completed
-      mockApi.serverModules.add('git-01');
+      test(
+        'Reconciliation accepts sequential pending completions in order',
+        () async {
+          // Server currently has git-01 completed
+          mockApi.serverModules.add('git-01');
 
-      // User has pending completion for git-02 (which is unlocked because git-01 is completed)
-      progressService.recordPendingChangeForTesting('user_test', 'git', 'git-02', true);
+          // User has pending completion for git-02 (which is unlocked because git-01 is completed)
+          progressService.recordPendingChangeForTesting(
+            'user_test',
+            'git',
+            'git-02',
+            true,
+          );
 
-      final reconciled = await progressService.fetchUserProgress('user_test', pathway: 'git');
+          final reconciled = await progressService.fetchUserProgress(
+            'user_test',
+            pathway: 'git',
+          );
 
-      // git-02 was successfully uploaded and confirmed!
-      expect(reconciled, containsAll(['git-01', 'git-02']));
-      expect(progressService.getPendingChanges('user_test', pathway: 'git'), isEmpty);
-    });
-  });
+          // git-02 was successfully uploaded and confirmed!
+          expect(reconciled, containsAll(['git-01', 'git-02']));
+          expect(
+            progressService.getPendingChanges('user_test', pathway: 'git'),
+            isEmpty,
+          );
+        },
+      );
+    },
+  );
 }

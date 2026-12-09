@@ -25,7 +25,13 @@ class AppHeaderBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final initials = user?.name.isNotEmpty == true
-        ? user!.name.trim().split(' ').map((p) => p.isEmpty ? '' : p[0]).take(2).join().toUpperCase()
+        ? user!.name
+              .trim()
+              .split(' ')
+              .map((p) => p.isEmpty ? '' : p[0])
+              .take(2)
+              .join()
+              .toUpperCase()
         : 'U';
 
     return AppBar(
@@ -116,10 +122,7 @@ class AppHeaderBar extends StatelessWidget implements PreferredSizeWidget {
       ],
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
-        child: Container(
-          color: AppColors.borderDefault,
-          height: 1,
-        ),
+        child: Container(color: AppColors.borderDefault, height: 1),
       ),
     );
   }

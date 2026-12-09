@@ -23,10 +23,7 @@ Widget _wrapWithProvider(
     data: MediaQueryData(size: screenSize),
     child: ChangeNotifierProvider<AuthProvider>.value(
       value: authProvider,
-      child: MaterialApp(
-        theme: AppTheme.darkTheme,
-        home: child,
-      ),
+      child: MaterialApp(theme: AppTheme.darkTheme, home: child),
     ),
   );
 }
@@ -164,9 +161,7 @@ void main() {
 
         await tester.pumpWidget(
           _wrapWithProvider(
-            GitPathwayScreen(
-              initialModules: createSampleCurriculum(),
-            ),
+            GitPathwayScreen(initialModules: createSampleCurriculum()),
             authProvider,
             screenSize: const Size(400, 800),
           ),
@@ -200,10 +195,7 @@ void main() {
         );
 
         await tester.pumpWidget(
-          DevOpsLearningApp(
-            storageService: storage,
-            apiClient: api,
-          ),
+          DevOpsLearningApp(storageService: storage, apiClient: api),
         );
         await tester.pumpAndSettle();
 
@@ -214,27 +206,23 @@ void main() {
       },
     );
 
-    testWidgets(
-      'Unauthenticated startup resolves directly to Welcome screen',
-      (WidgetTester tester) async {
-        final storage = MockSecureStorageService(); // No token
-        final api = FakeApiClient(storageService: storage);
+    testWidgets('Unauthenticated startup resolves directly to Welcome screen', (
+      WidgetTester tester,
+    ) async {
+      final storage = MockSecureStorageService(); // No token
+      final api = FakeApiClient(storageService: storage);
 
-        await tester.pumpWidget(
-          DevOpsLearningApp(
-            storageService: storage,
-            apiClient: api,
-          ),
-        );
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        DevOpsLearningApp(storageService: storage, apiClient: api),
+      );
+      await tester.pumpAndSettle();
 
-        // Shows WelcomeScreen with branding and actions
-        expect(find.byType(WelcomeScreen), findsOneWidget);
-        expect(find.text('DevOps Learning Platform'), findsOneWidget);
-        expect(find.text('Master DevOps from code to cloud.'), findsOneWidget);
-        expect(find.byType(DashboardScreen), findsNothing);
-      },
-    );
+      // Shows WelcomeScreen with branding and actions
+      expect(find.byType(WelcomeScreen), findsOneWidget);
+      expect(find.text('DevOps Learning Platform'), findsOneWidget);
+      expect(find.text('Master DevOps from code to cloud.'), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsNothing);
+    });
 
     testWidgets(
       'Tapping Sign In on Welcome screen displays LoginScreen credential form',
@@ -243,10 +231,7 @@ void main() {
         final api = FakeApiClient(storageService: storage);
 
         await tester.pumpWidget(
-          DevOpsLearningApp(
-            storageService: storage,
-            apiClient: api,
-          ),
+          DevOpsLearningApp(storageService: storage, apiClient: api),
         );
         await tester.pumpAndSettle();
 
@@ -262,7 +247,10 @@ void main() {
         // LoginScreen is displayed with input fields and submit button
         expect(find.byType(LoginScreen), findsOneWidget);
         expect(find.text('Sign In'), findsAtLeastNWidgets(1));
-        expect(find.byType(TextFormField), findsNWidgets(2)); // Email & Password
+        expect(
+          find.byType(TextFormField),
+          findsNWidgets(2),
+        ); // Email & Password
       },
     );
 

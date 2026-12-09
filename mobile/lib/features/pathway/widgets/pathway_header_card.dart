@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../models/curriculum_model.dart';
@@ -29,18 +30,19 @@ class PathwayHeaderCard extends StatelessWidget {
     required this.completedIds,
     required this.onBack,
     this.title = 'Git & GitHub Learning Pathway',
-    this.description =
-        'A structured, visual journey from fundamental version control commands to team collaboration, conflict resolution, and automated DevOps delivery pipelines.',
+    this.description = 'A structured, visual journey from fundamental version control commands to team collaboration, conflict resolution, and automated DevOps delivery pipelines.',
     this.badgeText = 'Foundational Pathway',
     this.allDoneText,
   });
 
   @override
   Widget build(BuildContext context) {
-    final validCompletedCount =
-        modules.where((m) => completedIds.contains(m.id)).length;
-    final effectiveCompletedCount =
-        modules.isNotEmpty ? validCompletedCount : completedCount;
+    final validCompletedCount = modules
+        .where((m) => completedIds.contains(m.id))
+        .length;
+    final effectiveCompletedCount = modules.isNotEmpty
+        ? validCompletedCount
+        : completedCount;
     final progressPercent = totalCount > 0
         ? ((effectiveCompletedCount / totalCount) * 100).round()
         : 0;
@@ -56,7 +58,8 @@ class PathwayHeaderCard extends StatelessWidget {
       }
     }
 
-    final bool isAllDone = totalCount > 0 && effectiveCompletedCount >= totalCount;
+    final bool isAllDone =
+        totalCount > 0 && effectiveCompletedCount >= totalCount;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -222,7 +225,8 @@ class PathwayHeaderCard extends StatelessWidget {
                                 ),
                               ),
                               TextSpan(
-                                text: ' of $totalCount Completed ($progressPercent%)',
+                                text:
+                                    ' of $totalCount Completed ($progressPercent%)',
                               ),
                             ],
                           ),
@@ -235,7 +239,9 @@ class PathwayHeaderCard extends StatelessWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(9999),
                       child: LinearProgressIndicator(
-                        value: totalCount > 0 ? effectiveCompletedCount / totalCount : 0.0,
+                        value: totalCount > 0
+                            ? effectiveCompletedCount / totalCount
+                            : 0.0,
                         minHeight: 8,
                         backgroundColor: AppColors.paleBlush,
                         valueColor: const AlwaysStoppedAnimation<Color>(
@@ -248,10 +254,11 @@ class PathwayHeaderCard extends StatelessWidget {
                     // Foot Hint
                     Text(
                       isAllDone
-                          ? (allDoneText ?? "🎉 You've completed all $totalCount stops!")
+                          ? (allDoneText ??
+                                "🎉 You've completed all $totalCount stops!")
                           : (nextModule != null
-                              ? 'Next: Stop $nextIndex · ${nextModule.shortTitle}'
-                              : 'All stops completed!'),
+                                ? 'Next: Stop $nextIndex · ${nextModule.shortTitle}'
+                                : 'All stops completed!'),
                       style: AppTypography.bodySmall.copyWith(
                         color: isAllDone
                             ? AppColors.success

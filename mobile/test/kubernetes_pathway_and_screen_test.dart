@@ -181,9 +181,8 @@ void main() {
   late AuthProvider authProvider;
 
   setUpAll(() {
-    final rawCurr = File(
-      'assets/data/kubernetes_curriculum.json',
-    ).readAsStringSync();
+    final rawCurr = File('assets/data/kubernetes_curriculum.json')
+        .readAsStringSync();
     final List<dynamic> decodedCurr = json.decode(rawCurr) as List<dynamic>;
     k8sModules = decodedCurr
         .map((m) => CurriculumModule.fromJson(m as Map<String, dynamic>))
@@ -217,79 +216,73 @@ void main() {
   });
 
   group('Kubernetes Curriculum Data Parity (Web kubernetesCurriculum.js -> Flutter)', () {
-    test(
-      'Loads all 7 modules and 37 sections matching Web kubernetesCurriculum.js',
-      () {
-        expect(k8sModules.length, 7);
-        expect(k8sModules[0].id, 'kubernetes-01');
-        expect(
-          k8sModules[0].title,
-          '01. Introduction to Kubernetes and Container Orchestration',
-        );
-        expect(k8sModules[1].id, 'kubernetes-02');
-        expect(
-          k8sModules[1].title,
-          '02. Kubernetes Architecture and Core Components',
-        );
-        expect(k8sModules[2].id, 'kubernetes-03');
-        expect(
-          k8sModules[2].title,
-          '03. Pods, ReplicaSets and Deployments',
-        );
-        expect(k8sModules[3].id, 'kubernetes-04');
-        expect(
-          k8sModules[3].title,
-          '04. Kubernetes Services and Networking',
-        );
-        expect(k8sModules[4].id, 'kubernetes-05');
-        expect(
-          k8sModules[4].title,
-          '05. ConfigMaps, Secrets and Persistent Storage',
-        );
-        expect(k8sModules[5].id, 'kubernetes-06');
-        expect(
-          k8sModules[5].title,
-          '06. Health Checks, Resource Management and Kubernetes Security',
-        );
-        expect(k8sModules[6].id, 'kubernetes-07');
-        expect(
-          k8sModules[6].title,
-          '07. Helm, Monitoring, Autoscaling and Real-World Kubernetes Deployment',
-        );
+    test('Loads all 7 modules and 37 sections matching Web kubernetesCurriculum.js', () {
+      expect(k8sModules.length, 7);
+      expect(k8sModules[0].id, 'kubernetes-01');
+      expect(
+        k8sModules[0].title,
+        '01. Introduction to Kubernetes and Container Orchestration',
+      );
+      expect(k8sModules[1].id, 'kubernetes-02');
+      expect(
+        k8sModules[1].title,
+        '02. Kubernetes Architecture and Core Components',
+      );
+      expect(k8sModules[2].id, 'kubernetes-03');
+      expect(k8sModules[2].title, '03. Pods, ReplicaSets and Deployments');
+      expect(k8sModules[3].id, 'kubernetes-04');
+      expect(k8sModules[3].title, '04. Kubernetes Services and Networking');
+      expect(k8sModules[4].id, 'kubernetes-05');
+      expect(
+        k8sModules[4].title,
+        '05. ConfigMaps, Secrets and Persistent Storage',
+      );
+      expect(k8sModules[5].id, 'kubernetes-06');
+      expect(
+        k8sModules[5].title,
+        '06. Health Checks, Resource Management and Kubernetes Security',
+      );
+      expect(k8sModules[6].id, 'kubernetes-07');
+      expect(
+        k8sModules[6].title,
+        '07. Helm, Monitoring, Autoscaling and Real-World Kubernetes Deployment',
+      );
 
-        final totalSections = k8sModules.fold<int>(
-          0,
-          (sum, m) => sum + m.sections.length,
+      final totalSections = k8sModules.fold<int>(
+        0,
+        (sum, m) => sum + m.sections.length,
+      );
+      expect(totalSections, 37);
+    });
+
+    test(
+      'Every module has objectives, non-empty sections, and structured blocks',
+      () {
+        for (final module in k8sModules) {
+          expect(module.objectives, isNotEmpty);
+          expect(module.sections, isNotEmpty);
+          for (final sec in module.sections) {
+            expect(sec.title, isNotEmpty);
+            expect(sec.blocks, isNotNull);
+            expect(sec.blocks, isNotEmpty);
+          }
+        }
+
+        // Module 07 practical project contains all 8 steps and YAML/kubectl blocks
+        final projectSection = k8sModules[6].sections.last;
+        expect(
+          projectSection.title,
+          '5. Practical Project: Deploying an Application on Kubernetes',
         );
-        expect(totalSections, 37);
+        final subheadings = projectSection.blocks!
+            .where((b) => b.type == 'subheading')
+            .map((b) => b.text)
+            .toList();
+        expect(subheadings.length, 8);
+        expect(subheadings.first, 'Step 1: Create a Namespace');
+        expect(subheadings.last, 'Step 8: Clean Up Resources');
       },
     );
-
-    test('Every module has objectives, non-empty sections, and structured blocks', () {
-      for (final module in k8sModules) {
-        expect(module.objectives, isNotEmpty);
-        expect(module.sections, isNotEmpty);
-        for (final sec in module.sections) {
-          expect(sec.title, isNotEmpty);
-          expect(sec.blocks, isNotNull);
-          expect(sec.blocks, isNotEmpty);
-        }
-      }
-
-      // Module 07 practical project contains all 8 steps and YAML/kubectl blocks
-      final projectSection = k8sModules[6].sections.last;
-      expect(
-        projectSection.title,
-        '5. Practical Project: Deploying an Application on Kubernetes',
-      );
-      final subheadings = projectSection.blocks!
-          .where((b) => b.type == 'subheading')
-          .map((b) => b.text)
-          .toList();
-      expect(subheadings.length, 8);
-      expect(subheadings.first, 'Step 1: Create a Namespace');
-      expect(subheadings.last, 'Step 8: Clean Up Resources');
-    });
 
     test('Dashboard track definition matches Web Dashboard.jsx', () {
       final k8sTrack = LearningPathTrack.defaultTracks.firstWhere(
@@ -312,11 +305,10 @@ void main() {
       expect(rec.totalModules, 7);
       expect(rec.nextModuleId, 'kubernetes-01');
 
-      ProgressService().setCompletedModulesCache(
-        userId,
-        {'kubernetes-01', 'kubernetes-02'},
-        pathway: 'kubernetes',
-      );
+      ProgressService().setCompletedModulesCache(userId, {
+        'kubernetes-01',
+        'kubernetes-02',
+      }, pathway: 'kubernetes');
       await ProgressService().recordPathwayActivity(
         userId,
         pathway: 'kubernetes',
@@ -414,52 +406,48 @@ void main() {
   });
 
   group('Kubernetes Module Screen Content, Tables, Code Blocks & Completion', () {
-    testWidgets(
-      'Renders Module 01 blocks, tables, and code snippets cleanly',
-      (tester) async {
-        _unlockKubernetesPrerequisites(mockApi, 'test-k8s-user-1');
+    testWidgets('Renders Module 01 blocks, tables, and code snippets cleanly', (
+      tester,
+    ) async {
+      _unlockKubernetesPrerequisites(mockApi, 'test-k8s-user-1');
 
-        await tester.pumpWidget(
-          _wrapScreen(
-            tester: tester,
-            screenSize: const Size(390, 844),
-            child: const KubernetesModuleScreen(moduleId: 'kubernetes-01'),
-            authProvider: authProvider,
-          ),
-        );
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        _wrapScreen(
+          tester: tester,
+          screenSize: const Size(390, 844),
+          child: const KubernetesModuleScreen(moduleId: 'kubernetes-01'),
+          authProvider: authProvider,
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        expect(
-          find.text('01. Introduction to Kubernetes and Container Orchestration'),
-          findsWidgets,
-        );
-        expect(find.text('Objectives'), findsOneWidget);
-        expect(find.text('Back to Kubernetes Pathway'), findsOneWidget);
-        expect(find.text('1. What Is Container Orchestration?'), findsOneWidget);
+      expect(
+        find.text('01. Introduction to Kubernetes and Container Orchestration'),
+        findsWidgets,
+      );
+      expect(find.text('Objectives'), findsOneWidget);
+      expect(find.text('Back to Kubernetes Pathway'), findsOneWidget);
+      expect(find.text('1. What Is Container Orchestration?'), findsOneWidget);
 
-        // Navigate to subtopic 3 ("Docker vs Kubernetes" table)
-        final sub3Tab = find.text('Docker vs Kubernetes');
-        await tester.ensureVisible(sub3Tab);
-        await tester.tap(sub3Tab);
-        await tester.pumpAndSettle();
-        expect(find.text('Builds and runs containers'), findsOneWidget);
-        expect(
-          find.text('Manages containerized applications'),
-          findsOneWidget,
-        );
+      // Navigate to subtopic 3 ("Docker vs Kubernetes" table)
+      final sub3Tab = find.text('Docker vs Kubernetes');
+      await tester.ensureVisible(sub3Tab);
+      await tester.tap(sub3Tab);
+      await tester.pumpAndSettle();
+      expect(find.text('Builds and runs containers'), findsOneWidget);
+      expect(find.text('Manages containerized applications'), findsOneWidget);
 
-        // Navigate to subtopic 5 ("Setting Up Kubernetes Locally" bash blocks)
-        final sub5Tab = find.text('Setting Up Kubernetes Locally');
-        await tester.ensureVisible(sub5Tab);
-        await tester.tap(sub5Tab);
-        await tester.pumpAndSettle();
-        expect(find.byType(CodeBlockView), findsNWidgets(4));
-        expect(find.text('minikube start'), findsOneWidget);
-        expect(find.text('kubectl get nodes'), findsOneWidget);
+      // Navigate to subtopic 5 ("Setting Up Kubernetes Locally" bash blocks)
+      final sub5Tab = find.text('Setting Up Kubernetes Locally');
+      await tester.ensureVisible(sub5Tab);
+      await tester.tap(sub5Tab);
+      await tester.pumpAndSettle();
+      expect(find.byType(CodeBlockView), findsNWidgets(4));
+      expect(find.text('minikube start'), findsOneWidget);
+      expect(find.text('kubectl get nodes'), findsOneWidget);
 
-        expect(tester.takeException(), isNull);
-      },
-    );
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets(
       'Renders Module 07 Practical Project & toggles completion + navigates to Final Quiz',

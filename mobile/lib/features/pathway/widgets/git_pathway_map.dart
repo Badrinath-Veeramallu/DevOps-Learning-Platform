@@ -80,8 +80,7 @@ class _GitPathwayMapState extends State<GitPathwayMap> {
   }
 
   void _measurePoints(double width) {
-    final stackBox =
-        _stackKey.currentContext?.findRenderObject() as RenderBox?;
+    final stackBox = _stackKey.currentContext?.findRenderObject() as RenderBox?;
     if (stackBox == null || !stackBox.hasSize) return;
 
     final startCenter = _resolveCenter(
@@ -149,15 +148,15 @@ class _GitPathwayMapState extends State<GitPathwayMap> {
     final double stepStride = estimatedCardHeight + metrics.stopSpacing;
 
     final points = <Offset>[Offset(xCenter, startY)];
-    double currentY = startY + 26.0 + metrics.stopSpacing + (estimatedCardHeight / 2);
+    double currentY =
+        startY + 26.0 + metrics.stopSpacing + (estimatedCardHeight / 2);
     for (int i = 0; i < widget.modules.length; i++) {
       final isLeft = i % 2 == 0;
       points.add(Offset(isLeft ? xLeft : xRight, currentY));
       currentY += stepStride;
     }
 
-    final finishY =
-        currentY - (estimatedCardHeight / 2) + 26.0;
+    final finishY = currentY - (estimatedCardHeight / 2) + 26.0;
     points.add(Offset(xCenter, finishY));
     return points;
   }
@@ -173,7 +172,8 @@ class _GitPathwayMapState extends State<GitPathwayMap> {
       );
     }
 
-    final isAllCompleted = widget.modules.isNotEmpty &&
+    final isAllCompleted =
+        widget.modules.isNotEmpty &&
         widget.completedModuleIds.length >= widget.modules.length;
 
     return LayoutBuilder(
@@ -188,9 +188,9 @@ class _GitPathwayMapState extends State<GitPathwayMap> {
 
         final effectivePoints =
             _measuredPoints.length == widget.modules.length + 2 &&
-                    (maxWidth - _lastMeasuredWidth).abs() <= 0.5
-                ? _measuredPoints
-                : _estimateFallbackPoints(metrics);
+                (maxWidth - _lastMeasuredWidth).abs() <= 0.5
+            ? _measuredPoints
+            : _estimateFallbackPoints(metrics);
 
         return NotificationListener<SizeChangedLayoutNotification>(
           onNotification: (_) {
@@ -250,16 +250,20 @@ class _GitPathwayMapState extends State<GitPathwayMap> {
                     // Stop Rows (Alternating Left/Right Nodes & Cards)
                     ...List.generate(widget.modules.length, (idx) {
                       final module = widget.modules[idx];
-                      final isCompleted =
-                          widget.completedModuleIds.contains(module.id);
+                      final isCompleted = widget.completedModuleIds.contains(
+                        module.id,
+                      );
                       final isPrecedingCompleted =
-                          idx == 0 || widget.completedModuleIds.contains(widget.modules[idx - 1].id);
+                          idx == 0 ||
+                          widget.completedModuleIds.contains(
+                            widget.modules[idx - 1].id,
+                          );
                       final isCurrent = !isCompleted && isPrecedingCompleted;
                       final status = isCompleted
                           ? StopStatus.completed
                           : (isCurrent
-                              ? StopStatus.current
-                              : StopStatus.locked);
+                                ? StopStatus.current
+                                : StopStatus.locked);
                       final isLeft = idx % 2 == 0;
 
                       final nodeWidget = KeyedSubtree(
@@ -384,7 +388,8 @@ class _PathwayMetrics {
 
   factory _PathwayMetrics.fromWidth(double maxWidth) {
     final bool isTablet = maxWidth >= 680;
-    final bool isNarrow = maxWidth < 345; // 360px/375px screens minus 40px page padding
+    final bool isNarrow =
+        maxWidth < 345; // 360px/375px screens minus 40px page padding
 
     final double nodeSize = isTablet ? 48.0 : (isNarrow ? 42.0 : 44.0);
     final double edgeMargin = isTablet ? 28.0 : (isNarrow ? 4.0 : 6.0);

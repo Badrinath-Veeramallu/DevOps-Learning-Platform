@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:devops_learning_app/models/curriculum_model.dart';
 import 'package:devops_learning_app/models/animation_model.dart';
@@ -15,32 +16,38 @@ void main() {
     late String curriculumJsonString;
 
     setUpAll(() {
-      curriculumJsonString = File('assets/data/git_curriculum.json').readAsStringSync();
+      curriculumJsonString = File('assets/data/git_curriculum.json')
+          .readAsStringSync();
     });
 
-    test('curriculum asset contains exactly 7 modules with continuous ordering', () {
-      final List<dynamic> decoded = json.decode(curriculumJsonString) as List<dynamic>;
-      expect(decoded.length, 7);
+    test(
+      'curriculum asset contains exactly 7 modules with continuous ordering',
+      () {
+        final List<dynamic> decoded =
+            json.decode(curriculumJsonString) as List<dynamic>;
+        expect(decoded.length, 7);
 
-      final modules = decoded
-          .map((m) => CurriculumModule.fromJson(m as Map<String, dynamic>))
-          .toList();
+        final modules = decoded
+            .map((m) => CurriculumModule.fromJson(m as Map<String, dynamic>))
+            .toList();
 
-      for (int i = 0; i < 7; i++) {
-        final mod = modules[i];
-        expect(mod.order, i + 1);
-        expect(mod.id, 'git-0${i + 1}');
-        expect(mod.title.isNotEmpty, isTrue);
-        expect(mod.shortTitle.isNotEmpty, isTrue);
-        expect(mod.summary.isNotEmpty, isTrue);
-        expect(mod.estimatedMinutes, greaterThan(0));
-        expect(mod.objectives.isNotEmpty, isTrue);
-        expect(mod.sections.isNotEmpty, isTrue);
-      }
-    });
+        for (int i = 0; i < 7; i++) {
+          final mod = modules[i];
+          expect(mod.order, i + 1);
+          expect(mod.id, 'git-0${i + 1}');
+          expect(mod.title.isNotEmpty, isTrue);
+          expect(mod.shortTitle.isNotEmpty, isTrue);
+          expect(mod.summary.isNotEmpty, isTrue);
+          expect(mod.estimatedMinutes, greaterThan(0));
+          expect(mod.objectives.isNotEmpty, isTrue);
+          expect(mod.sections.isNotEmpty, isTrue);
+        }
+      },
+    );
 
     test('GitCurriculumRepository findModule finds by id and number', () {
-      final List<dynamic> decoded = json.decode(curriculumJsonString) as List<dynamic>;
+      final List<dynamic> decoded =
+          json.decode(curriculumJsonString) as List<dynamic>;
       final modules = decoded
           .map((m) => CurriculumModule.fromJson(m as Map<String, dynamic>))
           .toList();
@@ -62,52 +69,63 @@ void main() {
     late String animationsJsonString;
 
     setUpAll(() {
-      animationsJsonString = File('assets/data/git_animations.json').readAsStringSync();
+      animationsJsonString = File('assets/data/git_animations.json')
+          .readAsStringSync();
     });
 
-    test('animation asset contains exactly 7 modules and exactly 43 subtopics', () {
-      final Map<String, dynamic> decoded = json.decode(animationsJsonString) as Map<String, dynamic>;
-      final rawModules = decoded['modules'] as List<dynamic>;
-      expect(rawModules.length, 7);
+    test(
+      'animation asset contains exactly 7 modules and exactly 43 subtopics',
+      () {
+        final Map<String, dynamic> decoded =
+            json.decode(animationsJsonString) as Map<String, dynamic>;
+        final rawModules = decoded['modules'] as List<dynamic>;
+        expect(rawModules.length, 7);
 
-      final modules = rawModules
-          .map((m) => AnimationModule.fromJson(m as Map<String, dynamic>))
-          .toList();
+        final modules = rawModules
+            .map((m) => AnimationModule.fromJson(m as Map<String, dynamic>))
+            .toList();
 
-      int totalSubtopics = 0;
-      for (final m in modules) {
-        totalSubtopics += m.subtopics.length;
-        for (final s in m.subtopics) {
-          expect(s.id.isNotEmpty, isTrue);
-          expect(s.title.isNotEmpty, isTrue);
-          expect(s.steps.isNotEmpty, isTrue);
+        int totalSubtopics = 0;
+        for (final m in modules) {
+          totalSubtopics += m.subtopics.length;
+          for (final s in m.subtopics) {
+            expect(s.id.isNotEmpty, isTrue);
+            expect(s.title.isNotEmpty, isTrue);
+            expect(s.steps.isNotEmpty, isTrue);
+          }
         }
-      }
 
-      // Exact count verification from audit
-      expect(totalSubtopics, 43);
-    });
+        // Exact count verification from audit
+        expect(totalSubtopics, 43);
+      },
+    );
 
-    test('AnimationLoader index and lookup by ID and title work accurately', () {
-      final Map<String, dynamic> decoded = json.decode(animationsJsonString) as Map<String, dynamic>;
-      final rawModules = decoded['modules'] as List<dynamic>;
-      final modules = rawModules
-          .map((m) => AnimationModule.fromJson(m as Map<String, dynamic>))
-          .toList();
+    test(
+      'AnimationLoader index and lookup by ID and title work accurately',
+      () {
+        final Map<String, dynamic> decoded =
+            json.decode(animationsJsonString) as Map<String, dynamic>;
+        final rawModules = decoded['modules'] as List<dynamic>;
+        final modules = rawModules
+            .map((m) => AnimationModule.fromJson(m as Map<String, dynamic>))
+            .toList();
 
-      // Trigger index build through loading
-      AnimationLoader.clearCache();
+        // Trigger index build through loading
+        AnimationLoader.clearCache();
 
-      // Simulate find directly on modules
-      final anim011 = modules.first.subtopics.firstWhere((s) => s.id == '01.1');
-      expect(anim011.title, contains('Version Control'));
+        // Simulate find directly on modules
+        final anim011 = modules.first.subtopics.firstWhere(
+          (s) => s.id == '01.1',
+        );
+        expect(anim011.title, contains('Version Control'));
 
-      final anim045 = modules
-          .firstWhere((m) => m.id == '04')
-          .subtopics
-          .firstWhere((s) => s.id == '04.5');
-      expect(anim045.title, contains('Merge Conflict'));
-    });
+        final anim045 = modules
+            .firstWhere((m) => m.id == '04')
+            .subtopics
+            .firstWhere((s) => s.id == '04.5');
+        expect(anim045.title, contains('Merge Conflict'));
+      },
+    );
 
     test('StepEngine compiles steps into frames with patched actor state', () {
       const step1 = AnimationStep(
@@ -183,4 +201,3 @@ void main() {
     });
   });
 }
-
