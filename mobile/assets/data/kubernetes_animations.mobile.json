@@ -1,0 +1,4867 @@
+{
+ "course": "Kubernetes",
+ "version": 1,
+ "device": "mobile",
+ "modules": [
+  {
+   "id": "01",
+   "title": "Introduction to Kubernetes and Container Orchestration",
+   "subtopics": [
+    {
+     "id": "01.1",
+     "title": "What Is Container Orchestration?",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "As traffic grows, an e-commerce app needs several containers spread over several servers.",
+       "actors": {
+        "za": {
+         "k": "zone",
+         "text": "Server A",
+         "x": 50,
+         "y": 20,
+         "w": 92,
+         "h": 30
+        },
+        "zb": {
+         "k": "zone",
+         "text": "Server B",
+         "x": 50,
+         "y": 52,
+         "w": 92,
+         "h": 30
+        },
+        "c1": {
+         "k": "box",
+         "text": "Container",
+         "tone": "ok",
+         "x": 28,
+         "y": 20,
+         "w": 38
+        },
+        "c2": {
+         "k": "box",
+         "text": "Container",
+         "tone": "ok",
+         "x": 72,
+         "y": 20,
+         "w": 38
+        },
+        "c3": {
+         "k": "box",
+         "text": "Container",
+         "tone": "ok",
+         "x": 28,
+         "y": 52,
+         "w": 38
+        },
+        "c4": {
+         "k": "box",
+         "text": "Container",
+         "tone": "ok",
+         "x": 72,
+         "y": 52,
+         "w": 38
+        }
+       }
+      },
+      {
+       "say": "Managing them by hand is hard. First, failed containers have to be restarted.",
+       "actors": {
+        "c2": {
+         "tone": "bad",
+         "sub": "crashed"
+        },
+        "r1": {
+         "k": "pill",
+         "text": "restart failed containers",
+         "tone": "warn",
+         "ic": "!",
+         "x": 50,
+         "y": 76
+        }
+       }
+      },
+      {
+       "say": "You also have to scale when traffic increases and distribute traffic between the containers.",
+       "actors": {
+        "r2": {
+         "k": "pill",
+         "text": "scale with traffic",
+         "tone": "warn",
+         "ic": "!",
+         "x": 50,
+         "y": 84
+        },
+        "r3": {
+         "k": "pill",
+         "text": "distribute traffic",
+         "tone": "warn",
+         "ic": "!",
+         "x": 50,
+         "y": 92
+        }
+       }
+      },
+      {
+       "say": "Automating all of this across machines is called container orchestration.",
+       "actors": {
+        "c2": {
+         "tone": "ok",
+         "sub": ""
+        },
+        "r1": null,
+        "r2": null,
+        "r3": null,
+        "or": {
+         "k": "box",
+         "text": "Container orchestration",
+         "tone": "brand",
+         "sub": "restart · scale · balance · manage",
+         "x": 50,
+         "y": 84,
+         "w": 76
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "01.2",
+     "title": "What Is Kubernetes?",
+     "stage": {
+      "w": 360,
+      "h": 680
+     },
+     "steps": [
+      {
+       "say": "Kubernetes (K8s) is an open-source container orchestration platform, originally developed by Google.",
+       "actors": {
+        "k8": {
+         "k": "box",
+         "text": "Kubernetes",
+         "tone": "brand",
+         "sub": "K8s · open source",
+         "x": 50,
+         "y": 8,
+         "w": 56
+        },
+        "og": {
+         "k": "pill",
+         "text": "originally developed by Google",
+         "tone": "soft",
+         "x": 50,
+         "y": 22
+        }
+       }
+      },
+      {
+       "say": "It automates the deployment, scaling, networking and management of containerized applications.",
+       "actors": {
+        "og": null,
+        "a1": {
+         "k": "pill",
+         "text": "deployment",
+         "tone": "ok",
+         "x": 50,
+         "y": 36
+        },
+        "a2": {
+         "k": "pill",
+         "text": "scaling",
+         "tone": "ok",
+         "x": 50,
+         "y": 44
+        },
+        "a3": {
+         "k": "pill",
+         "text": "networking",
+         "tone": "ok",
+         "x": 50,
+         "y": 52
+        },
+        "a4": {
+         "k": "pill",
+         "text": "management",
+         "tone": "ok",
+         "x": 50,
+         "y": 60
+        }
+       },
+       "edges": []
+      },
+      {
+       "say": "Its main capabilities: self-healing, auto-scaling, load balancing, rolling updates and service discovery.",
+       "actors": {
+        "a1": null,
+        "a2": null,
+        "a3": null,
+        "a4": null,
+        "f1": {
+         "k": "box",
+         "text": "Self-healing",
+         "tone": "soft",
+         "sub": "replaces failed Pods",
+         "x": 50,
+         "y": 30,
+         "w": 70
+        },
+        "f2": {
+         "k": "box",
+         "text": "Auto-scaling",
+         "tone": "soft",
+         "sub": "adjusts replicas",
+         "x": 50,
+         "y": 44,
+         "w": 70
+        },
+        "f3": {
+         "k": "box",
+         "text": "Load balancing",
+         "tone": "soft",
+         "sub": "spreads traffic",
+         "x": 50,
+         "y": 58,
+         "w": 70
+        },
+        "f4": {
+         "k": "box",
+         "text": "Rolling updates",
+         "tone": "soft",
+         "sub": "no full downtime",
+         "x": 50,
+         "y": 72,
+         "w": 70
+        },
+        "f5": {
+         "k": "box",
+         "text": "Service discovery",
+         "tone": "soft",
+         "sub": "stable names",
+         "x": 50,
+         "y": 86,
+         "w": 70
+        }
+       },
+       "edges": []
+      }
+     ]
+    },
+    {
+     "id": "01.3",
+     "title": "Docker vs Kubernetes",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Docker builds and runs containers, while Kubernetes manages containerized applications.",
+       "actors": {
+        "dk": {
+         "k": "box",
+         "text": "Docker",
+         "tone": "soft",
+         "x": 26,
+         "y": 6,
+         "w": 40
+        },
+        "k8": {
+         "k": "box",
+         "text": "Kubernetes",
+         "tone": "brand",
+         "x": 74,
+         "y": 6,
+         "w": 40
+        },
+        "l0": {
+         "k": "box",
+         "text": "builds and runs containers",
+         "tone": "soft",
+         "x": 26,
+         "y": 22,
+         "w": 44
+        },
+        "r0": {
+         "k": "box",
+         "text": "manages containerized apps",
+         "tone": "brand",
+         "x": 74,
+         "y": 22,
+         "w": 44
+        }
+       }
+      },
+      {
+       "say": "Docker handles individual containers and Docker commands. Kubernetes coordinates containers across machines using resources and kubectl.",
+       "actors": {
+        "l1": {
+         "k": "box",
+         "text": "handles individual containers",
+         "tone": "soft",
+         "x": 26,
+         "y": 38,
+         "w": 44
+        },
+        "r1": {
+         "k": "box",
+         "text": "coordinates across machines",
+         "tone": "brand",
+         "x": 74,
+         "y": 38,
+         "w": 44
+        },
+        "l2": {
+         "k": "box",
+         "text": "uses docker commands",
+         "tone": "soft",
+         "x": 26,
+         "y": 54,
+         "w": 44
+        },
+        "r2": {
+         "k": "box",
+         "text": "uses resources and kubectl",
+         "tone": "brand",
+         "x": 74,
+         "y": 54,
+         "w": 44
+        }
+       }
+      },
+      {
+       "say": "Docker is suited to building and running containers; Kubernetes to managing applications at scale.",
+       "actors": {
+        "l3": {
+         "k": "box",
+         "text": "best for build and run",
+         "tone": "soft",
+         "x": 26,
+         "y": 70,
+         "w": 44
+        },
+        "r3": {
+         "k": "box",
+         "text": "best for apps at scale",
+         "tone": "brand",
+         "x": 74,
+         "y": 70,
+         "w": 44
+        },
+        "ok": {
+         "k": "pill",
+         "text": "Docker packages, Kubernetes manages",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 88
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "01.4",
+     "title": "Understanding a Kubernetes Cluster",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "A Kubernetes cluster is a collection of machines that run containerized applications.",
+       "actors": {
+        "cz": {
+         "k": "zone",
+         "text": "Kubernetes cluster",
+         "x": 50,
+         "y": 52,
+         "w": 94,
+         "h": 92
+        }
+       }
+      },
+      {
+       "say": "The control plane manages the cluster and makes the decisions.",
+       "actors": {
+        "cp": {
+         "k": "box",
+         "text": "Control plane",
+         "tone": "brand",
+         "sub": "manages · decides",
+         "x": 50,
+         "y": 17,
+         "w": 60
+        }
+       }
+      },
+      {
+       "say": "Worker nodes run the workloads. Pods, the smallest deployable units, hold one or more containers.",
+       "actors": {
+        "n1": {
+         "k": "zone",
+         "text": "Worker node 1",
+         "x": 50,
+         "y": 42,
+         "w": 84,
+         "h": 26
+        },
+        "n2": {
+         "k": "zone",
+         "text": "Worker node 2",
+         "x": 50,
+         "y": 73,
+         "w": 84,
+         "h": 26
+        },
+        "a": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "x": 30,
+         "y": 42,
+         "w": 28
+        },
+        "b": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "x": 70,
+         "y": 42,
+         "w": 28
+        },
+        "c": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "x": 30,
+         "y": 73,
+         "w": 28
+        },
+        "d": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "x": 70,
+         "y": 73,
+         "w": 28
+        }
+       },
+       "edges": []
+      }
+     ]
+    },
+    {
+     "id": "01.5",
+     "title": "Setting Up Kubernetes Locally",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "For learning, Minikube creates a local Kubernetes cluster on your own machine.",
+       "actors": {
+        "lp": {
+         "k": "box",
+         "text": "Your laptop",
+         "tone": "plain",
+         "sub": "kubectl + Minikube",
+         "x": 50,
+         "y": 8,
+         "w": 50
+        }
+       }
+      },
+      {
+       "say": "minikube start creates the cluster.",
+       "actors": {
+        "mz": {
+         "k": "zone",
+         "text": "Minikube cluster",
+         "x": 50,
+         "y": 32,
+         "w": 70,
+         "h": 26
+        },
+        "nd": {
+         "k": "box",
+         "text": "minikube node",
+         "tone": "ok",
+         "sub": "control plane + worker",
+         "x": 50,
+         "y": 32,
+         "w": 50
+        }
+       },
+       "term": [
+        "$ minikube start"
+       ]
+      },
+      {
+       "say": "kubectl get nodes lists the nodes. The node should be Ready.",
+       "actors": {
+        "p": {
+         "k": "code",
+         "title": "kubectl get nodes",
+         "lines": [
+          "NAME       STATUS   ROLES",
+          "minikube   Ready    control-plane"
+         ],
+         "x": 50,
+         "y": 70,
+         "w": 94
+        }
+       },
+       "edges": [
+        [
+         "lp",
+         "nd",
+         "",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ kubectl get nodes"
+       ]
+      },
+      {
+       "say": "cluster-info shows where the control plane runs, and current-context shows which cluster kubectl talks to.",
+       "actors": {
+        "p": {
+         "title": "kubectl cluster-info",
+         "lines": [
+          "Kubernetes control plane is running at",
+          "https://192.168.49.2:8443"
+         ]
+        }
+       },
+       "edges": [
+        [
+         "lp",
+         "nd",
+         "",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ kubectl cluster-info",
+        "$ kubectl config current-context",
+        "minikube"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "01.6",
+     "title": "Introduction to kubectl",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "kubectl is the command-line tool that talks to the cluster through its API.",
+       "actors": {
+        "kc": {
+         "k": "box",
+         "text": "kubectl",
+         "tone": "brand",
+         "sub": "CLI",
+         "x": 50,
+         "y": 8,
+         "w": 40
+        },
+        "api": {
+         "k": "box",
+         "text": "Cluster API",
+         "tone": "soft",
+         "sub": "API Server",
+         "x": 50,
+         "y": 26,
+         "w": 50
+        }
+       },
+       "edges": [
+        [
+         "kc",
+         "api",
+         "requests",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Common commands list resources: Pods, Deployments, Services and namespaces.",
+       "actors": {
+        "c1": {
+         "k": "pill",
+         "text": "get pods",
+         "tone": "soft",
+         "x": 50,
+         "y": 44
+        },
+        "c2": {
+         "k": "pill",
+         "text": "get deployments",
+         "tone": "soft",
+         "x": 50,
+         "y": 52
+        },
+        "c3": {
+         "k": "pill",
+         "text": "get services",
+         "tone": "soft",
+         "x": 50,
+         "y": 60
+        },
+        "c4": {
+         "k": "pill",
+         "text": "get namespaces",
+         "tone": "soft",
+         "x": 50,
+         "y": 68
+        }
+       },
+       "edges": [
+        [
+         "kc",
+         "api",
+         "requests",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ kubectl get pods",
+        "$ kubectl get deployments",
+        "$ kubectl get services",
+        "$ kubectl get namespaces"
+       ]
+      },
+      {
+       "say": "Namespaces organize resources inside a cluster. Create one called dev.",
+       "actors": {
+        "c1": null,
+        "c2": null,
+        "c3": null,
+        "c4": null,
+        "ns": {
+         "k": "zone",
+         "text": "Namespace · dev",
+         "x": 50,
+         "y": 58,
+         "w": 84,
+         "h": 32
+        }
+       },
+       "edges": [
+        [
+         "kc",
+         "api",
+         "requests",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ kubectl create namespace dev"
+       ]
+      },
+      {
+       "say": "Add -n dev to see the Pods inside it. A new namespace is still empty.",
+       "actors": {
+        "em": {
+         "k": "pill",
+         "text": "No resources found in dev",
+         "tone": "soft",
+         "x": 50,
+         "y": 58
+        }
+       },
+       "edges": [
+        [
+         "kc",
+         "api",
+         "requests",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ kubectl get pods -n dev",
+        "No resources found in dev namespace."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "02",
+   "title": "Kubernetes Architecture and Core Components",
+   "subtopics": [
+    {
+     "id": "02.1",
+     "title": "Kubernetes Architecture",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Kubernetes uses a control plane and worker nodes, which together form a cluster.",
+       "actors": {
+        "cz": {
+         "k": "zone",
+         "text": "Kubernetes cluster",
+         "x": 50,
+         "y": 50,
+         "w": 94,
+         "h": 94
+        },
+        "cp": {
+         "k": "zone",
+         "text": "Control plane",
+         "x": 50,
+         "y": 26,
+         "w": 84,
+         "h": 42
+        },
+        "wk": {
+         "k": "zone",
+         "text": "Worker node",
+         "x": 50,
+         "y": 72,
+         "w": 84,
+         "h": 42
+        }
+       }
+      },
+      {
+       "say": "The control plane holds the API Server, etcd, the Scheduler and the Controller Manager.",
+       "actors": {
+        "a": {
+         "k": "pill",
+         "text": "API Server",
+         "tone": "brand",
+         "x": 28,
+         "y": 18
+        },
+        "b": {
+         "k": "pill",
+         "text": "etcd",
+         "tone": "soft",
+         "x": 72,
+         "y": 18
+        },
+        "c": {
+         "k": "pill",
+         "text": "Scheduler",
+         "tone": "soft",
+         "x": 50,
+         "y": 27
+        },
+        "d": {
+         "k": "pill",
+         "text": "Controller Manager",
+         "tone": "soft",
+         "x": 50,
+         "y": 36
+        }
+       }
+      },
+      {
+       "say": "Each worker node runs the Kubelet, a container runtime and kube-proxy, plus the Pods.",
+       "actors": {
+        "e": {
+         "k": "pill",
+         "text": "Kubelet",
+         "tone": "brand",
+         "x": 28,
+         "y": 64
+        },
+        "f": {
+         "k": "pill",
+         "text": "Container runtime",
+         "tone": "soft",
+         "x": 72,
+         "y": 64
+        },
+        "h": {
+         "k": "pill",
+         "text": "kube-proxy",
+         "tone": "soft",
+         "x": 50,
+         "y": 73
+        },
+        "i": {
+         "k": "pill",
+         "text": "Pods",
+         "tone": "ok",
+         "x": 50,
+         "y": 82
+        }
+       },
+       "edges": []
+      }
+     ]
+    },
+    {
+     "id": "02.2",
+     "title": "Control Plane Components",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "The API Server is the main communication point of Kubernetes. kubectl and other tools talk to the cluster through it.",
+       "actors": {
+        "kc": {
+         "k": "box",
+         "text": "kubectl",
+         "tone": "plain",
+         "x": 50,
+         "y": 6,
+         "w": 40
+        },
+        "api": {
+         "k": "box",
+         "text": "API Server",
+         "tone": "brand",
+         "sub": "main entry point",
+         "x": 50,
+         "y": 24,
+         "w": 50
+        }
+       },
+       "edges": [
+        [
+         "kc",
+         "api",
+         "requests",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "etcd is a distributed key-value store that holds cluster data and configuration.",
+       "actors": {
+        "et": {
+         "k": "vol",
+         "text": "etcd",
+         "sub": "key-value store",
+         "tone": "soft",
+         "x": 50,
+         "y": 70,
+         "w": 36
+        }
+       },
+       "edges": [
+        [
+         "kc",
+         "api",
+         "requests",
+         "ok"
+        ],
+        [
+         "api",
+         "et",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "The Scheduler decides which worker node should run a newly created Pod.",
+       "actors": {
+        "sc": {
+         "k": "box",
+         "text": "Scheduler",
+         "tone": "soft",
+         "sub": "picks a node",
+         "x": 24,
+         "y": 46,
+         "w": 40
+        }
+       },
+       "edges": [
+        [
+         "kc",
+         "api",
+         "requests",
+         "ok"
+        ],
+        [
+         "api",
+         "et",
+         "",
+         "ok"
+        ],
+        [
+         "api",
+         "sc",
+         "new Pod",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "The Controller Manager runs controllers that keep watching resources and maintain the desired state.",
+       "actors": {
+        "cm": {
+         "k": "box",
+         "text": "Controller Manager",
+         "tone": "soft",
+         "sub": "keeps desired state",
+         "x": 76,
+         "y": 46,
+         "w": 40
+        }
+       },
+       "edges": [
+        [
+         "kc",
+         "api",
+         "requests",
+         "ok"
+        ],
+        [
+         "api",
+         "et",
+         "",
+         "ok"
+        ],
+        [
+         "api",
+         "sc",
+         "new Pod",
+         "ok"
+        ],
+        [
+         "api",
+         "cm",
+         "watches",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "02.3",
+     "title": "Worker Node Components",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "A worker node runs the actual application workloads.",
+       "actors": {
+        "wz": {
+         "k": "zone",
+         "text": "Worker node",
+         "x": 50,
+         "y": 56,
+         "w": 92,
+         "h": 84
+        }
+       }
+      },
+      {
+       "say": "The Kubelet talks to the control plane and makes sure the required Pods run on its node.",
+       "actors": {
+        "cp": {
+         "k": "box",
+         "text": "Control plane",
+         "tone": "soft",
+         "x": 50,
+         "y": 5,
+         "w": 44
+        },
+        "kl": {
+         "k": "box",
+         "text": "Kubelet",
+         "tone": "brand",
+         "sub": "keeps Pods running",
+         "x": 50,
+         "y": 28,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "cp",
+         "kl",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "The container runtime runs the containers. Kubernetes works with containerd or CRI-O through the CRI.",
+       "actors": {
+        "rt": {
+         "k": "box",
+         "text": "Container runtime",
+         "tone": "soft",
+         "sub": "containerd · CRI-O",
+         "x": 50,
+         "y": 44,
+         "w": 56
+        },
+        "pd": {
+         "k": "box",
+         "text": "Pods",
+         "tone": "ok",
+         "sub": "your containers",
+         "x": 50,
+         "y": 60,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "cp",
+         "kl",
+         "",
+         "ok"
+        ],
+        [
+         "kl",
+         "rt",
+         "CRI",
+         "ok"
+        ],
+        [
+         "rt",
+         "pd",
+         "runs",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "kube-proxy implements Service networking and forwards traffic on the node.",
+       "actors": {
+        "kp": {
+         "k": "box",
+         "text": "kube-proxy",
+         "tone": "soft",
+         "sub": "Service traffic",
+         "x": 50,
+         "y": 76,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "cp",
+         "kl",
+         "",
+         "ok"
+        ],
+        [
+         "kl",
+         "rt",
+         "CRI",
+         "ok"
+        ],
+        [
+         "rt",
+         "pd",
+         "runs",
+         "ok"
+        ],
+        [
+         "kp",
+         "pd",
+         "forwards",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "02.4",
+     "title": "Desired State and Actual State",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Kubernetes works with a desired-state model. Here you declare three replicas.",
+       "actors": {
+        "p": {
+         "k": "code",
+         "title": "desired state",
+         "lines": [
+          "spec:",
+          "  replicas: 3"
+         ],
+         "x": 50,
+         "y": 10,
+         "w": 70
+        },
+        "p1": {
+         "k": "box",
+         "text": "Pod 1",
+         "tone": "ok",
+         "sub": "running",
+         "x": 17,
+         "y": 62,
+         "w": 28
+        },
+        "p2": {
+         "k": "box",
+         "text": "Pod 2",
+         "tone": "ok",
+         "sub": "running",
+         "x": 50,
+         "y": 62,
+         "w": 28
+        },
+        "p3": {
+         "k": "box",
+         "text": "Pod 3",
+         "tone": "ok",
+         "sub": "running",
+         "x": 83,
+         "y": 62,
+         "w": 28
+        }
+       }
+      },
+      {
+       "say": "Kubernetes keeps comparing actual state with desired state. One Pod fails, so actual is 2 and desired is 3.",
+       "actors": {
+        "p2": {
+         "tone": "bad",
+         "sub": "failed"
+        },
+        "ct": {
+         "k": "box",
+         "text": "Reconciliation loop",
+         "tone": "brand",
+         "sub": "compare desired vs actual",
+         "x": 50,
+         "y": 34,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "p",
+         "ct",
+         "desired",
+         "dash"
+        ],
+        [
+         "p2",
+         "ct",
+         "actual",
+         "warn"
+        ]
+       ]
+      },
+      {
+       "say": "It creates a replacement Pod to restore three replicas.",
+       "actors": {
+        "p2": {
+         "tone": "ok",
+         "sub": "new Pod"
+        }
+       },
+       "edges": [
+        [
+         "p",
+         "ct",
+         "desired",
+         "dash"
+        ],
+        [
+         "ct",
+         "p2",
+         "creates",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "This continuous checking and correcting is called reconciliation.",
+       "actors": {
+        "ok": {
+         "k": "pill",
+         "text": "Reconciliation: actual → desired",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 84
+        }
+       },
+       "edges": [
+        [
+         "p",
+         "ct",
+         "desired",
+         "dash"
+        ],
+        [
+         "ct",
+         "p2",
+         "creates",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "02.5",
+     "title": "Labels and Selectors",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Labels are key-value pairs attached to resources, for example app: nginx and environment: development.",
+       "actors": {
+        "pa": {
+         "k": "box",
+         "text": "Pod A",
+         "tone": "soft",
+         "sub": "app=nginx",
+         "x": 17,
+         "y": 36,
+         "w": 30
+        },
+        "pb": {
+         "k": "box",
+         "text": "Pod B",
+         "tone": "soft",
+         "sub": "app=nginx",
+         "x": 50,
+         "y": 36,
+         "w": 30
+        },
+        "pc": {
+         "k": "box",
+         "text": "Pod C",
+         "tone": "soft",
+         "sub": "app=redis",
+         "x": 83,
+         "y": 36,
+         "w": 30
+        },
+        "y": {
+         "k": "code",
+         "title": "metadata",
+         "lines": [
+          "labels:",
+          "  app: nginx",
+          "  environment: development"
+         ],
+         "x": 50,
+         "y": 12,
+         "w": 94
+        }
+       }
+      },
+      {
+       "say": "A selector finds resources by their labels: kubectl get pods -l app=nginx returns Pod A and Pod B.",
+       "actors": {
+        "y": null,
+        "sel": {
+         "k": "pill",
+         "text": "selector: app=nginx",
+         "tone": "brand",
+         "x": 50,
+         "y": 58
+        },
+        "pc": {
+         "tone": "dim"
+        }
+       },
+       "edges": [
+        [
+         "sel",
+         "pa",
+         "",
+         "ok"
+        ],
+        [
+         "sel",
+         "pb",
+         "",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ kubectl get pods -l app=nginx"
+       ]
+      },
+      {
+       "say": "Labels and selectors connect resources, for example a Service to the Pods it sends traffic to.",
+       "actors": {
+        "sel": null,
+        "sv": {
+         "k": "box",
+         "text": "Service",
+         "tone": "brand",
+         "sub": "selector: app=nginx",
+         "x": 50,
+         "y": 60,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "sv",
+         "pa",
+         "",
+         "ok"
+        ],
+        [
+         "sv",
+         "pb",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "03",
+   "title": "Pods, ReplicaSets and Deployments",
+   "subtopics": [
+    {
+     "id": "03.1",
+     "title": "What Is a Pod?",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "A Pod is the smallest deployable unit in Kubernetes. It holds one or more containers.",
+       "actors": {
+        "pz": {
+         "k": "zone",
+         "text": "Pod",
+         "x": 50,
+         "y": 24,
+         "w": 84,
+         "h": 44
+        },
+        "c1": {
+         "k": "box",
+         "text": "main container",
+         "tone": "ok",
+         "sub": "nginx",
+         "x": 50,
+         "y": 18,
+         "w": 56
+        }
+       }
+      },
+      {
+       "say": "Most applications use one main container per Pod. A helper container can share the same Pod.",
+       "actors": {
+        "c2": {
+         "k": "box",
+         "text": "helper",
+         "tone": "soft",
+         "sub": "optional",
+         "x": 50,
+         "y": 33,
+         "w": 56
+        }
+       }
+      },
+      {
+       "say": "Containers in a Pod share a network and IP address, storage volumes and a common execution environment.",
+       "actors": {
+        "s1": {
+         "k": "pill",
+         "text": "shared IP address",
+         "tone": "ok",
+         "x": 50,
+         "y": 60
+        },
+        "s2": {
+         "k": "pill",
+         "text": "shared volumes",
+         "tone": "ok",
+         "x": 50,
+         "y": 68
+        },
+        "s3": {
+         "k": "pill",
+         "text": "common environment",
+         "tone": "ok",
+         "x": 50,
+         "y": 76
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "03.2",
+     "title": "Creating a Pod",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "A Pod is described in a YAML file such as pod.yaml.",
+       "actors": {
+        "p": {
+         "k": "code",
+         "title": "pod.yaml",
+         "lines": [
+          "apiVersion: v1",
+          "kind: Pod",
+          "metadata:",
+          "  name: nginx-pod",
+          "  labels:",
+          "    app: nginx",
+          "spec:",
+          "  containers:",
+          "    - name: nginx",
+          "      image: nginx:1.27",
+          "      ports:",
+          "        - containerPort: 80"
+         ],
+         "x": 50,
+         "y": 22,
+         "w": 94
+        }
+       }
+      },
+      {
+       "say": "kubectl apply creates the Pod, and kubectl get pods shows it.",
+       "actors": {
+        "pd": {
+         "k": "box",
+         "text": "nginx-pod",
+         "tone": "ok",
+         "sub": "Running",
+         "x": 50,
+         "y": 46,
+         "w": 56
+        },
+        "c1": {
+         "k": "pill",
+         "text": "apply -f pod.yaml",
+         "tone": "brand",
+         "x": 50,
+         "y": 58
+        },
+        "c2": {
+         "k": "pill",
+         "text": "get pods",
+         "tone": "soft",
+         "x": 50,
+         "y": 66
+        },
+        "c3": {
+         "k": "pill",
+         "text": "describe pod nginx-pod",
+         "tone": "soft",
+         "x": 50,
+         "y": 74
+        },
+        "c4": {
+         "k": "pill",
+         "text": "logs nginx-pod",
+         "tone": "soft",
+         "x": 50,
+         "y": 82
+        },
+        "c5": {
+         "k": "pill",
+         "text": "delete pod nginx-pod",
+         "tone": "soft",
+         "x": 50,
+         "y": 90
+        }
+       },
+       "term": [
+        "$ kubectl apply -f pod.yaml",
+        "$ kubectl get pods"
+       ]
+      },
+      {
+       "say": "describe shows detailed information and logs shows the container output.",
+       "actors": {
+        "c1": {
+         "tone": "soft"
+        },
+        "c3": {
+         "tone": "brand"
+        },
+        "c4": {
+         "tone": "brand"
+        }
+       },
+       "term": [
+        "$ kubectl describe pod nginx-pod",
+        "$ kubectl logs nginx-pod"
+       ]
+      },
+      {
+       "say": "kubectl delete pod removes the Pod.",
+       "actors": {
+        "pd": null,
+        "c3": {
+         "tone": "soft"
+        },
+        "c4": {
+         "tone": "soft"
+        },
+        "c5": {
+         "tone": "bad"
+        },
+        "gone": {
+         "k": "pill",
+         "text": "nginx-pod deleted",
+         "tone": "bad",
+         "ic": "!",
+         "x": 50,
+         "y": 46
+        }
+       },
+       "term": [
+        "$ kubectl delete pod nginx-pod"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "03.3",
+     "title": "What Is a ReplicaSet?",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "A ReplicaSet makes sure a specified number of identical Pods is running.",
+       "actors": {
+        "rs": {
+         "k": "box",
+         "text": "ReplicaSet",
+         "tone": "brand",
+         "sub": "desired: 3",
+         "x": 50,
+         "y": 28,
+         "w": 52
+        },
+        "p1": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "sub": "running",
+         "x": 17,
+         "y": 56,
+         "w": 28
+        },
+        "p2": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "sub": "running",
+         "x": 50,
+         "y": 56,
+         "w": 28
+        },
+        "p3": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "sub": "running",
+         "x": 83,
+         "y": 56,
+         "w": 28
+        }
+       },
+       "edges": [
+        [
+         "rs",
+         "p1"
+        ],
+        [
+         "rs",
+         "p2"
+        ],
+        [
+         "rs",
+         "p3"
+        ]
+       ]
+      },
+      {
+       "say": "If one Pod fails, the ReplicaSet creates another to keep the desired count.",
+       "actors": {
+        "p2": {
+         "tone": "bad",
+         "sub": "failed"
+        }
+       },
+       "edges": [
+        [
+         "rs",
+         "p1"
+        ],
+        [
+         "rs",
+         "p2",
+         "",
+         "warn"
+        ],
+        [
+         "rs",
+         "p3"
+        ]
+       ]
+      },
+      {
+       "say": "The replacement is running, so three Pods are available again.",
+       "actors": {
+        "p2": {
+         "tone": "ok",
+         "sub": "new Pod"
+        }
+       },
+       "edges": [
+        [
+         "rs",
+         "p1"
+        ],
+        [
+         "rs",
+         "p2",
+         "",
+         "ok"
+        ],
+        [
+         "rs",
+         "p3"
+        ]
+       ]
+      },
+      {
+       "say": "In practice ReplicaSets are managed through Deployments rather than created directly.",
+       "actors": {
+        "dp": {
+         "k": "box",
+         "text": "Deployment",
+         "tone": "soft",
+         "sub": "manages it",
+         "x": 50,
+         "y": 6,
+         "w": 50
+        }
+       },
+       "edges": [
+        [
+         "dp",
+         "rs",
+         "manages",
+         "ok"
+        ],
+        [
+         "rs",
+         "p1"
+        ],
+        [
+         "rs",
+         "p2"
+        ],
+        [
+         "rs",
+         "p3"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "03.4",
+     "title": "What Is a Deployment?",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "A Deployment manages application Pods through ReplicaSets. Here: three replicas of nginx.",
+       "actors": {
+        "p": {
+         "k": "code",
+         "title": "deployment.yaml",
+         "lines": [
+          "kind: Deployment",
+          "metadata:",
+          "  name: nginx-deployment",
+          "spec:",
+          "  replicas: 3",
+          "  selector: …",
+          "  template: …"
+         ],
+         "x": 50,
+         "y": 70,
+         "w": 94
+        },
+        "dp": {
+         "k": "box",
+         "text": "Deployment",
+         "tone": "brand",
+         "sub": "nginx-deployment",
+         "x": 50,
+         "y": 8,
+         "w": 50
+        },
+        "rs": {
+         "k": "box",
+         "text": "ReplicaSet",
+         "tone": "soft",
+         "x": 50,
+         "y": 24,
+         "w": 50
+        },
+        "p1": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "soft",
+         "x": 17,
+         "y": 42,
+         "w": 28
+        },
+        "p2": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "soft",
+         "x": 50,
+         "y": 42,
+         "w": 28
+        },
+        "p3": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "soft",
+         "x": 83,
+         "y": 42,
+         "w": 28
+        }
+       },
+       "edges": [
+        [
+         "dp",
+         "rs"
+        ],
+        [
+         "rs",
+         "p1"
+        ],
+        [
+         "rs",
+         "p2"
+        ],
+        [
+         "rs",
+         "p3"
+        ]
+       ]
+      },
+      {
+       "say": "It provides scaling, rolling updates, rollback to previous versions and replica management.",
+       "actors": {
+        "p": null,
+        "q1": {
+         "k": "pill",
+         "text": "application scaling",
+         "tone": "ok",
+         "x": 50,
+         "y": 64
+        },
+        "q2": {
+         "k": "pill",
+         "text": "rolling updates",
+         "tone": "ok",
+         "x": 50,
+         "y": 72
+        },
+        "q3": {
+         "k": "pill",
+         "text": "rollback",
+         "tone": "ok",
+         "x": 50,
+         "y": 80
+        },
+        "q4": {
+         "k": "pill",
+         "text": "replica management",
+         "tone": "ok",
+         "x": 50,
+         "y": 88
+        }
+       },
+       "edges": [
+        [
+         "dp",
+         "rs"
+        ],
+        [
+         "rs",
+         "p1"
+        ],
+        [
+         "rs",
+         "p2"
+        ],
+        [
+         "rs",
+         "p3"
+        ]
+       ]
+      },
+      {
+       "say": "Apply it, then check the Deployment and its Pods.",
+       "actors": {
+        "q1": null,
+        "q2": null,
+        "q3": null,
+        "q4": null,
+        "dp": {
+         "tone": "ok",
+         "sub": "READY 3/3"
+        },
+        "p1": {
+         "tone": "ok"
+        },
+        "p2": {
+         "tone": "ok"
+        },
+        "p3": {
+         "tone": "ok"
+        }
+       },
+       "edges": [
+        [
+         "dp",
+         "rs",
+         "",
+         "ok"
+        ],
+        [
+         "rs",
+         "p1",
+         "",
+         "ok"
+        ],
+        [
+         "rs",
+         "p2",
+         "",
+         "ok"
+        ],
+        [
+         "rs",
+         "p3",
+         "",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ kubectl apply -f deployment.yaml",
+        "$ kubectl get deployments",
+        "$ kubectl get pods"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "03.5",
+     "title": "Scaling Applications",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "A Deployment currently runs three replicas.",
+       "actors": {
+        "dp": {
+         "k": "box",
+         "text": "nginx-deployment",
+         "tone": "brand",
+         "sub": "replicas: 3",
+         "x": 50,
+         "y": 8,
+         "w": 56
+        },
+        "p2": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "x": 17,
+         "y": 34,
+         "w": 28
+        },
+        "p3": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "x": 50,
+         "y": 34,
+         "w": 28
+        },
+        "p4": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "x": 83,
+         "y": 34,
+         "w": 28
+        }
+       },
+       "edges": [
+        [
+         "dp",
+         "p2"
+        ],
+        [
+         "dp",
+         "p3"
+        ],
+        [
+         "dp",
+         "p4"
+        ]
+       ]
+      },
+      {
+       "say": "Traffic grows, so scale the Deployment to five replicas.",
+       "actors": {
+        "dp": {
+         "sub": "replicas: 5"
+        },
+        "p1": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "soft",
+         "sub": "starting",
+         "x": 33,
+         "y": 52,
+         "w": 28
+        },
+        "p5": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "soft",
+         "sub": "starting",
+         "x": 67,
+         "y": 52,
+         "w": 28
+        }
+       },
+       "edges": [
+        [
+         "dp",
+         "p2"
+        ],
+        [
+         "dp",
+         "p3"
+        ],
+        [
+         "dp",
+         "p4"
+        ]
+       ],
+       "term": [
+        "$ kubectl scale deployment nginx-deployment --replicas=5"
+       ]
+      },
+      {
+       "say": "Verify the change: five Pods are running.",
+       "actors": {
+        "p1": {
+         "tone": "ok",
+         "sub": ""
+        },
+        "p5": {
+         "tone": "ok",
+         "sub": ""
+        }
+       },
+       "edges": [
+        [
+         "dp",
+         "p2"
+        ],
+        [
+         "dp",
+         "p3"
+        ],
+        [
+         "dp",
+         "p4"
+        ]
+       ],
+       "term": [
+        "$ kubectl get pods"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "03.6",
+     "title": "Rolling Updates and Rollbacks",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "A Deployment runs three Pods on nginx:1.27.",
+       "actors": {
+        "i1": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "soft",
+         "sub": "nginx:1.27",
+         "x": 50,
+         "y": 8,
+         "w": 56
+        },
+        "i2": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "soft",
+         "sub": "nginx:1.27",
+         "x": 50,
+         "y": 24,
+         "w": 56
+        },
+        "i3": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "soft",
+         "sub": "nginx:1.27",
+         "x": 50,
+         "y": 40,
+         "w": 56
+        }
+       }
+      },
+      {
+       "say": "set image changes the container image. Pods are replaced one by one, so there is no full downtime.",
+       "actors": {
+        "i1": {
+         "tone": "brand",
+         "sub": "nginx:1.28"
+        }
+       },
+       "term": [
+        "$ kubectl set image deployment/nginx-deployment nginx=nginx:1.28"
+       ]
+      },
+      {
+       "say": "rollout status follows the update until every Pod runs the new version.",
+       "actors": {
+        "i1": {
+         "tone": "ok"
+        },
+        "i2": {
+         "tone": "brand",
+         "sub": "nginx:1.28"
+        },
+        "i3": {
+         "tone": "brand",
+         "sub": "nginx:1.28"
+        }
+       },
+       "term": [
+        "$ kubectl rollout status deployment/nginx-deployment",
+        "+deployment \"nginx-deployment\" successfully rolled out"
+       ]
+      },
+      {
+       "say": "rollout history lists the revisions of the Deployment.",
+       "actors": {
+        "i2": {
+         "tone": "ok"
+        },
+        "i3": {
+         "tone": "ok"
+        },
+        "p": {
+         "k": "code",
+         "title": "rollout history",
+         "lines": [
+          "REVISION  CHANGE-CAUSE",
+          "1         <none>",
+          "2         <none>"
+         ],
+         "x": 50,
+         "y": 66,
+         "w": 94
+        }
+       },
+       "term": [
+        "$ kubectl rollout history deployment/nginx-deployment"
+       ]
+      },
+      {
+       "say": "rollout undo goes back to the previous version if the update causes problems.",
+       "actors": {
+        "i1": {
+         "tone": "soft",
+         "sub": "nginx:1.27"
+        },
+        "i2": {
+         "tone": "soft",
+         "sub": "nginx:1.27"
+        },
+        "i3": {
+         "tone": "soft",
+         "sub": "nginx:1.27"
+        }
+       },
+       "term": [
+        "$ kubectl rollout undo deployment/nginx-deployment"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "04",
+   "title": "Kubernetes Services and Networking",
+   "subtopics": [
+    {
+     "id": "04.1",
+     "title": "Understanding Kubernetes Networking",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "Every Pod gets its own IP address. A frontend can call a Pod by that IP.",
+       "actors": {
+        "fe": {
+         "k": "box",
+         "text": "Frontend",
+         "tone": "plain",
+         "x": 50,
+         "y": 8,
+         "w": 40
+        },
+        "p1": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "soft",
+         "sub": "10.1.0.5",
+         "x": 26,
+         "y": 48,
+         "w": 40
+        },
+        "p2": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "soft",
+         "sub": "10.1.0.6",
+         "x": 74,
+         "y": 48,
+         "w": 40
+        }
+       },
+       "edges": [
+        [
+         "fe",
+         "p1",
+         "by IP",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "But Pods are temporary. When one is recreated, its IP address can change, and the old address stops working.",
+       "actors": {
+        "p1": {
+         "tone": "warn",
+         "sub": "new IP 10.1.0.9"
+        }
+       },
+       "edges": [
+        [
+         "fe",
+         "p1",
+         "old IP",
+         "warn"
+        ]
+       ]
+      },
+      {
+       "say": "A Service solves this: it gives a group of Pods one stable network endpoint.",
+       "actors": {
+        "p1": {
+         "tone": "ok"
+        },
+        "sv": {
+         "k": "box",
+         "text": "Service",
+         "tone": "brand",
+         "sub": "stable address",
+         "x": 50,
+         "y": 28,
+         "w": 52
+        }
+       },
+       "edges": [
+        [
+         "fe",
+         "sv",
+         "",
+         "ok"
+        ],
+        [
+         "sv",
+         "p1",
+         "",
+         "ok"
+        ],
+        [
+         "sv",
+         "p2",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "04.2",
+     "title": "Types of Kubernetes Services",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "ClusterIP is the default type. It gives internal access inside the cluster.",
+       "actors": {
+        "z": {
+         "k": "zone",
+         "text": "Cluster",
+         "x": 50,
+         "y": 34,
+         "w": 92,
+         "h": 48
+        },
+        "sv": {
+         "k": "box",
+         "text": "ClusterIP Service",
+         "tone": "brand",
+         "sub": "internal access",
+         "x": 50,
+         "y": 26,
+         "w": 56
+        },
+        "pd": {
+         "k": "box",
+         "text": "Pods",
+         "tone": "soft",
+         "x": 50,
+         "y": 46,
+         "w": 36
+        }
+       },
+       "edges": [
+        [
+         "sv",
+         "pd"
+        ]
+       ]
+      },
+      {
+       "say": "NodePort exposes the app on a port of every worker node: useful for basic external access and development.",
+       "actors": {
+        "ext": {
+         "k": "box",
+         "text": "Browser",
+         "tone": "plain",
+         "x": 50,
+         "y": 4,
+         "w": 36
+        },
+        "sv": {
+         "text": "NodePort Service",
+         "sub": "port on every node"
+        }
+       },
+       "edges": [
+        [
+         "ext",
+         "sv",
+         "",
+         "ok"
+        ],
+        [
+         "sv",
+         "pd"
+        ]
+       ]
+      },
+      {
+       "say": "LoadBalancer uses an external load balancer. It is common in cloud environments such as AWS.",
+       "actors": {
+        "ext": {
+         "text": "Users"
+        },
+        "sv": {
+         "text": "LoadBalancer Service",
+         "sub": "cloud load balancer"
+        }
+       },
+       "edges": [
+        [
+         "ext",
+         "sv",
+         "",
+         "ok"
+        ],
+        [
+         "sv",
+         "pd"
+        ]
+       ]
+      },
+      {
+       "say": "Rule of thumb: ClusterIP inside the cluster, NodePort for basic access, LoadBalancer in the cloud.",
+       "actors": {
+        "s1": {
+         "k": "pill",
+         "text": "ClusterIP · inside the cluster",
+         "tone": "soft",
+         "x": 50,
+         "y": 70
+        },
+        "s2": {
+         "k": "pill",
+         "text": "NodePort · basic external access",
+         "tone": "soft",
+         "x": 50,
+         "y": 78
+        },
+        "s3": {
+         "k": "pill",
+         "text": "LoadBalancer · cloud (AWS)",
+         "tone": "soft",
+         "x": 50,
+         "y": 86
+        }
+       },
+       "edges": [
+        [
+         "ext",
+         "sv",
+         "",
+         "ok"
+        ],
+        [
+         "sv",
+         "pd"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "04.3",
+     "title": "Creating a Service",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "A Service is described in a YAML file such as service.yaml.",
+       "actors": {
+        "p": {
+         "k": "code",
+         "title": "service.yaml",
+         "lines": [
+          "kind: Service",
+          "metadata:",
+          "  name: nginx-service",
+          "spec:",
+          "  type: ClusterIP",
+          "  selector:",
+          "    app: nginx",
+          "  ports:",
+          "    - port: 80",
+          "      targetPort: 80"
+         ],
+         "x": 50,
+         "y": 18,
+         "w": 94
+        }
+       }
+      },
+      {
+       "say": "kubectl apply creates the Service, and kubectl get services lists it.",
+       "actors": {
+        "sv": {
+         "k": "box",
+         "text": "nginx-service",
+         "tone": "ok",
+         "sub": "ClusterIP",
+         "x": 50,
+         "y": 44,
+         "w": 56
+        }
+       },
+       "term": [
+        "$ kubectl apply -f service.yaml",
+        "$ kubectl get services"
+       ]
+      },
+      {
+       "say": "The selector app: nginx picks every Pod that carries that label.",
+       "actors": {
+        "p": {
+         "lines": [
+          "kind: Service",
+          "metadata:",
+          "  name: nginx-service",
+          "spec:",
+          "  type: ClusterIP",
+          [
+           "  selector:",
+           "hl"
+          ],
+          [
+           "    app: nginx",
+           "hl"
+          ],
+          "  ports:",
+          "    - port: 80",
+          "      targetPort: 80"
+         ]
+        },
+        "p1": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "soft",
+         "sub": "app: nginx",
+         "x": 26,
+         "y": 66,
+         "w": 40
+        },
+        "p2": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "soft",
+         "sub": "app: nginx",
+         "x": 74,
+         "y": 66,
+         "w": 40
+        }
+       },
+       "edges": [
+        [
+         "sv",
+         "p1",
+         "app=nginx",
+         "ok"
+        ],
+        [
+         "sv",
+         "p2",
+         "app=nginx",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Port 80 is the Service port, and targetPort 80 is the port the container listens on.",
+       "actors": {
+        "p": {
+         "lines": [
+          "kind: Service",
+          "metadata:",
+          "  name: nginx-service",
+          "spec:",
+          "  type: ClusterIP",
+          "  selector:",
+          "    app: nginx",
+          "  ports:",
+          [
+           "    - port: 80",
+           "hl"
+          ],
+          [
+           "      targetPort: 80",
+           "hl"
+          ]
+         ]
+        },
+        "pt": {
+         "k": "pill",
+         "text": "port 80 → targetPort 80",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 86
+        }
+       },
+       "edges": [
+        [
+         "sv",
+         "p1",
+         "app=nginx",
+         "ok"
+        ],
+        [
+         "sv",
+         "p2",
+         "app=nginx",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "04.4",
+     "title": "Kubernetes DNS and Service Discovery",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "Applications can reach a Service by name instead of using a Pod IP, for example http://nginx-service.",
+       "actors": {
+        "app": {
+         "k": "box",
+         "text": "Frontend",
+         "tone": "plain",
+         "sub": "same namespace",
+         "x": 50,
+         "y": 8,
+         "w": 44
+        },
+        "sv": {
+         "k": "box",
+         "text": "nginx-service",
+         "tone": "brand",
+         "sub": "ClusterIP",
+         "x": 50,
+         "y": 56,
+         "w": 56
+        },
+        "url": {
+         "k": "pill",
+         "text": "http://nginx-service",
+         "tone": "ok",
+         "x": 50,
+         "y": 84
+        }
+       },
+       "edges": [
+        [
+         "app",
+         "sv",
+         "by name",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "From another namespace, use the full name: nginx-service.dev.svc.cluster.local.",
+       "actors": {
+        "zd": {
+         "k": "zone",
+         "text": "Namespace · dev",
+         "x": 50,
+         "y": 56,
+         "w": 84,
+         "h": 32
+        },
+        "app": {
+         "sub": "another namespace"
+        },
+        "url": {
+         "text": "http://nginx-service.dev.svc.cluster.local"
+        }
+       },
+       "edges": [
+        [
+         "app",
+         "sv",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Kubernetes DNS turns the Service name into the Service IP address.",
+       "actors": {
+        "dns": {
+         "k": "box",
+         "text": "Cluster DNS",
+         "tone": "soft",
+         "sub": "name → IP address",
+         "x": 50,
+         "y": 28,
+         "w": 44
+        }
+       },
+       "edges": [
+        [
+         "app",
+         "dns",
+         "",
+         "ok"
+        ],
+        [
+         "dns",
+         "sv",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "04.5",
+     "title": "Introduction to Ingress",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Ingress manages external HTTP and HTTPS access to the Services inside a cluster.",
+       "actors": {
+        "us": {
+         "k": "box",
+         "text": "Users",
+         "tone": "plain",
+         "x": 50,
+         "y": 6,
+         "w": 36
+        },
+        "ing": {
+         "k": "box",
+         "text": "Ingress",
+         "tone": "brand",
+         "sub": "HTTP / HTTPS",
+         "x": 50,
+         "y": 24,
+         "w": 50
+        },
+        "sa": {
+         "k": "box",
+         "text": "web Service",
+         "tone": "soft",
+         "x": 26,
+         "y": 52,
+         "w": 40
+        },
+        "sb": {
+         "k": "box",
+         "text": "api Service",
+         "tone": "soft",
+         "x": 74,
+         "y": 52,
+         "w": 40
+        }
+       },
+       "edges": [
+        [
+         "us",
+         "ing"
+        ],
+        [
+         "ing",
+         "sa"
+        ],
+        [
+         "ing",
+         "sb"
+        ]
+       ]
+      },
+      {
+       "say": "It can route by URL path: /shop goes to the web Service, /api to the api Service.",
+       "actors": {
+        "ing": {
+         "tone": "ok"
+        }
+       },
+       "edges": [
+        [
+         "us",
+         "ing"
+        ],
+        [
+         "ing",
+         "sa",
+         "/shop",
+         "ok"
+        ],
+        [
+         "ing",
+         "sb",
+         "/api",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "It can also route by domain name, with HTTP and HTTPS rules.",
+       "actors": {
+        "dm": {
+         "k": "pill",
+         "text": "Route by host: shop.example.com",
+         "tone": "ok",
+         "x": 50,
+         "y": 72
+        }
+       },
+       "edges": [
+        [
+         "us",
+         "ing"
+        ],
+        [
+         "ing",
+         "sa",
+         "/shop",
+         "ok"
+        ],
+        [
+         "ing",
+         "sb",
+         "/api",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "An Ingress resource only works when an Ingress Controller implements its rules.",
+       "actors": {
+        "dm": null,
+        "ctrl": {
+         "k": "box",
+         "text": "Ingress Controller",
+         "tone": "warn",
+         "sub": "implements the rules",
+         "x": 50,
+         "y": 86,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "us",
+         "ing"
+        ],
+        [
+         "ing",
+         "sa",
+         "/shop",
+         "ok"
+        ],
+        [
+         "ing",
+         "sb",
+         "/api",
+         "ok"
+        ],
+        [
+         "ctrl",
+         "ing",
+         "",
+         "warn"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "04.6",
+     "title": "Basic Networking Troubleshooting",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Start by listing the Services in the namespace.",
+       "actors": {
+        "p": {
+         "k": "code",
+         "title": "kubectl get services",
+         "lines": [
+          "NAME            TYPE       CLUSTER-IP",
+          "nginx-service   ClusterIP  10.96.0.15"
+         ],
+         "x": 50,
+         "y": 18,
+         "w": 94
+        }
+       },
+       "term": [
+        "$ kubectl get services"
+       ]
+      },
+      {
+       "say": "describe shows the Service details: its selector, its port and the Endpoints it found.",
+       "actors": {
+        "p": {
+         "title": "kubectl describe service",
+         "lines": [
+          "Name:       nginx-service",
+          "Selector:   app=nginx",
+          "Port:       80/TCP",
+          "Endpoints:  10.1.0.5:80,10.1.0.6:80"
+         ]
+        }
+       },
+       "term": [
+        "$ kubectl describe service nginx-service"
+       ]
+      },
+      {
+       "say": "get endpoints lists the Pod addresses the Service selected.",
+       "actors": {
+        "p": {
+         "title": "kubectl get endpoints",
+         "lines": [
+          "NAME            ENDPOINTS",
+          "nginx-service   10.1.0.5:80,10.1.0.6:80"
+         ]
+        },
+        "w": {
+         "k": "pill",
+         "text": "Empty ENDPOINTS: selector mismatch",
+         "tone": "warn",
+         "ic": "!",
+         "x": 50,
+         "y": 42
+        }
+       },
+       "term": [
+        "$ kubectl get endpoints nginx-service"
+       ]
+      },
+      {
+       "say": "port-forward connects a local port to the Service, so you can test it at http://localhost:8080.",
+       "actors": {
+        "p": null,
+        "w": null,
+        "br": {
+         "k": "box",
+         "text": "localhost:8080",
+         "tone": "plain",
+         "x": 50,
+         "y": 8,
+         "w": 50
+        },
+        "sv": {
+         "k": "box",
+         "text": "nginx-service",
+         "tone": "brand",
+         "sub": "port 80",
+         "x": 50,
+         "y": 30,
+         "w": 50
+        },
+        "pd": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "sub": "nginx",
+         "x": 50,
+         "y": 52,
+         "w": 40
+        }
+       },
+       "edges": [
+        [
+         "br",
+         "sv",
+         "port-forward",
+         "ok"
+        ],
+        [
+         "sv",
+         "pd",
+         "",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ kubectl port-forward service/nginx-service 8080:80",
+        "Forwarding from 127.0.0.1:8080 -> 80"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "05",
+   "title": "ConfigMaps, Secrets and Persistent Storage",
+   "subtopics": [
+    {
+     "id": "05.1",
+     "title": "What Are ConfigMaps?",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "A ConfigMap stores non-sensitive configuration, such as database hostnames and settings, separately from the container image.",
+       "actors": {
+        "cm": {
+         "k": "box",
+         "text": "ConfigMap",
+         "tone": "brand",
+         "sub": "app-config",
+         "x": 50,
+         "y": 44,
+         "w": 56
+        },
+        "im": {
+         "k": "box",
+         "text": "Container image",
+         "tone": "soft",
+         "sub": "code only",
+         "x": 50,
+         "y": 64,
+         "w": 56
+        }
+       }
+      },
+      {
+       "say": "Define it in YAML, apply it and list the ConfigMaps.",
+       "actors": {
+        "p": {
+         "k": "code",
+         "title": "configmap.yaml",
+         "lines": [
+          "kind: ConfigMap",
+          "metadata:",
+          "  name: app-config",
+          "data:",
+          "  APP_ENV: production",
+          "  APP_PORT: \"8080\""
+         ],
+         "x": 50,
+         "y": 16,
+         "w": 94
+        }
+       },
+       "edges": [
+        [
+         "p",
+         "cm",
+         "apply",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ kubectl apply -f configmap.yaml",
+        "$ kubectl get configmaps"
+       ]
+      },
+      {
+       "say": "Applications read the values through environment variables or mounted files.",
+       "actors": {
+        "p": null,
+        "im": null,
+        "pod": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "sub": "APP_ENV=production",
+         "x": 50,
+         "y": 64,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "cm",
+         "pod",
+         "env or files",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "05.2",
+     "title": "What Are Secrets?",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Secrets store sensitive information such as passwords, API keys and database credentials.",
+       "actors": {
+        "sc": {
+         "k": "box",
+         "text": "Secret db-secret",
+         "tone": "brand",
+         "sub": "username · password",
+         "x": 50,
+         "y": 8,
+         "w": 56
+        }
+       }
+      },
+      {
+       "say": "Create one with kubectl create secret generic, then list the Secrets.",
+       "actors": {
+        "sc": {
+         "sub": "created"
+        }
+       },
+       "term": [
+        "$ kubectl create secret generic db-secret \\",
+        "  --from-literal=username=admin \\",
+        "  --from-literal=password=change-me",
+        "$ kubectl get secrets"
+       ]
+      },
+      {
+       "say": "Pods can use a Secret as environment variables or as mounted files.",
+       "actors": {
+        "pod": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "sub": "uses db-secret",
+         "x": 50,
+         "y": 28,
+         "w": 50
+        }
+       },
+       "edges": [
+        [
+         "sc",
+         "pod",
+         "env or files",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Careful: Base64 is encoding, not encryption. Protect Secrets with RBAC permissions and encryption at rest.",
+       "actors": {
+        "p": {
+         "k": "code",
+         "title": "Base64 is not encryption",
+         "lines": [
+          "password: Y2hhbmdlLW1l",
+          "decodes to: change-me"
+         ],
+         "x": 50,
+         "y": 52,
+         "w": 94
+        },
+        "ok": {
+         "k": "pill",
+         "text": "Use RBAC + encryption at rest",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 72
+        }
+       },
+       "edges": [
+        [
+         "sc",
+         "pod",
+         "env or files",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "05.3",
+     "title": "Understanding Kubernetes Storage",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Containers are replaceable. Data stored only inside a container can be lost when it is recreated.",
+       "actors": {
+        "ct": {
+         "k": "box",
+         "text": "Container",
+         "tone": "warn",
+         "sub": "data inside",
+         "x": 50,
+         "y": 12,
+         "w": 56
+        }
+       }
+      },
+      {
+       "say": "After the container is recreated, that data is gone.",
+       "actors": {
+        "ct": {
+         "tone": "bad",
+         "sub": "recreated · data lost"
+        }
+       }
+      },
+      {
+       "say": "Kubernetes adds storage resources: a PV is storage in the cluster, a PVC is a request for it, and a StorageClass provisions it dynamically.",
+       "actors": {
+        "ct": null,
+        "pd": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "soft",
+         "x": 50,
+         "y": 8,
+         "w": 40
+        },
+        "pvc": {
+         "k": "box",
+         "text": "PVC",
+         "tone": "soft",
+         "sub": "request for storage",
+         "x": 50,
+         "y": 24,
+         "w": 50
+        },
+        "pv": {
+         "k": "box",
+         "text": "PV",
+         "tone": "soft",
+         "sub": "storage in the cluster",
+         "x": 50,
+         "y": 40,
+         "w": 50
+        },
+        "sc": {
+         "k": "box",
+         "text": "StorageClass",
+         "tone": "soft",
+         "sub": "dynamic provisioning",
+         "x": 50,
+         "y": 56,
+         "w": 50
+        }
+       },
+       "edges": [
+        [
+         "pd",
+         "pvc",
+         "uses"
+        ],
+        [
+         "pvc",
+         "pv",
+         "binds"
+        ],
+        [
+         "sc",
+         "pv"
+        ]
+       ]
+      },
+      {
+       "say": "The app requests, the PV supplies, and the StorageClass can create the volume for you.",
+       "actors": {
+        "pvc": {
+         "tone": "ok"
+        },
+        "pv": {
+         "tone": "ok"
+        },
+        "sc": {
+         "tone": "ok"
+        }
+       },
+       "edges": [
+        [
+         "pd",
+         "pvc",
+         "uses",
+         "ok"
+        ],
+        [
+         "pvc",
+         "pv",
+         "binds",
+         "ok"
+        ],
+        [
+         "sc",
+         "pv",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "05.4",
+     "title": "Creating a Persistent Volume Claim",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "A PVC is a request for storage, described in a YAML file such as pvc.yaml.",
+       "actors": {
+        "p": {
+         "k": "code",
+         "title": "pvc.yaml",
+         "lines": [
+          "kind: PersistentVolumeClaim",
+          "metadata:",
+          "  name: app-storage",
+          "spec:",
+          "  accessModes:",
+          "    - ReadWriteOnce",
+          "  resources:",
+          "    requests:",
+          "      storage: 1Gi"
+         ],
+         "x": 50,
+         "y": 20,
+         "w": 94
+        }
+       }
+      },
+      {
+       "say": "Apply it and check the PVC. Until storage is found it stays Pending.",
+       "actors": {
+        "pvc": {
+         "k": "box",
+         "text": "app-storage",
+         "tone": "warn",
+         "sub": "Pending",
+         "x": 50,
+         "y": 48,
+         "w": 56
+        }
+       },
+       "term": [
+        "$ kubectl apply -f pvc.yaml",
+        "$ kubectl get pvc"
+       ]
+      },
+      {
+       "say": "A suitable StorageClass or an available Persistent Volume is required for the claim to become Bound.",
+       "actors": {
+        "pv": {
+         "k": "box",
+         "text": "PV / StorageClass",
+         "tone": "soft",
+         "sub": "provides storage",
+         "x": 50,
+         "y": 72,
+         "w": 56
+        },
+        "pvc": {
+         "tone": "ok",
+         "sub": "Bound"
+        }
+       },
+       "edges": [
+        [
+         "pvc",
+         "pv",
+         "binds",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "05.5",
+     "title": "Mounting Storage into a Pod",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "A Pod can use the PVC as a mounted volume. This spec mounts app-storage into the nginx container.",
+       "actors": {
+        "p": {
+         "k": "code",
+         "title": "Pod spec",
+         "lines": [
+          "containers:",
+          "  - name: app",
+          "    image: nginx:1.27",
+          "    volumeMounts:",
+          "      - name: app-data",
+          "        mountPath: /usr/share/nginx/html",
+          "volumes:",
+          "  - name: app-data",
+          "    persistentVolumeClaim:",
+          "      claimName: app-storage"
+         ],
+         "x": 50,
+         "y": 18,
+         "w": 94
+        },
+        "pod": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "brand",
+         "sub": "app container",
+         "x": 50,
+         "y": 44,
+         "w": 50
+        }
+       }
+      },
+      {
+       "say": "volumeMounts places the volume at a path inside the container, and the volume points to the claim.",
+       "actors": {
+        "p": {
+         "lines": [
+          "containers:",
+          "  - name: app",
+          "    image: nginx:1.27",
+          [
+           "    volumeMounts:",
+           "hl"
+          ],
+          [
+           "      - name: app-data",
+           "hl"
+          ],
+          [
+           "        mountPath: /usr/share/nginx/html",
+           "hl"
+          ],
+          "volumes:",
+          [
+           "  - name: app-data",
+           "hl"
+          ],
+          [
+           "    persistentVolumeClaim:",
+           "hl"
+          ],
+          [
+           "      claimName: app-storage",
+           "hl"
+          ]
+         ]
+        },
+        "pvc": {
+         "k": "box",
+         "text": "PVC app-storage",
+         "tone": "ok",
+         "sub": "Bound",
+         "x": 50,
+         "y": 60,
+         "w": 50
+        }
+       },
+       "edges": [
+        [
+         "pod",
+         "pvc",
+         "mounts",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "The mounted storage keeps its data beyond the lifetime of any single container.",
+       "actors": {
+        "pod": {
+         "sub": "restarted"
+        },
+        "pv": {
+         "k": "box",
+         "text": "Persistent storage",
+         "tone": "ok",
+         "sub": "outlives containers",
+         "x": 50,
+         "y": 76,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "pod",
+         "pvc",
+         "mounts",
+         "ok"
+        ],
+        [
+         "pvc",
+         "pv",
+         "backed by",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "06",
+   "title": "Health Checks, Resource Management and Kubernetes Security",
+   "subtopics": [
+    {
+     "id": "06.1",
+     "title": "Health Checks in Kubernetes",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "A liveness probe checks that a container still works. If it keeps failing, Kubernetes restarts the container.",
+       "actors": {
+        "ct": {
+         "k": "box",
+         "text": "Container",
+         "tone": "ok",
+         "sub": "running",
+         "x": 50,
+         "y": 8,
+         "w": 44
+        },
+        "lv": {
+         "k": "box",
+         "text": "Liveness probe",
+         "tone": "brand",
+         "sub": "restarts the container if it keeps failing",
+         "x": 50,
+         "y": 28,
+         "w": 70
+        }
+       },
+       "edges": [
+        [
+         "lv",
+         "ct",
+         "checks",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "A readiness probe checks whether the container can receive traffic. An unready Pod is removed from the Service endpoints.",
+       "actors": {
+        "rd": {
+         "k": "box",
+         "text": "Readiness probe",
+         "tone": "soft",
+         "sub": "removes the Pod from Service endpoints when unready",
+         "x": 50,
+         "y": 46,
+         "w": 70
+        }
+       },
+       "edges": [
+        [
+         "lv",
+         "ct",
+         "checks",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "A startup probe protects slow-starting applications from premature liveness checks.",
+       "actors": {
+        "st": {
+         "k": "box",
+         "text": "Startup probe",
+         "tone": "soft",
+         "sub": "waits for the initial startup to finish",
+         "x": 50,
+         "y": 64,
+         "w": 70
+        }
+       },
+       "edges": [
+        [
+         "lv",
+         "ct",
+         "checks",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Probes are set in the container spec, for example an HTTP check on port 80.",
+       "actors": {
+        "lv": null,
+        "rd": null,
+        "st": null,
+        "p": {
+         "k": "code",
+         "title": "livenessProbe",
+         "lines": [
+          "livenessProbe:",
+          "  httpGet:",
+          "    path: /",
+          "    port: 80",
+          "  initialDelaySeconds: 10",
+          "  periodSeconds: 10"
+         ],
+         "x": 50,
+         "y": 40,
+         "w": 94
+        }
+       },
+       "edges": [
+        [
+         "p",
+         "ct",
+         "configured",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "06.2",
+     "title": "Resource Requests and Limits",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Resources are declared for each container: how much CPU and memory it needs and may use.",
+       "actors": {
+        "p": {
+         "k": "code",
+         "title": "resources",
+         "lines": [
+          "resources:",
+          "  requests:",
+          "    cpu: \"250m\"",
+          "    memory: \"128Mi\"",
+          "  limits:",
+          "    cpu: \"500m\"",
+          "    memory: \"256Mi\""
+         ],
+         "x": 50,
+         "y": 16,
+         "w": 94
+        }
+       }
+      },
+      {
+       "say": "Requests are the minimum a container needs. The Scheduler uses them to place the Pod on a node.",
+       "actors": {
+        "p": {
+         "lines": [
+          "resources:",
+          [
+           "  requests:",
+           "hl"
+          ],
+          [
+           "    cpu: \"250m\"",
+           "hl"
+          ],
+          [
+           "    memory: \"128Mi\"",
+           "hl"
+          ],
+          "  limits:",
+          "    cpu: \"500m\"",
+          "    memory: \"256Mi\""
+         ]
+        },
+        "rq": {
+         "k": "box",
+         "text": "Requests",
+         "tone": "ok",
+         "sub": "cpu 250m · memory 128Mi",
+         "x": 50,
+         "y": 38,
+         "w": 60
+        },
+        "sch": {
+         "k": "box",
+         "text": "Scheduler",
+         "tone": "soft",
+         "sub": "places the Pod",
+         "x": 50,
+         "y": 56,
+         "w": 50
+        }
+       },
+       "edges": [
+        [
+         "rq",
+         "sch",
+         "used by",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Limits are the maximum a container may use. Going over the memory limit gets the container killed (OOMKilled).",
+       "actors": {
+        "p": {
+         "lines": [
+          "resources:",
+          "  requests:",
+          "    cpu: \"250m\"",
+          "    memory: \"128Mi\"",
+          [
+           "  limits:",
+           "hl"
+          ],
+          [
+           "    cpu: \"500m\"",
+           "hl"
+          ],
+          [
+           "    memory: \"256Mi\"",
+           "hl"
+          ]
+         ]
+        },
+        "lm": {
+         "k": "box",
+         "text": "Limits",
+         "tone": "warn",
+         "sub": "cpu 500m · memory 256Mi",
+         "x": 50,
+         "y": 74,
+         "w": 60
+        },
+        "w": {
+         "k": "pill",
+         "text": "Over memory limit: OOMKilled",
+         "tone": "bad",
+         "ic": "!",
+         "x": 50,
+         "y": 90
+        }
+       },
+       "edges": [
+        [
+         "rq",
+         "sch",
+         "used by",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "06.3",
+     "title": "Kubernetes Security and RBAC",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Role-Based Access Control (RBAC) controls what users and service accounts may do in the cluster.",
+       "actors": {
+        "sa": {
+         "k": "box",
+         "text": "ServiceAccount",
+         "tone": "brand",
+         "sub": "identity for apps",
+         "x": 50,
+         "y": 8,
+         "w": 50
+        }
+       }
+      },
+      {
+       "say": "A Role defines permissions inside one namespace. A ClusterRole defines them across the cluster.",
+       "actors": {
+        "role": {
+         "k": "box",
+         "text": "Role",
+         "tone": "soft",
+         "sub": "read Pods · one namespace",
+         "x": 26,
+         "y": 52,
+         "w": 40
+        },
+        "cr": {
+         "k": "box",
+         "text": "ClusterRole",
+         "tone": "soft",
+         "sub": "cluster-wide permissions",
+         "x": 74,
+         "y": 52,
+         "w": 40
+        }
+       }
+      },
+      {
+       "say": "A RoleBinding grants a Role (or ClusterRole) to a user, a group or a ServiceAccount.",
+       "actors": {
+        "rb": {
+         "k": "box",
+         "text": "RoleBinding",
+         "tone": "brand",
+         "sub": "grants the Role",
+         "x": 50,
+         "y": 28,
+         "w": 50
+        },
+        "role": {
+         "tone": "ok"
+        }
+       },
+       "edges": [
+        [
+         "sa",
+         "rb",
+         "subject",
+         "ok"
+        ],
+        [
+         "rb",
+         "role",
+         "grants",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Apply least privilege: an app that only reads Pods should get only that Role, never administrator rights.",
+       "actors": {
+        "ok": {
+         "k": "pill",
+         "text": "Least privilege: only what is needed",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 74
+        }
+       },
+       "edges": [
+        [
+         "sa",
+         "rb",
+         "subject",
+         "ok"
+        ],
+        [
+         "rb",
+         "role",
+         "grants",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "06.4",
+     "title": "Common Kubernetes Errors",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "ImagePullBackOff means the image cannot be pulled. CrashLoopBackOff means the container keeps crashing.",
+       "actors": {
+        "e0": {
+         "k": "box",
+         "text": "ImagePullBackOff",
+         "tone": "bad",
+         "sub": "image cannot be pulled",
+         "x": 26,
+         "y": 12,
+         "w": 44
+        },
+        "e1": {
+         "k": "box",
+         "text": "CrashLoopBackOff",
+         "tone": "bad",
+         "sub": "container repeatedly crashes",
+         "x": 74,
+         "y": 12,
+         "w": 44
+        }
+       }
+      },
+      {
+       "say": "Pending means the Pod cannot be scheduled. OOMKilled means the container exceeded its memory limit.",
+       "actors": {
+        "e2": {
+         "k": "box",
+         "text": "Pending",
+         "tone": "warn",
+         "sub": "Pod cannot be scheduled",
+         "x": 26,
+         "y": 32,
+         "w": 44
+        },
+        "e3": {
+         "k": "box",
+         "text": "OOMKilled",
+         "tone": "warn",
+         "sub": "memory limit exceeded",
+         "x": 74,
+         "y": 32,
+         "w": 44
+        }
+       }
+      },
+      {
+       "say": "describe shows events, logs shows output, and --previous shows the logs of the last container instance.",
+       "actors": {
+        "p": {
+         "k": "code",
+         "title": "troubleshooting",
+         "lines": [
+          "kubectl describe pod <pod-name>",
+          "kubectl logs <pod-name>",
+          "kubectl logs <pod-name> --previous"
+         ],
+         "x": 50,
+         "y": 60,
+         "w": 94
+        }
+       },
+       "term": [
+        "$ kubectl describe pod <pod-name>",
+        "$ kubectl logs <pod-name>",
+        "$ kubectl logs <pod-name> --previous"
+       ]
+      },
+      {
+       "say": "Cluster events show what happened recently, and top shows resource usage when Metrics Server is available.",
+       "actors": {
+        "p": {
+         "title": "events and usage",
+         "lines": [
+          "kubectl get events --sort-by=…",
+          "kubectl top pods"
+         ]
+        }
+       },
+       "term": [
+        "$ kubectl get events --sort-by=.metadata.creationTimestamp",
+        "$ kubectl top pods"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "07",
+   "title": "Helm, Monitoring, Autoscaling and Real-World Deployment",
+   "subtopics": [
+    {
+     "id": "07.1",
+     "title": "What Is Helm?",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Helm is a package manager for Kubernetes. It simplifies installing, configuring, upgrading and managing applications.",
+       "actors": {
+        "hm": {
+         "k": "box",
+         "text": "Helm",
+         "tone": "brand",
+         "sub": "package manager",
+         "x": 50,
+         "y": 6,
+         "w": 44
+        }
+       }
+      },
+      {
+       "say": "A chart is a package of Kubernetes templates, values are its settings, and an installed chart is a release.",
+       "actors": {
+        "ch": {
+         "k": "box",
+         "text": "Chart",
+         "tone": "soft",
+         "sub": "Kubernetes templates",
+         "x": 26,
+         "y": 24,
+         "w": 40
+        },
+        "vl": {
+         "k": "box",
+         "text": "Values",
+         "tone": "soft",
+         "sub": "configuration settings",
+         "x": 74,
+         "y": 24,
+         "w": 40
+        },
+        "rl": {
+         "k": "box",
+         "text": "Release",
+         "tone": "ok",
+         "sub": "installed instance",
+         "x": 50,
+         "y": 46,
+         "w": 50
+        }
+       },
+       "edges": [
+        [
+         "ch",
+         "rl",
+         "install",
+         "ok"
+        ],
+        [
+         "vl",
+         "rl",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "The commands cover the whole life of a release: create and install a chart, then list the releases.",
+       "actors": {
+        "i1": {
+         "k": "pill",
+         "text": "helm install",
+         "tone": "brand",
+         "x": 50,
+         "y": 62
+        },
+        "i2": {
+         "k": "pill",
+         "text": "helm upgrade",
+         "tone": "soft",
+         "x": 50,
+         "y": 70
+        },
+        "i3": {
+         "k": "pill",
+         "text": "helm rollback",
+         "tone": "soft",
+         "x": 50,
+         "y": 78
+        },
+        "i4": {
+         "k": "pill",
+         "text": "helm uninstall",
+         "tone": "soft",
+         "x": 50,
+         "y": 86
+        }
+       },
+       "edges": [
+        [
+         "ch",
+         "rl",
+         "install",
+         "ok"
+        ],
+        [
+         "vl",
+         "rl",
+         "",
+         "ok"
+        ],
+        [
+         "i1",
+         "i2"
+        ],
+        [
+         "i2",
+         "i3"
+        ],
+        [
+         "i3",
+         "i4"
+        ]
+       ],
+       "term": [
+        "$ helm create my-app",
+        "$ helm install my-release ./my-app",
+        "$ helm list"
+       ]
+      },
+      {
+       "say": "Upgrade a release, roll it back to revision 1, or uninstall it.",
+       "actors": {
+        "i1": {
+         "tone": "ok"
+        },
+        "i2": {
+         "tone": "ok"
+        },
+        "i3": {
+         "tone": "brand"
+        }
+       },
+       "edges": [
+        [
+         "ch",
+         "rl",
+         "install",
+         "ok"
+        ],
+        [
+         "vl",
+         "rl",
+         "",
+         "ok"
+        ],
+        [
+         "i1",
+         "i2",
+         "",
+         "ok"
+        ],
+        [
+         "i2",
+         "i3",
+         "",
+         "ok"
+        ],
+        [
+         "i3",
+         "i4"
+        ]
+       ],
+       "term": [
+        "$ helm upgrade my-release ./my-app",
+        "$ helm rollback my-release 1",
+        "$ helm uninstall my-release"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "07.2",
+     "title": "Monitoring Kubernetes Applications",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "Monitoring shows the health of applications and the performance of the cluster.",
+       "actors": {
+        "cl": {
+         "k": "box",
+         "text": "Kubernetes cluster",
+         "tone": "soft",
+         "sub": "Pods · nodes",
+         "x": 50,
+         "y": 8,
+         "w": 56
+        }
+       }
+      },
+      {
+       "say": "Prometheus collects and stores metrics such as CPU usage, memory usage and application performance.",
+       "actors": {
+        "pr": {
+         "k": "box",
+         "text": "Prometheus",
+         "tone": "brand",
+         "sub": "collects and stores metrics",
+         "x": 50,
+         "y": 28,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "cl",
+         "pr",
+         "metrics",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Grafana builds dashboards and visualizations from the metrics Prometheus has collected.",
+       "actors": {
+        "gf": {
+         "k": "box",
+         "text": "Grafana",
+         "tone": "ok",
+         "sub": "dashboards",
+         "x": 50,
+         "y": 48,
+         "w": 50
+        },
+        "ok": {
+         "k": "pill",
+         "text": "Find problems before users do",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 70
+        }
+       },
+       "edges": [
+        [
+         "cl",
+         "pr",
+         "metrics",
+         "ok"
+        ],
+        [
+         "pr",
+         "gf",
+         "queries",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "07.3",
+     "title": "Kubernetes Autoscaling",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "The Horizontal Pod Autoscaler (HPA) raises or lowers the number of Pod replicas based on metrics such as CPU utilization.",
+       "actors": {
+        "hpa": {
+         "k": "box",
+         "text": "Horizontal Pod Autoscaler",
+         "tone": "brand",
+         "sub": "target CPU 50% · min 2 · max 10",
+         "x": 50,
+         "y": 8,
+         "w": 64
+        },
+        "t2": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "x": 38,
+         "y": 40,
+         "w": 20
+        },
+        "t3": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "x": 62,
+         "y": 40,
+         "w": 20
+        }
+       },
+       "edges": [
+        [
+         "hpa",
+         "t2"
+        ],
+        [
+         "hpa",
+         "t3"
+        ]
+       ],
+       "term": [
+        "$ kubectl autoscale deployment nginx-deployment \\",
+        "  --cpu-percent=50 --min=2 --max=10"
+       ]
+      },
+      {
+       "say": "When CPU utilization gets high, it adds Pod replicas.",
+       "actors": {
+        "cp": {
+         "k": "pill",
+         "text": "CPU 85%: scale out",
+         "tone": "warn",
+         "ic": "!",
+         "x": 50,
+         "y": 60
+        },
+        "t1": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "x": 14,
+         "y": 40,
+         "w": 20
+        },
+        "t4": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "x": 86,
+         "y": 40,
+         "w": 20
+        }
+       },
+       "edges": [
+        [
+         "hpa",
+         "t1"
+        ],
+        [
+         "hpa",
+         "t2"
+        ],
+        [
+         "hpa",
+         "t3"
+        ],
+        [
+         "hpa",
+         "t4"
+        ]
+       ],
+       "term": [
+        "$ kubectl get hpa"
+       ]
+      },
+      {
+       "say": "When demand drops, it removes replicas again.",
+       "actors": {
+        "cp": {
+         "text": "CPU 25%: scale in",
+         "tone": "ok",
+         "ic": "✓"
+        },
+        "t1": null,
+        "t4": null
+       },
+       "edges": [
+        [
+         "hpa",
+         "t2"
+        ],
+        [
+         "hpa",
+         "t3"
+        ]
+       ]
+      },
+      {
+       "say": "HPA needs metrics: Metrics Server usually provides them, and the containers must have CPU requests configured.",
+       "actors": {
+        "r1": {
+         "k": "pill",
+         "text": "Metrics Server provides metrics",
+         "tone": "soft",
+         "x": 50,
+         "y": 74
+        },
+        "r2": {
+         "k": "pill",
+         "text": "Containers need CPU requests",
+         "tone": "soft",
+         "x": 50,
+         "y": 82
+        }
+       },
+       "edges": [
+        [
+         "hpa",
+         "t2"
+        ],
+        [
+         "hpa",
+         "t3"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "07.4",
+     "title": "Application Deployment Strategies",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "A rolling update gradually replaces old Pods with new ones. Deployments support it directly.",
+       "actors": {
+        "b1": {
+         "k": "box",
+         "text": "Rolling update",
+         "tone": "ok",
+         "sub": "gradually replaces old Pods",
+         "x": 50,
+         "y": 8,
+         "w": 70
+        },
+        "t1": {
+         "k": "pill",
+         "text": "built into Deployments",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 20
+        }
+       }
+      },
+      {
+       "say": "Blue-green keeps two environments and switches traffic. Canary releases to a small share of users first. Both generally need extra configuration or tooling.",
+       "actors": {
+        "b2": {
+         "k": "box",
+         "text": "Blue-Green",
+         "tone": "soft",
+         "sub": "two environments, switch traffic",
+         "x": 50,
+         "y": 34,
+         "w": 70
+        },
+        "t2": {
+         "k": "pill",
+         "text": "needs extra tooling",
+         "tone": "warn",
+         "ic": "!",
+         "x": 50,
+         "y": 46
+        },
+        "b3": {
+         "k": "box",
+         "text": "Canary",
+         "tone": "soft",
+         "sub": "small share of users first",
+         "x": 50,
+         "y": 60,
+         "w": 70
+        },
+        "t3": {
+         "k": "pill",
+         "text": "needs extra tooling",
+         "tone": "warn",
+         "ic": "!",
+         "x": 50,
+         "y": 72
+        }
+       }
+      },
+      {
+       "say": "Choose by risk, traffic control and the tooling you have.",
+       "actors": {
+        "ok": {
+         "k": "pill",
+         "text": "Pick by risk and tooling",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 90
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "07.5",
+     "title": "Practical Project: Deploy and Expose an App",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Step 1: create a namespace for the project.",
+       "actors": {
+        "ns": {
+         "k": "zone",
+         "text": "Namespace · kubernetes-demo",
+         "x": 50,
+         "y": 53,
+         "w": 92,
+         "h": 86
+        }
+       },
+       "term": [
+        "$ kubectl create namespace kubernetes-demo"
+       ]
+      },
+      {
+       "say": "Step 2: a Deployment runs three nginx Pods in that namespace.",
+       "actors": {
+        "dp": {
+         "k": "box",
+         "text": "web-app",
+         "tone": "brand",
+         "sub": "replicas: 3",
+         "x": 50,
+         "y": 70,
+         "w": 56
+        },
+        "p1": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "soft",
+         "sub": "starting",
+         "x": 19,
+         "y": 46,
+         "w": 28
+        },
+        "p2": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "soft",
+         "sub": "starting",
+         "x": 50,
+         "y": 46,
+         "w": 28
+        },
+        "p3": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "soft",
+         "sub": "starting",
+         "x": 81,
+         "y": 46,
+         "w": 28
+        }
+       },
+       "edges": [
+        [
+         "dp",
+         "p1"
+        ],
+        [
+         "dp",
+         "p2"
+        ],
+        [
+         "dp",
+         "p3"
+        ]
+       ],
+       "term": [
+        "$ kubectl apply -f deployment.yaml"
+       ]
+      },
+      {
+       "say": "Step 3: verify the Deployment and the Pods.",
+       "actors": {
+        "dp": {
+         "sub": "READY 3/3"
+        },
+        "p1": {
+         "tone": "ok",
+         "sub": "Running"
+        },
+        "p2": {
+         "tone": "ok",
+         "sub": "Running"
+        },
+        "p3": {
+         "tone": "ok",
+         "sub": "Running"
+        }
+       },
+       "edges": [
+        [
+         "dp",
+         "p1",
+         "",
+         "ok"
+        ],
+        [
+         "dp",
+         "p2",
+         "",
+         "ok"
+        ],
+        [
+         "dp",
+         "p3",
+         "",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ kubectl get deployments -n kubernetes-demo",
+        "$ kubectl get pods -n kubernetes-demo"
+       ]
+      },
+      {
+       "say": "Step 4: expose the app with a NodePort Service that selects the Pods by label.",
+       "actors": {
+        "sv": {
+         "k": "box",
+         "text": "web-service",
+         "tone": "brand",
+         "sub": "NodePort",
+         "x": 50,
+         "y": 24,
+         "w": 50
+        }
+       },
+       "edges": [
+        [
+         "dp",
+         "p1",
+         "",
+         "ok"
+        ],
+        [
+         "dp",
+         "p2",
+         "",
+         "ok"
+        ],
+        [
+         "dp",
+         "p3",
+         "",
+         "ok"
+        ],
+        [
+         "sv",
+         "p1",
+         "",
+         "ok"
+        ],
+        [
+         "sv",
+         "p2",
+         "",
+         "ok"
+        ],
+        [
+         "sv",
+         "p3",
+         "",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ kubectl apply -f service.yaml",
+        "$ kubectl get services -n kubernetes-demo"
+       ]
+      },
+      {
+       "say": "Step 5: forward local port 8080 to the Service and open http://localhost:8080 to see the nginx welcome page.",
+       "actors": {
+        "us": {
+         "k": "box",
+         "text": "Browser",
+         "tone": "plain",
+         "x": 50,
+         "y": 5,
+         "w": 44
+        },
+        "pg": {
+         "k": "pill",
+         "text": "nginx welcome page at :8080",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 86
+        }
+       },
+       "edges": [
+        [
+         "dp",
+         "p1",
+         "",
+         "ok"
+        ],
+        [
+         "dp",
+         "p2",
+         "",
+         "ok"
+        ],
+        [
+         "dp",
+         "p3",
+         "",
+         "ok"
+        ],
+        [
+         "sv",
+         "p1",
+         "",
+         "ok"
+        ],
+        [
+         "sv",
+         "p2",
+         "",
+         "ok"
+        ],
+        [
+         "sv",
+         "p3",
+         "",
+         "ok"
+        ],
+        [
+         "us",
+         "sv",
+         "",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ kubectl port-forward service/web-service 8080:80 \\",
+        "  -n kubernetes-demo"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "07.6",
+     "title": "Practical Project: Self-Healing, Scaling and Clean Up",
+     "stage": {
+      "w": 360,
+      "h": 560
+     },
+     "steps": [
+      {
+       "say": "Step 6: list the Pods. Three replicas are running.",
+       "actors": {
+        "dp": {
+         "k": "box",
+         "text": "web-app",
+         "tone": "brand",
+         "sub": "replicas: 3",
+         "x": 50,
+         "y": 6,
+         "w": 56
+        },
+        "ns": {
+         "k": "zone",
+         "text": "Namespace · kubernetes-demo",
+         "x": 50,
+         "y": 42,
+         "w": 92,
+         "h": 44
+        },
+        "p2": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "sub": "Running",
+         "x": 19,
+         "y": 34,
+         "w": 28
+        },
+        "p3": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "sub": "Running",
+         "x": 50,
+         "y": 34,
+         "w": 28
+        },
+        "p4": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "sub": "Running",
+         "x": 81,
+         "y": 34,
+         "w": 28
+        }
+       },
+       "edges": [
+        [
+         "dp",
+         "p2"
+        ],
+        [
+         "dp",
+         "p3"
+        ],
+        [
+         "dp",
+         "p4"
+        ]
+       ],
+       "term": [
+        "$ kubectl get pods -n kubernetes-demo"
+       ]
+      },
+      {
+       "say": "Delete one Pod to test self-healing.",
+       "actors": {
+        "p3": {
+         "tone": "warn",
+         "sub": "terminating"
+        }
+       },
+       "edges": [
+        [
+         "dp",
+         "p2"
+        ],
+        [
+         "dp",
+         "p3",
+         "",
+         "warn"
+        ],
+        [
+         "dp",
+         "p4"
+        ]
+       ],
+       "term": [
+        "$ kubectl delete pod <pod-name> -n kubernetes-demo"
+       ]
+      },
+      {
+       "say": "The Deployment's ReplicaSet creates a replacement Pod, so three Pods are running again.",
+       "actors": {
+        "p3": {
+         "tone": "ok",
+         "sub": "new Pod"
+        }
+       },
+       "edges": [
+        [
+         "dp",
+         "p2"
+        ],
+        [
+         "dp",
+         "p3",
+         "",
+         "ok"
+        ],
+        [
+         "dp",
+         "p4"
+        ]
+       ],
+       "term": [
+        "$ kubectl get pods -n kubernetes-demo"
+       ]
+      },
+      {
+       "say": "Step 7: scale the application to five replicas.",
+       "actors": {
+        "dp": {
+         "sub": "replicas: 5"
+        },
+        "p1": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "sub": "Running",
+         "x": 33,
+         "y": 52,
+         "w": 28
+        },
+        "p5": {
+         "k": "box",
+         "text": "Pod",
+         "tone": "ok",
+         "sub": "Running",
+         "x": 67,
+         "y": 52,
+         "w": 28
+        }
+       },
+       "edges": [
+        [
+         "dp",
+         "p2"
+        ],
+        [
+         "dp",
+         "p3"
+        ],
+        [
+         "dp",
+         "p4"
+        ]
+       ],
+       "term": [
+        "$ kubectl scale deployment web-app \\",
+        "  --replicas=5 -n kubernetes-demo",
+        "$ kubectl get pods -n kubernetes-demo"
+       ]
+      },
+      {
+       "say": "Step 8: delete the namespace to clean up. This removes everything created inside it.",
+       "actors": {
+        "dp": null,
+        "ns": null,
+        "p1": null,
+        "p2": null,
+        "p3": null,
+        "p4": null,
+        "p5": null,
+        "ok": {
+         "k": "pill",
+         "text": "Namespace and all its resources removed",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 40
+        }
+       },
+       "edges": [],
+       "term": [
+        "$ kubectl delete namespace kubernetes-demo"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

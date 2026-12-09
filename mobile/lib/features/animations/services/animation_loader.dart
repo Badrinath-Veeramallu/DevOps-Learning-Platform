@@ -18,8 +18,9 @@ class AnimationLoader {
   _titleIndexByPathway = {};
 
   static String _cacheKey(String pathway, {bool isMobile = false}) {
-    final norm = pathway.toLowerCase();
-    return (isMobile && (norm == 'cicd' || norm == 'aws'))
+    final norm = pathway.toLowerCase().trim();
+    return (isMobile &&
+            (norm == 'cicd' || norm == 'aws' || norm == 'kubernetes'))
         ? '${norm}_mobile'
         : norm;
   }
@@ -30,7 +31,7 @@ class AnimationLoader {
     bool isMobile = false,
     AssetBundle? bundle,
   }) async {
-    final normalizedPathway = pathway.toLowerCase();
+    final normalizedPathway = pathway.toLowerCase().trim();
     final key = _cacheKey(normalizedPathway, isMobile: isMobile);
     if (_cachedPathwayModules.containsKey(key)) {
       return _cachedPathwayModules[key]!;
@@ -58,11 +59,16 @@ class AnimationLoader {
             ? 'assets/data/aws_animations.mobile.json'
             : 'assets/data/aws_animations.json';
         break;
+      case 'kubernetes':
+        assetPath = isMobile
+            ? 'assets/data/kubernetes_animations.mobile.json'
+            : 'assets/data/kubernetes_animations.json';
+        break;
       default:
         throw ArgumentError.value(
           pathway,
           'pathway',
-          'Unsupported animation pathway "$pathway". Supported pathways are git, docker, linux, cicd, aws.',
+          'Unsupported animation pathway "$pathway". Supported pathways are git, docker, linux, cicd, aws, kubernetes.',
         );
     }
 

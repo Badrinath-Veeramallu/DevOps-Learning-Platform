@@ -7,8 +7,10 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_bottom_nav_bar.dart';
 import '../../../core/widgets/app_header_bar.dart';
+import '../../../models/animation_model.dart';
 import '../../../models/curriculum_model.dart';
 import '../../../providers/auth_provider.dart';
+import '../../animations/services/animation_loader.dart';
 import '../data/kubernetes_curriculum_repository.dart';
 import '../data/progress_service.dart';
 import '../widgets/kubernetes_pathway_map.dart';
@@ -49,7 +51,23 @@ class _KubernetesPathwayScreenState extends State<KubernetesPathwayScreen> {
       _isLoading = false;
     }
     _loadData();
+    _preloadAnimations();
     ProgressService().addListener(_onProgressChanged);
+  }
+
+  void _preloadAnimations() {
+    if (AnimationLoader.cachedModules(pathway: 'kubernetes', isMobile: true) ==
+        null) {
+      AnimationLoader.loadAnimations(
+        pathway: 'kubernetes',
+        isMobile: true,
+      ).catchError((e) {
+        debugPrint(
+          '[KubernetesPathwayScreen] Non-fatal mobile animation preload warning: $e',
+        );
+        return <AnimationModule>[];
+      });
+    }
   }
 
   @override
@@ -61,13 +79,13 @@ class _KubernetesPathwayScreenState extends State<KubernetesPathwayScreen> {
   void _onProgressChanged() {
     final authProvider = context.read<AuthProvider>();
     final userId = authProvider.user?.id ?? 'guest';
-    ProgressService()
-        .getCompletedModules(userId, pathway: 'kubernetes')
-        .then((completed) {
-          if (mounted) {
-            setState(() => _completedIds = completed);
-          }
-        });
+    ProgressService().getCompletedModules(userId, pathway: 'kubernetes').then((
+      completed,
+    ) {
+      if (mounted) {
+        setState(() => _completedIds = completed);
+      }
+    });
   }
 
   Future<void> _loadData() async {
@@ -312,8 +330,7 @@ class _KubernetesPathwayScreenState extends State<KubernetesPathwayScreen> {
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 400),
                     child: Text(
-                      lockReason ??
-                          'Complete all 7 AWS modules to unlock the Kubernetes pathway.',
+                      lockReason ?? 'Complete all 7 AWS modules to unlock the Kubernetes pathway.',
                       textAlign: TextAlign.center,
                       style: AppTypography.bodyMedium.copyWith(
                         color: AppColors.textMuted,
@@ -428,11 +445,9 @@ class _KubernetesPathwayScreenState extends State<KubernetesPathwayScreen> {
                       completedIds: _completedIds,
                       onBack: _handleBackToDashboard,
                       title: 'Kubernetes Pathway',
-                      description:
-                          'Learn Kubernetes from container orchestration fundamentals to deploying, managing, scaling and monitoring containerized applications.',
+                      description: 'Learn Kubernetes from container orchestration fundamentals to deploying, managing, scaling and monitoring containerized applications.',
                       badgeText: 'Advanced Pathway',
-                      allDoneText:
-                          '🎉 You have completed all stops in this pathway! Excellent work.',
+                      allDoneText: '🎉 You have completed all stops in this pathway! Excellent work.',
                     ),
                     if (_modules
                             .where((m) => _completedIds.contains(m.id))

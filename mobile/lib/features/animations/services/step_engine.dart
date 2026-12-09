@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import '../../../models/animation_model.dart';
 
 class EdgeGeometry {
@@ -38,6 +39,7 @@ class StepEngine {
     'note': 0.0,
     'zone': 30.0,
     'vol': 12.0,
+    'volume': 12.0,
     'layer': 24.0,
   };
 
@@ -50,6 +52,7 @@ class StepEngine {
     'note': 0.0,
     'zone': 30.0,
     'vol': 26.0,
+    'volume': 26.0,
     'layer': 60.0,
   };
 
@@ -60,6 +63,7 @@ class StepEngine {
     'box': 26.0,
     'note': 10.0,
     'vol': 32.0,
+    'volume': 32.0,
     'layer': 15.0,
   };
 
@@ -163,7 +167,7 @@ class StepEngine {
       final double hVal = switch (a.k) {
         'file' => 24.0,
         'layer' => 12.0,
-        'vol' => 30.0,
+        'vol' || 'volume' => 30.0,
         _ => 27.0,
       };
       return (w: wp / 2.0, h: hVal);

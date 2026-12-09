@@ -9,6 +9,7 @@ import {
   fetchUserProgress,
 } from "../services/progressService";
 import { activityAPI } from "../services/api";
+import K8sAnimation from "../components/animations/K8sAnimation";
 
 /**
  * Renders inline markdown-style bold (**text**) and inline code (`code`) safely.
@@ -384,6 +385,30 @@ export const KubernetesModulePage = () => {
 
                     return null;
                   })}
+
+                {/* Step-by-Step Interactive Animation */}
+                <div className="section-animation-container">
+                  <K8sAnimation
+                    key={`${currentModule.id}-anim-${section.number}`}
+                    id={
+                      section.animationId ||
+                      `${currentModule.number}.${section.number}`
+                    }
+                    fallbackTitle={
+                      section.title
+                        ? section.title.replace(/^\d+\.\s*/, "").trim()
+                        : undefined
+                    }
+                  />
+                  {currentModule.number === "07" && section.number === 5 && (
+                    <div style={{ marginTop: "1rem" }}>
+                      <K8sAnimation
+                        key={`${currentModule.id}-anim-07-6`}
+                        id="07.6"
+                      />
+                    </div>
+                  )}
+                </div>
               </section>
             );
           })}

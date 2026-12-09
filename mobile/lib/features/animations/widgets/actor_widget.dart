@@ -148,7 +148,9 @@ class ActorWidget extends StatelessWidget {
       stageHeight - halfH - 4.0,
     );
 
-    return Positioned(
+    return AnimatedPositioned(
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
       left: clampedPosX,
       top: clampedPosY,
       child: FractionalTranslation(
@@ -175,7 +177,7 @@ class ActorWidget extends StatelessWidget {
       'zone' => _buildZone(tone),
       'code' => _buildCode(tone),
       'note' => _buildNote(tone),
-      'vol' => _buildVol(tone),
+      'vol' || 'volume' => _buildVol(tone),
       'layer' => _buildLayer(tone),
       _ => _buildBox(tone),
     };

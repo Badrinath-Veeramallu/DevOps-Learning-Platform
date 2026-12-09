@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../models/curriculum_model.dart';
 import '../../animations/widgets/aws_animation_player.dart';
+import '../../animations/widgets/k8s_animation_player.dart';
 import 'code_block_view.dart';
 import 'subtopic_animation_card.dart';
 
@@ -88,7 +89,9 @@ class LearningContentRenderer extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: formatInline ? _buildFormattedText(text, style) : Text(text, style: style),
+      child: formatInline
+          ? _buildFormattedText(text, style)
+          : Text(text, style: style),
     );
   }
 
@@ -176,10 +179,7 @@ class LearningContentRenderer extends StatelessWidget {
           decoration: const BoxDecoration(color: AppColors.surfaceElevated),
           children: table.headers.map((h) {
             return Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 10,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Text(
                 h,
                 style: AppTypography.bodySmall.copyWith(
@@ -219,8 +219,8 @@ class LearningContentRenderer extends StatelessWidget {
                         ),
                       )
                     : (formatInline
-                        ? _buildFormattedText(displayText, cellStyle)
-                        : Text(displayText, style: cellStyle)),
+                          ? _buildFormattedText(displayText, cellStyle)
+                          : Text(displayText, style: cellStyle)),
               );
             }).toList(),
           );
@@ -276,11 +276,7 @@ class LearningContentRenderer extends StatelessWidget {
         case 'orderedList':
           if (block.items != null && block.items!.isNotEmpty) {
             widgets.add(
-              _buildListItems(
-                block.items!,
-                formatInline: true,
-                ordered: true,
-              ),
+              _buildListItems(block.items!, formatInline: true, ordered: true),
             );
           }
           break;
@@ -358,7 +354,10 @@ class LearningContentRenderer extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppColors.surfaceElevated,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.borderDefault, width: 1),
+                    border: Border.all(
+                      color: AppColors.borderDefault,
+                      width: 1,
+                    ),
                   ),
                   child: Row(
                     children: [
@@ -472,8 +471,20 @@ class LearningContentRenderer extends StatelessWidget {
               fallbackTitle: section.title,
               onFinish: onAnimationFinish,
             )
-          else if (pathway.toLowerCase() != 'kubernetes' &&
-              pathway.toLowerCase() != 'terraform')
+          else if (pathway.toLowerCase() == 'kubernetes' ||
+              pathway.toLowerCase() == 'k8s') ...[
+            K8sAnimationPlayer(
+              animationId:
+                  section.animationId ?? '$moduleNumber.${section.number}',
+              fallbackTitle: section.title,
+              onFinish: onAnimationFinish,
+            ),
+            if (moduleNumber == '07' && section.number == 5)
+              K8sAnimationPlayer(
+                animationId: '07.6',
+                onFinish: onAnimationFinish,
+              ),
+          ] else if (pathway.toLowerCase() != 'terraform')
             SubtopicAnimationCard(
               animationKey:
                   section.animationId ?? '$moduleNumber.${section.number}',
