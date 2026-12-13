@@ -162,10 +162,10 @@ export const quizAPI = {
       method: "GET",
     }),
 
-  submitQuiz: (pathwayId = "git", answers) =>
+  submitQuiz: (pathwayId = "git", answers, attemptToken) =>
     request(`/quiz/${encodeURIComponent(pathwayId)}/submit`, {
       method: "POST",
-      body: JSON.stringify({ answers }),
+      body: JSON.stringify(attemptToken ? { answers, attemptToken } : { answers }),
     }),
 
   getQuizStatus: (pathwayId = "git") =>
@@ -178,10 +178,10 @@ export const quizAPI = {
       method: "GET",
     }),
 
-  submitFastTrackQuiz: (pathwayId = "git", answers) =>
+  submitFastTrackQuiz: (pathwayId = "git", answers, attemptToken) =>
     request(`/quiz/${encodeURIComponent(pathwayId)}/fast-track`, {
       method: "POST",
-      body: JSON.stringify({ answers }),
+      body: JSON.stringify(attemptToken ? { answers, attemptToken } : { answers }),
     }),
 };
 

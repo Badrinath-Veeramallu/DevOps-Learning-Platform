@@ -34,7 +34,6 @@ function apiRequest(options, data) {
       path: options.path,
       method: options.method || "GET",
       headers: {
-        "x-test-bypass": "test-suite",
         ...(postData ? { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(postData) } : {}),
         ...(options.headers || {}),
       },

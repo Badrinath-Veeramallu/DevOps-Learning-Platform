@@ -59,10 +59,11 @@ class ApiException implements Exception {
           final code = data['code'] as String?;
           final isEmailVerified = data['isEmailVerified'] ?? true;
           final email = data['email'] as String?;
-          final retryAfter = data['retryAfter'] is int
-              ? data['retryAfter'] as int
-              : (data['retryAfter'] != null
-                    ? int.tryParse(data['retryAfter'].toString())
+          final rawRetryAfter = data['retryAfter'] ?? data['retryAfterSeconds'];
+          final retryAfter = rawRetryAfter is int
+              ? rawRetryAfter
+              : (rawRetryAfter != null
+                    ? int.tryParse(rawRetryAfter.toString())
                     : null);
 
           return ApiException(

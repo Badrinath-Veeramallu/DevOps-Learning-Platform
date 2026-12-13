@@ -38,6 +38,8 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
   const [answers, setAnswers] = useState({});
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isRefreshingSession, setIsRefreshingSession] = useState(false);
+  const [sessionNotice, setSessionNotice] = useState(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [result, setResult] = useState(null);
   const [showReview, setShowReview] = useState(false);
@@ -46,12 +48,15 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
 
   useEffect(() => {
     loadQuiz();
-  }, [pathwayId]);
+  }, [pathwayId, isFastTrack]);
 
-  const loadQuiz = async () => {
+  const loadQuiz = async ({ preserveNotice = false } = {}) => {
     setLoading(true);
     setError(null);
     setPrereqError(null);
+    if (!preserveNotice) {
+      setSessionNotice(null);
+    }
     setResult(null);
     setAnswers({});
     setCurrentIndex(0);
@@ -74,6 +79,7 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
 
   const handleSelectOption = (optionIndex) => {
     if (!quizData?.questions) return;
+    if (sessionNotice) setSessionNotice(null);
     const currentQ = quizData.questions[currentIndex];
     setAnswers((prev) => ({
       ...prev,
@@ -100,10 +106,19 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
     setShowConfirmModal(false);
     setIsSubmitting(true);
     try {
+      const attemptToken = quizData?.attemptToken;
       const res = isFastTrack
-        ? await quizAPI.submitFastTrackQuiz(pathwayId, answers)
-        : await quizAPI.submitQuiz(pathwayId, answers);
+        ? await quizAPI.submitFastTrackQuiz(pathwayId, answers, attemptToken)
+        : await quizAPI.submitQuiz(pathwayId, answers, attemptToken);
       setResult(res);
+
+      if (res.passed) {
+        window.dispatchEvent(
+          new CustomEvent("devops_activity_updated", {
+            detail: { userId, pathway: pathwayId, type: "quiz_passed" },
+          })
+        );
+      }
 
       // If fast-track pass: sync localStorage + notify all pathway pages
       if (isFastTrack && res.passed && Array.isArray(res.completedModules) && res.completedModules.length > 0) {
@@ -131,17 +146,35 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
 
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
-      alert(err.message || "Failed to submit quiz. Please try again.");
+      const errCode = err?.data?.code;
+      const errMsg = err?.message || "Failed to submit quiz. Please try again.";
+      const isSessionIssue =
+        errCode === "QUIZ_SESSION_EXPIRED" ||
+        errCode === "QUIZ_SESSION_REPLAYED" ||
+        err?.status === 409 ||
+        (err?.status === 400 && /session/i.test(errMsg));
+
+      if (isSessionIssue && !isRefreshingSession) {
+        setSessionNotice(errMsg);
+        setIsRefreshingSession(true);
+        try {
+          await loadQuiz({ preserveNotice: true });
+        } finally {
+          setIsRefreshingSession(false);
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        setSessionNotice(errMsg);
+        alert(errMsg);
+      }
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleRetake = () => {
-    setResult(null);
-    setAnswers({});
-    setCurrentIndex(0);
     setShowReview(false);
+    loadQuiz();
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -267,7 +300,7 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
                 {result.score} / {result.totalQuestions}
               </span>
               <span className="quiz-result-score-label">
-                {result.percentage}% Score (Passing: {quizData.passingScore || 10}/20)
+                {result.percentage}% Score (Passing: {result.passingScore || quizData.passingScore || (isFastTrack ? 14 : 10)}/{result.totalQuestions || 20})
               </span>
             </div>
 
@@ -316,7 +349,7 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
                 ? isFastTrack
                   ? `Outstanding! You have demonstrated prior mastery of ${pathwayTitle}. All stops have been marked complete${NEXT_PATHWAY_LABEL[pathwayId] ? ` and ${NEXT_PATHWAY_LABEL[pathwayId]} is now unlocked!` : "."}`
                   : `You have demonstrated mastery of ${pathwayTitle}. Your final quiz completion is officially recorded!`
-                : `You scored ${result.score} out of ${result.totalQuestions}. A score of at least 10 (50%) is required to pass. You can retake the quiz anytime!`}
+                : `You scored ${result.score} out of ${result.totalQuestions}. A score of at least ${result.passingScore || quizData.passingScore || (isFastTrack ? 14 : 10)} (${Math.round(((result.passingScore || quizData.passingScore || (isFastTrack ? 14 : 10)) / (result.totalQuestions || 20)) * 100)}%) is required to pass. Review the concepts and try again after the brief cooldown!`}
             </p>
 
             <div className="quiz-result-actions">
@@ -388,12 +421,14 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
 
                     <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
                       {item.options.map((opt, oIdx) => {
-                        const isCorrectChoice = oIdx === item.correctOption;
+                        const hasCorrectIndex =
+                          typeof item.correctOption === "number" && !item.answerHidden;
+                        const isCorrectChoice = hasCorrectIndex && oIdx === item.correctOption;
                         const isUserChoice = isAttempted && oIdx === item.selectedOption;
                         let itemBorder = "var(--color-border)";
                         let itemBg = "#ffffff";
 
-                        if (isCorrectChoice) {
+                        if (isCorrectChoice || (isUserChoice && item.isCorrect)) {
                           itemBorder = "#15803d";
                           itemBg = "#f0fdf4";
                         } else if (isUserChoice && !item.isCorrect) {
@@ -424,12 +459,14 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
                                 alignItems: "center",
                                 justifyContent: "center",
                                 borderRadius: 4,
-                                background: isCorrectChoice
-                                  ? "#15803d"
-                                  : isUserChoice
-                                  ? "#dc2626"
-                                  : "#e8dde0",
-                                color: isCorrectChoice || isUserChoice ? "#ffffff" : "#171521",
+                                background:
+                                  isCorrectChoice || (isUserChoice && item.isCorrect)
+                                    ? "#15803d"
+                                    : isUserChoice
+                                    ? "#dc2626"
+                                    : "#e8dde0",
+                                color:
+                                  isCorrectChoice || isUserChoice ? "#ffffff" : "#171521",
                               }}
                             >
                               {optLetters[oIdx]}
@@ -441,14 +478,33 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
                               </span>
                             )}
                             {isUserChoice && !isCorrectChoice && (
-                              <span style={{ color: "#dc2626", fontWeight: 700, fontSize: "0.8rem" }}>
-                                (Your Answer)
+                              <span
+                                style={{
+                                  color: item.isCorrect ? "#15803d" : "#dc2626",
+                                  fontWeight: 700,
+                                  fontSize: "0.8rem",
+                                }}
+                              >
+                                {item.isCorrect ? "(Your Answer ✓)" : "(Your Answer)"}
                               </span>
                             )}
                           </div>
                         );
                       })}
                     </div>
+
+                    {item.answerHidden && !item.isCorrect && (
+                      <div
+                        style={{
+                          marginTop: "0.75rem",
+                          fontSize: "0.82rem",
+                          color: "var(--color-text-muted)",
+                          fontStyle: "italic",
+                        }}
+                      >
+                        Answer key is revealed once you pass the quiz. Study the explanation below before your next attempt.
+                      </div>
+                    )}
 
                     {item.explanation && (
                       <div className="quiz-review-explanation">
@@ -487,6 +543,24 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
           </span>
         </div>
 
+        {sessionNotice && (
+          <div
+            role="alert"
+            style={{
+              marginBottom: "1rem",
+              padding: "0.85rem 1rem",
+              borderRadius: 10,
+              background: "#fef2f2",
+              border: "1px solid #fecaca",
+              color: "#991b1b",
+              fontSize: "0.9rem",
+              fontWeight: 600,
+            }}
+          >
+            {sessionNotice}
+          </div>
+        )}
+
         {/* Header Card */}
         <div className="quiz-header-card">
           <div className="quiz-badge-row">
@@ -499,8 +573,8 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
           <h1 className="quiz-title">{isFastTrack ? "Pathway Assessment" : "Final Comprehensive Quiz"}</h1>
           <p className="quiz-subtitle">
             {isFastTrack
-              ? `Demonstrate your existing knowledge of ${pathwayTitle}. Score 10/20 (50%) or higher to pass and skip to the next pathway!`
-              : "Test your complete knowledge across all modules. Score 10/20 (50%) or higher to pass!"}
+              ? `Demonstrate your existing knowledge of ${pathwayTitle}. Score ${quizData?.passingScore || 14}/${totalQuestions} (${Math.round(((quizData?.passingScore || 14) / (totalQuestions || 20)) * 100)}%) or higher to pass and skip to the next pathway!`
+              : `Test your complete knowledge across all modules. Score ${quizData?.passingScore || 10}/${totalQuestions} (${Math.round(((quizData?.passingScore || 10) / (totalQuestions || 20)) * 100)}%) or higher to pass!`}
           </p>
 
           {/* Progress Bar */}

@@ -39,6 +39,7 @@ async function runTests() {
   const origActivityCreate = Activity.create;
   const origQuizProgressFindOne = QuizProgress.findOne;
   const origQuizProgressSave = QuizProgress.prototype.save;
+  const origQuizAttemptFindOne = QuizAttempt.findOne;
   const origQuizAttemptCreate = QuizAttempt.create;
 
   const progressDocs = {};
@@ -136,6 +137,7 @@ async function runTests() {
     return this;
   };
 
+  QuizAttempt.findOne = () => ({ select: () => ({ lean: async () => null }) });
   QuizAttempt.create = async (doc) => ({ _id: new mongoose.Types.ObjectId(), ...doc });
 
   try {
@@ -196,9 +198,28 @@ async function runTests() {
     assert.strictEqual(evalRes.score, 20);
     assert.strictEqual(evalRes.passed, true);
 
+    const ftGetRes = createMockRes();
+    await quizController.getFastTrackQuiz(
+      { params: { pathwayId: "kubernetes" }, user: { _id: testUserId } },
+      ftGetRes
+    );
+    assert.strictEqual(ftGetRes.statusCode, 200);
+    assert.ok(ftGetRes.body.attemptToken, "getFastTrackQuiz must issue signed attemptToken");
+
+    const shuffledCorrectAnswers = {};
+    for (const sq of ftGetRes.body.questions) {
+      const origQ = QUIZ_BANKS.kubernetes.find((q) => q.id === sq.id);
+      const correctText = origQ.options[origQ.correctOption];
+      shuffledCorrectAnswers[sq.id] = sq.options.indexOf(correctText);
+    }
+
     res = createMockRes();
     await quizController.submitFastTrackQuiz(
-      { params: { pathwayId: "kubernetes" }, body: { answers: allCorrectAnswers }, user: { _id: testUserId } },
+      {
+        params: { pathwayId: "kubernetes" },
+        body: { answers: shuffledCorrectAnswers, attemptToken: ftGetRes.body.attemptToken },
+        user: { _id: testUserId },
+      },
       res
     );
     assert.strictEqual(res.statusCode, 200);
@@ -218,6 +239,7 @@ async function runTests() {
     Activity.create = origActivityCreate;
     QuizProgress.findOne = origQuizProgressFindOne;
     QuizProgress.prototype.save = origQuizProgressSave;
+    QuizAttempt.findOne = origQuizAttemptFindOne;
     QuizAttempt.create = origQuizAttemptCreate;
   }
 }

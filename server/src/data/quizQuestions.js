@@ -31,6 +31,7 @@ const PATHWAY_PREREQUISITES = {
 };
 
 const PASSING_SCORE = 10;
+const FAST_TRACK_PASSING_SCORE = 14;
 const TOTAL_QUESTIONS_PER_QUIZ = 20;
 
 const QUIZ_BANKS = {
@@ -841,12 +842,12 @@ const QUIZ_BANKS = {
       moduleId: "cicd-01",
       question: "What is the primary goal of Continuous Integration (CI)?",
       options: [
-        "Automating server hardware provisioning",
         "Frequently integrating and automatically verifying code changes into a shared repository",
+        "Automating server hardware provisioning",
         "Directly modifying production database schemas manually",
-        "Eliminating the need for automated testing"
+        "Eliminating the need for automated testing",
       ],
-      correctOption: 1,
+      correctOption: 0,
       explanation: "Continuous Integration focuses on frequently merging code changes into a central repository and automatically validating them with builds and tests."
     },
     {
@@ -854,12 +855,12 @@ const QUIZ_BANKS = {
       moduleId: "cicd-01",
       question: "What is the key difference between Continuous Delivery and Continuous Deployment?",
       options: [
-        "Continuous Delivery requires manual approval before release to production, while Continuous Deployment releases automatically",
         "Continuous Delivery compiles code, while Continuous Deployment does not",
+        "Continuous Delivery requires manual approval before release to production, while Continuous Deployment releases automatically",
         "Continuous Delivery only supports Jenkins, while Continuous Deployment only supports GitHub Actions",
-        "Continuous Deployment does not run automated tests"
+        "Continuous Deployment does not run automated tests",
       ],
-      correctOption: 0,
+      correctOption: 1,
       explanation: "Continuous Delivery keeps every release candidate production-ready but requires manual promotion to deploy to production. Continuous Deployment automatically deploys passing builds directly."
     },
     {
@@ -868,11 +869,11 @@ const QUIZ_BANKS = {
       question: "In a standard CI/CD pipeline, which stage typically precedes artifact packaging?",
       options: [
         "Production deployment",
-        "Automated testing and quality verification",
         "Production traffic monitoring",
-        "Domain DNS configuration"
+        "Automated testing and quality verification",
+        "Domain DNS configuration",
       ],
-      correctOption: 1,
+      correctOption: 2,
       explanation: "Automated testing and code quality checks run before packaging to ensure only validated code is bundled into deployable artifacts or container images."
     },
     {
@@ -881,11 +882,11 @@ const QUIZ_BANKS = {
       question: "In Jenkins architecture, what is the primary role of an Agent node?",
       options: [
         "Managing user accounts and hosting the Web UI",
-        "Executing the actual build, test, and deployment workloads dispatched by the controller",
+        "Monitoring cloud hosting invoices",
         "Storing primary Git repository commit histories",
-        "Monitoring cloud hosting invoices"
+        "Executing the actual build, test, and deployment workloads dispatched by the controller",
       ],
-      correctOption: 1,
+      correctOption: 3,
       explanation: "The Jenkins Controller manages jobs, UI, and scheduling, while Agent nodes execute the assigned pipeline stages and build steps."
     },
     {
@@ -894,11 +895,11 @@ const QUIZ_BANKS = {
       question: "Which top-level section is required in a Declarative Jenkinsfile to specify where jobs execute?",
       options: [
         "environment",
-        "agent",
         "parameters",
-        "triggers"
+        "agent",
+        "triggers",
       ],
-      correctOption: 1,
+      correctOption: 2,
       explanation: "The 'agent' directive in Declarative Pipelines specifies where the pipeline or specific stage will execute (e.g. agent any, agent { docker ... })."
     },
     {
@@ -920,11 +921,11 @@ const QUIZ_BANKS = {
       question: "In GitHub Actions, in which directory must workflow YAML files be stored within a repository?",
       options: [
         "scripts/actions",
-        ".github/workflows",
+        "config/pipelines",
         ".ci/github",
-        "config/pipelines"
+        ".github/workflows",
       ],
-      correctOption: 1,
+      correctOption: 3,
       explanation: "GitHub Actions detects and executes workflow definitions located in the '.github/workflows' directory of the repository."
     },
     {
@@ -946,11 +947,11 @@ const QUIZ_BANKS = {
       question: "How should sensitive credentials (such as API keys and Docker tokens) be accessed inside GitHub Actions?",
       options: [
         "Hardcoded directly in the YAML file",
-        "Committed into Git in a plain text secrets.env file",
         "Referenced using the ${{ secrets.SECRET_NAME }} context from GitHub Repository Secrets",
-        "Passed as public repository query parameters"
+        "Committed into Git in a plain text secrets.env file",
+        "Passed as public repository query parameters",
       ],
-      correctOption: 2,
+      correctOption: 1,
       explanation: "GitHub Actions provides encrypted repository secrets accessible securely via the ${{ secrets.SECRET_NAME }} expression."
     },
     {
@@ -959,11 +960,11 @@ const QUIZ_BANKS = {
       question: "According to the Test Pyramid, which type of tests should form the largest and fastest base of your test suite?",
       options: [
         "End-to-End (E2E) browser UI tests",
-        "Unit tests",
+        "Stress load tests",
         "Manual exploratory regression tests",
-        "Stress load tests"
+        "Unit tests",
       ],
-      correctOption: 1,
+      correctOption: 3,
       explanation: "Unit tests are isolated, fast, and lightweight, providing the broadest foundation and quickest feedback in the testing pyramid."
     },
     {
@@ -971,12 +972,12 @@ const QUIZ_BANKS = {
       moduleId: "cicd-04",
       question: "What is the purpose of a Quality Gate in tools like SonarQube during a CI pipeline?",
       options: [
-        "To format HTML and CSS stylesheets",
         "To block the pipeline and fail the build if code fails required thresholds for coverage, security vulnerabilities, or code smells",
+        "To format HTML and CSS stylesheets",
         "To reboot the CI runner whenever a commit arrives",
-        "To assign Jira tickets to developers"
+        "To assign Jira tickets to developers",
       ],
-      correctOption: 1,
+      correctOption: 0,
       explanation: "Quality Gates enforce measurable thresholds (such as minimum code coverage and zero critical vulnerabilities); failing stops pipeline progression."
     },
     {
@@ -984,12 +985,12 @@ const QUIZ_BANKS = {
       moduleId: "cicd-04",
       question: "What is Static Application Security Testing (SAST) in a CI/CD pipeline?",
       options: [
-        "Analyzing source code or compiled binaries for known security vulnerabilities without executing the program",
-        "Simulating a live penetration attack against an active production server",
         "Verifying network firewall port configurations",
-        "Tracking application memory usage under continuous user traffic"
+        "Simulating a live penetration attack against an active production server",
+        "Analyzing source code or compiled binaries for known security vulnerabilities without executing the program",
+        "Tracking application memory usage under continuous user traffic",
       ],
-      correctOption: 0,
+      correctOption: 2,
       explanation: "SAST scans non-running source code early in the pipeline to detect vulnerabilities, security anti-patterns, and insecure dependencies."
     },
     {
@@ -998,11 +999,11 @@ const QUIZ_BANKS = {
       question: "Why is using specific Git commit SHA or semantic version tags preferred over using the ':latest' tag for container images in production pipelines?",
       options: [
         "':latest' takes longer to download from the container registry",
-        "Immutable, unique tags guarantee reproducibility, traceability, and safe rollbacks",
+        "Git repositories do not support tags",
         "Docker engines refuse to pull images tagged with ':latest'",
-        "Git repositories do not support tags"
+        "Immutable, unique tags guarantee reproducibility, traceability, and safe rollbacks",
       ],
-      correctOption: 1,
+      correctOption: 3,
       explanation: "Commit SHAs and SemVer tags provide immutable versions, ensuring deployments can be traced back to exact source revisions and reliably rolled back."
     },
     {
@@ -1011,11 +1012,11 @@ const QUIZ_BANKS = {
       question: "Which deployment strategy maintains two identical production environments and shifts all live traffic instantly using a router or load balancer?",
       options: [
         "Recreate deployment",
-        "Blue/Green deployment",
         "Shadow mirroring deployment",
-        "In-place deployment"
+        "Blue/Green deployment",
+        "In-place deployment",
       ],
-      correctOption: 1,
+      correctOption: 2,
       explanation: "Blue/Green deployment maintains current (Blue) and new (Green) versions in parallel, switching traffic instantly with near-zero downtime."
     },
     {
@@ -1036,12 +1037,12 @@ const QUIZ_BANKS = {
       moduleId: "cicd-06",
       question: "What is the core philosophy of GitOps?",
       options: [
-        "Deploying applications manually using SSH connections",
         "Using Git repositories as the single source of truth for declarative infrastructure and application state",
+        "Deploying applications manually using SSH connections",
         "Replacing Git with container registries",
-        "Running builds without source control"
+        "Running builds without source control",
       ],
-      correctOption: 1,
+      correctOption: 0,
       explanation: "GitOps uses Git repositories as the authoritative single source of truth for declarative system specifications and deployment configs."
     },
     {
@@ -1063,11 +1064,11 @@ const QUIZ_BANKS = {
       question: "Why does GitOps enhance security compared to traditional CI-driven push deployments?",
       options: [
         "It removes the need to encrypt database passwords",
-        "The deployment agent runs inside the cluster pulling from Git, avoiding the need to expose cluster API credentials to external CI runners",
         "It disables HTTPS encryption",
-        "It executes code without user permissions"
+        "The deployment agent runs inside the cluster pulling from Git, avoiding the need to expose cluster API credentials to external CI runners",
+        "It executes code without user permissions",
       ],
-      correctOption: 1,
+      correctOption: 2,
       explanation: "A pull-based GitOps operator lives inside the cluster and pulls manifests from Git, so external CI runners do not require administrative cluster access."
     },
     {
@@ -1076,11 +1077,11 @@ const QUIZ_BANKS = {
       question: "In an end-to-end production GitOps pipeline, what action completes the CI phase and triggers deployment?",
       options: [
         "Manually running kubectl apply on a production bastion host",
-        "Building and pushing the versioned container image, then updating the image tag in the GitOps deployment repository",
+        "Rebooting the cluster master node",
         "Deleting old Docker images from the local machine",
-        "Rebooting the cluster master node"
+        "Building and pushing the versioned container image, then updating the image tag in the GitOps deployment repository",
       ],
-      correctOption: 1,
+      correctOption: 3,
       explanation: "CI builds and tests the app, publishes a tagged container image, and commits the updated tag to the GitOps config repository, triggering Argo CD's sync."
     },
     {
@@ -1088,12 +1089,12 @@ const QUIZ_BANKS = {
       moduleId: "cicd-07",
       question: "In a production CI/CD setup, how is an instant rollback achieved when an issue is detected after a GitOps deployment?",
       options: [
-        "Reverting the commit in the GitOps repository or selecting the previous healthy release in Argo CD",
         "Stopping all server power supplies",
+        "Reverting the commit in the GitOps repository or selecting the previous healthy release in Argo CD",
         "Re-writing the source code from scratch",
-        "Reinstalling the Kubernetes operating system"
+        "Reinstalling the Kubernetes operating system",
       ],
-      correctOption: 0,
+      correctOption: 1,
       explanation: "Because Git holds the complete history of declarative manifests, rolling back is as fast and safe as reverting the Git commit or rolling back to the prior revision in Argo CD."
     }
   ],
@@ -1120,12 +1121,12 @@ const QUIZ_BANKS = {
       moduleId: "aws-01",
       question: "What is the architectural difference between an AWS Region and an Availability Zone (AZ)?",
       options: [
-        "A Region is a geographic area containing multiple isolated Availability Zones, while an AZ is an isolated data center location within a Region",
         "An Availability Zone contains several geographical Regions connected by satellite links",
+        "A Region is a geographic area containing multiple isolated Availability Zones, while an AZ is an isolated data center location within a Region",
         "Regions and Availability Zones are identical and can be used interchangeably",
-        "Availability Zones are only used for CloudFront caching, while Regions run EC2 instances"
+        "Availability Zones are only used for CloudFront caching, while Regions run EC2 instances",
       ],
-      correctOption: 0,
+      correctOption: 1,
       explanation: "An AWS Region is a geographical area where AWS operates infrastructure. Each Region consists of multiple isolated, physically separated Availability Zones connected with low-latency networking."
     },
     {
@@ -1134,11 +1135,11 @@ const QUIZ_BANKS = {
       question: "Which AWS CLI command is used to verify configured credentials and view your current IAM identity and account ID?",
       options: [
         "aws ec2 check-auth",
-        "aws sts get-caller-identity",
         "aws iam whoami",
-        "aws configure --verify"
+        "aws sts get-caller-identity",
+        "aws configure --verify",
       ],
-      correctOption: 1,
+      correctOption: 2,
       explanation: "aws sts get-caller-identity returns details about the IAM identity whose credentials are used to call the API, including the Account, UserId, and Arn."
     },
     {
@@ -1147,11 +1148,11 @@ const QUIZ_BANKS = {
       question: "Why should applications running on EC2 or ECS use IAM Roles instead of hardcoded IAM user access keys?",
       options: [
         "IAM Roles are only allowed to access S3 buckets, not container registries",
-        "IAM Roles provide temporary credentials automatically rotated by AWS, eliminating the risk of leaked access keys",
+        "IAM Roles allow root account credentials to be embedded safely in source code",
         "IAM Roles run faster than standard access keys because they bypass network firewalls",
-        "IAM Roles allow root account credentials to be embedded safely in source code"
+        "IAM Roles provide temporary credentials automatically rotated by AWS, eliminating the risk of leaked access keys",
       ],
-      correctOption: 1,
+      correctOption: 3,
       explanation: "IAM Roles provide temporary security credentials managed and rotated automatically by AWS, preventing sensitive long-term access keys from being stored inside code or containers."
     },
     {
@@ -1160,11 +1161,11 @@ const QUIZ_BANKS = {
       question: "What does the Principle of Least Privilege mandate when configuring IAM policies for container workloads?",
       options: [
         "Always attach the AdministratorAccess managed policy to every service role",
-        "Grant only the minimum permissions required for the container or service to perform its specific task",
         "Never use IAM policies and rely solely on Linux file permissions",
-        "Share a single root access key across all microservices"
+        "Grant only the minimum permissions required for the container or service to perform its specific task",
+        "Share a single root access key across all microservices",
       ],
-      correctOption: 1,
+      correctOption: 2,
       explanation: "The Principle of Least Privilege states that users and workloads should be granted only the minimum permissions necessary to accomplish their tasks, minimizing attack surface."
     },
     {
@@ -1185,12 +1186,12 @@ const QUIZ_BANKS = {
       moduleId: "aws-03",
       question: "What is an Amazon Machine Image (AMI)?",
       options: [
-        "A template containing the operating system, architecture, and pre-installed software used to launch EC2 instances",
+        "A relational database service managed by AWS",
         "A Dockerfile instruction used to expose container ports",
         "A physical rack installed inside an AWS facility",
-        "A relational database service managed by AWS"
+        "A template containing the operating system, architecture, and pre-installed software used to launch EC2 instances",
       ],
-      correctOption: 0,
+      correctOption: 3,
       explanation: "An AMI is a pre-configured template containing the operating system, applications, and configuration required to launch a new EC2 virtual server."
     },
     {
@@ -1224,12 +1225,12 @@ const QUIZ_BANKS = {
       moduleId: "aws-04",
       question: "What is the defining characteristic of a Public Subnet in an Amazon VPC?",
       options: [
-        "It has a direct route in its route table pointing to an Internet Gateway (0.0.0.0/0 -> igw)",
+        "It is always open to all internet traffic without any Security Groups",
         "It does not require any IP addresses",
         "It cannot host any virtual machines or container workloads",
-        "It is always open to all internet traffic without any Security Groups"
+        "It has a direct route in its route table pointing to an Internet Gateway (0.0.0.0/0 -> igw)",
       ],
-      correctOption: 0,
+      correctOption: 3,
       explanation: "A public subnet has a route table entry routing default internet traffic (0.0.0.0/0) directly to an Internet Gateway attached to the VPC."
     },
     {
@@ -1237,12 +1238,12 @@ const QUIZ_BANKS = {
       moduleId: "aws-04",
       question: "Why do container workloads in a Private Subnet require a NAT Gateway?",
       options: [
-        "To allow unsolicited inbound traffic from hackers on the internet",
         "To enable outbound internet access (e.g. pulling images, OS updates) without allowing unsolicited inbound connections from the internet",
+        "To allow unsolicited inbound traffic from hackers on the internet",
         "To convert IPv4 packets into IPv6 addresses",
-        "To replace the need for an Amazon ECR registry"
+        "To replace the need for an Amazon ECR registry",
       ],
-      correctOption: 1,
+      correctOption: 0,
       explanation: "A NAT Gateway allows instances and containers in private subnets to make outbound connections to the internet (for updates/patches) while blocking inbound traffic from the outside world."
     },
     {
@@ -1250,12 +1251,12 @@ const QUIZ_BANKS = {
       moduleId: "aws-04",
       question: "How do AWS Security Groups behave regarding state and traffic filtering?",
       options: [
-        "They are stateful: if an inbound request is allowed, the response traffic is automatically allowed regardless of outbound rules",
-        "They are stateless: every response packet must have a matching outbound rule",
         "They only filter outbound traffic and ignore incoming packets",
-        "They operate at the subnet level rather than the instance network interface level"
+        "They are stateless: every response packet must have a matching outbound rule",
+        "They are stateful: if an inbound request is allowed, the response traffic is automatically allowed regardless of outbound rules",
+        "They operate at the subnet level rather than the instance network interface level",
       ],
-      correctOption: 0,
+      correctOption: 2,
       explanation: "Security Groups are stateful virtual firewalls applied at the network interface level. Return traffic for an allowed inbound connection is automatically allowed outbound."
     },
     {
@@ -1263,12 +1264,12 @@ const QUIZ_BANKS = {
       moduleId: "aws-05",
       question: "What is Amazon Elastic Container Registry (ECR)?",
       options: [
-        "A managed, highly available Docker container registry that securely stores, shares, and deploys container images",
+        "A DNS routing service that replaces Amazon Route 53",
         "A virtual machine operating system built specifically for Python scripts",
         "A tool for editing Dockerfiles in the web browser",
-        "A DNS routing service that replaces Amazon Route 53"
+        "A managed, highly available Docker container registry that securely stores, shares, and deploys container images",
       ],
-      correctOption: 0,
+      correctOption: 3,
       explanation: "Amazon ECR is a fully managed container registry that makes it easy to store, manage, share, and deploy Docker container images with integrated IAM security."
     },
     {
@@ -1277,11 +1278,11 @@ const QUIZ_BANKS = {
       question: "Which command pipeline authenticates the standard Docker CLI to push images to an Amazon ECR registry?",
       options: [
         "docker login --username admin --password password ecr.aws.com",
-        "aws ecr get-login-password --region <region> | docker login --username AWS --password-stdin <account_id>.dkr.ecr.<region>.amazonaws.com",
         "aws auth docker-login --all-registries",
-        "docker push --aws-credentials ~/.aws/credentials"
+        "aws ecr get-login-password --region <region> | docker login --username AWS --password-stdin <account_id>.dkr.ecr.<region>.amazonaws.com",
+        "docker push --aws-credentials ~/.aws/credentials",
       ],
-      correctOption: 1,
+      correctOption: 2,
       explanation: "aws ecr get-login-password retrieves an authentication token that is piped into docker login with the username AWS and the target ECR registry URI."
     },
     {
@@ -1289,12 +1290,12 @@ const QUIZ_BANKS = {
       moduleId: "aws-05",
       question: "Before running 'docker push' to an Amazon ECR repository, how must the local image be tagged?",
       options: [
-        "It must be tagged with the repository URI: <account_id>.dkr.ecr.<region>.amazonaws.com/<repository-name>:<tag>",
         "It must be named 'latest' with no registry prefix",
+        "It must be tagged with the repository URI: <account_id>.dkr.ecr.<region>.amazonaws.com/<repository-name>:<tag>",
         "It must be tagged with 'docker.io/library/devops-app'",
-        "It must be converted into a .tar.gz archive first"
+        "It must be converted into a .tar.gz archive first",
       ],
-      correctOption: 0,
+      correctOption: 1,
       explanation: "Docker uses the image name prefix to determine the target registry. For ECR, the image must include the complete repository URI: <account_id>.dkr.ecr.<region>.amazonaws.com/<repo>:<tag>."
     },
     {
@@ -1328,12 +1329,12 @@ const QUIZ_BANKS = {
       moduleId: "aws-06",
       question: "In Amazon ECS, what is the role of an ECS Service?",
       options: [
-        "It maintains the desired number of running task instances, handles rolling updates, and integrates with application load balancers",
-        "It edits container source code when exceptions occur",
         "It compiles C++ source code before Docker build",
-        "It deletes unused AWS accounts automatically"
+        "It edits container source code when exceptions occur",
+        "It maintains the desired number of running task instances, handles rolling updates, and integrates with application load balancers",
+        "It deletes unused AWS accounts automatically",
       ],
-      correctOption: 0,
+      correctOption: 2,
       explanation: "An ECS Service lets you run and maintain a specified number of instances of a task definition simultaneously. If a task fails or terminates, the service automatically launches a replacement."
     },
     {
@@ -1341,12 +1342,12 @@ const QUIZ_BANKS = {
       moduleId: "aws-07",
       question: "How do containers running in Amazon ECS forward their stdout/stderr logs to Amazon CloudWatch Logs?",
       options: [
-        "By configuring the 'awslogs' log driver in the ECS Task Definition with log group and region settings",
+        "By emailing the log files to the AWS root user daily",
         "By printing logs onto paper in the local office",
         "By saving text files to a local USB flash drive",
-        "By emailing the log files to the AWS root user daily"
+        "By configuring the 'awslogs' log driver in the ECS Task Definition with log group and region settings",
       ],
-      correctOption: 0,
+      correctOption: 3,
       explanation: "ECS task definitions use the 'awslogs' log driver to route container standard output and standard error streams directly to CloudWatch Logs."
     },
     {
@@ -1354,12 +1355,12 @@ const QUIZ_BANKS = {
       moduleId: "aws-07",
       question: "How does configuring a HEALTHCHECK instruction in a Dockerfile protect a production ECS deployment?",
       options: [
-        "It allows the orchestrator to periodically probe container health and automatically replace containers that fail health checks",
         "It increases the CPU clock speed of the virtual server",
+        "It allows the orchestrator to periodically probe container health and automatically replace containers that fail health checks",
         "It automatically fixes syntax errors in application code",
-        "It prevents all network traffic from ever reaching the container"
+        "It prevents all network traffic from ever reaching the container",
       ],
-      correctOption: 0,
+      correctOption: 1,
       explanation: "The HEALTHCHECK instruction allows container orchestrators (like ECS or Docker daemon) to determine whether the application inside is genuinely responding, enabling automated recovery."
     }
   ],
@@ -1638,12 +1639,12 @@ const QUIZ_BANKS = {
       moduleId: "terraform-01",
       question: "What problem does Infrastructure as Code (IaC) primarily solve?",
       options: [
-        "Eliminating the need for cloud providers",
         "Defining and managing infrastructure through configuration files instead of manual dashboard steps",
+        "Eliminating the need for cloud providers",
         "Replacing application source code with shell scripts",
-        "Storing database backups inside Git"
+        "Storing database backups inside Git",
       ],
-      correctOption: 1,
+      correctOption: 0,
       explanation: "IaC allows teams to define and manage infrastructure using configuration files, bringing automation, consistency, version control, and reusability."
     },
     {
@@ -1652,11 +1653,11 @@ const QUIZ_BANKS = {
       question: "Which configuration language does Terraform use to define infrastructure?",
       options: [
         "XML",
-        "SQL",
         "HashiCorp Configuration Language (HCL)",
-        "Markdown"
+        "SQL",
+        "Markdown",
       ],
-      correctOption: 2,
+      correctOption: 1,
       explanation: "Terraform configurations are written in HashiCorp Configuration Language (HCL)."
     },
     {
@@ -1664,12 +1665,12 @@ const QUIZ_BANKS = {
       moduleId: "terraform-01",
       question: "How does Terraform's declarative approach differ from an imperative approach?",
       options: [
-        "You describe the desired state and Terraform determines the required actions",
-        "You must write step-by-step procedural commands for every API call",
         "It only works with shell scripts",
-        "It cannot track changes in version control"
+        "You must write step-by-step procedural commands for every API call",
+        "You describe the desired state and Terraform determines the required actions",
+        "It cannot track changes in version control",
       ],
-      correctOption: 0,
+      correctOption: 2,
       explanation: "In Terraform's declarative approach, you describe the desired final state and Terraform figures out the actions needed to reach it."
     },
     {
@@ -1678,11 +1679,11 @@ const QUIZ_BANKS = {
       question: "What is the purpose of a Terraform provider?",
       options: [
         "To format HCL files automatically",
-        "To act as a plugin that allows Terraform to interact with an external platform or service",
+        "To encrypt AWS IAM passwords",
         "To store local state snapshots",
-        "To encrypt AWS IAM passwords"
+        "To act as a plugin that allows Terraform to interact with an external platform or service",
       ],
-      correctOption: 1,
+      correctOption: 3,
       explanation: "A provider is a plugin (such as hashicorp/aws) that enables Terraform to communicate with and manage resources on external platforms."
     },
     {
@@ -1703,12 +1704,12 @@ const QUIZ_BANKS = {
       moduleId: "terraform-02",
       question: "Which command previews the infrastructure changes Terraform intends to make without applying them?",
       options: [
-        "terraform apply",
+        "terraform plan",
         "terraform destroy",
         "terraform init",
-        "terraform plan"
+        "terraform apply",
       ],
-      correctOption: 3,
+      correctOption: 0,
       explanation: "terraform plan generates an execution plan showing what actions Terraform will take to reach the desired state."
     },
     {
@@ -1716,12 +1717,12 @@ const QUIZ_BANKS = {
       moduleId: "terraform-02",
       question: "Which AWS CLI command verifies the currently configured AWS identity before running Terraform?",
       options: [
-        "aws sts get-caller-identity",
+        "terraform show",
         "aws s3 ls",
         "terraform version",
-        "terraform show"
+        "aws sts get-caller-identity",
       ],
-      correctOption: 0,
+      correctOption: 3,
       explanation: "aws sts get-caller-identity returns details about the IAM user or role whose credentials are active in the CLI."
     },
     {
@@ -1730,11 +1731,11 @@ const QUIZ_BANKS = {
       question: "In the block `resource \"aws_s3_bucket\" \"example\"`, what does `example` represent?",
       options: [
         "The cloud provider name",
-        "The resource type",
         "The local resource name within the Terraform configuration",
-        "The AWS account ID"
+        "The resource type",
+        "The AWS account ID",
       ],
-      correctOption: 2,
+      correctOption: 1,
       explanation: "In HCL, the first label (aws_s3_bucket) is the resource type and the second label (example) is the local resource name."
     },
     {
@@ -1742,12 +1743,12 @@ const QUIZ_BANKS = {
       moduleId: "terraform-03",
       question: "How does a Terraform data source differ from a resource?",
       options: [
-        "A data source reads existing infrastructure information without creating or managing its lifecycle",
         "A data source always destroys infrastructure after apply",
+        "A data source reads existing infrastructure information without creating or managing its lifecycle",
         "A data source can only be used in modules",
-        "A data source replaces the provider block"
+        "A data source replaces the provider block",
       ],
-      correctOption: 0,
+      correctOption: 1,
       explanation: "Data sources retrieve read-only information about existing infrastructure and do not create or manage the underlying object."
     },
     {
@@ -1756,11 +1757,11 @@ const QUIZ_BANKS = {
       question: "How does Terraform normally determine implicit dependencies between resources?",
       options: [
         "By alphabetical order of .tf filenames",
-        "When one resource configuration references an attribute of another resource",
+        "Only when terraform fmt is run",
         "By reading comments in main.tf",
-        "Only when terraform fmt is run"
+        "When one resource configuration references an attribute of another resource",
       ],
-      correctOption: 1,
+      correctOption: 3,
       explanation: "Terraform automatically builds a dependency graph when one resource references another resource's attributes (for example, aws_security_group.web.id)."
     },
     {
@@ -1768,12 +1769,12 @@ const QUIZ_BANKS = {
       moduleId: "terraform-04",
       question: "Which file does Terraform automatically load to populate input variable values?",
       options: [
-        "terraform.tfstate",
         "terraform.tfvars",
+        "terraform.tfstate",
         ".gitignore",
-        "outputs.tf"
+        "outputs.tf",
       ],
-      correctOption: 1,
+      correctOption: 0,
       explanation: "Terraform automatically loads variable definitions from a standard terraform.tfvars file in the working directory."
     },
     {
@@ -1794,12 +1795,12 @@ const QUIZ_BANKS = {
       moduleId: "terraform-04",
       question: "What is the purpose of a `locals` block in Terraform?",
       options: [
-        "To assign reusable expressions to named values inside a configuration",
+        "To destroy all EC2 instances",
         "To download provider plugins",
         "To store remote state in Amazon S3",
-        "To destroy all EC2 instances"
+        "To assign reusable expressions to named values inside a configuration",
       ],
-      correctOption: 0,
+      correctOption: 3,
       explanation: "Local values let you define reusable named expressions (such as common_tags) within a Terraform module or configuration."
     },
     {
@@ -1809,10 +1810,10 @@ const QUIZ_BANKS = {
       options: [
         "terraform show instance_public_ip",
         "terraform state list instance_public_ip",
+        "terraform output instance_public_ip",
         "terraform validate instance_public_ip",
-        "terraform output instance_public_ip"
       ],
-      correctOption: 3,
+      correctOption: 2,
       explanation: "terraform output <name> prints the value of the specified output variable."
     },
     {
@@ -1820,12 +1821,12 @@ const QUIZ_BANKS = {
       moduleId: "terraform-05",
       question: "Where does Terraform store infrastructure state by default when no remote backend is configured?",
       options: [
-        "In a local file named terraform.tfstate",
         "In terraform.tfvars",
+        "In a local file named terraform.tfstate",
         "Inside provider.tf",
-        "In ~/.ssh/known_hosts"
+        "In ~/.ssh/known_hosts",
       ],
-      correctOption: 0,
+      correctOption: 1,
       explanation: "By default, Terraform stores state locally in a file named terraform.tfstate."
     },
     {
@@ -1833,12 +1834,12 @@ const QUIZ_BANKS = {
       moduleId: "terraform-05",
       question: "Why is remote state with state locking recommended for teams?",
       options: [
-        "It eliminates the need for variables",
         "It shares state centrally and prevents conflicting simultaneous state modifications",
+        "It eliminates the need for variables",
         "It automatically formats HCL code",
-        "It disables infrastructure drift detection"
+        "It disables infrastructure drift detection",
       ],
-      correctOption: 1,
+      correctOption: 0,
       explanation: "A remote backend (such as S3) stores shared state centrally and, when locking is supported, prevents concurrent runs from corrupting state."
     },
     {
@@ -1846,12 +1847,12 @@ const QUIZ_BANKS = {
       moduleId: "terraform-05",
       question: "Which command associates an existing cloud resource with a Terraform resource address and state?",
       options: [
-        "terraform fmt",
-        "terraform refresh",
         "terraform import",
-        "terraform init"
+        "terraform refresh",
+        "terraform fmt",
+        "terraform init",
       ],
-      correctOption: 2,
+      correctOption: 0,
       explanation: "terraform import brings an existing resource under Terraform management by recording it in state."
     },
     {
@@ -1859,12 +1860,12 @@ const QUIZ_BANKS = {
       moduleId: "terraform-06",
       question: "In a Terraform project, what is the difference between the root module and a child module?",
       options: [
-        "The root module is where commands are executed, while a child module is a reusable module called by another module",
-        "Child modules cannot have variables.tf or outputs.tf",
         "Root modules only support local state",
-        "Child modules run without any provider"
+        "Child modules cannot have variables.tf or outputs.tf",
+        "The root module is where commands are executed, while a child module is a reusable module called by another module",
+        "Child modules run without any provider",
       ],
-      correctOption: 0,
+      correctOption: 2,
       explanation: "The root module is the main working directory where Terraform runs, and child modules are reusable directories invoked via module blocks."
     },
     {
@@ -1874,10 +1875,10 @@ const QUIZ_BANKS = {
       options: [
         "ignore_changes",
         "create_before_destroy",
+        "depends_on",
         "prevent_destroy",
-        "depends_on"
       ],
-      correctOption: 2,
+      correctOption: 3,
       explanation: "Setting prevent_destroy = true inside a lifecycle block causes Terraform to reject plans that would destroy that resource."
     },
     {
@@ -1922,13 +1923,18 @@ function getSanitizedQuestions(pathwayId) {
  *   "git-q02": 2
  * }
  */
-function evaluateQuiz(pathwayId, userAnswers = {}) {
+function evaluateQuiz(pathwayId, userAnswers = {}, options = {}) {
   const norm = (pathwayId || "").toLowerCase();
   const bank = QUIZ_BANKS[norm];
 
   if (!bank) {
     throw new Error(`Unsupported pathway: ${pathwayId}`);
   }
+
+  const requiredScore =
+    typeof options.passingScore === "number" && options.passingScore > 0
+      ? options.passingScore
+      : PASSING_SCORE;
 
   let score = 0;
 
@@ -1961,14 +1967,14 @@ function evaluateQuiz(pathwayId, userAnswers = {}) {
 
   const totalQuestions = bank.length;
   const percentage = Math.round((score / totalQuestions) * 100);
-  const passed = score >= PASSING_SCORE;
+  const passed = score >= requiredScore;
 
   return {
     score,
     totalQuestions,
     percentage,
     passed,
-    passingScore: PASSING_SCORE,
+    passingScore: requiredScore,
     review,
   };
 }
@@ -1976,6 +1982,7 @@ function evaluateQuiz(pathwayId, userAnswers = {}) {
 module.exports = {
   PATHWAY_PREREQUISITES,
   PASSING_SCORE,
+  FAST_TRACK_PASSING_SCORE,
   TOTAL_QUESTIONS_PER_QUIZ,
   QUIZ_BANKS,
   getSanitizedQuestions,

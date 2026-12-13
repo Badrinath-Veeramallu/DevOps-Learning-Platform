@@ -37,12 +37,18 @@ const resendLimiter = createRateLimiter({
   message: "Too many OTP resend attempts. Please try again in 15 minutes.",
 });
 
+const googleLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: "Too many Google authentication attempts. Please try again in 15 minutes.",
+});
+
 // Public routes
 router.post("/register", registerLimiter, register);
 router.post("/verify-email", verifyLimiter, verifyEmail);
 router.post("/resend-otp", resendLimiter, resendOtp);
 router.post("/login", loginLimiter, login);
-router.post("/google", googleLogin);
+router.post("/google", googleLimiter, googleLogin);
 
 // Protected routes
 router.get("/me", protect, getMe);

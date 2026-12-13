@@ -12,6 +12,7 @@ import '../../../providers/auth_provider.dart';
 import '../data/docker_curriculum_repository.dart';
 import '../data/progress_service.dart';
 import '../widgets/git_pathway_map.dart';
+import '../widgets/pathway_fasttrack_banner.dart';
 import '../widgets/pathway_header_card.dart';
 
 /// Full Docker Learning Pathway Journey Screen matching Web's `DockerPathwayPage.jsx`.
@@ -382,6 +383,16 @@ class _DockerPathwayScreenState extends State<DockerPathwayScreen> {
                       allDoneText:
                           "🎉 You've completed all ${_modules.length} Docker stops!",
                     ),
+                    if (_modules
+                            .where((m) => _completedIds.contains(m.id))
+                            .length <
+                        _modules.length)
+                      PathwayFastTrackBanner(
+                        pathwayTitle: 'Docker & Containers',
+                        onAttemptQuiz: () => context.push(
+                          '/pathways/docker/quiz?fastTrack=true',
+                        ),
+                      ),
                     const SizedBox(height: 36),
 
                     // Section Header

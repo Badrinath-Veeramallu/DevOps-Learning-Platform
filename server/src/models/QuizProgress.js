@@ -37,6 +37,10 @@ const quizProgressSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+    lastFailedAt: {
+      type: Date,
+      default: null,
+    },
     latestAttemptId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "QuizAttempt",

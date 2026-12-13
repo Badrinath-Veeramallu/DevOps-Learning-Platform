@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/api/api_exceptions.dart';
 import '../../../core/router/route_names.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
@@ -45,6 +48,10 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
 
   bool _hasStarted = false;
   bool _isSubmitting = false;
+  bool _isRefreshingSession = false;
+  String? _sessionNotice;
+  Timer? _cooldownTimer;
+  int _cooldownSeconds = 0;
   QuizResult? _result;
   bool _showReview = false;
 
@@ -88,15 +95,42 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
 
   @override
   void dispose() {
+    _cooldownTimer?.cancel();
     _scrollController.dispose();
     super.dispose();
   }
 
-  Future<void> _loadQuiz() async {
+  void _startCooldownTimer(int seconds) {
+    _cooldownTimer?.cancel();
+    if (seconds <= 0) {
+      if (mounted && _cooldownSeconds != 0) {
+        setState(() => _cooldownSeconds = 0);
+      }
+      return;
+    }
+    setState(() => _cooldownSeconds = seconds);
+    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_cooldownSeconds <= 1) {
+        timer.cancel();
+        setState(() => _cooldownSeconds = 0);
+      } else {
+        setState(() => _cooldownSeconds -= 1);
+      }
+    });
+  }
+
+  Future<void> _loadQuiz({bool preserveNotice = false}) async {
     setState(() {
       _isLoading = true;
       _error = null;
       _prereqError = null;
+      if (!preserveNotice) {
+        _sessionNotice = null;
+      }
       _result = null;
       _answers.clear();
       _currentIndex = 0;
@@ -112,6 +146,7 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
           _quizStatus = res.status;
           _isLoading = false;
         });
+        _startCooldownTimer(res.status.retryAfterSeconds);
       }
     } on QuizPrerequisiteException catch (e) {
       if (mounted) {
@@ -134,6 +169,7 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
     if (_questions.isEmpty) return;
     final currentQ = _questions[_currentIndex];
     setState(() {
+      _sessionNotice = null;
       _answers[currentQ.id] = optionIndex;
     });
   }
@@ -276,15 +312,60 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
           );
         }
         try {
+          await ProgressService().recordPathwayActivity(
+            userId,
+            pathway: widget.pathwayId,
+          );
+        } catch (_) {}
+        try {
           await ProgressService().fetchAllPathwaysStatus(userId);
         } catch (_) {}
+        _startCooldownTimer(0);
+      } else if (res.retryCooldownSeconds > 0) {
+        _startCooldownTimer(res.retryCooldownSeconds);
       }
       if (mounted) {
         setState(() {
           _result = res;
+          _sessionNotice = null;
           _isSubmitting = false;
         });
         _scrollToTop();
+      }
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      final isSessionIssue =
+          e.code == 'QUIZ_SESSION_EXPIRED' ||
+          e.code == 'QUIZ_SESSION_REPLAYED' ||
+          e.statusCode == 409 ||
+          (e.statusCode == 400 && e.message.toLowerCase().contains('session'));
+
+      if (e.statusCode == 429 && (e.retryAfter ?? 0) > 0) {
+        _startCooldownTimer(e.retryAfter!);
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message), backgroundColor: AppColors.error),
+      );
+
+      if (isSessionIssue && !_isRefreshingSession) {
+        setState(() {
+          _isSubmitting = false;
+          _isRefreshingSession = true;
+          _sessionNotice = e.message;
+        });
+        try {
+          await _loadQuiz(preserveNotice: true);
+        } finally {
+          if (mounted) {
+            _isRefreshingSession = false;
+          }
+        }
+      } else {
+        setState(() {
+          _isSubmitting = false;
+          _sessionNotice = e.message;
+        });
       }
     } catch (e) {
       if (mounted) {
@@ -306,6 +387,7 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
       _currentIndex = 0;
       _showReview = false;
     });
+    _loadQuiz();
     _scrollToTop();
   }
 
@@ -476,6 +558,44 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
     );
   }
 
+  Widget _buildStatusBanner() {
+    if (_sessionNotice != null) {
+      return Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.errorBg,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.error),
+        ),
+        child: Text(
+          _cooldownSeconds > 0
+              ? '$_sessionNotice (${_cooldownSeconds}s remaining)'
+              : _sessionNotice!,
+          style: AppTypography.bodySmall.copyWith(
+            color: AppColors.error,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFEF3C7),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFFFCD34D)),
+      ),
+      child: Text(
+        'Review cooldown active: please review the concepts before submitting again (${_cooldownSeconds}s remaining).',
+        style: AppTypography.bodySmall.copyWith(
+          color: const Color(0xFF92400E),
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
   Widget _buildBulletPoint(String text) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
@@ -506,7 +626,11 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
 
   Widget _buildQuizIntroView() {
     final total = _questions.length;
-    final passingCount = (_questions.length * 0.5).round();
+    final passingCount =
+        _quizStatus?.passingScore ?? (widget.isFastTrack ? 14 : 10);
+    final passingPercent = total > 0
+        ? ((passingCount / total) * 100).round()
+        : 50;
 
     return SingleChildScrollView(
       controller: _scrollController,
@@ -534,6 +658,11 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
             ),
           ),
           const SizedBox(height: 12),
+
+          if (_sessionNotice != null || _cooldownSeconds > 0) ...[
+            _buildStatusBanner(),
+            const SizedBox(height: 12),
+          ],
 
           // Introduction Card
           Container(
@@ -613,8 +742,8 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                 const SizedBox(height: 8),
                 Text(
                   widget.isFastTrack
-                      ? 'Demonstrate your existing knowledge of $_pathwayTitle. Score 10/20 (50%) or higher to pass and skip to the next pathway!'
-                      : 'Test your complete knowledge across all lessons. Score 10/20 (50%) or higher to officially record your mastery!',
+                      ? 'Demonstrate your existing knowledge of $_pathwayTitle. Score $passingCount/$total ($passingPercent%) or higher to pass and skip to the next pathway!'
+                      : 'Test your complete knowledge across all lessons. Score $passingCount/$total ($passingPercent%) or higher to officially record your mastery!',
                   style: AppTypography.bodyMedium.copyWith(
                     color: AppColors.textMuted,
                     height: 1.45,
@@ -678,7 +807,7 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              '$passingCount / $total (50%)',
+                              '$passingCount / $total ($passingPercent%)',
                               style: const TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 13,
@@ -722,12 +851,14 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                       _buildBulletPoint(
                         'Answer each question one by one or navigate freely using question pills.',
                       ),
-                      _buildBulletPoint('Score 10/20 (50%) or higher to pass.'),
                       _buildBulletPoint(
-                        'You may retake the quiz anytime with unlimited attempts.',
+                        'Score $passingCount/$total ($passingPercent%) or higher to pass.',
                       ),
                       _buildBulletPoint(
-                        'Detailed answers and explanations are available upon submission.',
+                        'Retakes are permitted after a brief 60-second cooldown following a failed attempt.',
+                      ),
+                      _buildBulletPoint(
+                        'Explanations are shown after submission; exact answer keys unlock once passed.',
                       ),
                     ],
                   ),
@@ -803,6 +934,11 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
             ],
           ),
           const SizedBox(height: 12),
+
+          if (_sessionNotice != null || _cooldownSeconds > 0) ...[
+            _buildStatusBanner(),
+            const SizedBox(height: 12),
+          ],
 
           // 1. Header Card with Pathway Badge & Progress
           Container(
@@ -889,13 +1025,23 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  widget.isFastTrack
-                      ? 'Demonstrate your existing knowledge of $_pathwayTitle. Score 10/20 (50%) or higher to pass and skip to the next pathway!'
-                      : 'Passing score: 10/20 (50%). Unlimited retakes.',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textMuted,
-                  ),
+                Builder(
+                  builder: (context) {
+                    final activePass =
+                        _quizStatus?.passingScore ??
+                        (widget.isFastTrack ? 14 : 10);
+                    final activePct = total > 0
+                        ? ((activePass / total) * 100).round()
+                        : 50;
+                    return Text(
+                      widget.isFastTrack
+                          ? 'Demonstrate your existing knowledge of $_pathwayTitle. Score $activePass/$total ($activePct%) or higher to pass and skip to the next pathway!'
+                          : 'Test your knowledge across all lessons. Score $activePass/$total ($activePct%) or higher to pass!',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textMuted,
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 12),
                 ClipRRect(
@@ -1234,7 +1380,7 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                         ),
                       ),
                       Text(
-                        '${res.percentage}% Score (Passing: 10/20)',
+                        '${res.percentage}% Score (Passing: ${res.passingScore ?? _quizStatus?.passingScore ?? (widget.isFastTrack ? 14 : 10)}/${res.totalQuestions})',
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textMuted,
                           fontWeight: FontWeight.w600,
@@ -1243,6 +1389,54 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                     ],
                   ),
                 ),
+
+                if (res.review.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  Builder(
+                    builder: (context) {
+                      final correctCount = res.review
+                          .where((r) => r.isCorrect)
+                          .length;
+                      final incorrectCount = res.review
+                          .where((r) => !r.isCorrect && r.isAttempted)
+                          .length;
+                      final unansweredCount = res.review
+                          .where((r) => !r.isAttempted)
+                          .length;
+                      return Wrap(
+                        spacing: 12,
+                        runSpacing: 6,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          Text(
+                            'Correct: $correctCount',
+                            style: const TextStyle(
+                              color: AppColors.success,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
+                          ),
+                          Text(
+                            'Incorrect: $incorrectCount',
+                            style: const TextStyle(
+                              color: AppColors.error,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
+                          ),
+                          Text(
+                            'Unanswered: $unansweredCount',
+                            style: const TextStyle(
+                              color: AppColors.textMuted,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ],
 
                 const SizedBox(height: 16),
                 Builder(
@@ -1274,7 +1468,7 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
 
                     if (widget.isFastTrack && hasPassedEver) {
                       return Text(
-                        'You scored ${res.score} out of ${res.totalQuestions} on this attempt. Your prior passing completion and unlocked pathways remain fully preserved. You may continue to ${nextLabel ?? "the next pathway"} or retake anytime.',
+                        'You scored ${res.score} out of ${res.totalQuestions} on this attempt. Your prior passing completion and unlocked pathways remain fully preserved. You may continue to ${nextLabel ?? "the next pathway"} or retake after the brief cooldown.',
                         textAlign: TextAlign.center,
                         style: AppTypography.bodyMedium.copyWith(
                           color: AppColors.textMuted,
@@ -1283,8 +1477,15 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                       );
                     }
 
+                    final reqScore =
+                        res.passingScore ??
+                        _quizStatus?.passingScore ??
+                        (widget.isFastTrack ? 14 : 10);
+                    final reqPct = res.totalQuestions > 0
+                        ? ((reqScore / res.totalQuestions) * 100).round()
+                        : 50;
                     return Text(
-                      'You scored ${res.score} out of ${res.totalQuestions}. A score of at least 10 (50%) is required to pass. You can retake the quiz anytime!',
+                      'You scored ${res.score} out of ${res.totalQuestions}. A score of at least $reqScore ($reqPct%) is required to pass. Review the concepts and try again!',
                       textAlign: TextAlign.center,
                       style: AppTypography.bodyMedium.copyWith(
                         color: AppColors.textMuted,
@@ -1294,7 +1495,30 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                   },
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
+                if (_cooldownSeconds > 0 && !isPass) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFEF3C7),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFFCD34D)),
+                    ),
+                    child: Text(
+                      'Retry cooldown active: next submission unlocks in ${_cooldownSeconds}s.',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: const Color(0xFF92400E),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                const SizedBox(height: 8),
                 Wrap(
                   spacing: 10,
                   runSpacing: 10,
@@ -1418,15 +1642,23 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                           decoration: BoxDecoration(
                             color: item.isCorrect
                                 ? AppColors.successBg
-                                : AppColors.errorBg,
+                                : (item.isAttempted
+                                      ? AppColors.errorBg
+                                      : const Color(0xFFF1F5F9)),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
-                            item.isCorrect ? '✓ Correct' : '✕ Incorrect',
+                            item.isCorrect
+                                ? '✓ Correct'
+                                : (item.isAttempted
+                                      ? '✕ Incorrect'
+                                      : 'NOT ATTEMPTED'),
                             style: TextStyle(
                               color: item.isCorrect
                                   ? AppColors.success
-                                  : AppColors.error,
+                                  : (item.isAttempted
+                                        ? AppColors.error
+                                        : AppColors.textMuted),
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                             ),
@@ -1445,12 +1677,15 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                     const SizedBox(height: 10),
                     ...List.generate(item.options.length, (optIdx) {
                       final opt = item.options[optIdx];
-                      final isCorrect = optIdx == item.correctOption;
+                      final isCorrect =
+                          !item.answerHidden &&
+                          item.correctOption != null &&
+                          optIdx == item.correctOption;
                       final isUser = optIdx == item.selectedOption;
 
                       Color itemBorder = AppColors.borderDefault;
                       Color itemBg = Colors.white;
-                      if (isCorrect) {
+                      if (isCorrect || (isUser && item.isCorrect)) {
                         itemBorder = AppColors.success;
                         itemBg = AppColors.successBg;
                       } else if (isUser && !item.isCorrect) {
@@ -1475,7 +1710,7 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                               String.fromCharCode(65 + optIdx),
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
-                                color: isCorrect
+                                color: (isCorrect || (isUser && item.isCorrect))
                                     ? AppColors.success
                                     : AppColors.textMain,
                               ),
@@ -1497,10 +1732,14 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                                 ),
                               ),
                             if (isUser && !isCorrect)
-                              const Text(
-                                '(Your Answer)',
+                              Text(
+                                item.isCorrect
+                                    ? '(Your Answer ✓)'
+                                    : '(Your Answer)',
                                 style: TextStyle(
-                                  color: AppColors.error,
+                                  color: item.isCorrect
+                                      ? AppColors.success
+                                      : AppColors.error,
                                   fontWeight: FontWeight.w700,
                                   fontSize: 11,
                                 ),
@@ -1509,6 +1748,17 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                         ),
                       );
                     }),
+                    if (item.answerHidden && !item.isCorrect)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          'Answer key unlocks after passing. Review the explanation below before retrying.',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textSubtle,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        ),
+                      ),
                     if (item.explanation != null) ...[
                       const SizedBox(height: 6),
                       Container(

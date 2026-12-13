@@ -164,6 +164,13 @@ void main() {
       expect(find.text('Stop 1 of 7'), findsWidgets);
       expect(find.text('Journey Kickoff'), findsOneWidget);
       expect(find.text('Pathway Milestone Finish'), findsOneWidget);
+
+      // Verify Fast-Track banner renders when pathway is incomplete
+      expect(
+        find.text('Already familiar with Docker & Containers?'),
+        findsOneWidget,
+      );
+      expect(find.text('Attempt Pathway Quiz'), findsOneWidget);
     });
 
     testWidgets(

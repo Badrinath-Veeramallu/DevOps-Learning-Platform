@@ -350,6 +350,29 @@ class ApiClient {
     }
   }
 
+  /// Submit quiz answers with an optional signed session attemptToken.
+  Future<Map<String, dynamic>> submitQuizWithToken({
+    required String pathwayId,
+    required Map<String, int> answers,
+    String? attemptToken,
+    bool isFastTrack = false,
+  }) async {
+    try {
+      final pathSuffix = isFastTrack ? 'fast-track' : 'submit';
+      final response = await _dio.post(
+        '/quiz/${Uri.encodeComponent(pathwayId)}/$pathSuffix',
+        data: {
+          'answers': answers,
+          if (attemptToken != null && attemptToken.isNotEmpty)
+            'attemptToken': attemptToken,
+        },
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
   /// Fetch learning streak metrics.
   ///
   /// Calls `GET /api/activity/streak?tz=...`.

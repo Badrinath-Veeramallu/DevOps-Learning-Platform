@@ -5,6 +5,7 @@ import '../../../core/storage/secure_storage_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../models/activity_model.dart';
+import '../../pathway/data/progress_service.dart';
 
 /// Single cell representation for the 52-week activity calendar grid.
 class HeatmapCellData {
@@ -75,11 +76,19 @@ class _ActivityHeatmapState extends State<ActivityHeatmap> {
   @override
   void initState() {
     super.initState();
+    ProgressService().addListener(_onProgressChanged);
     _fetchActivity();
+  }
+
+  void _onProgressChanged() {
+    if (mounted) {
+      _fetchActivity();
+    }
   }
 
   @override
   void dispose() {
+    ProgressService().removeListener(_onProgressChanged);
     _scrollController.dispose();
     super.dispose();
   }

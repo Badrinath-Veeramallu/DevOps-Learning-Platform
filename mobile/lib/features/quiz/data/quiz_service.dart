@@ -22,6 +22,7 @@ class QuizService extends ChangeNotifier {
 
   ApiClient? _apiClient;
   final Map<String, QuizStatus> _cachedStatus = {};
+  final Map<String, String> _attemptTokens = {};
 
   void init({ApiClient? apiClient}) {
     if (apiClient != null) {
@@ -48,12 +49,24 @@ class QuizService extends ChangeNotifier {
           .toList();
 
       final statusJson = (res['status'] as Map<String, dynamic>?) ?? {};
+      final token = res['attemptToken']?.toString();
+      if (token != null && token.isNotEmpty) {
+        _attemptTokens['${normPathway}_false'] = token;
+      } else {
+        _attemptTokens.remove('${normPathway}_false');
+      }
+
       final status = QuizStatus(
         pathwayId: normPathway,
         isEligible: true,
         hasPassed: statusJson['hasPassed'] == true,
         bestScore: (statusJson['bestScore'] as num?)?.toInt() ?? 0,
+        passingScore: (res['passingScore'] as num?)?.toInt() ?? 10,
         attemptsCount: (statusJson['attemptsCount'] as num?)?.toInt() ?? 0,
+        retryAfterSeconds:
+            (statusJson['retryAfterSeconds'] as num?)?.toInt() ??
+            (res['retryAfterSeconds'] as num?)?.toInt() ??
+            0,
       );
 
       _cachedStatus[normPathway] = status;
@@ -82,12 +95,24 @@ class QuizService extends ChangeNotifier {
           .toList();
 
       final statusJson = (res['status'] as Map<String, dynamic>?) ?? {};
+      final token = res['attemptToken']?.toString();
+      if (token != null && token.isNotEmpty) {
+        _attemptTokens['${normPathway}_true'] = token;
+      } else {
+        _attemptTokens.remove('${normPathway}_true');
+      }
+
       final status = QuizStatus(
         pathwayId: normPathway,
         isEligible: true,
         hasPassed: statusJson['hasPassed'] == true,
         bestScore: (statusJson['bestScore'] as num?)?.toInt() ?? 0,
+        passingScore: (res['passingScore'] as num?)?.toInt() ?? 14,
         attemptsCount: (statusJson['attemptsCount'] as num?)?.toInt() ?? 0,
+        retryAfterSeconds:
+            (statusJson['retryAfterSeconds'] as num?)?.toInt() ??
+            (res['retryAfterSeconds'] as num?)?.toInt() ??
+            0,
       );
 
       _cachedStatus[normPathway] = status;
@@ -113,11 +138,20 @@ class QuizService extends ChangeNotifier {
     required Map<String, int> answers,
   }) async {
     final normPathway = pathwayId.toLowerCase();
+    final tokenKey = '${normPathway}_false';
     try {
-      final res = await _client.submitQuiz(
-        pathwayId: normPathway,
-        answers: answers,
-      );
+      final token = _attemptTokens[tokenKey];
+      final res = (token != null && token.isNotEmpty)
+          ? await _client.submitQuizWithToken(
+              pathwayId: normPathway,
+              answers: answers,
+              attemptToken: token,
+              isFastTrack: false,
+            )
+          : await _client.submitQuiz(pathwayId: normPathway, answers: answers);
+
+      // Consume token locally only after successful server grading (preserve on 429 cooldown or network failure)
+      _attemptTokens.remove(tokenKey);
 
       final result = QuizResult.fromJson(res);
 
@@ -126,12 +160,17 @@ class QuizService extends ChangeNotifier {
         isEligible: true,
         hasPassed: result.hasPassedEver,
         bestScore: result.bestScore,
+        passingScore: result.passingScore ?? 10,
         attemptsCount: result.attemptsCount,
+        retryAfterSeconds: result.retryCooldownSeconds,
       );
 
       notifyListeners();
       return result;
     } on ApiException catch (e) {
+      if (e.statusCode == 400 || e.statusCode == 409) {
+        _attemptTokens.remove(tokenKey);
+      }
       if (e.statusCode == 403) {
         throw QuizPrerequisiteException(
           e.message.isNotEmpty ? e.message : 'Submission rejected: modules must be complete before submitting.',
@@ -147,11 +186,23 @@ class QuizService extends ChangeNotifier {
     required Map<String, int> answers,
   }) async {
     final normPathway = pathwayId.toLowerCase();
+    final tokenKey = '${normPathway}_true';
     try {
-      final res = await _client.submitFastTrackQuiz(
-        pathwayId: normPathway,
-        answers: answers,
-      );
+      final token = _attemptTokens[tokenKey];
+      final res = (token != null && token.isNotEmpty)
+          ? await _client.submitQuizWithToken(
+              pathwayId: normPathway,
+              answers: answers,
+              attemptToken: token,
+              isFastTrack: true,
+            )
+          : await _client.submitFastTrackQuiz(
+              pathwayId: normPathway,
+              answers: answers,
+            );
+
+      // Consume token locally only after successful server grading (preserve on 429 cooldown or network failure)
+      _attemptTokens.remove(tokenKey);
 
       final result = QuizResult.fromJson(res);
 
@@ -160,12 +211,17 @@ class QuizService extends ChangeNotifier {
         isEligible: true,
         hasPassed: result.hasPassedEver,
         bestScore: result.bestScore,
+        passingScore: result.passingScore ?? 14,
         attemptsCount: result.attemptsCount,
+        retryAfterSeconds: result.retryCooldownSeconds,
       );
 
       notifyListeners();
       return result;
     } on ApiException catch (e) {
+      if (e.statusCode == 400 || e.statusCode == 409) {
+        _attemptTokens.remove(tokenKey);
+      }
       if (e.statusCode == 403) {
         throw QuizPrerequisiteException(
           e.message.isNotEmpty ? e.message : 'Assessment submission rejected: prerequisite pathways must be completed before submitting.',
@@ -202,6 +258,7 @@ class QuizService extends ChangeNotifier {
 
   void clearCache() {
     _cachedStatus.clear();
+    _attemptTokens.clear();
     notifyListeners();
   }
 }

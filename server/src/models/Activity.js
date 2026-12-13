@@ -11,7 +11,7 @@ const activitySchema = new mongoose.Schema(
     type: {
       type: String,
       required: true,
-      enum: ["stop_completed", "lesson_viewed", "animation_finished"],
+      enum: ["stop_completed", "lesson_viewed", "animation_finished", "quiz_passed"],
     },
     pathwayId: {
       type: String,

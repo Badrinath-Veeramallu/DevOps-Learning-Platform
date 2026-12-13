@@ -11,6 +11,10 @@ const quizRoutes = require("./routes/quizRoutes");
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Render terminates TLS at a single reverse proxy hop; trust 1 hop so req.ip
+// reflects the real client IP without blindly trusting spoofed X-Forwarded-For chains.
+app.set("trust proxy", 1);
+
 app.use(cors());
 app.use(express.json());
 
@@ -28,6 +32,15 @@ app.get("/api/health", (req, res) => {
 });
 
 async function startServer() {
+  if (
+    process.env.NODE_ENV === "production" &&
+    (!process.env.JWT_SECRET || !process.env.JWT_SECRET.trim())
+  ) {
+    throw new Error(
+      "FATAL: JWT_SECRET environment variable must be configured in production."
+    );
+  }
+
   await connectDB();
 
   // Ensure legacy accounts created before OTP was introduced are preserved as verified
@@ -41,9 +54,21 @@ async function startServer() {
     console.error("Migration error preserving legacy users:", migErr);
   }
 
+  // Ensure additive indexes (including unique sparse QuizAttempt.tokenJti) exist in deployment
+  try {
+    const QuizAttempt = require("./models/QuizAttempt");
+    await QuizAttempt.createIndexes();
+  } catch (idxErr) {
+    console.error("Index initialization error for QuizAttempt:", idxErr);
+  }
+
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on port ${PORT}`);
   });
 }
 
-startServer();
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = { app, startServer };

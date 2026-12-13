@@ -1168,5 +1168,420 @@ void main() {
         expect(find.text('AWS Pathway Screen Destination'), findsOneWidget);
       },
     );
+
+    test(
+      '22. QuizReviewItem parses hidden answer key on failed attempt safely',
+      () {
+        final item = QuizReviewItem.fromJson({
+          'id': 'aws-q01',
+          'question': 'What is IAM?',
+          'options': ['A', 'B', 'C', 'D'],
+          'selectedOption': 0,
+          'correctOption': null,
+          'isCorrect': false,
+          'answerHidden': true,
+          'explanation': 'IAM manages identity and access.',
+        });
+
+        expect(item.correctOption, isNull);
+        expect(item.answerHidden, isTrue);
+        expect(item.isCorrect, isFalse);
+        expect(item.explanation, 'IAM manages identity and access.');
+      },
+    );
+
+    test(
+      '23. QuizService preserves passingScore and forwards signed attemptToken',
+      () async {
+        final tokenClient = _TokenAwareMockQuizClient(
+          storageService: storageService,
+        );
+        final svc = QuizService();
+        svc.init(apiClient: tokenClient);
+        svc.clearCache();
+
+        final fetched = await svc.fetchFastTrackQuiz('aws');
+        expect(fetched.status.passingScore, 14);
+
+        final res = await svc.submitFastTrackQuiz(
+          pathwayId: 'aws',
+          answers: {'aws-q01': 2},
+        );
+        expect(tokenClient.lastSubmittedToken, 'signed-test-token');
+        expect(tokenClient.lastSubmittedIsFastTrack, isTrue);
+        expect(res.passingScore, 14);
+      },
+    );
+
+    test('24. QuizService retains attemptToken after HTTP 429 cooldown so subsequent retry preserves token', () async {
+      final tokenClient = _TokenAwareMockQuizClient(
+        storageService: storageService,
+      );
+      tokenClient.throwCooldownOnce = true;
+      final svc = QuizService();
+      svc.init(apiClient: tokenClient);
+      svc.clearCache();
+
+      await svc.fetchFastTrackQuiz('aws');
+
+      await expectLater(
+        () =>
+            svc.submitFastTrackQuiz(pathwayId: 'aws', answers: {'aws-q01': 1}),
+        throwsA(isA<ApiException>()),
+      );
+
+      final res = await svc.submitFastTrackQuiz(
+        pathwayId: 'aws',
+        answers: {'aws-q01': 1},
+      );
+      expect(tokenClient.lastSubmittedToken, 'signed-test-token');
+      expect(res.passed, isTrue);
+    });
+
+    testWidgets(
+      '25. Failed review UI hides Correct answer label when answerHidden is true',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final hiddenClient = _HiddenReviewMockQuizClient(
+          storageService: storageService,
+        );
+        quizService.init(apiClient: hiddenClient);
+
+        await tester.pumpWidget(
+          _wrapWidget(
+            authProvider: authProvider,
+            child: const PathwayQuizScreen(pathwayId: 'git', autoStart: true),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(find.text('Submit'));
+        await tester.tap(find.text('Submit'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(ElevatedButton, 'Submit Quiz'));
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(find.text('Review Answers'));
+        await tester.tap(find.text('Review Answers'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('(Correct)'), findsNothing);
+        expect(
+          find.textContaining('Answer key unlocks after passing'),
+          findsWidgets,
+        );
+      },
+    );
+
+    testWidgets(
+      '26. Expired attemptToken fetches one fresh quiz session and preserves error message without loop',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final expiredClient = _ExpiredSessionMockQuizClient(
+          storageService: storageService,
+        );
+        quizService.init(apiClient: expiredClient);
+
+        await tester.pumpWidget(
+          _wrapWidget(
+            authProvider: authProvider,
+            child: const PathwayQuizScreen(pathwayId: 'git', autoStart: true),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(expiredClient.getQuizCalls, 1);
+
+        await tester.ensureVisible(find.text('Submit'));
+        await tester.tap(find.text('Submit'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(ElevatedButton, 'Submit Quiz'));
+        await tester.pumpAndSettle();
+
+        // Must have fetched exactly one fresh session (no infinite loop, no auto-resubmit)
+        expect(expiredClient.getQuizCalls, 2);
+        expect(expiredClient.submitCalls, 1);
+        expect(
+          find.text(
+            'Quiz session expired or invalid. Please reload the quiz and try again.',
+          ),
+          findsWidgets,
+        );
+      },
+    );
+
+    testWidgets(
+      '27. Fast-Track Quiz displays 14/20 (70%) passing criteria, breakdown & NOT ATTEMPTED review badge',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final ftClient = _ParityFastTrackMockClient(
+          storageService: storageService,
+        );
+        quizService.init(apiClient: ftClient);
+
+        await tester.pumpWidget(
+          _wrapWidget(
+            authProvider: authProvider,
+            child: const PathwayQuizScreen(
+              pathwayId: 'docker',
+              isFastTrack: true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Pathway Assessment'), findsOneWidget);
+        expect(find.text('14 / 20 (70%)'), findsOneWidget);
+        expect(
+          find.text('Score 14/20 (70%) or higher to pass.'),
+          findsOneWidget,
+        );
+
+        await tester.ensureVisible(find.text('Start Quiz'));
+        await tester.tap(find.text('Start Quiz'));
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(find.text('Submit'));
+        await tester.tap(find.text('Submit'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(ElevatedButton, 'Submit Quiz'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Keep Practicing!'), findsOneWidget);
+        expect(find.text('40% Score (Passing: 14/20)'), findsOneWidget);
+        expect(find.text('Correct: 0'), findsOneWidget);
+        expect(find.text('Incorrect: 1'), findsOneWidget);
+        expect(find.text('Unanswered: 19'), findsOneWidget);
+        expect(
+          find.textContaining('Retry cooldown active: next submission unlocks'),
+          findsOneWidget,
+        );
+
+        await tester.ensureVisible(find.text('Review Answers'));
+        await tester.tap(find.text('Review Answers'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('NOT ATTEMPTED'), findsWidgets);
+        expect(find.text('✕ Incorrect'), findsOneWidget);
+        expect(find.text('(Correct)'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      '28. Fast-Track quiz pass records pathway activity timestamp for Continue Learning sync',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final ftClient = _ParityFastTrackMockClient(
+          storageService: storageService,
+          shouldPass: true,
+        );
+        quizService.init(apiClient: ftClient);
+        final userId = authProvider.user!.id;
+
+        expect(
+          ProgressService().getLastActivityAt(userId, pathway: 'aws'),
+          isNull,
+        );
+
+        await tester.pumpWidget(
+          _wrapWidget(
+            authProvider: authProvider,
+            child: const PathwayQuizScreen(
+              pathwayId: 'aws',
+              isFastTrack: true,
+              autoStart: true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(find.text('Submit'));
+        await tester.tap(find.text('Submit'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(ElevatedButton, 'Submit Quiz'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Congratulations! You Passed!'), findsOneWidget);
+        expect(
+          ProgressService().getLastActivityAt(userId, pathway: 'aws'),
+          isNotNull,
+        );
+      },
+    );
   });
+}
+
+class _TokenAwareMockQuizClient extends MockQuizApiClient {
+  _TokenAwareMockQuizClient({required super.storageService});
+
+  String? lastSubmittedToken;
+  bool? lastSubmittedIsFastTrack;
+  bool throwCooldownOnce = false;
+
+  @override
+  Future<Map<String, dynamic>> getFastTrackQuiz({
+    required String pathwayId,
+  }) async {
+    final base = await super.getFastTrackQuiz(pathwayId: pathwayId);
+    return {...base, 'passingScore': 14, 'attemptToken': 'signed-test-token'};
+  }
+
+  @override
+  Future<Map<String, dynamic>> submitQuizWithToken({
+    required String pathwayId,
+    required Map<String, int> answers,
+    String? attemptToken,
+    bool isFastTrack = false,
+  }) async {
+    if (throwCooldownOnce) {
+      throwCooldownOnce = false;
+      throw const ApiException(
+        statusCode: 429,
+        retryAfter: 60,
+        message: 'Please review the lesson material before retrying.',
+      );
+    }
+    lastSubmittedToken = attemptToken;
+    lastSubmittedIsFastTrack = isFastTrack;
+    final base = await super.submitFastTrackQuiz(
+      pathwayId: pathwayId,
+      answers: answers,
+    );
+    return {...base, 'passingScore': 14};
+  }
+}
+
+class _HiddenReviewMockQuizClient extends MockQuizApiClient {
+  _HiddenReviewMockQuizClient({required super.storageService});
+
+  @override
+  Future<Map<String, dynamic>> submitQuiz({
+    required String pathwayId,
+    required Map<String, int> answers,
+  }) async {
+    final base = await super.submitQuiz(pathwayId: pathwayId, answers: answers);
+    final hiddenReview = (base['review'] as List).map((raw) {
+      final m = Map<String, dynamic>.from(raw as Map<String, dynamic>);
+      m['selectedOption'] = 0;
+      m['correctOption'] = null;
+      m['isCorrect'] = false;
+      m['answerHidden'] = true;
+      return m;
+    }).toList();
+    return {
+      ...base,
+      'score': 0,
+      'percentage': 0,
+      'passed': false,
+      'review': hiddenReview,
+    };
+  }
+}
+
+class _ExpiredSessionMockQuizClient extends MockQuizApiClient {
+  _ExpiredSessionMockQuizClient({required super.storageService});
+
+  int getQuizCalls = 0;
+  int submitCalls = 0;
+
+  @override
+  Future<Map<String, dynamic>> getQuiz({required String pathwayId}) async {
+    getQuizCalls += 1;
+    final base = await super.getQuiz(pathwayId: pathwayId);
+    return {...base, 'attemptToken': 'token-$getQuizCalls'};
+  }
+
+  @override
+  Future<Map<String, dynamic>> submitQuizWithToken({
+    required String pathwayId,
+    required Map<String, int> answers,
+    String? attemptToken,
+    bool isFastTrack = false,
+  }) async {
+    submitCalls += 1;
+    throw const ApiException(
+      statusCode: 400,
+      code: 'QUIZ_SESSION_EXPIRED',
+      message: 'Quiz session expired or invalid. Please reload the quiz and try again.',
+    );
+  }
+}
+
+class _ParityFastTrackMockClient extends MockQuizApiClient {
+  _ParityFastTrackMockClient({
+    required super.storageService,
+    this.shouldPass = false,
+  });
+
+  final bool shouldPass;
+
+  @override
+  Future<Map<String, dynamic>> getFastTrackQuiz({
+    required String pathwayId,
+  }) async {
+    final base = await super.getFastTrackQuiz(pathwayId: pathwayId);
+    return {...base, 'passingScore': 14, 'attemptToken': 'ft-token-$pathwayId'};
+  }
+
+  @override
+  Future<Map<String, dynamic>> submitQuizWithToken({
+    required String pathwayId,
+    required Map<String, int> answers,
+    String? attemptToken,
+    bool isFastTrack = false,
+  }) async {
+    mockScore = shouldPass ? 16 : 8;
+    mockPassed = shouldPass;
+    mockHasPassedEver = shouldPass;
+    final base = await super.submitFastTrackQuiz(
+      pathwayId: pathwayId,
+      answers: answers,
+    );
+    final stdBase = await super.submitQuiz(
+      pathwayId: pathwayId,
+      answers: answers,
+    );
+    final rawReview = (stdBase['review'] as List).asMap().entries.map((entry) {
+      final idx = entry.key;
+      final item = Map<String, dynamic>.from(
+        entry.value as Map<String, dynamic>,
+      );
+      if (!shouldPass) {
+        if (idx == 0) {
+          item['selectedOption'] = 0;
+          item['isAttempted'] = true;
+          item['isCorrect'] = false;
+        } else {
+          item['selectedOption'] = null;
+          item['isAttempted'] = false;
+          item['isCorrect'] = false;
+        }
+        item['correctOption'] = null;
+        item['answerHidden'] = true;
+      }
+      return item;
+    }).toList();
+    return {
+      ...base,
+      'passingScore': 14,
+      'retryCooldownSeconds': shouldPass ? 0 : 45,
+      'review': rawReview,
+    };
+  }
 }

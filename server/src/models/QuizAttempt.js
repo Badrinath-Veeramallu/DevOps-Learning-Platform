@@ -35,6 +35,10 @@ const quizAttemptSchema = new mongoose.Schema(
       of: Number, // questionId -> selectedOptionIndex (0..3)
       default: {},
     },
+    tokenJti: {
+      type: String,
+      default: undefined,
+    },
   },
   {
     timestamps: true,
@@ -42,6 +46,7 @@ const quizAttemptSchema = new mongoose.Schema(
 );
 
 quizAttemptSchema.index({ userId: 1, pathwayId: 1, createdAt: -1 });
+quizAttemptSchema.index({ tokenJti: 1 }, { unique: true, sparse: true });
 
 const QuizAttempt = mongoose.model("QuizAttempt", quizAttemptSchema);
 
