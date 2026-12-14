@@ -1,8 +1,13 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams, Link, useLocation } from "react-router-dom";
 import { quizAPI } from "../services/api";
 import { useAuth } from "../context/useAuth";
 import { fetchAllPathwaysStatus, recordPathwayActivity } from "../services/progressService";
+import {
+  getCooldownSecondsFromDeadline,
+  getReviewItemEvaluation,
+  resolveCooldownDeadlineMs,
+} from "../utils/quizUtils";
 
 const PATHWAY_NAMES = {
   git: "Git & GitHub",
@@ -43,14 +48,89 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [result, setResult] = useState(null);
   const [showReview, setShowReview] = useState(false);
+  const [cooldownSeconds, setCooldownSeconds] = useState(0);
+  const [cooldownReady, setCooldownReady] = useState(false);
+  const [isSyncingCooldown, setIsSyncingCooldown] = useState(false);
+
+  const cooldownIntervalRef = useRef(null);
+  const cooldownDeadlineMsRef = useRef(null);
+  const isSyncingCooldownRef = useRef(false);
+  const syncCooldownRef = useRef(null);
+  const answersRef = useRef(answers);
+  const quizDataRef = useRef(quizData);
+  const isSubmittingRef = useRef(false);
+  const hasSubmittedRef = useRef(false);
 
   const pathwayTitle = PATHWAY_NAMES[pathwayId.toLowerCase()] || pathwayId.toUpperCase();
 
+  function clearCooldownTimer() {
+    if (cooldownIntervalRef.current !== null) {
+      window.clearInterval(cooldownIntervalRef.current);
+      cooldownIntervalRef.current = null;
+    }
+  }
+
+  function applyCooldownFromPayload(payload) {
+    const deadlineMs = resolveCooldownDeadlineMs(payload);
+    if (!deadlineMs) {
+      clearCooldownTimer();
+      cooldownDeadlineMsRef.current = null;
+      setCooldownSeconds(0);
+      return false;
+    }
+    cooldownDeadlineMsRef.current = deadlineMs;
+    const nextSeconds = getCooldownSecondsFromDeadline(deadlineMs);
+    if (nextSeconds <= 0) {
+      clearCooldownTimer();
+      cooldownDeadlineMsRef.current = null;
+      setCooldownSeconds(0);
+      return false;
+    }
+    setCooldownSeconds(nextSeconds);
+    setCooldownReady(false);
+    return true;
+  }
+
+  async function syncCooldownWithBackend() {
+    if (isSyncingCooldownRef.current) return;
+    isSyncingCooldownRef.current = true;
+    setIsSyncingCooldown(true);
+    try {
+      const statusData = await quizAPI.getQuizStatus(pathwayId);
+      const stillCooling = applyCooldownFromPayload(statusData);
+      if (!stillCooling) {
+        setCooldownReady(true);
+        setSessionNotice(null);
+      }
+    } catch {
+      cooldownDeadlineMsRef.current = null;
+      setCooldownSeconds(0);
+      setCooldownReady(true);
+    } finally {
+      isSyncingCooldownRef.current = false;
+      setIsSyncingCooldown(false);
+    }
+  }
+
   useEffect(() => {
-    loadQuiz();
-  }, [pathwayId, isFastTrack]);
+    syncCooldownRef.current = syncCooldownWithBackend;
+  });
+
+  useEffect(() => {
+    answersRef.current = answers;
+  }, [answers]);
+
+  useEffect(() => {
+    quizDataRef.current = quizData;
+  }, [quizData]);
 
   const loadQuiz = async ({ preserveNotice = false } = {}) => {
+    clearCooldownTimer();
+    cooldownDeadlineMsRef.current = null;
+    isSyncingCooldownRef.current = false;
+    isSubmittingRef.current = false;
+    hasSubmittedRef.current = false;
+
     setLoading(true);
     setError(null);
     setPrereqError(null);
@@ -58,14 +138,20 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
       setSessionNotice(null);
     }
     setResult(null);
+    setShowReview(false);
+    setShowConfirmModal(false);
     setAnswers({});
     setCurrentIndex(0);
+    setCooldownSeconds(0);
+    setCooldownReady(false);
+    setIsSyncingCooldown(false);
 
     try {
       const data = isFastTrack
         ? await quizAPI.getFastTrackQuiz(pathwayId)
         : await quizAPI.getQuiz(pathwayId);
       setQuizData(data);
+      applyCooldownFromPayload(data?.status);
     } catch (err) {
       if (!isFastTrack && err.data && err.data.prerequisiteNotMet) {
         setPrereqError(err.data);
@@ -77,8 +163,57 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
     }
   };
 
+  useEffect(() => {
+    let cancelled = false;
+
+    async function initQuiz() {
+      clearCooldownTimer();
+      cooldownDeadlineMsRef.current = null;
+      isSyncingCooldownRef.current = false;
+      isSubmittingRef.current = false;
+      hasSubmittedRef.current = false;
+
+      try {
+        const data = isFastTrack
+          ? await quizAPI.getFastTrackQuiz(pathwayId)
+          : await quizAPI.getQuiz(pathwayId);
+        if (cancelled) return;
+        setError(null);
+        setPrereqError(null);
+        setSessionNotice(null);
+        setResult(null);
+        setShowReview(false);
+        setShowConfirmModal(false);
+        setAnswers({});
+        setCurrentIndex(0);
+        setCooldownReady(false);
+        setIsSyncingCooldown(false);
+        setQuizData(data);
+        applyCooldownFromPayload(data?.status);
+      } catch (err) {
+        if (cancelled) return;
+        if (!isFastTrack && err.data && err.data.prerequisiteNotMet) {
+          setPrereqError(err.data);
+        } else {
+          setError(err.message || "Failed to load quiz.");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    initQuiz();
+
+    return () => {
+      cancelled = true;
+      clearCooldownTimer();
+    };
+  }, [pathwayId, isFastTrack]);
+
   const handleSelectOption = (optionIndex) => {
-    if (!quizData?.questions) return;
+    if (!quizData?.questions || isSubmitting || result) return;
     if (sessionNotice) setSessionNotice(null);
     const currentQ = quizData.questions[currentIndex];
     setAnswers((prev) => ({
@@ -91,7 +226,7 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
     if (!quizData?.questions) return;
     if (currentIndex < quizData.questions.length - 1) {
       setCurrentIndex((prev) => prev + 1);
-    } else {
+    } else if (!isSubmitting && cooldownSeconds === 0 && !isSyncingCooldown) {
       setShowConfirmModal(true);
     }
   };
@@ -102,15 +237,33 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
     }
   };
 
-  const handleConfirmSubmit = async () => {
+  const submitQuizAttempt = async () => {
+    if (isSubmittingRef.current || hasSubmittedRef.current) return;
+
+    const latestQuizData = quizDataRef.current;
+    const latestAnswers = answersRef.current;
+    if (!latestQuizData?.questions?.length) return;
+
     setShowConfirmModal(false);
+    setCooldownReady(false);
+    isSubmittingRef.current = true;
     setIsSubmitting(true);
+
     try {
-      const attemptToken = quizData?.attemptToken;
+      const attemptToken = latestQuizData?.attemptToken;
       const res = isFastTrack
-        ? await quizAPI.submitFastTrackQuiz(pathwayId, answers, attemptToken)
-        : await quizAPI.submitQuiz(pathwayId, answers, attemptToken);
+        ? await quizAPI.submitFastTrackQuiz(pathwayId, latestAnswers, attemptToken)
+        : await quizAPI.submitQuiz(pathwayId, latestAnswers, attemptToken);
+      hasSubmittedRef.current = true;
       setResult(res);
+      if (res.passed) {
+        clearCooldownTimer();
+        cooldownDeadlineMsRef.current = null;
+        setCooldownSeconds(0);
+        setCooldownReady(false);
+      } else {
+        applyCooldownFromPayload(res);
+      }
 
       if (res.passed) {
         window.dispatchEvent(
@@ -148,13 +301,22 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
     } catch (err) {
       const errCode = err?.data?.code;
       const errMsg = err?.message || "Failed to submit quiz. Please try again.";
+      const isCooldownError =
+        err?.status === 429 ||
+        err?.data?.retryAfterSeconds > 0 ||
+        err?.data?.retryAfter > 0 ||
+        Boolean(err?.data?.retryAvailableAt);
       const isSessionIssue =
         errCode === "QUIZ_SESSION_EXPIRED" ||
         errCode === "QUIZ_SESSION_REPLAYED" ||
         err?.status === 409 ||
         (err?.status === 400 && /session/i.test(errMsg));
 
-      if (isSessionIssue && !isRefreshingSession) {
+      if (isCooldownError) {
+        applyCooldownFromPayload(err?.data);
+        setSessionNotice(null);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (isSessionIssue && !isRefreshingSession) {
         setSessionNotice(errMsg);
         setIsRefreshingSession(true);
         try {
@@ -165,11 +327,47 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         setSessionNotice(errMsg);
-        alert(errMsg);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     } finally {
+      isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
+  };
+
+  const isCooldownActive = cooldownSeconds > 0;
+
+  useEffect(() => {
+    clearCooldownTimer();
+
+    if (!isCooldownActive || loading || error || prereqError || result) {
+      return undefined;
+    }
+
+    const tickCooldown = () => {
+      if (!cooldownDeadlineMsRef.current) {
+        clearCooldownTimer();
+        setCooldownSeconds(0);
+        return;
+      }
+      const nextSeconds = getCooldownSecondsFromDeadline(cooldownDeadlineMsRef.current);
+      setCooldownSeconds(nextSeconds);
+
+      if (nextSeconds <= 0) {
+        clearCooldownTimer();
+        syncCooldownRef.current?.();
+      }
+    };
+
+    cooldownIntervalRef.current = window.setInterval(tickCooldown, 1000);
+
+    return () => {
+      clearCooldownTimer();
+    };
+  }, [isCooldownActive, loading, error, prereqError, result]);
+
+  const handleConfirmSubmit = () => {
+    submitQuizAttempt();
   };
 
   const handleRetake = () => {
@@ -386,22 +584,15 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
               <h2 className="quiz-review-title">Detailed Answer Review</h2>
               {result.review.map((item, idx) => {
                 const optLetters = ["A", "B", "C", "D"];
-                const isAttempted =
-                  typeof item.isAttempted === "boolean"
-                    ? item.isAttempted
-                    : typeof item.selectedOption === "number" &&
-                      item.selectedOption >= 0 &&
-                      item.selectedOption < item.options.length;
-                const statusClass = item.isCorrect
-                  ? "is-correct"
-                  : isAttempted
-                  ? "is-wrong"
-                  : "is-unattempted";
-                const statusLabel = item.isCorrect
-                  ? "✓ Correct"
-                  : isAttempted
-                  ? "✕ Incorrect"
-                  : "NOT ATTEMPTED";
+                const {
+                  isAttempted,
+                  isIncorrectAttempt,
+                  showExplanation,
+                  statusClass,
+                  statusLabel,
+                } = getReviewItemEvaluation(item);
+                const hasCorrectIndex =
+                  typeof item.correctOption === "number" && !item.answerHidden;
 
                 return (
                   <div
@@ -421,8 +612,6 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
 
                     <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
                       {item.options.map((opt, oIdx) => {
-                        const hasCorrectIndex =
-                          typeof item.correctOption === "number" && !item.answerHidden;
                         const isCorrectChoice = hasCorrectIndex && oIdx === item.correctOption;
                         const isUserChoice = isAttempted && oIdx === item.selectedOption;
                         let itemBorder = "var(--color-border)";
@@ -493,7 +682,7 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
                       })}
                     </div>
 
-                    {item.answerHidden && !item.isCorrect && (
+                    {isIncorrectAttempt && item.answerHidden && (
                       <div
                         style={{
                           marginTop: "0.75rem",
@@ -506,10 +695,18 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
                       </div>
                     )}
 
-                    {item.explanation && (
+                    {showExplanation && (
                       <div className="quiz-review-explanation">
-                        <strong>Explanation: </strong>
-                        {item.explanation}
+                        {hasCorrectIndex && item.options[item.correctOption] && (
+                          <div className="quiz-review-correct-answer">
+                            <strong>Correct Answer: </strong>
+                            {optLetters[item.correctOption]}. {item.options[item.correctOption]}
+                          </div>
+                        )}
+                        <div>
+                          <strong>Explanation: </strong>
+                          {item.explanation}
+                        </div>
                       </div>
                     )}
                   </div>
@@ -561,13 +758,40 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
           </div>
         )}
 
+        {(cooldownSeconds > 0 || isSyncingCooldown || cooldownReady) && (
+          <div
+            role={cooldownSeconds > 0 ? "alert" : "status"}
+            className={`quiz-cooldown-banner ${
+              cooldownSeconds > 0 ? "is-active" : "is-ready"
+            }`}
+          >
+            {cooldownSeconds > 0 ? (
+              <span>
+                {isFastTrack
+                  ? "Please review the lesson material before retrying Fast-Track. You can submit again in "
+                  : "Please review the lesson material before retrying. You can submit again in "}
+                <strong className="quiz-cooldown-seconds">{cooldownSeconds}s</strong>.
+              </span>
+            ) : isSyncingCooldown ? (
+              <span>Cooldown complete. Verifying submission eligibility...</span>
+            ) : (
+              <span>Cooldown complete — you can submit your quiz now.</span>
+            )}
+          </div>
+        )}
+
         {/* Header Card */}
         <div className="quiz-header-card">
-          <div className="quiz-badge-row">
-            <span className="quiz-pathway-badge">{pathwayTitle}</span>
-            {quizData.status?.hasPassed && (
-              <span className="quiz-status-badge is-passed">✓ Previously Passed</span>
-            )}
+          <div className="quiz-header-top">
+            <div className="quiz-badge-row">
+              <span className="quiz-pathway-badge">{pathwayTitle}</span>
+              {isFastTrack && (
+                <span className="quiz-fasttrack-badge">Fast Track</span>
+              )}
+              {quizData.status?.hasPassed && (
+                <span className="quiz-status-badge is-passed">✓ Previously Passed</span>
+              )}
+            </div>
           </div>
 
           <h1 className="quiz-title">{isFastTrack ? "Pathway Assessment" : "Final Comprehensive Quiz"}</h1>
@@ -625,6 +849,7 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
                   key={optIdx}
                   type="button"
                   onClick={() => handleSelectOption(optIdx)}
+                  disabled={isSubmitting}
                   className={`quiz-option-button ${isSelected ? "is-selected" : ""}`}
                 >
                   <span className="quiz-option-letter">{optionLetters[optIdx]}</span>
@@ -650,9 +875,16 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
             <button
               type="button"
               onClick={() => setShowConfirmModal(true)}
+              disabled={isSubmitting || cooldownSeconds > 0 || isSyncingCooldown}
               className="quiz-btn quiz-btn-submit"
             >
-              Submit Quiz
+              {isSubmitting
+                ? "Submitting..."
+                : cooldownSeconds > 0
+                ? `Submit in ${cooldownSeconds}s`
+                : isSyncingCooldown
+                ? "Checking..."
+                : "Submit Quiz"}
             </button>
 
             {currentIndex < totalQuestions - 1 && (
@@ -692,10 +924,14 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
                 <button
                   type="button"
                   onClick={handleConfirmSubmit}
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || cooldownSeconds > 0 || isSyncingCooldown}
                   className="quiz-btn quiz-btn-submit"
                 >
-                  {isSubmitting ? "Evaluating..." : "Confirm & Submit"}
+                  {isSubmitting
+                    ? "Evaluating..."
+                    : cooldownSeconds > 0
+                    ? `Submit in ${cooldownSeconds}s`
+                    : "Confirm & Submit"}
                 </button>
               </div>
             </div>

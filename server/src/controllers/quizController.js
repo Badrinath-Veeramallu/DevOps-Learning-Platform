@@ -98,6 +98,19 @@ function getRetryCooldownRemaining(quizProgress) {
   return remainingMs > 0 ? Math.ceil(remainingMs / 1000) : 0;
 }
 
+function getRetryCooldownInfo(quizProgress) {
+  const retryAfterSeconds = getRetryCooldownRemaining(quizProgress);
+  if (retryAfterSeconds <= 0 || !quizProgress?.lastFailedAt) {
+    return { retryAfterSeconds: 0, retryAvailableAt: null };
+  }
+  const availableAtMs =
+    new Date(quizProgress.lastFailedAt).getTime() + RETRY_COOLDOWN_SECONDS * 1000;
+  return {
+    retryAfterSeconds,
+    retryAvailableAt: new Date(availableAtMs).toISOString(),
+  };
+}
+
 /**
  * Checks if a user has completed all required curriculum modules for a pathway.
  */
@@ -177,7 +190,7 @@ async function getQuiz(req, res) {
       isFastTrack: false,
     });
     const questions = applyShuffleToQuestions(baseQuestions, seed);
-    const retryAfterSeconds = getRetryCooldownRemaining(quizProgress);
+    const { retryAfterSeconds, retryAvailableAt } = getRetryCooldownInfo(quizProgress);
 
     return res.status(200).json({
       success: true,
@@ -192,6 +205,7 @@ async function getQuiz(req, res) {
         attemptsCount: quizProgress.attemptsCount,
         lastAttemptAt: quizProgress.lastAttemptAt,
         retryAfterSeconds,
+        retryAvailableAt,
       },
     });
   } catch (err) {
@@ -296,12 +310,13 @@ async function submitQuiz(req, res) {
 
     // Check failed-attempt retry cooldown BEFORE consuming tokenJti so 429 doesn't burn an ungraded attempt
     let quizProgress = await QuizProgress.findOne({ userId, pathwayId });
-    const retryAfterSeconds = getRetryCooldownRemaining(quizProgress);
+    const { retryAfterSeconds, retryAvailableAt } = getRetryCooldownInfo(quizProgress);
     if (retryAfterSeconds > 0) {
       return res.status(429).json({
         success: false,
         retryAfter: retryAfterSeconds,
         retryAfterSeconds,
+        retryAvailableAt,
         message: `Please review the lesson material before retrying. You can submit again in ${retryAfterSeconds}s.`,
       });
     }
@@ -393,6 +408,7 @@ async function submitQuiz(req, res) {
       bestScore: quizProgress.bestScore,
       attemptsCount: quizProgress.attemptsCount,
       retryCooldownSeconds: evaluation.passed ? 0 : RETRY_COOLDOWN_SECONDS,
+      retryAvailableAt: getRetryCooldownInfo(quizProgress).retryAvailableAt,
       review: clientReview,
     });
   } catch (err) {
@@ -432,6 +448,7 @@ async function getQuizStatus(req, res) {
 
     const prereq = await checkPathwayCompletion(userId, pathwayId);
     const quizProgress = await QuizProgress.findOne({ userId, pathwayId });
+    const { retryAfterSeconds, retryAvailableAt } = getRetryCooldownInfo(quizProgress);
 
     return res.status(200).json({
       success: true,
@@ -445,7 +462,8 @@ async function getQuizStatus(req, res) {
       attemptsCount: quizProgress ? quizProgress.attemptsCount : 0,
       firstPassedAt: quizProgress ? quizProgress.firstPassedAt : null,
       lastAttemptAt: quizProgress ? quizProgress.lastAttemptAt : null,
-      retryAfterSeconds: getRetryCooldownRemaining(quizProgress),
+      retryAfterSeconds,
+      retryAvailableAt,
     });
   } catch (err) {
     console.error("Error fetching quiz status:", err);
@@ -513,7 +531,7 @@ async function getFastTrackQuiz(req, res) {
       isFastTrack: true,
     });
     const questions = applyShuffleToQuestions(baseQuestions, seed);
-    const retryAfterSeconds = getRetryCooldownRemaining(quizProgress);
+    const { retryAfterSeconds, retryAvailableAt } = getRetryCooldownInfo(quizProgress);
 
     return res.status(200).json({
       success: true,
@@ -529,6 +547,7 @@ async function getFastTrackQuiz(req, res) {
         attemptsCount: quizProgress.attemptsCount,
         lastAttemptAt: quizProgress.lastAttemptAt,
         retryAfterSeconds,
+        retryAvailableAt,
       },
     });
   } catch (err) {
@@ -641,12 +660,13 @@ async function submitFastTrackQuiz(req, res) {
     }
 
     let quizProgress = await QuizProgress.findOne({ userId, pathwayId });
-    const retryAfterSeconds = getRetryCooldownRemaining(quizProgress);
+    const { retryAfterSeconds, retryAvailableAt } = getRetryCooldownInfo(quizProgress);
     if (retryAfterSeconds > 0) {
       return res.status(429).json({
         success: false,
         retryAfter: retryAfterSeconds,
         retryAfterSeconds,
+        retryAvailableAt,
         message: `Please review the lesson material before retrying Fast-Track. You can submit again in ${retryAfterSeconds}s.`,
       });
     }
@@ -766,6 +786,7 @@ async function submitFastTrackQuiz(req, res) {
       bestScore: quizProgress.bestScore,
       attemptsCount: quizProgress.attemptsCount,
       retryCooldownSeconds: evaluation.passed ? 0 : RETRY_COOLDOWN_SECONDS,
+      retryAvailableAt: getRetryCooldownInfo(quizProgress).retryAvailableAt,
       review: clientReview,
       completedModules: completedModulesList,
     });
