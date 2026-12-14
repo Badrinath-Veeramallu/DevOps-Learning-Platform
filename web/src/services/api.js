@@ -185,6 +185,142 @@ export const quizAPI = {
     }),
 };
 
+export const assignmentsAPI = {
+  listGitAssignments: () =>
+    request("/assignments/git", {
+      method: "GET",
+    }),
+
+  getGitAssignment: (assignmentId) =>
+    request(`/assignments/git/${encodeURIComponent(assignmentId)}`, {
+      method: "GET",
+    }),
+
+  runCommand: (assignmentId, command, taskId) =>
+    request(`/assignments/git/${encodeURIComponent(assignmentId)}/command`, {
+      method: "POST",
+      body: JSON.stringify(taskId ? { command, taskId } : { command }),
+    }),
+
+  submitEditor: (assignmentId, filePath, content) =>
+    request(`/assignments/git/${encodeURIComponent(assignmentId)}/editor`, {
+      method: "POST",
+      body: JSON.stringify({ filePath, content }),
+    }),
+
+  submitPullRequest: (assignmentId, prData) =>
+    request(`/assignments/git/${encodeURIComponent(assignmentId)}/pull-request`, {
+      method: "POST",
+      body: JSON.stringify(prData),
+    }),
+
+  submitCicdDecisions: (assignmentId, decisions) =>
+    request(`/assignments/git/${encodeURIComponent(assignmentId)}/cicd-decisions`, {
+      method: "POST",
+      body: JSON.stringify({ decisions }),
+    }),
+
+  resetAssignment: (assignmentId) =>
+    request(`/assignments/git/${encodeURIComponent(assignmentId)}/reset`, {
+      method: "POST",
+    }),
+
+  revealSolution: (assignmentId, taskId) =>
+    request(`/assignments/git/${encodeURIComponent(assignmentId)}/tasks/${encodeURIComponent(taskId)}/solution`, {
+      method: "POST",
+    }),
+
+  // Linux Practical Assignments
+  listLinuxAssignments: () =>
+    request("/assignments/linux", {
+      method: "GET",
+    }),
+
+  getLinuxAssignment: (assignmentId) =>
+    request(`/assignments/linux/${encodeURIComponent(assignmentId)}`, {
+      method: "GET",
+    }),
+
+  runLinuxCommand: (assignmentId, command, taskId) =>
+    request(`/assignments/linux/${encodeURIComponent(assignmentId)}/command`, {
+      method: "POST",
+      body: JSON.stringify(taskId ? { command, taskId } : { command }),
+    }),
+
+  submitLinuxEditor: (assignmentId, editorMode, filePath, content) =>
+    request(`/assignments/linux/${encodeURIComponent(assignmentId)}/editor`, {
+      method: "POST",
+      body: JSON.stringify({ editorMode, filePath, content }),
+    }),
+
+  submitLinuxScript: (assignmentId, filePath, content) =>
+    request(`/assignments/linux/${encodeURIComponent(assignmentId)}/script`, {
+      method: "POST",
+      body: JSON.stringify({ filePath, content }),
+    }),
+
+  submitLinuxNetworking: (assignmentId, answers) =>
+    request(`/assignments/linux/${encodeURIComponent(assignmentId)}/networking-quiz`, {
+      method: "POST",
+      body: JSON.stringify({ answers }),
+    }),
+
+  resetLinuxAssignment: (assignmentId) =>
+    request(`/assignments/linux/${encodeURIComponent(assignmentId)}/reset`, {
+      method: "POST",
+    }),
+
+  revealLinuxSolution: (assignmentId, taskId) =>
+    request(`/assignments/linux/${encodeURIComponent(assignmentId)}/tasks/${encodeURIComponent(taskId)}/solution`, {
+      method: "POST",
+    }),
+
+  // Docker Practical Assignments
+  listDockerAssignments: () =>
+    request("/assignments/docker", {
+      method: "GET",
+    }),
+
+  getDockerAssignment: (assignmentId) =>
+    request(`/assignments/docker/${encodeURIComponent(assignmentId)}`, {
+      method: "GET",
+    }),
+
+  runDockerCommand: (assignmentId, command, taskId) =>
+    request(`/assignments/docker/${encodeURIComponent(assignmentId)}/command`, {
+      method: "POST",
+      body: JSON.stringify(taskId ? { command, taskId } : { command }),
+    }),
+
+  submitDockerEditor: (assignmentId, filePath, content, secondaryFile, secondaryContent) =>
+    request(`/assignments/docker/${encodeURIComponent(assignmentId)}/editor`, {
+      method: "POST",
+      body: JSON.stringify({ filePath, content, secondaryFile, secondaryContent }),
+    }),
+
+  submitDockerKnowledge: (assignmentId, taskId, selectedOption) =>
+    request(`/assignments/docker/${encodeURIComponent(assignmentId)}/knowledge`, {
+      method: "POST",
+      body: JSON.stringify({ taskId, selectedOption }),
+    }),
+
+  submitDockerConfirm: (assignmentId, taskId, confirmed) =>
+    request(`/assignments/docker/${encodeURIComponent(assignmentId)}/confirm`, {
+      method: "POST",
+      body: JSON.stringify({ taskId, confirmed }),
+    }),
+
+  resetDockerAssignment: (assignmentId) =>
+    request(`/assignments/docker/${encodeURIComponent(assignmentId)}/reset`, {
+      method: "POST",
+    }),
+
+  revealDockerSolution: (assignmentId, taskId) =>
+    request(`/assignments/docker/${encodeURIComponent(assignmentId)}/tasks/${encodeURIComponent(taskId)}/solution`, {
+      method: "POST",
+    }),
+};
+
 export const systemAPI = {
   warmup: () =>
     fetch(`${API_BASE_URL}/health`, { method: "GET" })

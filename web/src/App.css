@@ -6126,3 +6126,1116 @@
     margin: 1.25rem 0 1.5rem;
   }
 }
+
+
+/* ============================================================
+   Git Practical Assignments & Virtual Workspace
+   ============================================================ */
+.git-assignments-section {
+  margin-top: 3.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid #e8dde0;
+}
+
+.git-assignments-header {
+  margin-bottom: 1.75rem;
+}
+
+.git-assignments-header h2 {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #171521;
+  margin: 0.65rem 0 0.4rem;
+}
+
+.git-assignments-header p {
+  color: #454252;
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.git-assignments-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.25rem;
+}
+
+.git-assignment-card {
+  background: #ffffff;
+  border: 1px solid #e8dde0;
+  border-radius: 14px;
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 8px rgba(59, 31, 36, 0.03);
+}
+
+.git-assignment-card.is-locked {
+  opacity: 0.78;
+  background: #fcfafb;
+}
+
+.git-assignment-card.is-completed {
+  border-color: #bbf7d0;
+}
+
+.assignment-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.assignment-card-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.65rem;
+}
+
+.assignment-card-subtopic {
+  font-size: 0.8rem;
+  color: #797587;
+  font-weight: 600;
+}
+
+.assignment-task-counter {
+  font-size: 0.8rem;
+  color: #797587;
+  font-weight: 600;
+  margin-right: auto;
+}
+
+/* Assignment Workspace */
+.assignment-workspace-wrapper {
+  padding: 2rem 1.5rem 4rem;
+  background: var(--color-background, #ffffff);
+  min-height: calc(100vh - 72px);
+}
+
+.assignment-workspace-container {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.assignment-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.btn-assignment-reset {
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #e8dde0;
+  color: #60343d;
+  font-size: 0.825rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-assignment-reset:hover:not(:disabled) {
+  background: #fcf8f9;
+  border-color: #b88a91;
+}
+
+.assignment-completion-banner {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.assignment-completion-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #15803d;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.assignment-completion-content h2 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  margin: 0 0 0.75rem;
+  color: #171521;
+}
+
+.assignment-completed-summary-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.35rem 1rem;
+  font-size: 0.875rem;
+  color: #166534;
+}
+
+.assignment-panels-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(380px, 1.15fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.assignment-left-panel {
+  background: #ffffff;
+  border: 1px solid #e8dde0;
+  border-radius: 14px;
+  padding: 1.5rem;
+}
+
+.assignment-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.assignment-subtopic-chip {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #82535d;
+}
+
+.assignment-page-title {
+  font-family: var(--font-heading);
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #171521;
+  margin: 0 0 1.25rem;
+  line-height: 1.3;
+}
+
+.assignment-section-box {
+  margin-bottom: 1.35rem;
+}
+
+.assignment-section-box h3 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #82535d;
+  margin: 0 0 0.5rem;
+}
+
+.assignment-section-box p {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: #454252;
+  margin: 0 0 0.55rem;
+}
+
+.assignment-task-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.assignment-task-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  background: #fcfafb;
+  border: 1px solid #e8dde0;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.assignment-task-btn.is-selected {
+  border-color: #3b1f24;
+  background: #fcf8f9;
+}
+
+.assignment-task-btn.is-done {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+}
+
+.task-status-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.task-status-dot.pending {
+  background: #ede4e6;
+  color: #3b1f24;
+}
+
+.task-status-dot.done {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.task-btn-title {
+  flex: 1;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #171521;
+}
+
+.task-state-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.18rem 0.5rem;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+.task-state-pill.done {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.task-state-pill.incomplete {
+  background: #f4eff1;
+  color: #60343d;
+}
+
+.assignment-active-task-card {
+  background: #fcf8f9;
+  border: 1px solid #e8dde0;
+  border-left: 4px solid #3b1f24;
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  margin-bottom: 1.35rem;
+}
+
+.active-task-kicker {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  color: #82535d;
+}
+
+.assignment-active-task-card h4 {
+  margin: 0.25rem 0 0.45rem;
+  font-size: 1rem;
+  color: #171521;
+}
+
+.assignment-active-task-card p {
+  font-size: 0.875rem;
+  color: #454252;
+  margin: 0 0 0.55rem;
+}
+
+.assignment-command-preview,
+.assignment-example-output pre {
+  background: #1b1822;
+  color: #f4f1f8;
+  padding: 0.7rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  overflow-x: auto;
+  margin: 0.4rem 0 0.6rem;
+}
+
+.assignment-example-output span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #60343d;
+}
+
+.assignment-task-note {
+  font-size: 0.82rem !important;
+  color: #60343d !important;
+  margin-bottom: 0 !important;
+}
+
+.assignment-criteria-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-size: 0.875rem;
+  color: #454252;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.assignment-right-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Virtual Terminal */
+.virtual-terminal-card {
+  background: #14111a;
+  border: 1px solid #2d2638;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(20, 17, 26, 0.14);
+}
+
+.virtual-terminal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 1rem;
+  background: #1f1a29;
+  border-bottom: 1px solid #2d2638;
+}
+
+.terminal-dots {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.terminal-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+}
+
+.dot-red { background: #ef4444; }
+.dot-yellow { background: #f59e0b; }
+.dot-green { background: #22c55e; }
+
+.terminal-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #d6cfe2;
+}
+
+.btn-terminal-clear {
+  background: transparent;
+  border: 1px solid #3d344d;
+  color: #d6cfe2;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.virtual-terminal-body {
+  min-height: 280px;
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 1rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #e9e4f2;
+}
+
+.terminal-welcome {
+  color: #9389a6;
+}
+
+.terminal-entry {
+  margin-bottom: 0.75rem;
+}
+
+.terminal-cmd-line {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.terminal-prompt {
+  color: #86efac;
+  font-weight: 700;
+}
+
+.terminal-cmd-text {
+  color: #ffffff;
+}
+
+.terminal-output {
+  margin: 0.25rem 0 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #cbd5e1;
+  font-family: inherit;
+}
+
+.terminal-output.is-error {
+  color: #fca5a5;
+}
+
+.virtual-terminal-form {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem 1rem;
+  background: #1a1623;
+  border-top: 1px solid #2d2638;
+}
+
+.terminal-input-prompt {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  color: #86efac;
+  white-space: nowrap;
+}
+
+.virtual-terminal-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.btn-terminal-execute {
+  padding: 0.45rem 0.95rem;
+  border-radius: 8px;
+  background: #3b1f24;
+  color: #ffffff;
+  border: 1px solid #60343d;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-terminal-execute:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Simulated Editor, PR & CI/CD Cards */
+.simulated-activity-card {
+  background: #ffffff;
+  border: 1px solid #e8dde0;
+  border-radius: 14px;
+  padding: 1.25rem;
+}
+
+.simulated-activity-header h3 {
+  margin: 0 0 0.85rem;
+  font-size: 1rem;
+  color: #171521;
+}
+
+.simulated-editor-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  padding: 0.85rem;
+  border: 1px solid #d7c7cb;
+  border-radius: 10px;
+  background: #fcfafb;
+  color: #171521;
+  resize: vertical;
+}
+
+.pr-branch-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.pr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 0.8rem;
+}
+
+.pr-field label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #3b1f24;
+}
+
+.pr-field input,
+.pr-field textarea {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #d7c7cb;
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+
+.simulated-pipeline-steps {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+  color: #454252;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.cicd-decisions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.cicd-decision-fieldset {
+  border: 1px solid #e8dde0;
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin: 0;
+}
+
+.cicd-decision-fieldset legend {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #3b1f24;
+  padding: 0 0.35rem;
+}
+
+.cicd-decision-prompt {
+  font-size: 0.86rem;
+  color: #454252;
+  margin: 0 0 0.6rem;
+}
+
+.cicd-decision-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.cicd-option-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  color: #171521;
+  cursor: pointer;
+}
+
+.simulated-feedback {
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.simulated-feedback.is-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.simulated-feedback.is-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.simulated-activity-actions {
+  margin-top: 0.85rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 960px) {
+  .assignment-panels-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .pr-branch-row {
+    grid-template-columns: 1fr;
+  }
+  .git-assignments-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ============================================================
+   Git Module Practice Card & Google Colab-Style Notebook
+   ============================================================ */
+.module-practice-card {
+  background: #fcf8f9;
+  border: 1px solid #e8dde0;
+  border-left: 4px solid #82535d;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.module-practice-info h4 {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #171521;
+  margin: 0.45rem 0 0.25rem;
+}
+
+.module-practice-info p {
+  font-size: 0.875rem;
+  color: #454252;
+  margin: 0;
+}
+
+.notebook-page-wrapper {
+  padding: 2rem 1.5rem 4.5rem;
+  background: var(--color-background, #ffffff);
+  min-height: calc(100vh - 72px);
+}
+
+.notebook-page-container {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.notebook-header-card {
+  background: #ffffff;
+  border: 1px solid #e8dde0;
+  border-radius: 14px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 10px rgba(59, 31, 36, 0.03);
+}
+
+.notebook-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.notebook-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.notebook-task-progress {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #3b1f24;
+  background: #f5ecef;
+  padding: 0.32rem 0.75rem;
+  border-radius: 9999px;
+}
+
+.notebook-title {
+  font-family: var(--font-heading);
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #171521;
+  margin: 0.5rem 0 1rem;
+  line-height: 1.28;
+}
+
+.notebook-intro-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid #f0e6e9;
+}
+
+.notebook-intro-block h3 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #82535d;
+  margin: 0 0 0.45rem;
+}
+
+.notebook-intro-block p {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #454252;
+  margin: 0 0 0.45rem;
+}
+
+.notebook-env-bar {
+  margin-top: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  background: #fcf8f9;
+  border: 1px solid #e8dde0;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: #60343d;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.notebook-cells-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.colab-cell {
+  background: #ffffff;
+  border: 1px solid #e8dde0;
+  border-left: 4px solid #3b1f24;
+  border-radius: 12px;
+  padding: 1.25rem 1.35rem;
+  box-shadow: 0 2px 8px rgba(59, 31, 36, 0.03);
+}
+
+.colab-cell.is-completed {
+  border-left-color: #15803d;
+}
+
+.colab-cell.is-error {
+  border-left-color: #dc2626;
+}
+
+.colab-cell.is-locked {
+  border-left-color: #bfa8ad;
+  background: #fcfafb;
+  opacity: 0.8;
+}
+
+.colab-cell-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.colab-cell-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.colab-cell-index {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #82535d;
+  background: #f5ecef;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+}
+
+.colab-cell-title {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #171521;
+  margin: 0;
+}
+
+.colab-cell-status-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.colab-status-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+}
+
+.colab-status-badge.status-not-run {
+  background: #f4eff1;
+  color: #60343d;
+}
+
+.colab-status-badge.status-running {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.colab-status-badge.status-completed {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.colab-status-badge.status-error {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.colab-status-badge.status-locked {
+  background: #ede4e6;
+  color: #797587;
+}
+
+.btn-colab-hint,
+.btn-colab-solution {
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #e8dde0;
+  background: #ffffff;
+  color: #3b1f24;
+}
+
+.btn-colab-hint:hover:not(:disabled),
+.btn-colab-solution:hover:not(:disabled) {
+  background: #fcf8f9;
+  border-color: #b88a91;
+}
+
+.btn-colab-hint:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.colab-cell-prompt {
+  margin-bottom: 0.85rem;
+}
+
+.colab-problem-text {
+  font-size: 0.9rem;
+  color: #454252;
+  margin: 0 0 0.35rem;
+  line-height: 1.55;
+}
+
+.colab-instruction-text {
+  font-size: 0.92rem;
+  color: #171521;
+  margin: 0;
+  line-height: 1.55;
+}
+
+.colab-hints-box {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 0.75rem 0.95rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.85rem;
+  color: #78350f;
+}
+
+.colab-hint-item {
+  margin: 0 0 0.3rem;
+}
+
+.colab-hint-item:last-child {
+  margin-bottom: 0;
+}
+
+.colab-solution-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.75rem 0.95rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.85rem;
+}
+
+.colab-solution-box pre {
+  background: #14111a;
+  color: #f8fafc;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  margin: 0.4rem 0 0;
+  overflow-x: auto;
+}
+
+.colab-locked-notice {
+  padding: 0.8rem 1rem;
+  background: #f4eff1;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #60343d;
+  font-weight: 600;
+}
+
+.colab-code-editor-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: #14111a;
+  border: 1px solid #2d2638;
+  border-radius: 10px 10px 0 0;
+  padding: 0.65rem 0.9rem;
+}
+
+.colab-prompt-prefix {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  color: #86efac;
+  white-space: nowrap;
+}
+
+.colab-code-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.btn-colab-run {
+  padding: 0.45rem 1rem;
+  border-radius: 8px;
+  background: #3b1f24;
+  color: #ffffff;
+  border: 1px solid #60343d;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-colab-run:hover:not(:disabled) {
+  background: #60343d;
+}
+
+.btn-colab-run:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.colab-output-area {
+  background: #faf8f9;
+  border: 1px solid #e8dde0;
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  padding: 0.75rem 0.95rem;
+}
+
+.colab-output-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #82535d;
+  margin-bottom: 0.45rem;
+}
+
+.btn-colab-clear-output {
+  background: transparent;
+  border: none;
+  color: #60343d;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.colab-output-placeholder {
+  font-size: 0.83rem;
+  color: #797587;
+  font-style: italic;
+}
+
+.colab-output-entry {
+  margin-bottom: 0.55rem;
+}
+
+.colab-output-cmd {
+  font-size: 0.8rem;
+  color: #60343d;
+  margin-bottom: 0.2rem;
+}
+
+.colab-output-pre {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  background: #1b1822;
+  color: #e2e8f0;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.colab-output-pre.is-error {
+  color: #fecaca;
+  border: 1px solid #991b1b;
+}
+
+.colab-task-passed-note {
+  margin-top: 0.45rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #15803d;
+}
+
+.colab-editor-filename {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #3b1f24;
+  margin-bottom: 0.45rem;
+}
+
+.colab-editor-actions {
+  margin-top: 0.75rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.notebook-criteria-footer {
+  margin-top: 2rem;
+  background: #fcf8f9;
+  border: 1px solid #e8dde0;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+}
+
+.notebook-criteria-footer h3 {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #82535d;
+  margin: 0 0 0.65rem;
+}
+
+@media (max-width: 768px) {
+  .notebook-intro-grid {
+    grid-template-columns: 1fr;
+  }
+  .colab-code-editor-row {
+    flex-wrap: wrap;
+  }
+  .btn-colab-run {
+    width: 100%;
+  }
+}

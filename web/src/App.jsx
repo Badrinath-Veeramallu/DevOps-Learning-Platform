@@ -10,10 +10,13 @@ import { Dashboard } from "./pages/Dashboard";
 import { Profile } from "./pages/Profile";
 import { GitPathwayPage } from "./pages/GitPathwayPage";
 import { GitModulePage } from "./pages/GitModulePage";
+import { GitAssignmentPage } from "./pages/GitAssignmentPage";
 import { LinuxPathwayPage } from "./pages/LinuxPathwayPage";
 import { LinuxModulePage } from "./pages/LinuxModulePage";
+import { LinuxAssignmentPage } from "./pages/LinuxAssignmentPage";
 import { DockerPathwayPage } from "./pages/DockerPathwayPage";
 import { DockerModulePage } from "./pages/DockerModulePage";
+import { DockerAssignmentPage } from "./pages/DockerAssignmentPage";
 import { CicdPathwayPage } from "./pages/CicdPathwayPage";
 import { CicdModulePage } from "./pages/CicdModulePage";
 import { AwsPathwayPage } from "./pages/AwsPathwayPage";
@@ -96,6 +99,14 @@ function AppLayout() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/pathways/git/assignments/:assignmentId"
+            element={
+              <ProtectedRoute>
+                <GitAssignmentPage />
+              </ProtectedRoute>
+            }
+          />
           {/* Aliases for convenience */}
           <Route
             path="/pathway/git"
@@ -123,6 +134,14 @@ function AppLayout() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/pathways/linux/assignments/:assignmentId"
+            element={
+              <ProtectedRoute>
+                <LinuxAssignmentPage />
+              </ProtectedRoute>
+            }
+          />
           {/* Aliases for convenience */}
           <Route
             path="/pathway/linux"
@@ -147,6 +166,14 @@ function AppLayout() {
             element={
               <ProtectedRoute>
                 <DockerModulePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/pathways/docker/assignments/:assignmentId"
+            element={
+              <ProtectedRoute>
+                <DockerAssignmentPage />
               </ProtectedRoute>
             }
           />
