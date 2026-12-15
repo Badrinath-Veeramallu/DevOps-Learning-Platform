@@ -1,4 +1,3 @@
-const Progress = require("../models/Progress");
 const AssignmentProgress = require("../models/AssignmentProgress");
 const { logActivity } = require("../utils/activityLogger");
 const {
@@ -17,25 +16,10 @@ const {
 
 const MAX_HISTORY_ENTRIES = 100;
 
-async function getCompletedGitSubtopics(userId) {
-  const progress = await Progress.findOne({ userId, pathwayId: "git" });
-  return new Set(progress?.completedModules || []);
-}
-
 async function ensureUnlockedAssignment(userId, assignmentId) {
   const assignment = getAssignmentById(assignmentId);
   if (!assignment) {
     return { errorStatus: 404, errorMessage: `Assignment "${assignmentId}" not found.` };
-  }
-  const completedSubtopics = await getCompletedGitSubtopics(userId);
-  if (!completedSubtopics.has(assignment.subtopicId)) {
-    return {
-      errorStatus: 403,
-      isLocked: true,
-      subtopicId: assignment.subtopicId,
-      subtopicTitle: assignment.subtopicTitle,
-      errorMessage: `Complete Git Subtopic ${assignment.subtopicNumber} (${assignment.subtopicTitle}) to unlock this assignment.`,
-    };
   }
   return { assignment };
 }
@@ -60,12 +44,10 @@ async function getOrCreateAssignmentProgress(userId, assignment) {
   return doc;
 }
 
-function buildStatusResponse(assignment, doc, isUnlocked) {
+function buildStatusResponse(assignment, doc) {
   const completedTaskIds = doc?.completedTaskIds || [];
   let status = "not_started";
-  if (!isUnlocked) {
-    status = "locked";
-  } else if (doc?.status === "completed") {
+  if (doc?.status === "completed") {
     status = "completed";
   } else if (doc?.status === "in_progress" || completedTaskIds.length > 0 || (doc?.terminalHistory?.length || 0) > 0) {
     status = "in_progress";
@@ -86,11 +68,9 @@ function buildStatusResponse(assignment, doc, isUnlocked) {
     completedTasksCount: completedTaskIds.length,
     completedTaskIds,
     currentTaskId: doc?.currentTaskId || assignment.tasks[0]?.id || "task-1",
-    isUnlocked,
+    isUnlocked: true,
     status,
-    lockReason: isUnlocked
-      ? null
-      : `Complete Git Subtopic ${assignment.subtopicNumber} (${assignment.subtopicTitle}) to unlock.`,
+    lockReason: null,
     completedAt: doc?.completedAt || null,
   };
 }
@@ -102,16 +82,12 @@ function buildStatusResponse(assignment, doc, isUnlocked) {
 async function listGitAssignments(req, res) {
   try {
     const userId = req.user._id;
-    const [completedSubtopics, progressDocs] = await Promise.all([
-      getCompletedGitSubtopics(userId),
-      AssignmentProgress.find({ userId, pathwayId: "git" }),
-    ]);
+    const progressDocs = await AssignmentProgress.find({ userId, pathwayId: "git" });
 
     const docById = new Map(progressDocs.map((d) => [d.assignmentId, d]));
     const assignments = GIT_ASSIGNMENTS.map((a) => {
-      const isUnlocked = completedSubtopics.has(a.subtopicId);
       const doc = docById.get(a.id);
-      return buildStatusResponse(a, doc, isUnlocked);
+      return buildStatusResponse(a, doc);
     });
 
     return res.status(200).json({

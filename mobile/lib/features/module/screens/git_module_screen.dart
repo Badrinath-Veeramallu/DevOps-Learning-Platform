@@ -507,7 +507,6 @@ class _GitModuleScreenState extends State<GitModuleScreen> {
             practiceCard: ModulePracticeCard(
               pathwayId: 'git',
               module: module,
-              isUnlocked: _isCompleted,
               onOpenAssignment: () => context.push(
                 '/pathways/git/assignments/git-assignment-${module.number}',
               ),

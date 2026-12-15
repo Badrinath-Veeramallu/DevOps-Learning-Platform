@@ -1,4 +1,3 @@
-const Progress = require("../models/Progress");
 const AssignmentProgress = require("../models/AssignmentProgress");
 const { logActivity } = require("../utils/activityLogger");
 const {
@@ -17,25 +16,10 @@ const {
 
 const MAX_HISTORY_ENTRIES = 120;
 
-async function getCompletedLinuxSubtopics(userId) {
-  const progress = await Progress.findOne({ userId, pathwayId: "linux" });
-  return new Set(progress?.completedModules || []);
-}
-
 async function ensureUnlockedLinuxAssignment(userId, assignmentId) {
   const assignment = getLinuxAssignmentById(assignmentId);
   if (!assignment) {
     return { errorStatus: 404, errorMessage: `Assignment "${assignmentId}" not found.` };
-  }
-  const completedSubtopics = await getCompletedLinuxSubtopics(userId);
-  if (!completedSubtopics.has(assignment.subtopicId)) {
-    return {
-      errorStatus: 403,
-      isLocked: true,
-      subtopicId: assignment.subtopicId,
-      subtopicTitle: assignment.subtopicTitle,
-      errorMessage: `Complete Linux Subtopic ${assignment.subtopicNumber} (${assignment.subtopicTitle}) to unlock this assignment.`,
-    };
   }
   return { assignment };
 }
@@ -105,18 +89,13 @@ function serializeProgress(doc) {
 async function listLinuxAssignments(req, res) {
   try {
     const userId = req.user._id;
-    const [completedSubtopics, docs] = await Promise.all([
-      getCompletedLinuxSubtopics(userId),
-      AssignmentProgress.find({ userId, pathwayId: "linux" }),
-    ]);
+    const docs = await AssignmentProgress.find({ userId, pathwayId: "linux" });
     const docById = new Map(docs.map((d) => [d.assignmentId, d]));
     const assignments = LINUX_ASSIGNMENTS.map((a) => {
-      const isUnlocked = completedSubtopics.has(a.subtopicId);
       const doc = docById.get(a.id);
       const completedTaskIds = doc?.completedTaskIds || [];
       let status = "not_started";
-      if (!isUnlocked) status = "locked";
-      else if (doc?.status === "completed") status = "completed";
+      if (doc?.status === "completed") status = "completed";
       else if (doc?.status === "in_progress" || completedTaskIds.length > 0 || (doc?.terminalHistory?.length || 0) > 0) status = "in_progress";
       return {
         id: a.id,
@@ -129,7 +108,7 @@ async function listLinuxAssignments(req, res) {
         subtopicTitle: a.subtopicTitle,
         totalTasks: a.tasks.length,
         completedTasksCount: completedTaskIds.length,
-        isUnlocked,
+        isUnlocked: true,
         status,
       };
     });
