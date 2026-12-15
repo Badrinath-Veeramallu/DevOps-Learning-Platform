@@ -16,6 +16,7 @@ import '../../pathway/data/progress_service.dart';
 import '../widgets/learning_content_renderer.dart';
 import '../widgets/module_header_card.dart';
 import '../widgets/module_objectives_card.dart';
+import '../widgets/module_practice_card.dart';
 import '../widgets/subtopic_nav_bar.dart';
 import '../widgets/subtopic_nav_footer.dart';
 
@@ -503,6 +504,14 @@ class _GitModuleScreenState extends State<GitModuleScreen> {
             onNavigateModule: _handleNavigateModule,
             onReturnToPathway: _handleBackToPathway,
             onTakeQuiz: () => context.push('/pathways/git/quiz'),
+            practiceCard: ModulePracticeCard(
+              pathwayId: 'git',
+              module: module,
+              isUnlocked: _isCompleted,
+              onOpenAssignment: () => context.push(
+                '/pathways/git/assignments/git-assignment-${module.number}',
+              ),
+            ),
           ),
         ],
       ),

@@ -26,6 +26,11 @@ class RouteNames {
   static const String gitQuiz = '/pathways/git/quiz';
   static const String linuxQuiz = '/pathways/linux/quiz';
   static const String dockerQuiz = '/pathways/docker/quiz';
+  static const String gitAssignment = '/pathways/git/assignments/:assignmentId';
+  static const String linuxAssignment =
+      '/pathways/linux/assignments/:assignmentId';
+  static const String dockerAssignment =
+      '/pathways/docker/assignments/:assignmentId';
   static const String cicdQuiz = '/pathways/cicd/quiz';
   static const String awsQuiz = '/pathways/aws/quiz';
   static const String kubernetesQuiz = '/pathways/kubernetes/quiz';

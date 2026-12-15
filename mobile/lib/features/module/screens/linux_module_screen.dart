@@ -16,6 +16,7 @@ import '../../animations/services/animation_loader.dart';
 import '../widgets/learning_content_renderer.dart';
 import '../widgets/module_header_card.dart';
 import '../widgets/module_objectives_card.dart';
+import '../widgets/module_practice_card.dart';
 import '../widgets/subtopic_nav_bar.dart';
 import '../widgets/subtopic_nav_footer.dart';
 
@@ -555,6 +556,14 @@ class _LinuxModuleScreenState extends State<LinuxModuleScreen> {
             },
             onReturnToPathway: _handleBackToPathway,
             onTakeQuiz: () => context.push('/pathways/linux/quiz'),
+            practiceCard: ModulePracticeCard(
+              pathwayId: 'linux',
+              module: module,
+              isUnlocked: _isCompleted,
+              onOpenAssignment: () => context.push(
+                '/pathways/linux/assignments/linux-assignment-${module.number}',
+              ),
+            ),
           ),
 
           const SizedBox(height: 40),

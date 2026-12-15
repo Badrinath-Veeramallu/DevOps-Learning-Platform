@@ -19,6 +19,7 @@ class SubtopicNavFooter extends StatelessWidget {
   final ValueChanged<String> onNavigateModule;
   final VoidCallback onReturnToPathway;
   final VoidCallback? onTakeQuiz;
+  final Widget? practiceCard;
 
   const SubtopicNavFooter({
     super.key,
@@ -35,6 +36,7 @@ class SubtopicNavFooter extends StatelessWidget {
     required this.onNavigateModule,
     required this.onReturnToPathway,
     this.onTakeQuiz,
+    this.practiceCard,
   });
 
   @override
@@ -185,6 +187,11 @@ class SubtopicNavFooter extends StatelessWidget {
         ),
 
         const SizedBox(height: 20),
+
+        if (practiceCard != null) ...[
+          practiceCard!,
+          const SizedBox(height: 20),
+        ],
 
         // 3. Module Previous / Overview / Next Navigation
         Wrap(

@@ -392,4 +392,223 @@ class ApiClient {
       throw ApiException.fromDioException(e);
     }
   }
+
+  // ===========================================================================
+  // PRACTICAL ASSIGNMENTS (Git, Linux, Docker)
+  // ===========================================================================
+
+  /// List assignments for a pathway (`git`, `linux`, `docker`).
+  Future<Map<String, dynamic>> listAssignments({
+    required String pathwayId,
+  }) async {
+    try {
+      final response = await _dio.get(
+        '/assignments/${Uri.encodeComponent(pathwayId)}',
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Fetch assignment definition and persisted progress/environment state.
+  Future<Map<String, dynamic>> getAssignment({
+    required String pathwayId,
+    required String assignmentId,
+  }) async {
+    try {
+      final response = await _dio.get(
+        '/assignments/${Uri.encodeComponent(pathwayId)}/${Uri.encodeComponent(assignmentId)}',
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Execute a virtual terminal command inside the assignment's shared environment.
+  Future<Map<String, dynamic>> runAssignmentCommand({
+    required String pathwayId,
+    required String assignmentId,
+    required String command,
+    String? taskId,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/assignments/${Uri.encodeComponent(pathwayId)}/${Uri.encodeComponent(assignmentId)}/command',
+        data: {
+          'command': command,
+          if (taskId != null && taskId.isNotEmpty) 'taskId': taskId,
+        },
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Submit simulated file editor contents (`git`, `linux`, `docker`).
+  Future<Map<String, dynamic>> submitAssignmentEditor({
+    required String pathwayId,
+    required String assignmentId,
+    required String filePath,
+    required String content,
+    String? editorMode,
+    String? secondaryFile,
+    String? secondaryContent,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/assignments/${Uri.encodeComponent(pathwayId)}/${Uri.encodeComponent(assignmentId)}/editor',
+        data: {
+          'filePath': filePath,
+          'content': content,
+          'editorMode': ?editorMode,
+          'secondaryFile': ?secondaryFile,
+          'secondaryContent': ?secondaryContent,
+        },
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Submit a simulated Bash script for Linux assignment 06.
+  Future<Map<String, dynamic>> submitLinuxScript({
+    required String assignmentId,
+    required String filePath,
+    required String content,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/assignments/linux/${Uri.encodeComponent(assignmentId)}/script',
+        data: {'filePath': filePath, 'content': content},
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Submit networking quiz answers for Linux assignment 04.
+  Future<Map<String, dynamic>> submitLinuxNetworking({
+    required String assignmentId,
+    required Map<String, int> answers,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/assignments/linux/${Uri.encodeComponent(assignmentId)}/networking-quiz',
+        data: {'answers': answers},
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Submit a simulated GitHub Pull Request for Git assignments 06/07.
+  Future<Map<String, dynamic>> submitGitPullRequest({
+    required String assignmentId,
+    required String sourceBranch,
+    required String targetBranch,
+    required String title,
+    required String description,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/assignments/git/${Uri.encodeComponent(assignmentId)}/pull-request',
+        data: {
+          'sourceBranch': sourceBranch,
+          'targetBranch': targetBranch,
+          'title': title,
+          'description': description,
+        },
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Submit CI/CD workflow decisions for Git assignment 07.
+  Future<Map<String, dynamic>> submitGitCicdDecisions({
+    required String assignmentId,
+    required Map<String, int> decisions,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/assignments/git/${Uri.encodeComponent(assignmentId)}/cicd-decisions',
+        data: {'decisions': decisions},
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Submit a knowledge selection task for Docker assignments.
+  Future<Map<String, dynamic>> submitDockerKnowledge({
+    required String assignmentId,
+    required String taskId,
+    required int selectedOption,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/assignments/docker/${Uri.encodeComponent(assignmentId)}/knowledge',
+        data: {'taskId': taskId, 'selectedOption': selectedOption},
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Submit an external action confirmation for Docker assignments.
+  Future<Map<String, dynamic>> submitDockerConfirm({
+    required String assignmentId,
+    required String taskId,
+    required bool confirmed,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/assignments/docker/${Uri.encodeComponent(assignmentId)}/confirm',
+        data: {'taskId': taskId, 'confirmed': confirmed},
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Reset a single assignment's progress, outputs, and virtual environment state.
+  Future<Map<String, dynamic>> resetAssignment({
+    required String pathwayId,
+    required String assignmentId,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/assignments/${Uri.encodeComponent(pathwayId)}/${Uri.encodeComponent(assignmentId)}/reset',
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Explicitly reveal the solution for a single task on demand.
+  Future<Map<String, dynamic>> revealAssignmentSolution({
+    required String pathwayId,
+    required String assignmentId,
+    required String taskId,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/assignments/${Uri.encodeComponent(pathwayId)}/${Uri.encodeComponent(assignmentId)}/tasks/${Uri.encodeComponent(taskId)}/solution',
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
 }

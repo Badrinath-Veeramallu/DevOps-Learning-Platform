@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/assignments/screens/assignment_overview_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/screens/verify_otp_screen.dart';
@@ -252,6 +253,43 @@ class AppRouter {
             return PathwayQuizScreen(
               pathwayId: pathwayId,
               isFastTrack: isFastTrack,
+            );
+          },
+        ),
+
+        // =====================================================================
+        // ASSIGNMENT ROUTES MUST BE REGISTERED BEFORE :moduleId!
+        // =====================================================================
+        GoRoute(
+          path: RouteNames.gitAssignment,
+          name: 'gitAssignment',
+          builder: (BuildContext context, GoRouterState state) {
+            final assignmentId = state.pathParameters['assignmentId'] ?? '';
+            return AssignmentOverviewScreen(
+              pathwayId: 'git',
+              assignmentId: assignmentId,
+            );
+          },
+        ),
+        GoRoute(
+          path: RouteNames.linuxAssignment,
+          name: 'linuxAssignment',
+          builder: (BuildContext context, GoRouterState state) {
+            final assignmentId = state.pathParameters['assignmentId'] ?? '';
+            return AssignmentOverviewScreen(
+              pathwayId: 'linux',
+              assignmentId: assignmentId,
+            );
+          },
+        ),
+        GoRoute(
+          path: RouteNames.dockerAssignment,
+          name: 'dockerAssignment',
+          builder: (BuildContext context, GoRouterState state) {
+            final assignmentId = state.pathParameters['assignmentId'] ?? '';
+            return AssignmentOverviewScreen(
+              pathwayId: 'docker',
+              assignmentId: assignmentId,
             );
           },
         ),

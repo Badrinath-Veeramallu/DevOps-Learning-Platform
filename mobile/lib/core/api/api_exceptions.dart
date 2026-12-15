@@ -8,6 +8,8 @@ class ApiException implements Exception {
   final bool isEmailVerified;
   final String? email;
   final int? retryAfter;
+  final bool isLocked;
+  final String? subtopicId;
 
   const ApiException({
     required this.message,
@@ -16,6 +18,8 @@ class ApiException implements Exception {
     this.isEmailVerified = true,
     this.email,
     this.retryAfter,
+    this.isLocked = false,
+    this.subtopicId,
   });
 
   /// Factory constructor to parse Dio exceptions into clear, actionable [ApiException]s.
@@ -73,6 +77,8 @@ class ApiException implements Exception {
             isEmailVerified: isEmailVerified == true,
             email: email,
             retryAfter: retryAfter,
+            isLocked: data['isLocked'] == true,
+            subtopicId: data['subtopicId']?.toString(),
           );
         }
 
