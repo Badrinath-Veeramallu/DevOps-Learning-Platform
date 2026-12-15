@@ -611,4 +611,196 @@ class ApiClient {
       throw ApiException.fromDioException(e);
     }
   }
+
+  // ===========================================================================
+  // SMART PUSH NOTIFICATIONS (Mobile Only)
+  // ===========================================================================
+
+  /// Register or update an FCM device token for push notification delivery.
+  Future<Map<String, dynamic>> registerDeviceToken({
+    required String token,
+    String platform = 'android',
+    String? deviceId,
+    String? appVersion,
+    String? timezone,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/notifications/devices/register',
+        data: {
+          'token': token,
+          'platform': platform,
+          'deviceId': ?deviceId,
+          'appVersion': ?appVersion,
+          'timezone': ?timezone,
+        },
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Unregister an FCM device token on sign out.
+  Future<Map<String, dynamic>> unregisterDeviceToken({
+    String? token,
+    String? deviceId,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/notifications/devices/unregister',
+        data: {
+          'token': ?token,
+          'deviceId': ?deviceId,
+        },
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Fetch user's notification preferences from MongoDB.
+  Future<Map<String, dynamic>> getNotificationPreferences({
+    String? timezone,
+  }) async {
+    try {
+      final response = await _dio.get(
+        '/notifications/preferences',
+        queryParameters: timezone != null && timezone.isNotEmpty
+            ? {'tz': timezone}
+            : null,
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Update user's notification preferences and timezone in MongoDB.
+  Future<Map<String, dynamic>> updateNotificationPreferences({
+    String? timezone,
+    required Map<String, dynamic> notifications,
+  }) async {
+    try {
+      final response = await _dio.put(
+        '/notifications/preferences',
+        data: {
+          'timezone': ?timezone,
+          'notifications': notifications,
+        },
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Reset notification preferences to default values on the backend.
+  Future<Map<String, dynamic>> resetNotificationPreferences({
+    String? timezone,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/notifications/preferences/reset',
+        data: {'timezone': ?timezone},
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Retrieve recent push notification history for the authenticated user.
+  Future<Map<String, dynamic>> getNotificationHistory({
+    int limit = 30,
+    bool includeSimulated = false,
+  }) async {
+    try {
+      final response = await _dio.get(
+        '/notifications/history',
+        queryParameters: {
+          'limit': limit,
+          if (includeSimulated) 'includeSimulated': 'true',
+        },
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Mark a notification record as read.
+  Future<Map<String, dynamic>> markNotificationRead(String recordId) async {
+    try {
+      final response = await _dio.patch(
+        '/notifications/history/${Uri.encodeComponent(recordId)}/read',
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Fetch isolated developer notification test state.
+  Future<Map<String, dynamic>> getDeveloperNotificationState() async {
+    try {
+      final response = await _dio.get('/notifications/dev/state');
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Trigger an immediate direct FCM test push notification (authorized dev accounts only).
+  Future<Map<String, dynamic>> sendDeveloperTestNotification(
+    String type,
+  ) async {
+    try {
+      final response = await _dio.post(
+        '/notifications/dev/test-send',
+        data: {'type': type},
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Evaluate an isolated simulated notification scenario on the backend.
+  Future<Map<String, dynamic>> simulateDeveloperNotificationScenario({
+    required bool activeStreak,
+    required bool todayCompleted,
+    required int inactiveDays,
+    required int streakDays,
+    String? timezone,
+    bool deliverPush = true,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/notifications/dev/simulate',
+        data: {
+          'activeStreak': activeStreak,
+          'todayCompleted': todayCompleted,
+          'inactiveDays': inactiveDays,
+          'streakDays': streakDays,
+          'timezone': ?timezone,
+          'deliverPush': deliverPush,
+        },
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Clear isolated developer test state and simulated notification history.
+  Future<Map<String, dynamic>> clearDeveloperNotificationState() async {
+    try {
+      final response = await _dio.delete('/notifications/dev/state');
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
 }

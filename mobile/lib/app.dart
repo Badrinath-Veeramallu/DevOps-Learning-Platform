@@ -7,6 +7,7 @@ import 'core/config/app_config.dart';
 import 'core/router/app_router.dart';
 import 'core/storage/secure_storage_service.dart';
 import 'core/theme/app_theme.dart';
+import 'features/notifications/services/push_notification_service.dart';
 import 'features/pathway/data/activity_service.dart';
 import 'features/pathway/data/progress_service.dart';
 import 'providers/auth_provider.dart';
@@ -39,6 +40,7 @@ class _DevOpsLearningAppState extends State<DevOpsLearningApp> {
   late final ApiClient _apiClient;
   late final AuthProvider _authProvider;
   late final GoRouter _router;
+  String? _lastSyncedUserId;
 
   @override
   void initState() {
@@ -57,13 +59,38 @@ class _DevOpsLearningAppState extends State<DevOpsLearningApp> {
         widget.authProvider ??
         AuthProvider(apiClient: _apiClient, storageService: _storageService);
     _router = AppRouter.createRouter(_authProvider);
+    _authProvider.addListener(_onAuthStateChanged);
 
     // Asynchronously restore previous session if token exists in KeyStore
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      PushNotificationService().initialize(
+        apiClient: _apiClient,
+        storageService: _storageService,
+        router: _router,
+      );
       if (!_authProvider.isInitialized) {
         _authProvider.checkAuthStatus();
       }
     });
+  }
+
+  void _onAuthStateChanged() {
+    final user = _authProvider.user;
+    if (user != null) {
+      if (_lastSyncedUserId != user.id) {
+        _lastSyncedUserId = user.id;
+        PushNotificationService().syncOnAuthenticatedSession();
+      }
+      PushNotificationService().flushPendingNavigation();
+    } else {
+      _lastSyncedUserId = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _authProvider.removeListener(_onAuthStateChanged);
+    super.dispose();
   }
 
   @override

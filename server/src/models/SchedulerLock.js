@@ -1,0 +1,33 @@
+const mongoose = require("mongoose");
+
+const schedulerLockSchema = new mongoose.Schema(
+  {
+    lockKey: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+    },
+    ownerId: {
+      type: String,
+      required: true,
+    },
+    expiresAt: {
+      type: Date,
+      required: true,
+      index: true,
+    },
+    lastRunAt: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  {
+    timestamps: true,
+    versionKey: false,
+  }
+);
+
+const SchedulerLock = mongoose.model("SchedulerLock", schedulerLockSchema);
+
+module.exports = SchedulerLock;
