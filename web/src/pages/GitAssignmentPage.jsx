@@ -1,20 +1,14 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import { assignmentsAPI } from "../services/api";
-
-function renderInlineCode(text) {
-  if (!text || typeof text !== "string") return text;
-  const parts = text.split(/(`[^`]+`)/g);
-  return parts.map((part, idx) =>
-    part.startsWith("`") && part.endsWith("`") ? (
-      <code key={idx} className="content-inline-code">
-        {part.slice(1, -1)}
-      </code>
-    ) : (
-      part
-    )
-  );
-}
+import {
+  AssignmentSplitLayout,
+  AssignmentInstructionsPanel,
+  AssignmentTerminalPanel,
+  AssignmentTaskCell,
+  AssignmentCellOutput,
+  AssignmentResetModal,
+} from "../components/assignments";
 
 export const GitAssignmentPage = () => {
   const { assignmentId } = useParams();
@@ -25,13 +19,13 @@ export const GitAssignmentPage = () => {
   const [assignment, setAssignment] = useState(null);
   const [progress, setProgress] = useState(null);
 
+  const [activeTaskId, setActiveTaskId] = useState("task-1");
+  const [showResetModal, setShowResetModal] = useState(false);
+
   // Per-cell terminal input & UI state keyed by taskId
   const [cellInputs, setCellInputs] = useState({});
   const [runningTaskId, setRunningTaskId] = useState(null);
   const [hiddenOutputsBefore, setHiddenOutputsBefore] = useState({});
-  const [hintLevels, setHintLevels] = useState({});
-  const [solutions, setSolutions] = useState({});
-  const [loadingSolutionTaskId, setLoadingSolutionTaskId] = useState(null);
 
   // Per-cell editor buffers keyed by targetFile
   const [editorBuffers, setEditorBuffers] = useState({});
@@ -52,6 +46,9 @@ export const GitAssignmentPage = () => {
   const [submittingDecisions, setSubmittingDecisions] = useState(false);
 
   const [resetting, setResetting] = useState(false);
+
+  const leftPanelRef = useRef(null);
+  const rightPanelRef = useRef(null);
 
   const hydrateFromServer = useCallback((asgn, prog) => {
     const state = prog?.repoState || {};
@@ -97,6 +94,9 @@ export const GitAssignmentPage = () => {
         if (!active) return;
         setAssignment(res.assignment);
         setProgress(res.progress);
+        setActiveTaskId(
+          res.progress?.currentTaskId || res.assignment?.tasks?.[0]?.id || "task-1"
+        );
         hydrateFromServer(res.assignment, res.progress);
       } catch (err) {
         if (!active) return;
@@ -114,12 +114,21 @@ export const GitAssignmentPage = () => {
     };
   }, [assignmentId, hydrateFromServer]);
 
+  const handleSelectTask = (taskId) => {
+    setActiveTaskId(taskId);
+    const el = document.getElementById(`cell-${taskId}`);
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
+
   const handleRunCell = async (e, taskId) => {
     e.preventDefault();
     const cmd = (cellInputs[taskId] || "").trim();
     if (!cmd || runningTaskId) return;
 
     setRunningTaskId(taskId);
+    setActiveTaskId(taskId);
     try {
       const res = await assignmentsAPI.runCommand(assignmentId, cmd, taskId);
       setProgress(res.progress);
@@ -137,27 +146,6 @@ export const GitAssignmentPage = () => {
       (h) => h.taskId === taskId
     ).length;
     setHiddenOutputsBefore((prev) => ({ ...prev, [taskId]: totalForTask }));
-  };
-
-  const handleShowNextHint = (taskId, totalHints) => {
-    setHintLevels((prev) => {
-      const curr = prev[taskId] || 0;
-      const next = curr < totalHints ? curr + 1 : curr;
-      return { ...prev, [taskId]: next };
-    });
-  };
-
-  const handleRevealSolution = async (taskId) => {
-    if (solutions[taskId] || loadingSolutionTaskId) return;
-    setLoadingSolutionTaskId(taskId);
-    try {
-      const res = await assignmentsAPI.revealSolution(assignmentId, taskId);
-      setSolutions((prev) => ({ ...prev, [taskId]: res }));
-    } catch (err) {
-      setError(err.message || "Unable to load solution.");
-    } finally {
-      setLoadingSolutionTaskId(null);
-    }
   };
 
   const handleSaveEditorCell = async (e, taskId, filePath) => {
@@ -229,13 +217,11 @@ export const GitAssignmentPage = () => {
     }
   };
 
-  const handleReset = async () => {
+  const handleConfirmReset = async () => {
     if (resetting) return;
     setResetting(true);
     setCellInputs({});
     setHiddenOutputsBefore({});
-    setHintLevels({});
-    setSolutions({});
     setEditorFeedback({});
     setPrSource("");
     setPrTarget("main");
@@ -247,7 +233,9 @@ export const GitAssignmentPage = () => {
     try {
       const res = await assignmentsAPI.resetAssignment(assignmentId);
       setProgress(res.progress);
+      setActiveTaskId(assignment?.tasks?.[0]?.id || "task-1");
       hydrateFromServer(assignment, res.progress);
+      setShowResetModal(false);
     } catch (err) {
       setError(err.message || "Failed to reset assignment.");
     } finally {
@@ -260,7 +248,7 @@ export const GitAssignmentPage = () => {
       <div className="module-page-wrapper">
         <div className="module-page-container">
           <div className="pathway-locked-card" style={{ textAlign: "center" }}>
-            <p>Loading notebook assignment...</p>
+            <p>Loading Git assignment...</p>
           </div>
         </div>
       </div>
@@ -324,496 +312,321 @@ export const GitAssignmentPage = () => {
   }
 
   const completedSet = new Set(progress?.completedTaskIds || []);
-  const totalTasks = assignment.tasks.length;
-  const completedCount = completedSet.size;
-  const isAssignmentCompleted = progress?.status === "completed";
   const cwdDisplay = progress?.repoState?.cwd || "taskflow";
-  const overallStatusLabel = isAssignmentCompleted
-    ? "Completed"
-    : progress?.status === "in_progress"
-    ? "In Progress"
-    : "Not Started";
+
+  const leftPanel = (
+    <AssignmentInstructionsPanel
+      pathwayLabel="Git"
+      pathwayBackUrl="/pathways/git"
+      subtopicBackUrl={`/pathways/git/${assignment.subtopicId}`}
+      assignment={assignment}
+      completedSet={completedSet}
+      status={progress?.status}
+      activeTaskId={activeTaskId}
+      onSelectTask={handleSelectTask}
+      onRequestReset={() => setShowResetModal(true)}
+      resetting={resetting}
+      environmentNote={`Working directory: ${cwdDisplay}. All cells share the same virtual Git repository.`}
+      panelRef={leftPanelRef}
+    />
+  );
+
+  const rightPanel = (
+    <AssignmentTerminalPanel
+      terminalTitle={`Git Terminal — ${assignment.shortTitle}`}
+      cwdDisplay={cwdDisplay}
+      completedCount={completedSet.size}
+      totalTasks={assignment.tasks.length}
+      panelRef={rightPanelRef}
+    >
+      {assignment.tasks.map((task) => {
+        const isCompleted = completedSet.has(task.id);
+        const isRunning = runningTaskId === task.id;
+        const taskEntries = (progress?.terminalHistory || []).filter(
+          (h) => h.taskId === task.id
+        );
+        const hideBefore = hiddenOutputsBefore[task.id] || 0;
+        const visibleOutputs = taskEntries.slice(hideBefore);
+
+        let cellStatus = "Not Started";
+        if (isCompleted) cellStatus = "Completed";
+        else if (isRunning || taskEntries.length > 0 || editorFeedback[task.id]) {
+          cellStatus = "In Progress";
+        }
+
+        return (
+          <AssignmentTaskCell
+            key={task.id}
+            id={`cell-${task.id}`}
+            order={task.order}
+            status={cellStatus}
+            isActive={activeTaskId === task.id}
+            onFocusCell={() => setActiveTaskId(task.id)}
+          >
+            {task.type === "terminal" && (
+              <form
+                onSubmit={(e) => handleRunCell(e, task.id)}
+                className="colab-code-cell-form"
+              >
+                <div className="colab-code-editor-row">
+                  <span className="colab-prompt-prefix">{cwdDisplay} $</span>
+                  <input
+                    type="text"
+                    value={cellInputs[task.id] || ""}
+                    onChange={(e) =>
+                      setCellInputs((prev) => ({
+                        ...prev,
+                        [task.id]: e.target.value,
+                      }))
+                    }
+                    placeholder="Type your Git command..."
+                    className="colab-code-input"
+                    aria-label={`Command input for ${task.title}`}
+                    disabled={isRunning}
+                    autoComplete="off"
+                    spellCheck={false}
+                  />
+                  <button
+                    type="submit"
+                    disabled={isRunning || !(cellInputs[task.id] || "").trim()}
+                    className="btn-colab-run"
+                  >
+                    {isRunning ? "Running..." : "Execute"}
+                  </button>
+                </div>
+
+                <AssignmentCellOutput
+                  outputs={visibleOutputs}
+                  isCompleted={isCompleted}
+                  promptPrefix={`${cwdDisplay} $`}
+                  onClear={() => handleClearCellOutput(task.id)}
+                />
+              </form>
+            )}
+
+            {task.type === "editor" && (
+              <form
+                onSubmit={(e) => handleSaveEditorCell(e, task.id, task.targetFile)}
+                className="colab-editor-cell-form"
+              >
+                <div className="colab-editor-filename">
+                  File: <code>{task.targetFile}</code>
+                </div>
+                <textarea
+                  value={editorBuffers[task.targetFile] || ""}
+                  onChange={(e) =>
+                    setEditorBuffers((prev) => ({
+                      ...prev,
+                      [task.targetFile]: e.target.value,
+                    }))
+                  }
+                  rows={8}
+                  className="simulated-editor-textarea"
+                  aria-label={`Editor for ${task.targetFile}`}
+                  spellCheck={false}
+                />
+                <div className="colab-editor-actions">
+                  <button
+                    type="submit"
+                    disabled={savingEditorFile === task.targetFile}
+                    className="btn-colab-run"
+                  >
+                    {savingEditorFile === task.targetFile
+                      ? "Validating..."
+                      : `Execute & Validate ${task.targetFile}`}
+                  </button>
+                </div>
+                {(editorFeedback[task.id] || isCompleted) && (
+                  <div
+                    className={
+                      editorFeedback[task.id]?.ok === false
+                        ? "colab-feedback-err"
+                        : "colab-feedback-ok"
+                    }
+                  >
+                    {editorFeedback[task.id]?.message ||
+                      "✓ File validated and task completed"}
+                  </div>
+                )}
+              </form>
+            )}
+
+            {task.type === "pull_request" && (
+              <form onSubmit={handleSubmitPR} className="colab-pr-cell-form">
+                <div className="pr-branch-row">
+                  <div className="pr-field">
+                    <label htmlFor={`pr-src-${task.id}`}>Source Branch</label>
+                    <input
+                      id={`pr-src-${task.id}`}
+                      type="text"
+                      value={prSource}
+                      onChange={(e) => setPrSource(e.target.value)}
+                      placeholder="Enter source branch"
+                      required
+                    />
+                  </div>
+                  <div className="pr-field">
+                    <label htmlFor={`pr-tgt-${task.id}`}>Target Branch</label>
+                    <input
+                      id={`pr-tgt-${task.id}`}
+                      type="text"
+                      value={prTarget}
+                      onChange={(e) => setPrTarget(e.target.value)}
+                      placeholder="Enter target branch"
+                      required
+                    />
+                  </div>
+                </div>
+                <div className="pr-field">
+                  <label htmlFor={`pr-ttl-${task.id}`}>Pull Request Title</label>
+                  <input
+                    id={`pr-ttl-${task.id}`}
+                    type="text"
+                    value={prTitle}
+                    onChange={(e) => setPrTitle(e.target.value)}
+                    placeholder="Enter pull request title"
+                    required
+                  />
+                </div>
+                <div className="pr-field">
+                  <label htmlFor={`pr-dsc-${task.id}`}>Description</label>
+                  <textarea
+                    id={`pr-dsc-${task.id}`}
+                    rows={3}
+                    value={prDescription}
+                    onChange={(e) => setPrDescription(e.target.value)}
+                    placeholder="Explain what was added, why it is needed, and how it was tested..."
+                    required
+                  />
+                </div>
+                <div className="colab-editor-actions">
+                  <button
+                    type="submit"
+                    disabled={submittingPr}
+                    className="btn-colab-run"
+                  >
+                    {submittingPr ? "Creating PR..." : "Create Pull Request"}
+                  </button>
+                </div>
+                {(prFeedback || isCompleted) && (
+                  <div
+                    className={
+                      prFeedback?.ok === false
+                        ? "colab-feedback-err"
+                        : "colab-feedback-ok"
+                    }
+                  >
+                    {prFeedback?.message ||
+                      "✓ Pull Request created and validated"}
+                  </div>
+                )}
+              </form>
+            )}
+
+            {task.type === "cicd_decisions" && (
+              <form
+                onSubmit={handleSubmitDecisions}
+                className="colab-cicd-cell-form"
+              >
+                <ol className="simulated-pipeline-steps">
+                  <li>
+                    <strong>1. Pull request opened</strong> —{" "}
+                    <code>feature/task-filtering → main</code>
+                  </li>
+                  <li>
+                    <strong>2. CI workflow runs</strong> — Install dependencies ✓
+                    · Run tests ✓ · Build frontend and backend ✓
+                  </li>
+                  <li>
+                    <strong>3. Code review and approval</strong> — Teammate
+                    review
+                  </li>
+                  <li>
+                    <strong>4. Merge into main</strong>
+                  </li>
+                  <li>
+                    <strong>5. Deployment workflow</strong> — Staging / Manual
+                    production approval
+                  </li>
+                </ol>
+
+                <div className="cicd-decisions-list">
+                  {task.decisions.map((d) => (
+                    <fieldset key={d.id} className="cicd-decision-fieldset">
+                      <legend>{d.label}</legend>
+                      <p className="cicd-decision-prompt">{d.prompt}</p>
+                      <div className="cicd-decision-options">
+                        {d.options.map((opt, optIdx) => (
+                          <label key={optIdx} className="cicd-option-label">
+                            <input
+                              type="radio"
+                              name={d.id}
+                              checked={decisions[d.id] === optIdx}
+                              onChange={() =>
+                                setDecisions((prev) => ({
+                                  ...prev,
+                                  [d.id]: optIdx,
+                                }))
+                              }
+                            />
+                            <span>{opt}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  ))}
+                </div>
+
+                <div className="colab-editor-actions">
+                  <button
+                    type="submit"
+                    disabled={submittingDecisions}
+                    className="btn-colab-run"
+                  >
+                    {submittingDecisions
+                      ? "Validating..."
+                      : "Validate CI/CD Decisions"}
+                  </button>
+                </div>
+
+                {(decisionFeedback || isCompleted) && (
+                  <div
+                    className={
+                      decisionFeedback?.ok === false
+                        ? "colab-feedback-err"
+                        : "colab-feedback-ok"
+                    }
+                  >
+                    {decisionFeedback?.message ||
+                      "✓ All CI/CD workflow decisions validated"}
+                  </div>
+                )}
+              </form>
+            )}
+          </AssignmentTaskCell>
+        );
+      })}
+    </AssignmentTerminalPanel>
+  );
 
   return (
-    <div className="notebook-page-wrapper">
-      <div className="notebook-page-container">
-        {/* Notebook Header */}
-        <header className="notebook-header-card">
-          <div className="notebook-header-top">
-            <Link to={`/pathways/git/${assignment.subtopicId}`} className="back-link">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
-              <span>Back to Subtopic {assignment.subtopicNumber}</span>
-            </Link>
-
-            <div className="notebook-header-actions">
-              <span className="notebook-task-progress">
-                {completedCount} of {totalTasks} tasks completed
-              </span>
-              <span
-                className={`stop-status-pill ${
-                  isAssignmentCompleted
-                    ? "pill-completed"
-                    : progress?.status === "in_progress"
-                    ? "pill-current"
-                    : ""
-                }`}
-              >
-                {overallStatusLabel}
-              </span>
-              <button
-                type="button"
-                onClick={handleReset}
-                disabled={resetting}
-                className="btn-assignment-reset"
-              >
-                {resetting ? "Resetting..." : "Reset Assignment"}
-              </button>
-            </div>
-          </div>
-
-          <div className="assignment-header-meta" style={{ marginTop: "1rem" }}>
-            <span className="badge-pill badge-foundational">{assignment.level}</span>
-            <span className="assignment-subtopic-chip">
-              Git Subtopic {assignment.subtopicNumber} · {assignment.subtopicTitle}
-            </span>
-          </div>
-
-          <h1 className="notebook-title">{assignment.title}</h1>
-
-          <div className="notebook-intro-grid">
-            <div className="notebook-intro-block">
-              <h3>Scenario</h3>
-              {assignment.scenario.split("\n\n").map((p, idx) => (
-                <p key={idx}>{p}</p>
-              ))}
-            </div>
-            <div className="notebook-intro-block">
-              <h3>Objective &amp; Environment</h3>
-              <p>{assignment.objective}</p>
-              <div className="notebook-env-bar">
-                <span>Working directory: <code>{cwdDisplay}</code></span>
-                <span>Execute one command per cell in sequential order.</span>
-              </div>
-            </div>
-          </div>
-        </header>
-
-        {/* Completion Banner (no scores, grades, marks, or percentages) */}
-        {isAssignmentCompleted && (
-          <section className="assignment-completion-banner" aria-label="Assignment Completed">
-            <div className="assignment-completion-content">
-              <div className="assignment-completion-badge">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" />
-                  <polyline points="16 10 11 15 8 12" />
-                </svg>
-                <span>Assignment Completed</span>
-              </div>
-              <h2>All {totalTasks} tasks in {assignment.shortTitle} passed validation.</h2>
-              <ul className="assignment-completed-summary-list">
-                {assignment.tasks.map((t) => (
-                  <li key={t.id}>✓ {t.title}</li>
-                ))}
-              </ul>
-              <Link to={`/pathways/git/${assignment.subtopicId}`} className="btn-stop-action btn-stop-primary">
-                Return to Subtopic {assignment.subtopicNumber}
-              </Link>
-            </div>
-          </section>
-        )}
-
-        {/* Main Practice Area: Vertical Colab-Style Cells */}
-        <main className="notebook-cells-stack" aria-label="Assignment Execution Cells">
-          {assignment.tasks.map((task, idx) => {
-            const isCompleted = completedSet.has(task.id);
-            const isPrevDone = idx === 0 || completedSet.has(assignment.tasks[idx - 1].id);
-            const isLocked = !isCompleted && !isPrevDone;
-            const isRunning = runningTaskId === task.id;
-
-            const taskEntries = (progress?.terminalHistory || []).filter(
-              (h) => h.taskId === task.id
-            );
-            const hideBefore = hiddenOutputsBefore[task.id] || 0;
-            const visibleOutputs = taskEntries.slice(hideBefore);
-            const lastEntry = visibleOutputs[visibleOutputs.length - 1];
-            const hasError =
-              !isCompleted &&
-              ((lastEntry && lastEntry.isError) ||
-                editorFeedback[task.id]?.ok === false ||
-                (task.type === "pull_request" && prFeedback?.ok === false) ||
-                (task.type === "cicd_decisions" && decisionFeedback?.ok === false));
-
-            let cellStatus = "Not Run";
-            let statusClass = "status-not-run";
-            if (isLocked) {
-              cellStatus = "Locked";
-              statusClass = "status-locked";
-            } else if (isRunning) {
-              cellStatus = "Running";
-              statusClass = "status-running";
-            } else if (isCompleted) {
-              cellStatus = "Completed";
-              statusClass = "status-completed";
-            } else if (hasError) {
-              cellStatus = "Error";
-              statusClass = "status-error";
-            }
-
-            const hintsShown = hintLevels[task.id] || 0;
-            const availableHints = task.hints || [];
-            const revealedSol = solutions[task.id];
-
-            return (
-              <section
-                key={task.id}
-                className={`colab-cell ${isCompleted ? "is-completed" : ""} ${
-                  isLocked ? "is-locked" : ""
-                } ${hasError ? "is-error" : ""}`}
-                aria-label={task.title}
-              >
-                {/* Cell Header */}
-                <div className="colab-cell-header">
-                  <div className="colab-cell-title-group">
-                    <span className="colab-cell-index">[{task.order}]</span>
-                    <h2 className="colab-cell-title">{task.title}</h2>
-                  </div>
-
-                  <div className="colab-cell-status-group">
-                    <span className={`colab-status-badge ${statusClass}`}>
-                      {cellStatus}
-                    </span>
-                    {!isLocked && availableHints.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => handleShowNextHint(task.id, availableHints.length)}
-                        disabled={hintsShown >= availableHints.length}
-                        className="btn-colab-hint"
-                      >
-                        {hintsShown === 0
-                          ? "Hint"
-                          : hintsShown < availableHints.length
-                          ? `Next Hint (${hintsShown}/${availableHints.length})`
-                          : `Hints (${hintsShown}/${availableHints.length})`}
-                      </button>
-                    )}
-                    {!isLocked && (task.type === "terminal" || task.type === "pull_request") && !revealedSol && (
-                      <button
-                        type="button"
-                        onClick={() => handleRevealSolution(task.id)}
-                        disabled={loadingSolutionTaskId === task.id}
-                        className="btn-colab-solution"
-                      >
-                        {loadingSolutionTaskId === task.id ? "Loading..." : "Show Solution"}
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Problem & Task Instruction (Answer-free) */}
-                <div className="colab-cell-prompt">
-                  {task.problem && <p className="colab-problem-text">{renderInlineCode(task.problem)}</p>}
-                  <p className="colab-instruction-text">
-                    <strong>Your task:</strong> {renderInlineCode(task.instruction)}
-                  </p>
-                </div>
-
-                {/* Progressive Hints */}
-                {hintsShown > 0 && (
-                  <div className="colab-hints-box">
-                    {availableHints.slice(0, hintsShown).map((h, hIdx) => (
-                      <p key={hIdx} className="colab-hint-item">
-                        <strong>Hint {hIdx + 1}:</strong> {renderInlineCode(h)}
-                      </p>
-                    ))}
-                  </div>
-                )}
-
-                {/* Deliberately Requested Solution */}
-                {revealedSol && (
-                  <div className="colab-solution-box">
-                    <strong>Solution:</strong>
-                    {Array.isArray(revealedSol.commands) && (
-                      <pre><code>{revealedSol.commands.join("\n")}</code></pre>
-                    )}
-                    {revealedSol.expectedPR && (
-                      <p>
-                        Source: <code>{revealedSol.expectedPR.sourceBranch}</code> → Target:{" "}
-                        <code>{revealedSol.expectedPR.targetBranch}</code> · Title:{" "}
-                        <code>{revealedSol.expectedPR.title}</code>
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {/* Locked Cell Notice */}
-                {isLocked ? (
-                  <div className="colab-locked-notice">
-                    Complete Cell [{task.order - 1}] first to unlock this task.
-                  </div>
-                ) : (
-                  <>
-                    {/* Type A: Terminal Code Cell */}
-                    {task.type === "terminal" && (
-                      <form onSubmit={(e) => handleRunCell(e, task.id)} className="colab-code-cell-form">
-                        <div className="colab-code-editor-row">
-                          <span className="colab-prompt-prefix">{cwdDisplay} $</span>
-                          <input
-                            type="text"
-                            value={cellInputs[task.id] || ""}
-                            onChange={(e) =>
-                              setCellInputs((prev) => ({
-                                ...prev,
-                                [task.id]: e.target.value,
-                              }))
-                            }
-                            placeholder="Type your Git command..."
-                            className="colab-code-input"
-                            aria-label={`Command input for ${task.title}`}
-                            disabled={isRunning}
-                            autoComplete="off"
-                            spellCheck={false}
-                          />
-                          <button
-                            type="submit"
-                            disabled={isRunning || !(cellInputs[task.id] || "").trim()}
-                            className="btn-colab-run"
-                          >
-                            {isRunning ? "Running..." : "▶ Run"}
-                          </button>
-                        </div>
-
-                        {/* Cell Output Area */}
-                        <div className="colab-output-area">
-                          <div className="colab-output-toolbar">
-                            <span>Output</span>
-                            {visibleOutputs.length > 0 && (
-                              <button
-                                type="button"
-                                onClick={() => handleClearCellOutput(task.id)}
-                                className="btn-colab-clear-output"
-                              >
-                                Clear Output
-                              </button>
-                            )}
-                          </div>
-                          {visibleOutputs.length === 0 ? (
-                            <div className="colab-output-placeholder">
-                              {isCompleted
-                                ? "✓ Task completed"
-                                : "Output appears here after execution."}
-                            </div>
-                          ) : (
-                            <div className="colab-output-entries">
-                              {visibleOutputs.map((entry, eIdx) => (
-                                <div key={eIdx} className="colab-output-entry">
-                                  <div className="colab-output-cmd">
-                                    <code>$ {entry.command}</code>
-                                  </div>
-                                  <pre className={`colab-output-pre ${entry.isError ? "is-error" : ""}`}>
-                                    {entry.output}
-                                  </pre>
-                                </div>
-                              ))}
-                              {isCompleted && (
-                                <div className="colab-task-passed-note">✓ Task completed</div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      </form>
-                    )}
-
-                    {/* Type B: File Editor Cell */}
-                    {task.type === "editor" && (
-                      <form
-                        onSubmit={(e) => handleSaveEditorCell(e, task.id, task.targetFile)}
-                        className="colab-editor-cell-form"
-                      >
-                        <div className="colab-editor-filename">
-                          File: <code>{task.targetFile}</code>
-                        </div>
-                        <textarea
-                          value={editorBuffers[task.targetFile] || ""}
-                          onChange={(e) =>
-                            setEditorBuffers((prev) => ({
-                              ...prev,
-                              [task.targetFile]: e.target.value,
-                            }))
-                          }
-                          rows={10}
-                          className="simulated-editor-textarea"
-                          aria-label={`Editor for ${task.targetFile}`}
-                          spellCheck={false}
-                        />
-                        <div className="colab-editor-actions">
-                          <button
-                            type="submit"
-                            disabled={savingEditorFile === task.targetFile}
-                            className="btn-colab-run"
-                          >
-                            {savingEditorFile === task.targetFile
-                              ? "Validating..."
-                              : `Save & Validate ${task.targetFile}`}
-                          </button>
-                        </div>
-                        {(editorFeedback[task.id] || isCompleted) && (
-                          <div
-                            className={`simulated-feedback ${
-                              editorFeedback[task.id]?.ok === false ? "is-error" : "is-success"
-                            }`}
-                          >
-                            {editorFeedback[task.id]?.message || "✓ File validated and task completed"}
-                          </div>
-                        )}
-                      </form>
-                    )}
-
-                    {/* Type C: Simulated GitHub Pull Request Cell */}
-                    {task.type === "pull_request" && (
-                      <form onSubmit={handleSubmitPR} className="colab-pr-cell-form">
-                        <div className="pr-branch-row">
-                          <div className="pr-field">
-                            <label htmlFor={`pr-src-${task.id}`}>Source Branch</label>
-                            <input
-                              id={`pr-src-${task.id}`}
-                              type="text"
-                              value={prSource}
-                              onChange={(e) => setPrSource(e.target.value)}
-                              placeholder="Enter source branch"
-                              required
-                            />
-                          </div>
-                          <div className="pr-field">
-                            <label htmlFor={`pr-tgt-${task.id}`}>Target Branch</label>
-                            <input
-                              id={`pr-tgt-${task.id}`}
-                              type="text"
-                              value={prTarget}
-                              onChange={(e) => setPrTarget(e.target.value)}
-                              placeholder="Enter target branch"
-                              required
-                            />
-                          </div>
-                        </div>
-                        <div className="pr-field">
-                          <label htmlFor={`pr-ttl-${task.id}`}>Pull Request Title</label>
-                          <input
-                            id={`pr-ttl-${task.id}`}
-                            type="text"
-                            value={prTitle}
-                            onChange={(e) => setPrTitle(e.target.value)}
-                            placeholder="Enter pull request title"
-                            required
-                          />
-                        </div>
-                        <div className="pr-field">
-                          <label htmlFor={`pr-dsc-${task.id}`}>Description</label>
-                          <textarea
-                            id={`pr-dsc-${task.id}`}
-                            rows={3}
-                            value={prDescription}
-                            onChange={(e) => setPrDescription(e.target.value)}
-                            placeholder="Explain what was added, why it is needed, and how it was tested..."
-                            required
-                          />
-                        </div>
-                        <div className="colab-editor-actions">
-                          <button
-                            type="submit"
-                            disabled={submittingPr}
-                            className="btn-colab-run"
-                          >
-                            {submittingPr ? "Creating PR..." : "Create Pull Request"}
-                          </button>
-                        </div>
-                        {(prFeedback || isCompleted) && (
-                          <div
-                            className={`simulated-feedback ${
-                              prFeedback?.ok === false ? "is-error" : "is-success"
-                            }`}
-                          >
-                            {prFeedback?.message || "✓ Pull Request created and validated"}
-                          </div>
-                        )}
-                      </form>
-                    )}
-
-                    {/* Type D: CI/CD Pipeline & Decision Cell */}
-                    {task.type === "cicd_decisions" && (
-                      <form onSubmit={handleSubmitDecisions} className="colab-cicd-cell-form">
-                        <ol className="simulated-pipeline-steps">
-                          <li><strong>1. Pull request opened</strong> — <code>feature/task-filtering → main</code></li>
-                          <li><strong>2. CI workflow runs</strong> — Install dependencies ✓ · Run tests ✓ · Build frontend and backend ✓</li>
-                          <li><strong>3. Code review and approval</strong> — Teammate review</li>
-                          <li><strong>4. Merge into main</strong></li>
-                          <li><strong>5. Deployment workflow</strong> — Staging / Manual production approval</li>
-                        </ol>
-
-                        <div className="cicd-decisions-list">
-                          {task.decisions.map((d) => (
-                            <fieldset key={d.id} className="cicd-decision-fieldset">
-                              <legend>{d.label}</legend>
-                              <p className="cicd-decision-prompt">{d.prompt}</p>
-                              <div className="cicd-decision-options">
-                                {d.options.map((opt, optIdx) => (
-                                  <label key={optIdx} className="cicd-option-label">
-                                    <input
-                                      type="radio"
-                                      name={d.id}
-                                      checked={decisions[d.id] === optIdx}
-                                      onChange={() =>
-                                        setDecisions((prev) => ({ ...prev, [d.id]: optIdx }))
-                                      }
-                                    />
-                                    <span>{opt}</span>
-                                  </label>
-                                ))}
-                              </div>
-                            </fieldset>
-                          ))}
-                        </div>
-
-                        <div className="colab-editor-actions">
-                          <button
-                            type="submit"
-                            disabled={submittingDecisions}
-                            className="btn-colab-run"
-                          >
-                            {submittingDecisions ? "Validating..." : "Validate CI/CD Decisions"}
-                          </button>
-                        </div>
-
-                        {(decisionFeedback || isCompleted) && (
-                          <div
-                            className={`simulated-feedback ${
-                              decisionFeedback?.ok === false ? "is-error" : "is-success"
-                            }`}
-                          >
-                            {decisionFeedback?.message || "✓ All CI/CD workflow decisions validated"}
-                          </div>
-                        )}
-                      </form>
-                    )}
-                  </>
-                )}
-              </section>
-            );
-          })}
-        </main>
-
-        {/* Completion Criteria Footer */}
-        <footer className="notebook-criteria-footer">
-          <h3>Completion Criteria</h3>
-          <ul className="assignment-criteria-list">
-            {assignment.completionCriteria.map((c, idx) => (
-              <li key={idx}>{c}</li>
-            ))}
-          </ul>
-        </footer>
-      </div>
-    </div>
+    <AssignmentSplitLayout
+      leftPanel={leftPanel}
+      rightPanel={rightPanel}
+      mobileLeftLabel="Instructions"
+      mobileRightLabel="Git Terminal & Cells"
+      leftRef={leftPanelRef}
+      rightRef={rightPanelRef}
+      modal={
+        <AssignmentResetModal
+          isOpen={showResetModal}
+          assignmentTitle={assignment.title}
+          resetting={resetting}
+          onConfirm={handleConfirmReset}
+          onCancel={() => setShowResetModal(false)}
+        />
+      }
+    />
   );
 };
 
