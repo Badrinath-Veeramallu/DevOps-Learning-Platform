@@ -13,11 +13,44 @@ const INVALID_TOKEN_CODES = new Set([
   "messaging/mismatched-credential",
 ]);
 
+const REQUIRED_SERVICE_ACCOUNT_FIELDS = [
+  "project_id",
+  "client_email",
+  "private_key",
+];
+
 function getAdminSdk() {
   if (!adminSdk) {
     adminSdk = require("firebase-admin");
   }
   return adminSdk;
+}
+
+function hasEnvVar(name) {
+  return (
+    Object.prototype.hasOwnProperty.call(process.env, name) &&
+    process.env[name] !== undefined
+  );
+}
+
+function failInit(message) {
+  initError = message;
+  console.error(`[FCM] Initialization error: ${initError}`);
+  return { ready: false, error: initError };
+}
+
+function validateServiceAccount(parsed, sourceLabel) {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return `Firebase service account from ${sourceLabel} must be a JSON object.`;
+  }
+  const missingFields = REQUIRED_SERVICE_ACCOUNT_FIELDS.filter(
+    (field) =>
+      typeof parsed[field] !== "string" || parsed[field].trim().length === 0
+  );
+  if (missingFields.length > 0) {
+    return `Firebase service account from ${sourceLabel} is missing required field(s): ${missingFields.join(", ")}.`;
+  }
+  return null;
 }
 
 /**
@@ -42,41 +75,123 @@ function ensureFirebaseInitialized() {
 
     let credential = null;
 
-    if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
-      const parsed = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
-      credential = admin.cert(parsed);
-    } else if (process.env.FIREBASE_SERVICE_ACCOUNT_PATH) {
-      const resolved = path.resolve(process.env.FIREBASE_SERVICE_ACCOUNT_PATH);
-      if (fs.existsSync(resolved)) {
-        const parsed = JSON.parse(fs.readFileSync(resolved, "utf8"));
-        credential = admin.cert(parsed);
+    if (hasEnvVar("FIREBASE_SERVICE_ACCOUNT_JSON")) {
+      console.log("[FCM] Credential source selected: JSON environment variable");
+      const rawJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+      if (typeof rawJson !== "string" || !rawJson.trim()) {
+        return failInit("FIREBASE_SERVICE_ACCOUNT_JSON is set but empty.");
       }
+      let parsed;
+      try {
+        parsed = JSON.parse(rawJson);
+      } catch (_parseErr) {
+        return failInit(
+          "FIREBASE_SERVICE_ACCOUNT_JSON is set but contains invalid JSON."
+        );
+      }
+      const validationError = validateServiceAccount(
+        parsed,
+        "FIREBASE_SERVICE_ACCOUNT_JSON"
+      );
+      if (validationError) {
+        return failInit(validationError);
+      }
+      credential = admin.cert(parsed);
+    } else if (hasEnvVar("FIREBASE_SERVICE_ACCOUNT_PATH")) {
+      console.log("[FCM] Credential source selected: Secret file");
+      const rawPath = String(process.env.FIREBASE_SERVICE_ACCOUNT_PATH).trim();
+      if (!rawPath) {
+        return failInit("FIREBASE_SERVICE_ACCOUNT_PATH is set but empty.");
+      }
+      const resolvedPath = path.resolve(rawPath);
+      const exists = fs.existsSync(resolvedPath);
+      console.log(
+        `[FCM] Service account file exists (${resolvedPath}): ${exists}`
+      );
+      if (!exists) {
+        return failInit(
+          `Firebase service account file not found at resolved path: ${resolvedPath}`
+        );
+      }
+      const rawFile = fs.readFileSync(resolvedPath, "utf8");
+      if (!rawFile || !rawFile.trim()) {
+        return failInit(
+          `Firebase service account file is empty at resolved path: ${resolvedPath}`
+        );
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(rawFile);
+      } catch (_parseErr) {
+        return failInit(
+          `Firebase service account file at resolved path contains invalid JSON: ${resolvedPath}`
+        );
+      }
+      const validationError = validateServiceAccount(
+        parsed,
+        `secret file (${resolvedPath})`
+      );
+      if (validationError) {
+        return failInit(validationError);
+      }
+      credential = admin.cert(parsed);
     } else if (
       process.env.FIREBASE_PROJECT_ID &&
       process.env.FIREBASE_CLIENT_EMAIL &&
       process.env.FIREBASE_PRIVATE_KEY
     ) {
+      console.log(
+        "[FCM] Credential source selected: Individual environment variables"
+      );
       credential = admin.cert({
         projectId: process.env.FIREBASE_PROJECT_ID,
         clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
         privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, "\n"),
       });
-    } else if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+    } else if (hasEnvVar("GOOGLE_APPLICATION_CREDENTIALS")) {
+      console.log(
+        "[FCM] Credential source selected: Application default credentials"
+      );
+      const adcPath = String(
+        process.env.GOOGLE_APPLICATION_CREDENTIALS
+      ).trim();
+      if (!adcPath) {
+        return failInit("GOOGLE_APPLICATION_CREDENTIALS is set but empty.");
+      }
       credential = admin.applicationDefault();
+    } else if (
+      hasEnvVar("FIREBASE_PROJECT_ID") ||
+      hasEnvVar("FIREBASE_CLIENT_EMAIL") ||
+      hasEnvVar("FIREBASE_PRIVATE_KEY")
+    ) {
+      console.log(
+        "[FCM] Credential source selected: Individual environment variables"
+      );
+      const missingEnvVars = [
+        "FIREBASE_PROJECT_ID",
+        "FIREBASE_CLIENT_EMAIL",
+        "FIREBASE_PRIVATE_KEY",
+      ].filter(
+        (name) => !process.env[name] || !String(process.env[name]).trim()
+      );
+      return failInit(
+        `Individual Firebase environment variables are incomplete; missing or empty: ${missingEnvVars.join(", ")}.`
+      );
     }
 
     if (!credential) {
-      initError =
-        "Firebase Admin credentials are not configured (set FIREBASE_SERVICE_ACCOUNT_JSON, FIREBASE_SERVICE_ACCOUNT_PATH, or FIREBASE_PROJECT_ID/CLIENT_EMAIL/PRIVATE_KEY).";
-      return { ready: false, error: initError };
+      return failInit(
+        "Firebase Admin credentials are not configured (set FIREBASE_SERVICE_ACCOUNT_JSON, FIREBASE_SERVICE_ACCOUNT_PATH, FIREBASE_PROJECT_ID/FIREBASE_CLIENT_EMAIL/FIREBASE_PRIVATE_KEY, or GOOGLE_APPLICATION_CREDENTIALS)."
+      );
     }
 
     firebaseApp = admin.initializeApp({ credential });
+    console.log("[FCM] Firebase Admin SDK initialized successfully.");
     return { ready: true, app: firebaseApp };
   } catch (err) {
-    initError = err.message || "Failed to initialize Firebase Admin SDK";
-    console.error("[FCM] Initialization error:", initError);
-    return { ready: false, error: initError };
+    return failInit(
+      (err && err.message) || "Failed to initialize Firebase Admin SDK"
+    );
   }
 }
 
