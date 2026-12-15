@@ -237,7 +237,7 @@ async function sendToUserDevices(userId, { title, body, data = {} }) {
     };
   }
 
-  const admin = getAdminSdk();
+  const { getMessaging } = require("firebase-admin/messaging");
   const stringData = {};
   for (const [k, v] of Object.entries(data || {})) {
     if (v !== undefined && v !== null) {
@@ -269,7 +269,7 @@ async function sendToUserDevices(userId, { title, body, data = {} }) {
     },
   };
 
-  const response = await admin.messaging(fb.app).sendEachForMulticast(message);
+  const response = await getMessaging(fb.app).sendEachForMulticast(message);
   const invalidatedTokens = [];
   const errors = [];
 
