@@ -4,6 +4,7 @@ import '../core/api/api_client.dart';
 import '../core/api/api_exceptions.dart';
 import '../core/auth/google_auth_service.dart';
 import '../core/storage/secure_storage_service.dart';
+import '../features/notifications/services/push_notification_service.dart';
 import '../features/pathway/data/activity_service.dart';
 import '../features/pathway/data/progress_service.dart';
 import '../models/user_model.dart';
@@ -253,6 +254,9 @@ class AuthProvider extends ChangeNotifier {
 
   /// Log out by wiping the token from secure storage, clearing caches, and resetting state.
   Future<void> logout() async {
+    try {
+      await PushNotificationService().unregisterOnLogout();
+    } catch (_) {}
     await storageService.deleteToken();
     try {
       await googleAuthService.signOut();

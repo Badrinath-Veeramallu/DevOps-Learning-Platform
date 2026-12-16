@@ -185,7 +185,7 @@ class PushNotificationService {
 
       // Token registration & refresh -> update backend registration
       _onTokenRefreshSub =
-          FirebaseMessaging.instance.onRegistered.listen((String newToken) {
+          FirebaseMessaging.instance.onTokenRefresh.listen((String newToken) {
         _fcmToken = newToken;
         _registerTokenWithBackend(newToken);
       });
@@ -320,12 +320,13 @@ class PushNotificationService {
   Future<void> syncDeviceToken() async {
     if (!_firebaseReady) return;
     try {
-      await FirebaseMessaging.instance.register();
-      if (_fcmToken != null && _fcmToken!.isNotEmpty) {
-        await _registerTokenWithBackend(_fcmToken!);
+      final token = await FirebaseMessaging.instance.getToken();
+      if (token != null && token.isNotEmpty) {
+        _fcmToken = token;
+        await _registerTokenWithBackend(token);
       }
     } catch (e) {
-      debugPrint('[PushNotifications] register error: $e');
+      debugPrint('[PushNotifications] getToken error: $e');
     }
   }
 
