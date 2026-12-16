@@ -7,6 +7,8 @@ import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/screens/verify_otp_screen.dart';
 import '../../features/dashboard/screens/dashboard_screen.dart';
 import '../../features/dashboard/screens/learning_paths_screen.dart';
+import '../../features/notifications/screens/developer_notification_test_screen.dart';
+import '../../features/notifications/screens/notification_preferences_screen.dart';
 import '../../features/module/screens/aws_module_screen.dart';
 import '../../features/module/screens/docker_module_screen.dart';
 import '../../features/module/screens/git_module_screen.dart';
@@ -93,7 +95,9 @@ class AppRouter {
             location == RouteNames.terraformPathway ||
             location.startsWith('/pathways/terraform') ||
             location.startsWith('/pathways/') ||
-            location == RouteNames.profile;
+            location == RouteNames.profile ||
+            location == RouteNames.notificationSettings ||
+            location == RouteNames.developerNotificationTest;
 
         if (!isAuthenticated && isProtectedRoute) {
           debugPrint(
@@ -430,6 +434,20 @@ class AppRouter {
           name: 'profile',
           builder: (BuildContext context, GoRouterState state) {
             return const ProfileScreen();
+          },
+        ),
+        GoRoute(
+          path: RouteNames.notificationSettings,
+          name: 'notificationSettings',
+          builder: (BuildContext context, GoRouterState state) {
+            return const NotificationPreferencesScreen();
+          },
+        ),
+        GoRoute(
+          path: RouteNames.developerNotificationTest,
+          name: 'developerNotificationTest',
+          builder: (BuildContext context, GoRouterState state) {
+            return const DeveloperNotificationTestScreen();
           },
         ),
       ],
