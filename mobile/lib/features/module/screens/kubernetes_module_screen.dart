@@ -16,6 +16,7 @@ import '../../pathway/data/progress_service.dart';
 import '../widgets/learning_content_renderer.dart';
 import '../widgets/module_header_card.dart';
 import '../widgets/module_objectives_card.dart';
+import '../widgets/module_practice_card.dart';
 import '../widgets/subtopic_nav_bar.dart';
 import '../widgets/subtopic_nav_footer.dart';
 
@@ -490,6 +491,14 @@ class _KubernetesModuleScreenState extends State<KubernetesModuleScreen> {
                           onReturnToPathway: _handleBackToPathway,
                           onTakeQuiz: () =>
                               context.push('/pathways/kubernetes/quiz'),
+                          practiceCard: ModulePracticeCard(
+                            pathwayId: 'kubernetes',
+                            module: module,
+                            isUnlocked: true,
+                            onOpenAssignment: () => context.push(
+                              '/pathways/kubernetes/assignments/kubernetes-assignment-${module.number}',
+                            ),
+                          ),
                         );
                       },
                     ),

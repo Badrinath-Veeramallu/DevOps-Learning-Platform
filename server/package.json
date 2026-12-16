@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "node test_otp_auth_suite.js"
+    "test": "node test_otp_auth_suite.js",
+    "test:assignments": "node tests/assignmentArchitecture.test.js"
   },
   "keywords": [],
   "author": "",

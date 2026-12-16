@@ -6,9 +6,6 @@ import { kubernetesCurriculum } from "../data/kubernetesCurriculum";
 import {
   getCompletedModules,
   fetchUserProgress,
-  isPathwayUnlocked,
-  isPathwayCompleted,
-  getPathwayLockReason,
 } from "../services/progressService";
 
 export const KubernetesPathwayPage = () => {
@@ -39,94 +36,6 @@ export const KubernetesPathwayPage = () => {
     return () =>
       window.removeEventListener("devops_progress_updated", handleProgressUpdate);
   }, [userId]);
-
-  const isUnlocked = isPathwayUnlocked(userId, "kubernetes");
-  const lockReason = getPathwayLockReason(userId, "kubernetes");
-
-  // Pathway-level Route Guard
-  if (!isUnlocked) {
-    const isGitDone = isPathwayCompleted(userId, "git");
-    const isLinuxDone = isPathwayCompleted(userId, "linux");
-    const isDockerDone = isPathwayCompleted(userId, "docker");
-    const isCicdDone = isPathwayCompleted(userId, "cicd");
-
-    const targetLink = !isGitDone
-      ? "/pathways/git"
-      : !isLinuxDone
-      ? "/pathways/linux"
-      : !isDockerDone
-      ? "/pathways/docker"
-      : !isCicdDone
-      ? "/pathways/cicd"
-      : "/pathways/aws";
-
-    const targetLabel = !isGitDone
-      ? "Go to Git Pathway \u2192"
-      : !isLinuxDone
-      ? "Go to Linux Pathway \u2192"
-      : !isDockerDone
-      ? "Go to Docker Pathway \u2192"
-      : !isCicdDone
-      ? "Go to CI/CD Pathway \u2192"
-      : "Go to AWS Pathway \u2192";
-
-    return (
-      <div className="pathway-page-wrapper">
-        <div className="pathway-page-container">
-          <div className="pathway-back-nav">
-            <Link to="/dashboard" className="back-link">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                aria-hidden="true"
-              >
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
-              <span>Back to Dashboard</span>
-            </Link>
-          </div>
-
-          <div className="pathway-locked-container">
-            <div className="pathway-locked-card">
-              <div className="locked-icon-bubble">
-                <svg
-                  width="36"
-                  height="36"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                </svg>
-              </div>
-              <span className="badge-pill badge-locked">Pathway Locked</span>
-              <h1 className="locked-card-title">Kubernetes Pathway</h1>
-              <p className="locked-card-desc">
-                {lockReason || "Complete all 7 AWS modules to unlock the Kubernetes pathway."}
-              </p>
-              <div className="locked-card-actions">
-                <Link to={targetLink} className="btn-locked-action-primary">
-                  {targetLabel}
-                </Link>
-                <Link to="/dashboard" className="btn-locked-action-secondary">
-                  Return to Dashboard
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   const pathwayModuleIds = new Set(kubernetesCurriculum.map((m) => m.id));
   const validCompletedIds = [

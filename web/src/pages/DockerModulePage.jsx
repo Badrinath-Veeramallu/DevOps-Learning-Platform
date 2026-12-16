@@ -154,21 +154,6 @@ export const DockerModulePage = () => {
             <span className="stop-number-badge">
               Stop {currentModule.order} of 7
             </span>
-            <span className="module-time-badge">
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <polyline points="12 6 12 12 16 14" />
-              </svg>
-              {currentModule.estimatedMinutes} min read
-            </span>
             {completed && (
               <span className="status-badge-verified">
                 <svg

@@ -9,16 +9,6 @@ import {
 } from "../../services/progressService";
 import { RevealSection } from "./RevealSection";
 
-const formatDuration = (totalMinutes) => {
-  const hrs = Math.floor(totalMinutes / 60);
-  const mins = totalMinutes % 60;
-  if (hrs === 0) return `${mins} mins`;
-  return mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`;
-};
-
-const sumMinutes = (curriculum) =>
-  curriculum.reduce((sum, item) => sum + (item.estimatedMinutes || 0), 0);
-
 /**
  * LearningPathsBento — Asymmetric Bento grid featuring genuine learning paths:
  * Git & GitHub (live pathway), Docker (live pathway), and Linux Essentials (roadmap track).
@@ -59,12 +49,10 @@ export const LearningPathsBento = () => {
   }, [isAuthenticated, userId]);
 
   const gitCount = gitCurriculum.length;
-  const gitDuration = formatDuration(sumMinutes(gitCurriculum));
   const gitCompletedCount = isAuthenticated ? gitCompleted.length : 0;
   const gitPercent = gitCount > 0 ? Math.round((gitCompletedCount / gitCount) * 100) : 0;
 
   const dockerCount = dockerCurriculum.length;
-  const dockerDuration = formatDuration(sumMinutes(dockerCurriculum));
   const dockerCompletedCount = isAuthenticated ? dockerCompleted.length : 0;
   const dockerPercent =
     dockerCount > 0 ? Math.round((dockerCompletedCount / dockerCount) * 100) : 0;
@@ -128,7 +116,7 @@ export const LearningPathsBento = () => {
                 <div className="hp-bento-progress">
                   <div className="hp-bento-meta-row">
                     <span>
-                      <strong>{gitCount} Modules</strong> &middot; {gitDuration} total
+                      <strong>{gitCount} Modules</strong>
                     </span>
                     {isAuthenticated && (
                       <span className="hp-progress-ratio">
@@ -266,7 +254,7 @@ export const LearningPathsBento = () => {
               <div className="hp-bento-progress">
                 <div className="hp-bento-meta-row">
                   <span>
-                    <strong>{dockerCount} Modules</strong> &middot; {dockerDuration} total
+                    <strong>{dockerCount} Modules</strong>
                   </span>
                   {isAuthenticated && (
                     <span className="hp-progress-ratio">

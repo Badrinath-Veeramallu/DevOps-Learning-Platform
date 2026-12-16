@@ -51,6 +51,8 @@ const PATHWAY_CURRICULA = {
     "aws-05",
     "aws-06",
     "aws-07",
+    "aws-08",
+    "aws-09",
   ],
   kubernetes: [
     "kubernetes-01",

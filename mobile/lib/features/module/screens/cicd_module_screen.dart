@@ -15,6 +15,7 @@ import '../../pathway/data/progress_service.dart';
 import '../widgets/learning_content_renderer.dart';
 import '../widgets/module_header_card.dart';
 import '../widgets/module_objectives_card.dart';
+import '../widgets/module_practice_card.dart';
 import '../widgets/subtopic_nav_bar.dart';
 import '../widgets/subtopic_nav_footer.dart';
 
@@ -489,6 +490,14 @@ class _CicdModuleScreenState extends State<CicdModuleScreen> {
                           onNavigateModule: _handleNavigateModule,
                           onReturnToPathway: _handleBackToPathway,
                           onTakeQuiz: () => context.push('/pathways/cicd/quiz'),
+                          practiceCard: ModulePracticeCard(
+                            pathwayId: 'cicd',
+                            module: module,
+                            isUnlocked: true,
+                            onOpenAssignment: () => context.push(
+                              '/pathways/cicd/assignments/cicd-assignment-${module.number}',
+                            ),
+                          ),
                         );
                       },
                     ),

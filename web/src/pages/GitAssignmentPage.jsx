@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
-import { assignmentsAPI } from "../services/api";
+import { assignmentsAPI, formatAssignmentError } from "../services/api";
 import {
   AssignmentSplitLayout,
   AssignmentInstructionsPanel,
@@ -88,7 +88,7 @@ export const GitAssignmentPage = () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await assignmentsAPI.getGitAssignment(assignmentId);
+        const res = await assignmentsAPI.getAssignment("git", assignmentId);
         if (!active) return;
         setAssignment(res.assignment);
         setProgress(res.progress);
@@ -98,7 +98,7 @@ export const GitAssignmentPage = () => {
         hydrateFromServer(res.assignment, res.progress);
       } catch (err) {
         if (!active) return;
-        setError(err.message || "Failed to load assignment.");
+        setError(formatAssignmentError(err, { pathwayId: "git", assignmentId }));
       } finally {
         if (active) setLoading(false);
       }

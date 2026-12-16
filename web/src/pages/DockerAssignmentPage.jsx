@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
-import { assignmentsAPI } from "../services/api";
+import { assignmentsAPI, formatAssignmentError } from "../services/api";
 import {
   AssignmentSplitLayout,
   AssignmentInstructionsPanel,
@@ -59,7 +59,7 @@ export const DockerAssignmentPage = () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await assignmentsAPI.getDockerAssignment(assignmentId);
+        const res = await assignmentsAPI.getAssignment("docker", assignmentId);
         if (!active) return;
         setAssignment(res.assignment);
         setProgress(res.progress);
@@ -69,7 +69,7 @@ export const DockerAssignmentPage = () => {
         hydrateFromServer(res.progress);
       } catch (err) {
         if (!active) return;
-        setError(err.message || "Failed to load assignment.");
+        setError(formatAssignmentError(err, { pathwayId: "docker", assignmentId }));
       } finally {
         if (active) setLoading(false);
       }

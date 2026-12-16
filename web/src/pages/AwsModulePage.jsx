@@ -38,6 +38,7 @@ export const AwsModulePage = () => {
   );
   const completed = isModuleCompleted(userId, "aws", currentModule.id);
   const [copiedSnippet, setCopiedSnippet] = useState(null);
+  const [toggleError, setToggleError] = useState(null);
 
   // Sync latest user progress on mount and subscribe to updates
   useEffect(() => {
@@ -113,11 +114,16 @@ export const AwsModulePage = () => {
     validIndex < awsCurriculum.length - 1 ? awsCurriculum[validIndex + 1] : null;
 
   const handleToggleComplete = async () => {
+    setToggleError(null);
     await toggleModuleCompletion(
       userId,
       "aws",
       currentModule.id,
-      awsCurriculum
+      awsCurriculum,
+      {
+        onError: (message) =>
+          setToggleError({ moduleId: currentModule.id, message }),
+      }
     );
     setProgressVersion((v) => v + 1);
   };
@@ -149,21 +155,6 @@ export const AwsModulePage = () => {
           <div className="module-meta-bar">
             <span className="meta-stop-label">
               STOP {currentModule.order} OF {awsCurriculum.length}
-            </span>
-            <span className="meta-duration-label">
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <polyline points="12 6 12 12 16 14" />
-              </svg>
-              {currentModule.estimatedMinutes} mins
             </span>
           </div>
 
@@ -536,6 +527,30 @@ export const AwsModulePage = () => {
                   </div>
                 )}
 
+                {/* Optional Table */}
+                {section.table && (
+                  <div className="content-table-wrapper">
+                    <table className="content-table">
+                      <thead>
+                        <tr>
+                          {section.table.headers.map((h, hIdx) => (
+                            <th key={hIdx}>{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {section.table.rows.map((row, rIdx) => (
+                          <tr key={rIdx}>
+                            {row.map((cell, cIdx) => (
+                              <td key={cIdx}>{cell}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
                 {/* Bullet List Items */}
                 {section.listItems && (
                   <ul className="content-bullet-list">
@@ -556,17 +571,19 @@ export const AwsModulePage = () => {
                   ))}
 
                 {/* Step-by-Step Interactive Animation */}
-                <div className="section-animation-container">
-                  <AwsAnimation
-                    key={`${currentModule.id}-anim-${section.number}`}
-                    id={`${currentModule.number}.${section.number}`}
-                    fallbackTitle={
-                      section.title
-                        ? section.title.replace(/^\d+\.\s*(Understand\s*)?/, "").trim()
-                        : undefined
-                    }
-                  />
-                </div>
+                {section.animationId && (
+                  <div className="section-animation-container">
+                    <AwsAnimation
+                      key={`${currentModule.id}-anim-${section.number}`}
+                      id={`${currentModule.number}.${section.number}`}
+                      fallbackTitle={
+                        section.title
+                          ? section.title.replace(/^\d+\.\s*(Understand\s*)?/, "").trim()
+                          : undefined
+                      }
+                    />
+                  </div>
+                )}
               </section>
             );
           })}
@@ -628,6 +645,45 @@ export const AwsModulePage = () => {
                 </>
               )}
             </button>
+          </div>
+
+          {toggleError && toggleError.moduleId === currentModule.id && (
+            <div
+              role="alert"
+              style={{
+                marginTop: "0.75rem",
+                padding: "0.75rem 1rem",
+                borderRadius: "8px",
+                backgroundColor: "#fef2f2",
+                border: "1px solid #fecaca",
+                color: "#991b1b",
+                fontSize: "0.9rem",
+              }}
+            >
+              {toggleError.message}
+            </div>
+          )}
+
+          {/* Subtopic Practical Assignment Card */}
+          <div className="module-practice-card">
+            <div className="module-practice-info">
+              <span className="badge-pill badge-foundational">
+                Practical Assignment {currentModule.number}
+              </span>
+              <h4>Practice: {currentModule.shortTitle}</h4>
+              <p>
+                Apply what you learned in this subtopic using interactive CloudNova AWS cells.
+              </p>
+            </div>
+            <Link
+              to={`/pathways/aws/assignments/aws-assignment-${currentModule.number}`}
+              className="btn-stop-action btn-stop-primary"
+            >
+              <span>Practice Assignment</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </Link>
           </div>
 
           <div className="module-navigation-buttons">

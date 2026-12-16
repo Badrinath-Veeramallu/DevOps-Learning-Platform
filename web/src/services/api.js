@@ -185,140 +185,180 @@ export const quizAPI = {
     }),
 };
 
+export function formatAssignmentError(err, { pathwayId, assignmentId } = {}) {
+  const status = err?.status;
+  const errorCode = err?.data?.errorCode;
+  const endpoint = assignmentId
+    ? `/assignments/${pathwayId}/${assignmentId}`
+    : `/assignments/${pathwayId || ""}`;
+
+  if (import.meta.env.DEV) {
+    console.error("[Assignments API Error]", {
+      url: `${API_BASE_URL}${endpoint}`,
+      pathwayId,
+      assignmentId,
+      status: status || "NETWORK_ERROR",
+      errorCode: errorCode || null,
+      message: err?.message,
+    });
+  }
+
+  if (!status) {
+    return "Cannot reach the learning platform server. Please verify the backend is running and try again.";
+  }
+  if (status === 400) {
+    return err?.message || "Invalid assignment request.";
+  }
+  if (status === 401) {
+    return "Your session has expired or you are not signed in. Please log in again.";
+  }
+  if (status === 403) {
+    return err?.message || "Access to this assignment was denied.";
+  }
+  if (status === 404) {
+    if (errorCode === "UNKNOWN_MODULE") {
+      return `The "${pathwayId}" module does not have practical assignments configured yet.`;
+    }
+    if (errorCode === "UNKNOWN_ASSIGNMENT") {
+      return `Assignment "${assignmentId}" was not found in the "${pathwayId}" module.`;
+    }
+    return err?.message || "Assignment or module endpoint not found (404).";
+  }
+  if (status >= 500) {
+    return "The server encountered an error while loading this assignment. Please try again shortly.";
+  }
+  return err?.message || "Unable to load assignment.";
+}
+
 export const assignmentsAPI = {
-  listGitAssignments: () =>
-    request("/assignments/git", {
+  // Unified parameterized methods for all modules (git, linux, docker, kubernetes, future modules)
+  listAssignments: (pathwayId) =>
+    request(`/assignments/${encodeURIComponent(pathwayId)}`, {
       method: "GET",
     }),
 
-  getGitAssignment: (assignmentId) =>
-    request(`/assignments/git/${encodeURIComponent(assignmentId)}`, {
-      method: "GET",
-    }),
+  getAssignment: (pathwayId, assignmentId) =>
+    request(
+      `/assignments/${encodeURIComponent(pathwayId)}/${encodeURIComponent(assignmentId)}`,
+      { method: "GET" }
+    ),
 
+  runAssignmentCommand: (pathwayId, assignmentId, command, taskId) =>
+    request(
+      `/assignments/${encodeURIComponent(pathwayId)}/${encodeURIComponent(assignmentId)}/command`,
+      {
+        method: "POST",
+        body: JSON.stringify(taskId ? { command, taskId } : { command }),
+      }
+    ),
+
+  submitAssignmentEditor: (pathwayId, assignmentId, payload) =>
+    request(
+      `/assignments/${encodeURIComponent(pathwayId)}/${encodeURIComponent(assignmentId)}/editor`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  submitAssignmentKnowledge: (pathwayId, assignmentId, taskId, selectedOption) =>
+    request(
+      `/assignments/${encodeURIComponent(pathwayId)}/${encodeURIComponent(assignmentId)}/knowledge`,
+      {
+        method: "POST",
+        body: JSON.stringify({ taskId, selectedOption }),
+      }
+    ),
+
+  resetAssignmentByPathway: (pathwayId, assignmentId) =>
+    request(
+      `/assignments/${encodeURIComponent(pathwayId)}/${encodeURIComponent(assignmentId)}/reset`,
+      { method: "POST" }
+    ),
+
+  revealAssignmentSolution: (pathwayId, assignmentId, taskId) =>
+    request(
+      `/assignments/${encodeURIComponent(pathwayId)}/${encodeURIComponent(assignmentId)}/tasks/${encodeURIComponent(taskId)}/solution`,
+      { method: "POST" }
+    ),
+
+  // Backward-compatible module aliases delegating to unified endpoints
+  listGitAssignments: () => assignmentsAPI.listAssignments("git"),
+  getGitAssignment: (assignmentId) => assignmentsAPI.getAssignment("git", assignmentId),
   runCommand: (assignmentId, command, taskId) =>
-    request(`/assignments/git/${encodeURIComponent(assignmentId)}/command`, {
-      method: "POST",
-      body: JSON.stringify(taskId ? { command, taskId } : { command }),
-    }),
-
+    assignmentsAPI.runAssignmentCommand("git", assignmentId, command, taskId),
   submitEditor: (assignmentId, filePath, content) =>
-    request(`/assignments/git/${encodeURIComponent(assignmentId)}/editor`, {
-      method: "POST",
-      body: JSON.stringify({ filePath, content }),
-    }),
-
+    assignmentsAPI.submitAssignmentEditor("git", assignmentId, { filePath, content }),
   submitPullRequest: (assignmentId, prData) =>
     request(`/assignments/git/${encodeURIComponent(assignmentId)}/pull-request`, {
       method: "POST",
       body: JSON.stringify(prData),
     }),
-
   submitCicdDecisions: (assignmentId, decisions) =>
     request(`/assignments/git/${encodeURIComponent(assignmentId)}/cicd-decisions`, {
       method: "POST",
       body: JSON.stringify({ decisions }),
     }),
-
-  resetAssignment: (assignmentId) =>
-    request(`/assignments/git/${encodeURIComponent(assignmentId)}/reset`, {
-      method: "POST",
-    }),
-
+  resetAssignment: (assignmentId) => assignmentsAPI.resetAssignmentByPathway("git", assignmentId),
   revealSolution: (assignmentId, taskId) =>
-    request(`/assignments/git/${encodeURIComponent(assignmentId)}/tasks/${encodeURIComponent(taskId)}/solution`, {
-      method: "POST",
-    }),
+    assignmentsAPI.revealAssignmentSolution("git", assignmentId, taskId),
 
-  // Linux Practical Assignments
-  listLinuxAssignments: () =>
-    request("/assignments/linux", {
-      method: "GET",
-    }),
-
-  getLinuxAssignment: (assignmentId) =>
-    request(`/assignments/linux/${encodeURIComponent(assignmentId)}`, {
-      method: "GET",
-    }),
-
+  listLinuxAssignments: () => assignmentsAPI.listAssignments("linux"),
+  getLinuxAssignment: (assignmentId) => assignmentsAPI.getAssignment("linux", assignmentId),
   runLinuxCommand: (assignmentId, command, taskId) =>
-    request(`/assignments/linux/${encodeURIComponent(assignmentId)}/command`, {
-      method: "POST",
-      body: JSON.stringify(taskId ? { command, taskId } : { command }),
-    }),
-
+    assignmentsAPI.runAssignmentCommand("linux", assignmentId, command, taskId),
   submitLinuxEditor: (assignmentId, editorMode, filePath, content) =>
-    request(`/assignments/linux/${encodeURIComponent(assignmentId)}/editor`, {
-      method: "POST",
-      body: JSON.stringify({ editorMode, filePath, content }),
-    }),
-
+    assignmentsAPI.submitAssignmentEditor("linux", assignmentId, { editorMode, filePath, content }),
   submitLinuxScript: (assignmentId, filePath, content) =>
     request(`/assignments/linux/${encodeURIComponent(assignmentId)}/script`, {
       method: "POST",
       body: JSON.stringify({ filePath, content }),
     }),
-
   submitLinuxNetworking: (assignmentId, answers) =>
     request(`/assignments/linux/${encodeURIComponent(assignmentId)}/networking-quiz`, {
       method: "POST",
       body: JSON.stringify({ answers }),
     }),
-
   resetLinuxAssignment: (assignmentId) =>
-    request(`/assignments/linux/${encodeURIComponent(assignmentId)}/reset`, {
-      method: "POST",
-    }),
-
+    assignmentsAPI.resetAssignmentByPathway("linux", assignmentId),
   revealLinuxSolution: (assignmentId, taskId) =>
-    request(`/assignments/linux/${encodeURIComponent(assignmentId)}/tasks/${encodeURIComponent(taskId)}/solution`, {
-      method: "POST",
-    }),
+    assignmentsAPI.revealAssignmentSolution("linux", assignmentId, taskId),
 
-  // Docker Practical Assignments
-  listDockerAssignments: () =>
-    request("/assignments/docker", {
-      method: "GET",
-    }),
-
-  getDockerAssignment: (assignmentId) =>
-    request(`/assignments/docker/${encodeURIComponent(assignmentId)}`, {
-      method: "GET",
-    }),
-
+  listDockerAssignments: () => assignmentsAPI.listAssignments("docker"),
+  getDockerAssignment: (assignmentId) => assignmentsAPI.getAssignment("docker", assignmentId),
   runDockerCommand: (assignmentId, command, taskId) =>
-    request(`/assignments/docker/${encodeURIComponent(assignmentId)}/command`, {
-      method: "POST",
-      body: JSON.stringify(taskId ? { command, taskId } : { command }),
-    }),
-
+    assignmentsAPI.runAssignmentCommand("docker", assignmentId, command, taskId),
   submitDockerEditor: (assignmentId, filePath, content, secondaryFile, secondaryContent) =>
-    request(`/assignments/docker/${encodeURIComponent(assignmentId)}/editor`, {
-      method: "POST",
-      body: JSON.stringify({ filePath, content, secondaryFile, secondaryContent }),
+    assignmentsAPI.submitAssignmentEditor("docker", assignmentId, {
+      filePath,
+      content,
+      secondaryFile,
+      secondaryContent,
     }),
-
   submitDockerKnowledge: (assignmentId, taskId, selectedOption) =>
     request(`/assignments/docker/${encodeURIComponent(assignmentId)}/knowledge`, {
       method: "POST",
       body: JSON.stringify({ taskId, selectedOption }),
     }),
-
   submitDockerConfirm: (assignmentId, taskId, confirmed) =>
     request(`/assignments/docker/${encodeURIComponent(assignmentId)}/confirm`, {
       method: "POST",
       body: JSON.stringify({ taskId, confirmed }),
     }),
-
   resetDockerAssignment: (assignmentId) =>
-    request(`/assignments/docker/${encodeURIComponent(assignmentId)}/reset`, {
-      method: "POST",
-    }),
-
+    assignmentsAPI.resetAssignmentByPathway("docker", assignmentId),
   revealDockerSolution: (assignmentId, taskId) =>
-    request(`/assignments/docker/${encodeURIComponent(assignmentId)}/tasks/${encodeURIComponent(taskId)}/solution`, {
-      method: "POST",
-    }),
+    assignmentsAPI.revealAssignmentSolution("docker", assignmentId, taskId),
+
+  listKubernetesAssignments: () => assignmentsAPI.listAssignments("kubernetes"),
+  getKubernetesAssignment: (assignmentId) =>
+    assignmentsAPI.getAssignment("kubernetes", assignmentId),
+  runKubernetesCommand: (assignmentId, command, taskId) =>
+    assignmentsAPI.runAssignmentCommand("kubernetes", assignmentId, command, taskId),
+  resetKubernetesAssignment: (assignmentId) =>
+    assignmentsAPI.resetAssignmentByPathway("kubernetes", assignmentId),
+  revealKubernetesSolution: (assignmentId, taskId) =>
+    assignmentsAPI.revealAssignmentSolution("kubernetes", assignmentId, taskId),
 };
 
 export const systemAPI = {

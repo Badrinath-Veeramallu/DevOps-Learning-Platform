@@ -293,6 +293,28 @@ class AppRouter {
             );
           },
         ),
+        GoRoute(
+          path: RouteNames.kubernetesAssignment,
+          name: 'kubernetesAssignment',
+          builder: (BuildContext context, GoRouterState state) {
+            final assignmentId = state.pathParameters['assignmentId'] ?? '';
+            return AssignmentOverviewScreen(
+              pathwayId: 'kubernetes',
+              assignmentId: assignmentId,
+            );
+          },
+        ),
+        GoRoute(
+          path: RouteNames.cicdAssignment,
+          name: 'cicdAssignment',
+          builder: (BuildContext context, GoRouterState state) {
+            final assignmentId = state.pathParameters['assignmentId'] ?? '';
+            return AssignmentOverviewScreen(
+              pathwayId: 'cicd',
+              assignmentId: assignmentId,
+            );
+          },
+        ),
 
         // =====================================================================
         // PATHWAY & MODULE ROUTES
