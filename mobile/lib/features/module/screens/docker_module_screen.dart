@@ -523,7 +523,7 @@ class _DockerModuleScreenState extends State<DockerModuleScreen> {
             practiceCard: ModulePracticeCard(
               pathwayId: 'docker',
               module: module,
-              isUnlocked: _isCompleted,
+              isUnlocked: true,
               onOpenAssignment: () => context.push(
                 '/pathways/docker/assignments/docker-assignment-${module.number}',
               ),

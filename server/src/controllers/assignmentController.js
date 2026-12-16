@@ -27,16 +27,6 @@ async function ensureUnlockedAssignment(userId, assignmentId) {
   if (!assignment) {
     return { errorStatus: 404, errorMessage: `Assignment "${assignmentId}" not found.` };
   }
-  const completedSubtopics = await getCompletedGitSubtopics(userId);
-  if (!completedSubtopics.has(assignment.subtopicId)) {
-    return {
-      errorStatus: 403,
-      isLocked: true,
-      subtopicId: assignment.subtopicId,
-      subtopicTitle: assignment.subtopicTitle,
-      errorMessage: `Complete Git Subtopic ${assignment.subtopicNumber} (${assignment.subtopicTitle}) to unlock this assignment.`,
-    };
-  }
   return { assignment };
 }
 
@@ -109,9 +99,8 @@ async function listGitAssignments(req, res) {
 
     const docById = new Map(progressDocs.map((d) => [d.assignmentId, d]));
     const assignments = GIT_ASSIGNMENTS.map((a) => {
-      const isUnlocked = completedSubtopics.has(a.subtopicId);
       const doc = docById.get(a.id);
-      return buildStatusResponse(a, doc, isUnlocked);
+      return buildStatusResponse(a, doc, true);
     });
 
     return res.status(200).json({

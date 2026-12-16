@@ -27,6 +27,10 @@ class ModulePracticeCard extends StatelessWidget {
         return 'Linux';
       case 'docker':
         return 'Docker';
+      case 'kubernetes':
+        return 'Kubernetes';
+      case 'cicd':
+        return 'CI/CD';
       case 'git':
       default:
         return 'Git';

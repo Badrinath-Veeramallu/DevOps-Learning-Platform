@@ -230,9 +230,6 @@ export const AwsPathwayMap = ({
                           </span>
                         )}
                       </div>
-                      <span className="estimated-time-label">
-                        {module.estimatedMinutes} mins
-                      </span>
                     </div>
 
                     <h3 className="stop-card-title">{module.title}</h3>

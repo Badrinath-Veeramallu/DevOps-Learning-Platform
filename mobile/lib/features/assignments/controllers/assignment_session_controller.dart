@@ -101,6 +101,10 @@ class AssignmentSessionController extends ChangeNotifier {
         return 'Linux';
       case 'docker':
         return 'Docker';
+      case 'kubernetes':
+        return 'Kubernetes';
+      case 'cicd':
+        return 'CI/CD';
       case 'git':
       default:
         return 'Git';
@@ -115,6 +119,10 @@ class AssignmentSessionController extends ChangeNotifier {
         return '/home/student';
       case 'docker':
         return '~';
+      case 'kubernetes':
+        return 'novacart';
+      case 'cicd':
+        return 'shopsphere';
       case 'git':
       default:
         return 'taskflow';
@@ -126,6 +134,8 @@ class AssignmentSessionController extends ChangeNotifier {
       case 'linux':
         return 'student@cloudnova:$cwdDisplay\$';
       case 'docker':
+      case 'kubernetes':
+      case 'cicd':
       case 'git':
       default:
         return '$cwdDisplay \$';
@@ -141,6 +151,10 @@ class AssignmentSessionController extends ChangeNotifier {
         return 'Current directory: $cwdDisplay. All cells share the same isolated virtual Linux environment.';
       case 'docker':
         return 'Current directory: $cwdDisplay. All cells share the same isolated virtual Docker environment.';
+      case 'kubernetes':
+        return 'Working directory: $cwdDisplay. All cells share the same virtual Kubernetes cluster.';
+      case 'cicd':
+        return 'Working directory: $cwdDisplay. All cells share the same virtual ShopSphere CI/CD environment.';
       case 'git':
       default:
         return 'Working directory: $cwdDisplay. All cells share the same virtual Git repository.';

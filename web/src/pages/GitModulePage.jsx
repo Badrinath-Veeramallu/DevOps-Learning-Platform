@@ -136,13 +136,6 @@ export const GitModulePage = () => {
         <header className="module-header-card">
           <div className="module-meta-row">
             <span className="stop-number-badge">Stop {currentModule.order} of 7</span>
-            <span className="module-time-badge">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" />
-                <polyline points="12 6 12 12 16 14" />
-              </svg>
-              {currentModule.estimatedMinutes} min read
-            </span>
             {completed && (
               <span className="status-badge-verified">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
@@ -469,35 +462,18 @@ export const GitModulePage = () => {
               </span>
               <h4>Practice: {currentModule.shortTitle}</h4>
               <p>
-                {completed
-                  ? "Apply what you learned in this subtopic using interactive notebook cells."
-                  : `Complete Subtopic ${currentModule.number} (${currentModule.shortTitle}) to unlock Practice Assignment ${currentModule.number}.`}
+                Apply what you learned in this subtopic using interactive notebook cells.
               </p>
             </div>
-            {completed ? (
-              <Link
-                to={`/pathways/git/assignments/git-assignment-${currentModule.number}`}
-                className="btn-stop-action btn-stop-primary"
-              >
-                <span>Practice Assignment</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                  <polyline points="9 18 15 12 9 6" />
-                </svg>
-              </Link>
-            ) : (
-              <button
-                type="button"
-                disabled
-                className="btn-stop-action btn-stop-locked"
-                title={`Complete Subtopic ${currentModule.number} to unlock this assignment`}
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                </svg>
-                <span>Practice Locked</span>
-              </button>
-            )}
+            <Link
+              to={`/pathways/git/assignments/git-assignment-${currentModule.number}`}
+              className="btn-stop-action btn-stop-primary"
+            >
+              <span>Practice Assignment</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </Link>
           </div>
 
           <div className="module-navigation-buttons">

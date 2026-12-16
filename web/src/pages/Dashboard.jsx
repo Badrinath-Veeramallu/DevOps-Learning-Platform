@@ -72,7 +72,7 @@ export const Dashboard = () => {
 
   const firstName = user?.name ? user.name.trim().split(" ")[0] : "Learner";
 
-  // Authoritative progression order: Git -> Linux -> Docker -> CI/CD -> AWS -> Kubernetes -> Terraform
+  // Authoritative display order: Git -> Linux -> Docker -> Kubernetes -> CI/CD -> AWS -> Terraform
   const learningPaths = [
     {
       id: "git",
@@ -102,6 +102,15 @@ export const Dashboard = () => {
       hasPathway: true,
     },
     {
+      id: "kubernetes",
+      title: "Kubernetes",
+      level: "Advanced",
+      modules: "7 Lessons · Interactive Pathway",
+      description:
+        "Learn Kubernetes from container orchestration fundamentals to deploying, managing, scaling and monitoring containerized applications.",
+      hasPathway: true,
+    },
+    {
       id: "cicd",
       title: "CI/CD & GitOps Delivery",
       level: "Intermediate",
@@ -114,18 +123,9 @@ export const Dashboard = () => {
       id: "aws",
       title: "AWS Essentials for Docker",
       level: "Advanced",
-      modules: "7 Modules · Interactive Pathway",
+      modules: "9 Modules · Interactive Pathway",
       description:
-        "AWS cloud infrastructure, IAM security, EC2 container hosting, VPC networking, ECR image registry, ECS orchestration, and CloudWatch monitoring.",
-      hasPathway: true,
-    },
-    {
-      id: "kubernetes",
-      title: "Kubernetes",
-      level: "Advanced",
-      modules: "7 Lessons · Interactive Pathway",
-      description:
-        "Learn Kubernetes from container orchestration fundamentals to deploying, managing, scaling and monitoring containerized applications.",
+        "AWS cloud infrastructure, IAM security, EC2 container hosting, VPC networking, ECR image registry, ECS orchestration, CloudWatch monitoring, Amazon S3, and AWS Lambda.",
       hasPathway: true,
     },
     {

@@ -19,12 +19,16 @@ import { DockerModulePage } from "./pages/DockerModulePage";
 import { DockerAssignmentPage } from "./pages/DockerAssignmentPage";
 import { CicdPathwayPage } from "./pages/CicdPathwayPage";
 import { CicdModulePage } from "./pages/CicdModulePage";
+import { CicdAssignmentPage } from "./pages/CicdAssignmentPage";
 import { AwsPathwayPage } from "./pages/AwsPathwayPage";
 import { AwsModulePage } from "./pages/AwsModulePage";
+import { AwsAssignmentPage } from "./pages/AwsAssignmentPage";
 import { KubernetesPathwayPage } from "./pages/KubernetesPathwayPage";
 import { KubernetesModulePage } from "./pages/KubernetesModulePage";
+import { KubernetesAssignmentPage } from "./pages/KubernetesAssignmentPage";
 import { TerraformPathwayPage } from "./pages/TerraformPathwayPage";
 import { TerraformModulePage } from "./pages/TerraformModulePage";
+import { TerraformAssignmentPage } from "./pages/TerraformAssignmentPage";
 import { PathwayQuizPage } from "./pages/PathwayQuizPage";
 import "./App.css";
 
@@ -204,6 +208,14 @@ function AppLayout() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/pathways/cicd/assignments/:assignmentId"
+            element={
+              <ProtectedRoute>
+                <CicdAssignmentPage />
+              </ProtectedRoute>
+            }
+          />
           {/* Aliases for convenience */}
           <Route
             path="/pathway/cicd"
@@ -228,6 +240,14 @@ function AppLayout() {
             element={
               <ProtectedRoute>
                 <AwsModulePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/pathways/aws/assignments/:assignmentId"
+            element={
+              <ProtectedRoute>
+                <AwsAssignmentPage />
               </ProtectedRoute>
             }
           />
@@ -258,6 +278,14 @@ function AppLayout() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/pathways/kubernetes/assignments/:assignmentId"
+            element={
+              <ProtectedRoute>
+                <KubernetesAssignmentPage />
+              </ProtectedRoute>
+            }
+          />
           {/* Aliases for convenience */}
           <Route
             path="/pathway/kubernetes"
@@ -282,6 +310,14 @@ function AppLayout() {
             element={
               <ProtectedRoute>
                 <TerraformModulePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/pathways/terraform/assignments/:assignmentId"
+            element={
+              <ProtectedRoute>
+                <TerraformAssignmentPage />
               </ProtectedRoute>
             }
           />

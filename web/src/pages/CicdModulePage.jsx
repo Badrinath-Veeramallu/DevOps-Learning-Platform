@@ -136,21 +136,6 @@ export const CicdModulePage = () => {
             <span className="stop-number-badge">
               Stop {currentModule.order} of 7
             </span>
-            <span className="module-time-badge">
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <polyline points="12 6 12 12 16 14" />
-              </svg>
-              {currentModule.estimatedMinutes} min read
-            </span>
             {completed && (
               <span className="status-badge-verified">
                 <svg
@@ -644,6 +629,28 @@ export const CicdModulePage = () => {
                 </>
               )}
             </button>
+          </div>
+
+          {/* Subtopic Practical Assignment Card */}
+          <div className="module-practice-card">
+            <div className="module-practice-info">
+              <span className="badge-pill badge-foundational">
+                Practical Assignment {currentModule.number}
+              </span>
+              <h4>Practice: {currentModule.shortTitle}</h4>
+              <p>
+                Apply what you learned in this subtopic using interactive ShopSphere CI/CD cells.
+              </p>
+            </div>
+            <Link
+              to={`/pathways/cicd/assignments/cicd-assignment-${currentModule.number}`}
+              className="btn-stop-action btn-stop-primary"
+            >
+              <span>Practice Assignment</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </Link>
           </div>
 
           <div className="module-navigation-buttons">

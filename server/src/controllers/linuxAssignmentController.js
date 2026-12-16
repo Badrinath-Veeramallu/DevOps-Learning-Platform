@@ -27,16 +27,6 @@ async function ensureUnlockedLinuxAssignment(userId, assignmentId) {
   if (!assignment) {
     return { errorStatus: 404, errorMessage: `Assignment "${assignmentId}" not found.` };
   }
-  const completedSubtopics = await getCompletedLinuxSubtopics(userId);
-  if (!completedSubtopics.has(assignment.subtopicId)) {
-    return {
-      errorStatus: 403,
-      isLocked: true,
-      subtopicId: assignment.subtopicId,
-      subtopicTitle: assignment.subtopicTitle,
-      errorMessage: `Complete Linux Subtopic ${assignment.subtopicNumber} (${assignment.subtopicTitle}) to unlock this assignment.`,
-    };
-  }
   return { assignment };
 }
 
@@ -111,12 +101,11 @@ async function listLinuxAssignments(req, res) {
     ]);
     const docById = new Map(docs.map((d) => [d.assignmentId, d]));
     const assignments = LINUX_ASSIGNMENTS.map((a) => {
-      const isUnlocked = completedSubtopics.has(a.subtopicId);
+      const isUnlocked = true;
       const doc = docById.get(a.id);
       const completedTaskIds = doc?.completedTaskIds || [];
       let status = "not_started";
-      if (!isUnlocked) status = "locked";
-      else if (doc?.status === "completed") status = "completed";
+      if (doc?.status === "completed") status = "completed";
       else if (doc?.status === "in_progress" || completedTaskIds.length > 0 || (doc?.terminalHistory?.length || 0) > 0) status = "in_progress";
       return {
         id: a.id,

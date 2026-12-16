@@ -10,7 +10,7 @@ import { progressAPI, tokenStorage } from "./api";
 
 const STORAGE_PREFIX = "devops_progress_";
 const META_STORAGE_PREFIX = "devops_pathway_meta_";
-export const SUPPORTED_PATHWAYS = ["git", "linux", "docker", "cicd", "aws", "kubernetes", "terraform"];
+export const SUPPORTED_PATHWAYS = ["git", "linux", "docker", "kubernetes", "cicd", "aws", "terraform"];
 
 /**
  * Authoritative module sequences for DevOps pathways
@@ -59,6 +59,8 @@ export const PATHWAY_CURRICULA = {
     "aws-05",
     "aws-06",
     "aws-07",
+    "aws-08",
+    "aws-09",
   ],
   kubernetes: [
     "kubernetes-01",
@@ -227,7 +229,7 @@ export const isPathwayCompleted = (userId = "guest", pathway = "git") => {
  * - Docker: Unlocked only after ALL Linux lessons are completed (and Git remains complete).
  * - CI/CD: Unlocked only after ALL Docker modules are completed.
  * - AWS: Unlocked only after ALL CI/CD modules are completed.
- * - Kubernetes: Unlocked only after ALL AWS modules are completed.
+ * - Kubernetes: Unlocked immediately for all users.
  */
 export const isPathwayUnlocked = (userId = "guest", pathway = "git") => {
   if (pathway === "git") return true;
@@ -235,7 +237,7 @@ export const isPathwayUnlocked = (userId = "guest", pathway = "git") => {
   if (pathway === "docker") return isPathwayCompleted(userId, "linux");
   if (pathway === "cicd") return isPathwayCompleted(userId, "docker");
   if (pathway === "aws") return isPathwayCompleted(userId, "cicd");
-  if (pathway === "kubernetes") return isPathwayCompleted(userId, "aws");
+  if (pathway === "kubernetes") return true;
   if (pathway === "terraform") return isPathwayCompleted(userId, "kubernetes");
   return false;
 };
@@ -288,21 +290,6 @@ export const getPathwayLockReason = (userId = "guest", pathway = "git") => {
     return null;
   }
   if (pathway === "kubernetes") {
-    if (!isPathwayCompleted(userId, "git")) {
-      return "Complete all Git modules first.";
-    }
-    if (!isPathwayCompleted(userId, "linux")) {
-      return "Complete all Linux lessons first.";
-    }
-    if (!isPathwayCompleted(userId, "docker")) {
-      return "Complete all Docker modules first.";
-    }
-    if (!isPathwayCompleted(userId, "cicd")) {
-      return "Complete all CI/CD modules first.";
-    }
-    if (!isPathwayCompleted(userId, "aws")) {
-      return "Complete all 7 AWS modules to unlock the Kubernetes pathway.";
-    }
     return null;
   }
   if (pathway === "terraform") {
@@ -432,7 +419,13 @@ export const fetchAllPathwaysStatus = async (userId = "guest") => {
  * @param {Array} [curriculum] - Optional authoritative curriculum for sequential validation
  * @returns {Promise<boolean>|boolean} new completed status
  */
-export const toggleModuleCompletion = async (userId = "guest", pathway = "git", moduleId, curriculum = []) => {
+export const toggleModuleCompletion = async (
+  userId = "guest",
+  pathway = "git",
+  moduleId,
+  curriculum = [],
+  options = {}
+) => {
   try {
     // Prevent modifying locked pathway
     if (!isPathwayUnlocked(userId, pathway)) {
@@ -525,6 +518,9 @@ export const toggleModuleCompletion = async (userId = "guest", pathway = "git", 
             detail: { userId, pathway, moduleId, isCompleted: !isNowCompleted, allCompleted: current },
           })
         );
+        if (typeof options?.onError === "function") {
+          options.onError(apiErr?.message || "Failed to update module progress.");
+        }
         return !isNowCompleted;
       }
     }

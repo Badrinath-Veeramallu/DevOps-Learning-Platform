@@ -1,0 +1,451 @@
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import { useParams, Link } from "react-router-dom";
+import { assignmentsAPI, formatAssignmentError } from "../services/api";
+import {
+  AssignmentSplitLayout,
+  AssignmentInstructionsPanel,
+  AssignmentTerminalPanel,
+  AssignmentTaskCell,
+  AssignmentCellOutput,
+  AssignmentResetModal,
+} from "../components/assignments";
+
+export const AwsAssignmentPage = () => {
+  const { assignmentId } = useParams();
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [assignment, setAssignment] = useState(null);
+  const [progress, setProgress] = useState(null);
+
+  const [activeTaskId, setActiveTaskId] = useState("task-1");
+  const [showResetModal, setShowResetModal] = useState(false);
+
+  const [cellInputs, setCellInputs] = useState({});
+  const [runningTaskId, setRunningTaskId] = useState(null);
+  const [hiddenOutputsBefore, setHiddenOutputsBefore] = useState({});
+
+  const [editorBuffers, setEditorBuffers] = useState({});
+  const [editorFeedback, setEditorFeedback] = useState({});
+  const [savingTaskId, setSavingTaskId] = useState(null);
+
+  const [knowledgeSelections, setKnowledgeSelections] = useState({});
+  const [knowledgeFeedback, setKnowledgeFeedback] = useState({});
+  const [submittingKnowledgeTaskId, setSubmittingKnowledgeTaskId] = useState(null);
+
+  const [resetting, setResetting] = useState(false);
+
+  const leftPanelRef = useRef(null);
+  const rightPanelRef = useRef(null);
+
+  const hydrateFromServer = useCallback((prog) => {
+    const files = prog?.repoState?.files || {};
+    if (Object.keys(files).length > 0) {
+      setEditorBuffers((prev) => ({ ...files, ...prev }));
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await assignmentsAPI.getAssignment("aws", assignmentId);
+        if (!active) return;
+        setAssignment(res.assignment);
+        setProgress(res.progress);
+        setActiveTaskId(
+          res.progress?.currentTaskId || res.assignment?.tasks?.[0]?.id || "task-1"
+        );
+        hydrateFromServer(res.progress);
+      } catch (err) {
+        if (!active) return;
+        setError(formatAssignmentError(err, { pathwayId: "aws", assignmentId }));
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [assignmentId, hydrateFromServer]);
+
+  const handleSelectTask = (taskId) => {
+    setActiveTaskId(taskId);
+    const el = document.getElementById(`cell-${taskId}`);
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
+
+  const handleRunCell = async (e, taskId) => {
+    e.preventDefault();
+    const cmd = (cellInputs[taskId] || "").trim();
+    if (!cmd || runningTaskId) return;
+    setRunningTaskId(taskId);
+    setActiveTaskId(taskId);
+    try {
+      const res = await assignmentsAPI.runAssignmentCommand(
+        "aws",
+        assignmentId,
+        cmd,
+        taskId
+      );
+      setProgress(res.progress);
+      hydrateFromServer(res.progress);
+      setCellInputs((prev) => ({ ...prev, [taskId]: "" }));
+    } catch (err) {
+      setError(formatAssignmentError(err, { pathwayId: "aws", assignmentId }));
+    } finally {
+      setRunningTaskId(null);
+    }
+  };
+
+  const handleClearCellOutput = (taskId) => {
+    const count = (progress?.terminalHistory || []).filter(
+      (h) => h.taskId === taskId
+    ).length;
+    setHiddenOutputsBefore((prev) => ({ ...prev, [taskId]: count }));
+  };
+
+  const handleSaveEditor = async (e, task) => {
+    e.preventDefault();
+    if (savingTaskId) return;
+    setSavingTaskId(task.id);
+    setEditorFeedback((prev) => ({ ...prev, [task.id]: null }));
+    try {
+      const res = await assignmentsAPI.submitAssignmentEditor("aws", assignmentId, {
+        filePath: task.targetFile,
+        content: editorBuffers[task.targetFile] || "",
+      });
+      setProgress(res.progress);
+      setEditorFeedback((prev) => ({
+        ...prev,
+        [task.id]: { ok: true, message: res.message },
+      }));
+    } catch (err) {
+      setEditorFeedback((prev) => ({
+        ...prev,
+        [task.id]: { ok: false, message: err.message || "Validation failed." },
+      }));
+    } finally {
+      setSavingTaskId(null);
+    }
+  };
+
+  const handleSubmitKnowledge = async (e, task) => {
+    e.preventDefault();
+    if (submittingKnowledgeTaskId) return;
+    const selected = knowledgeSelections[task.id];
+    if (typeof selected !== "number") {
+      setKnowledgeFeedback((prev) => ({
+        ...prev,
+        [task.id]: { ok: false, message: "Please select an option before submitting." },
+      }));
+      return;
+    }
+    setSubmittingKnowledgeTaskId(task.id);
+    setKnowledgeFeedback((prev) => ({ ...prev, [task.id]: null }));
+    try {
+      const res = await assignmentsAPI.submitAssignmentKnowledge(
+        "aws",
+        assignmentId,
+        task.id,
+        selected
+      );
+      setProgress(res.progress);
+      setKnowledgeFeedback((prev) => ({
+        ...prev,
+        [task.id]: { ok: true, message: res.message },
+      }));
+    } catch (err) {
+      setKnowledgeFeedback((prev) => ({
+        ...prev,
+        [task.id]: { ok: false, message: err.message || "Incorrect answer. Please try again." },
+      }));
+    } finally {
+      setSubmittingKnowledgeTaskId(null);
+    }
+  };
+
+  const handleConfirmReset = async () => {
+    if (resetting) return;
+    setResetting(true);
+    setCellInputs({});
+    setHiddenOutputsBefore({});
+    setEditorBuffers({});
+    setEditorFeedback({});
+    setKnowledgeSelections({});
+    setKnowledgeFeedback({});
+    try {
+      const res = await assignmentsAPI.resetAssignmentByPathway("aws", assignmentId);
+      setProgress(res.progress);
+      setActiveTaskId(assignment?.tasks?.[0]?.id || "task-1");
+      setShowResetModal(false);
+    } catch (err) {
+      setError(formatAssignmentError(err, { pathwayId: "aws", assignmentId }));
+    } finally {
+      setResetting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="module-page-wrapper">
+        <div className="module-page-container">
+          <div className="pathway-locked-card" style={{ textAlign: "center" }}>
+            <p>Loading AWS assignment...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !assignment) {
+    return (
+      <div className="module-page-wrapper">
+        <div className="module-page-container">
+          <Link to="/pathways/aws" className="back-link">
+            <span>Back to AWS Pathway</span>
+          </Link>
+          <div className="pathway-locked-card" style={{ marginTop: "1.5rem" }}>
+            <h2>Unable to Load Assignment</h2>
+            <p>{error || "Assignment not found."}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const completedSet = new Set(progress?.completedTaskIds || []);
+  const cwdDisplay = progress?.repoState?.cwd || "cloudnova";
+
+  const leftPanel = (
+    <AssignmentInstructionsPanel
+      pathwayLabel="AWS"
+      pathwayBackUrl="/pathways/aws"
+      subtopicBackUrl={`/pathways/aws/${assignment.subtopicId}`}
+      assignment={assignment}
+      completedSet={completedSet}
+      status={progress?.status}
+      activeTaskId={activeTaskId}
+      onSelectTask={handleSelectTask}
+      onRequestReset={() => setShowResetModal(true)}
+      resetting={resetting}
+      environmentNote={`Working directory: ${cwdDisplay}. All cells share the same virtual CloudNova AWS environment.`}
+      panelRef={leftPanelRef}
+    />
+  );
+
+  const rightPanel = (
+    <AssignmentTerminalPanel
+      terminalTitle={`AWS Terminal — ${assignment.shortTitle}`}
+      cwdDisplay={cwdDisplay}
+      completedCount={completedSet.size}
+      totalTasks={assignment.tasks.length}
+      panelRef={rightPanelRef}
+    >
+      {assignment.tasks.map((task) => {
+        const isCompleted = completedSet.has(task.id);
+        const isRunning = runningTaskId === task.id;
+        const taskEntries = (progress?.terminalHistory || []).filter(
+          (h) => h.taskId === task.id
+        );
+        const hideBefore = hiddenOutputsBefore[task.id] || 0;
+        const visibleOutputs = taskEntries.slice(hideBefore);
+
+        let cellStatus = "Not Started";
+        if (isCompleted) cellStatus = "Completed";
+        else if (
+          isRunning ||
+          taskEntries.length > 0 ||
+          editorFeedback[task.id] ||
+          knowledgeFeedback[task.id]
+        ) {
+          cellStatus = "In Progress";
+        }
+
+        return (
+          <AssignmentTaskCell
+            key={task.id}
+            id={`cell-${task.id}`}
+            order={task.order}
+            status={cellStatus}
+            isActive={activeTaskId === task.id}
+            onFocusCell={() => setActiveTaskId(task.id)}
+          >
+            {task.type === "terminal" && (
+              <form
+                onSubmit={(e) => handleRunCell(e, task.id)}
+                className="colab-code-cell-form"
+              >
+                <div className="colab-code-editor-row">
+                  <span className="colab-prompt-prefix">{cwdDisplay} $</span>
+                  <input
+                    type="text"
+                    value={cellInputs[task.id] || ""}
+                    onChange={(e) =>
+                      setCellInputs((prev) => ({
+                        ...prev,
+                        [task.id]: e.target.value,
+                      }))
+                    }
+                    placeholder="Enter AWS CLI or Docker command..."
+                    className="colab-code-input"
+                    aria-label={`Command input for ${task.title}`}
+                    disabled={isRunning}
+                    autoComplete="off"
+                    spellCheck={false}
+                  />
+                  <button
+                    type="submit"
+                    disabled={isRunning || !(cellInputs[task.id] || "").trim()}
+                    className="btn-colab-run"
+                  >
+                    {isRunning ? "Running..." : "Execute"}
+                  </button>
+                </div>
+
+                <AssignmentCellOutput
+                  outputs={visibleOutputs}
+                  isCompleted={isCompleted}
+                  promptPrefix={`${cwdDisplay} $`}
+                  onClear={() => handleClearCellOutput(task.id)}
+                />
+              </form>
+            )}
+
+            {task.type === "editor" && (
+              <form
+                onSubmit={(e) => handleSaveEditor(e, task)}
+                className="colab-editor-cell-form"
+              >
+                <div className="colab-editor-filename">
+                  File: <code>{task.targetFile}</code>
+                </div>
+                <textarea
+                  value={editorBuffers[task.targetFile] || ""}
+                  onChange={(e) =>
+                    setEditorBuffers((prev) => ({
+                      ...prev,
+                      [task.targetFile]: e.target.value,
+                    }))
+                  }
+                  rows={7}
+                  className="colab-editor-textarea"
+                  placeholder={`Write contents for ${task.targetFile}...`}
+                  spellCheck={false}
+                />
+                <div className="colab-editor-actions">
+                  <button
+                    type="submit"
+                    disabled={savingTaskId === task.id}
+                    className="btn-colab-run"
+                  >
+                    {savingTaskId === task.id
+                      ? "Validating..."
+                      : "Execute & Validate"}
+                  </button>
+                </div>
+                {(editorFeedback[task.id] || isCompleted) && (
+                  <div
+                    className={
+                      editorFeedback[task.id]?.ok === false
+                        ? "colab-feedback-err"
+                        : "colab-feedback-ok"
+                    }
+                  >
+                    {editorFeedback[task.id]?.message ||
+                      "✓ File validated and task completed"}
+                  </div>
+                )}
+              </form>
+            )}
+
+            {task.type === "knowledge" && (
+              <form
+                onSubmit={(e) => handleSubmitKnowledge(e, task)}
+                className="colab-editor-cell-form"
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "0.5rem",
+                    marginBottom: "0.75rem",
+                  }}
+                >
+                  {(task.options || []).map((opt, oIdx) => (
+                    <label
+                      key={oIdx}
+                      className={`split-knowledge-option ${
+                        knowledgeSelections[task.id] === oIdx ? "is-selected" : ""
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name={`knowledge-${task.id}`}
+                        checked={knowledgeSelections[task.id] === oIdx}
+                        onChange={() =>
+                          setKnowledgeSelections((prev) => ({
+                            ...prev,
+                            [task.id]: oIdx,
+                          }))
+                        }
+                      />
+                      <span>{opt}</span>
+                    </label>
+                  ))}
+                </div>
+                <button
+                  type="submit"
+                  disabled={submittingKnowledgeTaskId === task.id}
+                  className="btn-colab-run"
+                >
+                  {submittingKnowledgeTaskId === task.id
+                    ? "Checking..."
+                    : "Execute Check"}
+                </button>
+                {(knowledgeFeedback[task.id] || isCompleted) && (
+                  <div
+                    className={
+                      knowledgeFeedback[task.id]?.ok === false
+                        ? "colab-feedback-err"
+                        : "colab-feedback-ok"
+                    }
+                  >
+                    {knowledgeFeedback[task.id]?.message ||
+                      "✓ Answer validated and task completed"}
+                  </div>
+                )}
+              </form>
+            )}
+          </AssignmentTaskCell>
+        );
+      })}
+    </AssignmentTerminalPanel>
+  );
+
+  return (
+    <AssignmentSplitLayout
+      leftPanel={leftPanel}
+      rightPanel={rightPanel}
+      mobileLeftLabel="Instructions"
+      mobileRightLabel="AWS Terminal & Cells"
+      leftRef={leftPanelRef}
+      rightRef={rightPanelRef}
+      modal={
+        <AssignmentResetModal
+          isOpen={showResetModal}
+          assignmentTitle={assignment.title}
+          resetting={resetting}
+          onConfirm={handleConfirmReset}
+          onCancel={() => setShowResetModal(false)}
+        />
+      }
+    />
+  );
+};
+
+export default AwsAssignmentPage;
