@@ -8,6 +8,8 @@ const progressRoutes = require("./routes/progressRoutes");
 const activityRoutes = require("./routes/activityRoutes");
 const quizRoutes = require("./routes/quizRoutes");
 const assignmentRoutes = require("./routes/assignmentRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
+const { startNotificationScheduler } = require("./services/notificationScheduler");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -25,6 +27,7 @@ app.use("/api/progress", progressRoutes);
 app.use("/api/activity", activityRoutes);
 app.use("/api/quiz", quizRoutes);
 app.use("/api/assignments", assignmentRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({
@@ -56,13 +59,25 @@ async function startServer() {
     console.error("Migration error preserving legacy users:", migErr);
   }
 
-  // Ensure additive indexes (including unique sparse QuizAttempt.tokenJti) exist in deployment
+  // Ensure additive indexes exist in deployment
   try {
     const QuizAttempt = require("./models/QuizAttempt");
-    await QuizAttempt.createIndexes();
+    const { NotificationPreference } = require("./models/NotificationPreference");
+    const DeviceToken = require("./models/DeviceToken");
+    const { NotificationRecord } = require("./models/NotificationRecord");
+    const SchedulerLock = require("./models/SchedulerLock");
+    await Promise.all([
+      QuizAttempt.createIndexes(),
+      NotificationPreference.createIndexes(),
+      DeviceToken.createIndexes(),
+      NotificationRecord.createIndexes(),
+      SchedulerLock.createIndexes(),
+    ]);
   } catch (idxErr) {
-    console.error("Index initialization error for QuizAttempt:", idxErr);
+    console.error("Index initialization error:", idxErr);
   }
+
+  startNotificationScheduler();
 
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on port ${PORT}`);

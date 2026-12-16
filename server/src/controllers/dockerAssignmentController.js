@@ -1,4 +1,3 @@
-const Progress = require("../models/Progress");
 const AssignmentProgress = require("../models/AssignmentProgress");
 const { logActivity } = require("../utils/activityLogger");
 const {
@@ -16,11 +15,6 @@ const {
 } = require("../utils/virtualDockerEngine");
 
 const MAX_HISTORY_ENTRIES = 120;
-
-async function getCompletedDockerSubtopics(userId) {
-  const progress = await Progress.findOne({ userId, pathwayId: "docker" });
-  return new Set(progress?.completedModules || []);
-}
 
 async function ensureUnlockedDockerAssignment(userId, assignmentId) {
   const assignment = getDockerAssignmentById(assignmentId);
@@ -95,13 +89,9 @@ function serializeProgress(doc) {
 async function listDockerAssignments(req, res) {
   try {
     const userId = req.user._id;
-    const [completedSubtopics, docs] = await Promise.all([
-      getCompletedDockerSubtopics(userId),
-      AssignmentProgress.find({ userId, pathwayId: "docker" }),
-    ]);
+    const docs = await AssignmentProgress.find({ userId, pathwayId: "docker" });
     const docById = new Map(docs.map((d) => [d.assignmentId, d]));
     const assignments = DOCKER_ASSIGNMENTS.map((a) => {
-      const isUnlocked = true;
       const doc = docById.get(a.id);
       const completedTaskIds = doc?.completedTaskIds || [];
       let status = "not_started";
@@ -118,7 +108,7 @@ async function listDockerAssignments(req, res) {
         subtopicTitle: a.subtopicTitle,
         totalTasks: a.tasks.length,
         completedTasksCount: completedTaskIds.length,
-        isUnlocked,
+        isUnlocked: true,
         status,
       };
     });

@@ -21,9 +21,6 @@ class AssignmentSessionController extends ChangeNotifier {
   });
 
   bool _isLoading = true;
-  bool _isLocked = false;
-  String? _lockedSubtopicId;
-  String? _lockedMessage;
   String? _errorMessage;
 
   AssignmentModel? _assignment;
@@ -80,9 +77,6 @@ class AssignmentSessionController extends ChangeNotifier {
 
   // Getters
   bool get isLoading => _isLoading;
-  bool get isLocked => _isLocked;
-  String? get lockedSubtopicId => _lockedSubtopicId;
-  String? get lockedMessage => _lockedMessage;
   String? get errorMessage => _errorMessage;
   AssignmentModel? get assignment => _assignment;
   AssignmentProgressModel? get progress => _progress;
@@ -248,9 +242,6 @@ class AssignmentSessionController extends ChangeNotifier {
 
   Future<void> loadAssignment() async {
     _isLoading = true;
-    _isLocked = false;
-    _lockedSubtopicId = null;
-    _lockedMessage = null;
     _errorMessage = null;
     notifyListeners();
 
@@ -269,13 +260,7 @@ class AssignmentSessionController extends ChangeNotifier {
       _activeTaskIndex = currentIdx >= 0 ? currentIdx : 0;
       _hydrateFromServer(parsed.assignment, parsed.progress);
     } on ApiException catch (e) {
-      if (e.statusCode == 403 && e.isLocked) {
-        _isLocked = true;
-        _lockedSubtopicId = e.subtopicId;
-        _lockedMessage = e.message;
-      } else {
-        _errorMessage = e.message;
-      }
+      _errorMessage = e.message;
     } catch (e) {
       _errorMessage = 'Failed to load assignment: $e';
     } finally {

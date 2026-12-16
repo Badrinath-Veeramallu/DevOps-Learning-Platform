@@ -23,3 +23,6 @@ Thumbs.db
 .vscode/
 powershell.bat
 
+
+# Firebase Admin credentials
+server/firebase-service-account.json

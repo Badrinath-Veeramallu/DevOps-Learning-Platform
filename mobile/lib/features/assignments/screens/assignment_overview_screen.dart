@@ -133,10 +133,6 @@ class _AssignmentOverviewScreenState extends State<AssignmentOverviewScreen> {
       );
     }
 
-    if (_controller.isLocked) {
-      return _buildLockedState(context);
-    }
-
     final assignment = _controller.assignment;
     if (_controller.errorMessage != null || assignment == null) {
       return _buildErrorState(context);
@@ -726,70 +722,6 @@ class _AssignmentOverviewScreenState extends State<AssignmentOverviewScreen> {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLockedState(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: AppCard(
-          borderColor: AppColors.borderDefault,
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: const BoxDecoration(
-                  color: AppColors.primarySubtle,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.lock_outline_rounded,
-                  size: 32,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(height: 14),
-              const StatusBadge(
-                label: 'Assignment Locked',
-                variant: BadgeVariant.warning,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Complete Prerequisite Subtopic First',
-                textAlign: TextAlign.center,
-                style: AppTypography.titleLarge.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _controller.lockedMessage ??
-                    'Complete the prerequisite subtopic to unlock this assignment.',
-                textAlign: TextAlign.center,
-                style: AppTypography.bodyMedium.copyWith(height: 1.5),
-              ),
-              const SizedBox(height: 20),
-              if (_controller.lockedSubtopicId != null) ...[
-                AppButton(
-                  text: 'Go to ${_controller.pathwayLabel} Subtopic',
-                  onPressed: () => context.go(
-                    '$_pathwayRoute/${_controller.lockedSubtopicId}',
-                  ),
-                ),
-                const SizedBox(height: 10),
-              ],
-              AppButton(
-                text: 'Return to ${_controller.pathwayLabel} Pathway',
-                variant: ButtonVariant.secondary,
-                onPressed: () => context.go(_pathwayRoute),
-              ),
-            ],
           ),
         ),
       ),

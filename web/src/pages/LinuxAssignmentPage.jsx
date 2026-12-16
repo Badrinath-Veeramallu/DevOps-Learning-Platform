@@ -14,7 +14,6 @@ export const LinuxAssignmentPage = () => {
   const { assignmentId } = useParams();
 
   const [loading, setLoading] = useState(true);
-  const [lockedInfo, setLockedInfo] = useState(null);
   const [error, setError] = useState(null);
   const [assignment, setAssignment] = useState(null);
   const [progress, setProgress] = useState(null);
@@ -65,7 +64,6 @@ export const LinuxAssignmentPage = () => {
     (async () => {
       setLoading(true);
       setError(null);
-      setLockedInfo(null);
       try {
         const res = await assignmentsAPI.getAssignment("linux", assignmentId);
         if (!active) return;
@@ -77,11 +75,7 @@ export const LinuxAssignmentPage = () => {
         hydrateFromServer(res.assignment, res.progress);
       } catch (err) {
         if (!active) return;
-        if (err.status === 403 && err.data?.isLocked) {
-          setLockedInfo(err.data);
-        } else {
-          setError(formatAssignmentError(err, { pathwayId: "linux", assignmentId }));
-        }
+        setError(formatAssignmentError(err, { pathwayId: "linux", assignmentId }));
       } finally {
         if (active) setLoading(false);
       }
@@ -246,46 +240,6 @@ export const LinuxAssignmentPage = () => {
         <div className="module-page-container">
           <div className="pathway-locked-card" style={{ textAlign: "center" }}>
             <p>Loading Linux assignment...</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (lockedInfo) {
-    return (
-      <div className="pathway-page-wrapper">
-        <div className="pathway-page-container">
-          <div className="pathway-back-nav">
-            <Link to="/pathways/linux" className="back-link">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
-              <span>Back to Linux Pathway</span>
-            </Link>
-          </div>
-          <div className="pathway-locked-container">
-            <div className="pathway-locked-card">
-              <div className="locked-icon-bubble">
-                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                </svg>
-              </div>
-              <span className="badge-pill badge-locked">Assignment Locked</span>
-              <h1 className="locked-card-title">Complete Prerequisite Subtopic First</h1>
-              <p className="locked-card-desc">{lockedInfo.message}</p>
-              <div className="locked-card-actions">
-                {lockedInfo.subtopicId && (
-                  <Link to={`/pathways/linux/${lockedInfo.subtopicId}`} className="btn-locked-action-primary">
-                    Go to Linux Subtopic
-                  </Link>
-                )}
-                <Link to="/pathways/linux" className="btn-locked-action-secondary">
-                  Return to Linux Pathway
-                </Link>
-              </div>
-            </div>
           </div>
         </div>
       </div>

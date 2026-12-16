@@ -559,7 +559,6 @@ class _LinuxModuleScreenState extends State<LinuxModuleScreen> {
             practiceCard: ModulePracticeCard(
               pathwayId: 'linux',
               module: module,
-              isUnlocked: true,
               onOpenAssignment: () => context.push(
                 '/pathways/linux/assignments/linux-assignment-${module.number}',
               ),
