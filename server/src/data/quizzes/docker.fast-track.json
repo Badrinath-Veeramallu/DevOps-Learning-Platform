@@ -1,0 +1,1042 @@
+[
+  {
+    "id": "docker-ft-001",
+    "moduleId": "docker-01",
+    "difficulty": "easy",
+    "question": "Which tool is used to build, package and run applications in containers?",
+    "options": [
+      "Git",
+      "GitHub",
+      "Linux",
+      "Docker"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-002",
+    "moduleId": "docker-01",
+    "difficulty": "medium",
+    "question": "What does a hypervisor do for virtual machines?",
+    "options": [
+      "Runs separate guest operating systems on hardware",
+      "Builds container images from a Dockerfile on the host",
+      "Shares the host kernel with every container it starts",
+      "Stores images in a central registry for teams"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-003",
+    "moduleId": "docker-01",
+    "difficulty": "medium",
+    "question": "Which statement about containers and the kernel is correct?",
+    "options": [
+      "Containers have no access to any operating system",
+      "Each container boots its own separate kernel",
+      "Containers share the host operating system's kernel",
+      "Containers replace the kernel of the host"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-004",
+    "moduleId": "docker-01",
+    "difficulty": "medium",
+    "question": "Where does the lesson tell you to download Docker Desktop?",
+    "options": [
+      "From the official Docker website",
+      "From a GitHub Actions workflow",
+      "From a package listing on any site",
+      "From the npm registry"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-005",
+    "moduleId": "docker-01",
+    "difficulty": "medium",
+    "question": "What does docker run hello-world do if the image is not available locally?",
+    "options": [
+      "Fails immediately and shows a long error message",
+      "Deletes any other images that exist locally",
+      "Installs Docker on the machine for you again",
+      "Downloads it, runs it and prints a confirmation"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-006",
+    "moduleId": "docker-01",
+    "difficulty": "hard",
+    "question": "Why is relying on each developer's local Node.js setup risky?",
+    "options": [
+      "Docker requires every developer to use the same editor",
+      "Git blocks projects that use different Node.js versions",
+      "Version and configuration differences can change how code behaves",
+      "Node.js cannot run on a local machine at all"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-007",
+    "moduleId": "docker-01",
+    "difficulty": "hard",
+    "question": "When moving an app from development to production, what does containerization mainly improve?",
+    "options": [
+      "The number of commits in the whole repository",
+      "The speed of the network connection used",
+      "Consistency of the runtime environment",
+      "The compatibility of the user's web browser"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-008",
+    "moduleId": "docker-01",
+    "difficulty": "hard",
+    "question": "Which scenario favors a virtual machine over a container?",
+    "options": [
+      "The workload needs a separate guest operating system",
+      "The workload needs the smallest resource footprint",
+      "The workload needs the fastest possible startup",
+      "The workload needs to be as portable as possible"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-009",
+    "moduleId": "docker-01",
+    "difficulty": "hard",
+    "question": "A server has limited memory but must run many isolated apps. Which option fits better and why?",
+    "options": [
+      "Virtual machines, because they add no extra overhead at all",
+      "Virtual machines, because they all share one kernel",
+      "Neither, because isolation needs entirely separate hardware",
+      "Containers, since they share the host kernel"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-010",
+    "moduleId": "docker-01",
+    "difficulty": "hard",
+    "question": "docker --version works, but docker run hello-world cannot connect to Docker. What should you check first?",
+    "options": [
+      "Whether port 80 is free on the host",
+      "Whether Docker Desktop and its daemon are running",
+      "Whether a package.json file exists in the folder",
+      "Whether you already have a GitHub account"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-011",
+    "moduleId": "docker-02",
+    "difficulty": "easy",
+    "question": "Which command lists the running containers?",
+    "options": [
+      "docker images",
+      "docker build",
+      "docker ps",
+      "docker pull"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-012",
+    "moduleId": "docker-02",
+    "difficulty": "easy",
+    "question": "Which command lists the images downloaded on your machine?",
+    "options": [
+      "docker stop",
+      "docker logs",
+      "docker images",
+      "docker ps -a"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-013",
+    "moduleId": "docker-02",
+    "difficulty": "medium",
+    "question": "What is the role of a Docker registry?",
+    "options": [
+      "Runs the containers on the host",
+      "Manages the networks of the host",
+      "Builds the layers of an image",
+      "Stores and distributes images"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-014",
+    "moduleId": "docker-02",
+    "difficulty": "medium",
+    "question": "Which command stops the container named my-nginx?",
+    "options": [
+      "docker logs my-nginx",
+      "docker stop my-nginx",
+      "docker start my-nginx",
+      "docker rm my-nginx"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-015",
+    "moduleId": "docker-02",
+    "difficulty": "medium",
+    "question": "In docker run -d -p 8080:80 --name my-nginx nginx, what does --name set?",
+    "options": [
+      "The name of the volume",
+      "The name of the container",
+      "The host port number",
+      "The name of the image"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-016",
+    "moduleId": "docker-02",
+    "difficulty": "medium",
+    "question": "Which URL shows the Nginx welcome page after publishing 8080:80?",
+    "options": [
+      "http://localhost:80",
+      "http://localhost:3000",
+      "http://nginx:8080",
+      "http://localhost:8080"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-017",
+    "moduleId": "docker-02",
+    "difficulty": "hard",
+    "question": "Why can Docker avoid repeating work when building images?",
+    "options": [
+      "Layers are containers that run in parallel",
+      "Images are made of layers that can be reused when unchanged",
+      "Images are virtual machines that start instantly",
+      "Layers are volumes that store user data"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-018",
+    "moduleId": "docker-02",
+    "difficulty": "hard",
+    "question": "If the nginx image is not local, where does the daemon get it?",
+    "options": [
+      "From a volume attached to the host",
+      "From the project's Git repository",
+      "From the host's /etc directory",
+      "From a registry such as Docker Hub"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-019",
+    "moduleId": "docker-02",
+    "difficulty": "hard",
+    "question": "Why can you remove a container without changing its image?",
+    "options": [
+      "The image is read-only; the container has its own layer",
+      "Containers write their changes directly into the image",
+      "Images are recreated every time the container stops",
+      "Removing a container also deletes its image"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-020",
+    "moduleId": "docker-02",
+    "difficulty": "hard",
+    "question": "docker ps shows nothing, but you ran a container earlier. Which command should you try?",
+    "options": [
+      "docker ps -a",
+      "docker build",
+      "docker volume ls",
+      "docker pull"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-021",
+    "moduleId": "docker-02",
+    "difficulty": "hard",
+    "question": "Which statement about the -d option is true?",
+    "options": [
+      "The container is deleted as soon as it exits",
+      "The container runs in a special debug mode",
+      "The container runs in the background, freeing the terminal",
+      "The container's ports are published automatically"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-022",
+    "moduleId": "docker-02",
+    "difficulty": "hard",
+    "question": "Which description of the client and daemon is correct?",
+    "options": [
+      "The registry runs the daemon on the host",
+      "The client sends commands to the daemon, which does the work",
+      "The daemon sends commands to the client for it to run",
+      "The host stores no images, containers or networks"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-023",
+    "moduleId": "docker-03",
+    "difficulty": "easy",
+    "question": "Which instruction copies application files into the image?",
+    "options": [
+      "EXPOSE",
+      "FROM",
+      "CMD",
+      "COPY"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-024",
+    "moduleId": "docker-03",
+    "difficulty": "easy",
+    "question": "Which instruction defines an environment variable in a Dockerfile?",
+    "options": [
+      "FROM",
+      "WORKDIR",
+      "ENV",
+      "RUN"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-025",
+    "moduleId": "docker-03",
+    "difficulty": "medium",
+    "question": "Why is FROM node:20 the first instruction in the example?",
+    "options": [
+      "It selects the base image to build on",
+      "It runs the application",
+      "It copies the project into the image",
+      "It exposes the application port"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-026",
+    "moduleId": "docker-03",
+    "difficulty": "medium",
+    "question": "What does the -t option do in docker build?",
+    "options": [
+      "Runs the tests for the application",
+      "Gives the image a name and optional tag",
+      "Targets a specific stage of the build",
+      "Trims unused layers from the image"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-027",
+    "moduleId": "docker-03",
+    "difficulty": "medium",
+    "question": "Which command runs a container named my-app from my-node-app on port 3000?",
+    "options": [
+      "docker pull -d -p 3000:3000 --name my-app my-node-app",
+      "docker build -d -p 3000:3000 --name my-app my-node-app",
+      "docker tag -d -p 3000:3000 --name my-app my-node-app",
+      "docker run -d -p 3000:3000 --name my-app my-node-app"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-028",
+    "moduleId": "docker-03",
+    "difficulty": "medium",
+    "question": "What is build caching?",
+    "options": [
+      "Reusing earlier layers when nothing in them has changed",
+      "Compressing images inside the container registry",
+      "Storing a container's data between its restarts",
+      "Saving container logs from one build to the next"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-029",
+    "moduleId": "docker-03",
+    "difficulty": "hard",
+    "question": "A Dockerfile copies the whole project before running npm install. What is the downside?",
+    "options": [
+      "Any source change invalidates the install layer",
+      "The application port is closed after the build",
+      "The build fails because npm cannot find any files",
+      "The final image becomes smaller than it needs to be"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-030",
+    "moduleId": "docker-03",
+    "difficulty": "hard",
+    "question": "Which pair of commands creates two versions of the same image?",
+    "options": [
+      "docker tag v1 my-node-app and docker rm v2 my-node-app",
+      "docker run my-node-app:v1 and docker run my-node-app:v2",
+      "docker push my-node-app and docker pull my-node-app",
+      "docker build -t my-node-app:v1 . and docker build -t my-node-app:v2 ."
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-031",
+    "moduleId": "docker-03",
+    "difficulty": "hard",
+    "question": "Which instruction defines the default command that runs when a container starts?",
+    "options": [
+      "WORKDIR",
+      "RUN",
+      "CMD",
+      "COPY"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-032",
+    "moduleId": "docker-03",
+    "difficulty": "hard",
+    "question": "What is the difference between RUN and CMD?",
+    "options": [
+      "RUN starts the container; CMD is what builds the image",
+      "RUN and CMD do exactly the same thing in an image",
+      "CMD installs dependencies; RUN is what exposes ports",
+      "RUN executes at build time; CMD sets the default start command"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-033",
+    "moduleId": "docker-03",
+    "difficulty": "hard",
+    "question": "Which files in the example project describe the app's dependencies?",
+    "options": [
+      "package.json and package-lock.json",
+      "server.js and Dockerfile",
+      "node-app and server.js",
+      "Dockerfile and package-lock.json only"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-034",
+    "moduleId": "docker-03",
+    "difficulty": "hard",
+    "question": "You run docker build -t my-node-app . from the wrong folder and it cannot find your files. Why?",
+    "options": [
+      "The build context is the current directory, which lacked them",
+      "The Dockerfile is missing the FROM instruction it needs",
+      "The port was not published during the image build",
+      "The image tag was written in the wrong format for Docker"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-035",
+    "moduleId": "docker-04",
+    "difficulty": "easy",
+    "question": "Which command lists the available Docker volumes?",
+    "options": [
+      "docker ps",
+      "docker network ls",
+      "docker images",
+      "docker volume ls"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-036",
+    "moduleId": "docker-04",
+    "difficulty": "easy",
+    "question": "Which network driver disables normal container networking?",
+    "options": [
+      "Host",
+      "None",
+      "Bridge",
+      "Overlay"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-037",
+    "moduleId": "docker-04",
+    "difficulty": "medium",
+    "question": "What is a Docker volume?",
+    "options": [
+      "A network that connects containers on several hosts",
+      "A registry feature for sharing images",
+      "Storage managed by Docker that outlives a container",
+      "A read-only template used to create containers"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-038",
+    "moduleId": "docker-04",
+    "difficulty": "medium",
+    "question": "In -v \"$(pwd):/app\", what is on the left side of the colon?",
+    "options": [
+      "The name of the image",
+      "The port of the application",
+      "The directory on the host machine",
+      "The path inside the container"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-039",
+    "moduleId": "docker-04",
+    "difficulty": "medium",
+    "question": "What does -e MYSQL_ROOT_PASSWORD=example set?",
+    "options": [
+      "A tag for the MySQL image",
+      "A volume that stores the MySQL data files",
+      "An environment variable for the MySQL root password",
+      "A network name for the database container to join"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-040",
+    "moduleId": "docker-04",
+    "difficulty": "medium",
+    "question": "Which network driver lets a container share the host's network namespace?",
+    "options": [
+      "Overlay",
+      "Host",
+      "None",
+      "Bridge"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-041",
+    "moduleId": "docker-04",
+    "difficulty": "hard",
+    "question": "Why is a bind mount handy while developing a Node.js app?",
+    "options": [
+      "It creates a network between containers",
+      "Host edits are visible inside the container",
+      "It stores data across several Docker hosts",
+      "It encrypts the files that the container uses"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-042",
+    "moduleId": "docker-04",
+    "difficulty": "hard",
+    "question": "A volume is mounted for a MySQL container, then the container is removed. What happens to the data?",
+    "options": [
+      "It is moved into the MySQL image for later use",
+      "It remains in the volume unless the volume is deleted",
+      "It is deleted together with the container itself",
+      "It is uploaded to Docker Hub automatically"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-043",
+    "moduleId": "docker-04",
+    "difficulty": "hard",
+    "question": "Two containers cannot resolve each other's names. What helps?",
+    "options": [
+      "Putting them on the same user-defined network",
+      "Restarting Docker Desktop on the host",
+      "Running both containers as the root user",
+      "Giving each container a different volume"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-044",
+    "moduleId": "docker-04",
+    "difficulty": "hard",
+    "question": "Which scenario needs an overlay network?",
+    "options": [
+      "Containers on several Docker hosts must communicate",
+      "A volume stores data for one database",
+      "A single container runs on a laptop",
+      "A developer edits files in a local project"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-045",
+    "moduleId": "docker-04",
+    "difficulty": "hard",
+    "question": "Why avoid exposing every service to the outside world?",
+    "options": [
+      "Docker blocks containers that publish ports",
+      "Published ports cost money on every host",
+      "Containers cannot use the network when ports are published",
+      "Internal services can talk over a network without host ports"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-046",
+    "moduleId": "docker-04",
+    "difficulty": "hard",
+    "question": "What is true about data kept only in a container's writable layer?",
+    "options": [
+      "It is shared by all containers of the image",
+      "It persists forever on the host",
+      "It is stored in the registry",
+      "It is lost when that container is removed"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-047",
+    "moduleId": "docker-05",
+    "difficulty": "easy",
+    "question": "Which kind of file defines the services in a Compose project?",
+    "options": [
+      "A YAML file such as compose.yaml",
+      "A binary image file",
+      "A Dockerfile for each service",
+      "A shell script named compose.sh"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-048",
+    "moduleId": "docker-05",
+    "difficulty": "easy",
+    "question": "Which command shows the logs of a Compose application?",
+    "options": [
+      "docker compose logs",
+      "docker compose ps",
+      "docker compose up",
+      "docker compose down"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-049",
+    "moduleId": "docker-05",
+    "difficulty": "medium",
+    "question": "In the example Compose file, which service runs Nginx?",
+    "options": [
+      "web",
+      "db",
+      "services",
+      "volumes"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-050",
+    "moduleId": "docker-05",
+    "difficulty": "medium",
+    "question": "Which port mapping does the web service use in the example?",
+    "options": [
+      "\"80:8080\"",
+      "\"8080:80\"",
+      "\"3306:8080\"",
+      "\"3000:3000\""
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-051",
+    "moduleId": "docker-05",
+    "difficulty": "medium",
+    "question": "What does Compose create by default so services can talk to each other?",
+    "options": [
+      "A new image for each service",
+      "A bind mount for each service",
+      "A default network",
+      "A registry for the project"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-052",
+    "moduleId": "docker-05",
+    "difficulty": "medium",
+    "question": "Which variables connect the backend to the database in the lesson?",
+    "options": [
+      "DB_HOST: nginx and DB_PORT: 22",
+      "DB_HOST: localhost and DB_PORT: 80",
+      "DB_HOST: 8080 and DB_PORT: db",
+      "DB_HOST: db and DB_PORT: 3306"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-053",
+    "moduleId": "docker-05",
+    "difficulty": "hard",
+    "question": "What is a benefit of defining the frontend, backend and database in one Compose file?",
+    "options": [
+      "The database is no longer needed by the app",
+      "Networking between services is no longer needed",
+      "The whole application can be started and managed together",
+      "Images become smaller automatically"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-054",
+    "moduleId": "docker-05",
+    "difficulty": "hard",
+    "question": "Which command stops the services and removes the default network?",
+    "options": [
+      "docker compose logs",
+      "docker compose down",
+      "docker compose ps",
+      "docker compose up -d"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-055",
+    "moduleId": "docker-05",
+    "difficulty": "hard",
+    "question": "After running docker compose down, the db data still exists. Why?",
+    "options": [
+      "The MySQL image keeps the data inside it",
+      "The named volume db-data is retained by default",
+      "Compose copies the data to Docker Hub",
+      "Containers are stored in the compose file"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-056",
+    "moduleId": "docker-05",
+    "difficulty": "hard",
+    "question": "What does depends_on help you configure?",
+    "options": [
+      "The names of the images",
+      "The tags of the build",
+      "Dependencies between services",
+      "The volumes of the database"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-057",
+    "moduleId": "docker-05",
+    "difficulty": "hard",
+    "question": "Why pass DB_HOST as an environment variable?",
+    "options": [
+      "It creates a volume for the database to use",
+      "It makes the container start up faster",
+      "It supplies settings such as a hostname without hardcoding",
+      "It encrypts the connection to the database"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-058",
+    "moduleId": "docker-05",
+    "difficulty": "hard",
+    "question": "Which statement about service names on a shared network is correct?",
+    "options": [
+      "Services must always be reached by IP address",
+      "Services can only be reached through host ports",
+      "Service names never resolve in Compose",
+      "One service can reach another using its service name"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-059",
+    "moduleId": "docker-06",
+    "difficulty": "easy",
+    "question": "Which command downloads an image from a registry?",
+    "options": [
+      "docker push",
+      "docker pull",
+      "docker tag",
+      "docker login"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-060",
+    "moduleId": "docker-06",
+    "difficulty": "easy",
+    "question": "What is a repository on Docker Hub?",
+    "options": [
+      "A file listing ignored patterns",
+      "A collection of related images",
+      "A network for containers",
+      "A single running container"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-061",
+    "moduleId": "docker-06",
+    "difficulty": "medium",
+    "question": "Which entries appear in the lesson's .dockerignore example?",
+    "options": [
+      "README.md and LICENSE",
+      "node_modules, .git, .env and *.log",
+      "package.json and Dockerfile",
+      "compose.yaml and server.js"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-062",
+    "moduleId": "docker-06",
+    "difficulty": "medium",
+    "question": "Why use trusted, appropriately versioned base images?",
+    "options": [
+      "To remove the need for image layers entirely",
+      "To make the images larger on purpose",
+      "To avoid using image tags at all times",
+      "To improve security and consistency"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-063",
+    "moduleId": "docker-06",
+    "difficulty": "medium",
+    "question": "Which command uploads YOUR-USERNAME/my-node-app:v1 to the registry?",
+    "options": [
+      "docker push YOUR-USERNAME/my-node-app:v1",
+      "docker build YOUR-USERNAME/my-node-app:v1",
+      "docker pull YOUR-USERNAME/my-node-app:v1",
+      "docker login YOUR-USERNAME/my-node-app:v1"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-064",
+    "moduleId": "docker-06",
+    "difficulty": "hard",
+    "question": "Why tag an image with your Docker Hub username before pushing?",
+    "options": [
+      "It makes the push finish faster",
+      "Docker only accepts lower-case image names",
+      "The registry repository name includes your username",
+      "Tags encrypt the image for the registry"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-065",
+    "moduleId": "docker-06",
+    "difficulty": "hard",
+    "question": "Which practice helps reduce the size of the final image?",
+    "options": [
+      "Storing credentials in the image",
+      "Running the app as the root user",
+      "Using multi-stage builds",
+      "Copying the .git directory into the image"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-066",
+    "moduleId": "docker-06",
+    "difficulty": "hard",
+    "question": "What risk does storing credentials in a Dockerfile create?",
+    "options": [
+      "The port conflicts with other running containers",
+      "The build becomes slower for every developer on the team",
+      "The image loses its tag in the container registry",
+      "Anyone with access to the image may read them"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-067",
+    "moduleId": "docker-06",
+    "difficulty": "hard",
+    "question": "Why run containers as a non-root user whenever possible?",
+    "options": [
+      "It makes the container start up faster",
+      "It reduces the number of layers in the image",
+      "It is required by Docker Hub for every push",
+      "It limits the damage if the app is compromised"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-068",
+    "moduleId": "docker-06",
+    "difficulty": "hard",
+    "question": "Why keep node_modules and .git out of the build context?",
+    "options": [
+      "Docker Hub rejects images that contain them",
+      "Tags cannot be created when they are present",
+      "It keeps unneeded files out of the image",
+      "Compose cannot start without excluding them"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-069",
+    "moduleId": "docker-06",
+    "difficulty": "hard",
+    "question": "A deployment server needs your app without rebuilding it. What should it do?",
+    "options": [
+      "Rebuild the image from source every time",
+      "Copy the container files over by hand",
+      "Use git push to send the image",
+      "Pull the published image and run it"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-070",
+    "moduleId": "docker-07",
+    "difficulty": "easy",
+    "question": "What does CD stand for in CI/CD according to the lesson?",
+    "options": [
+      "Continuous Delivery or Deployment",
+      "Code Debugging and Delivery",
+      "Command Deployment of code",
+      "Container Design and Delivery"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-071",
+    "moduleId": "docker-07",
+    "difficulty": "medium",
+    "question": "Which service can automate Docker tasks when code is pushed?",
+    "options": [
+      "MySQL",
+      "Docker Desktop",
+      "GitHub Actions",
+      "Nginx"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-072",
+    "moduleId": "docker-07",
+    "difficulty": "medium",
+    "question": "Which step comes right before pushing the image to Docker Hub in the workflow?",
+    "options": [
+      "Authenticating with the registry",
+      "Installing the dependencies",
+      "Checking out the repository",
+      "Running docker run hello-world"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-073",
+    "moduleId": "docker-07",
+    "difficulty": "medium",
+    "question": "Where does the deployment step start the container?",
+    "options": [
+      "Inside the GitHub repository",
+      "On the deployment server",
+      "Only on the developer's laptop",
+      "Inside the container registry"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-074",
+    "moduleId": "docker-07",
+    "difficulty": "medium",
+    "question": "Which of these does the lesson say production may need in addition to the container?",
+    "options": [
+      "A new Git branch for each user of the app",
+      "A copy of Docker Desktop on every user's device",
+      "Storage, environment variables, monitoring and health checks",
+      "Nothing beyond a plain docker run command"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "docker-ft-075",
+    "moduleId": "docker-07",
+    "difficulty": "medium",
+    "question": "Which service stores the built image so deployment servers can download it?",
+    "options": [
+      "An Nginx web server",
+      "The npm package registry",
+      "A Git commit history",
+      "Docker Hub, a container registry"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "docker-ft-076",
+    "moduleId": "docker-07",
+    "difficulty": "hard",
+    "question": "Which order of steps is correct for the Actions workflow in the lesson?",
+    "options": [
+      "Check out, install, run tests, build image, log in, push",
+      "Deploy, run tests, build image, then check out code",
+      "Push, build image, run tests, then install dependencies",
+      "Log in, deploy, check out, then run the tests"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-077",
+    "moduleId": "docker-07",
+    "difficulty": "hard",
+    "question": "A pull request triggers the workflow and the tests fail. What should happen before anything is published?",
+    "options": [
+      "The image should be published anyway",
+      "The pipeline should stop and wait until checks pass",
+      "The image should be published to production only",
+      "The failing tests should be deleted"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-078",
+    "moduleId": "docker-07",
+    "difficulty": "hard",
+    "question": "Why does the same image help across development, testing and production?",
+    "options": [
+      "It removes the need for any configuration at all",
+      "It packages the app and dependencies, so every environment matches",
+      "It can only run in a development environment",
+      "It changes itself to fit each environment it runs in"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "docker-ft-079",
+    "moduleId": "docker-07",
+    "difficulty": "hard",
+    "question": "Which tools does the complete workflow connect?",
+    "options": [
+      "Git, GitHub, Docker, Docker Hub and CI/CD",
+      "Only Git and Docker on one laptop",
+      "Only Docker Hub and the Nginx server",
+      "Only GitHub Actions and the MySQL database"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "docker-ft-080",
+    "moduleId": "docker-07",
+    "difficulty": "hard",
+    "question": "What does docker run do on the production server in the lesson?",
+    "options": [
+      "Pushes the image back to the registry",
+      "Starts a container from the published image",
+      "Builds the image from the source code",
+      "Logs in to the registry on the server"
+    ],
+    "correctOption": 1
+  }
+]

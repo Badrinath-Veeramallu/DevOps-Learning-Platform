@@ -16,8 +16,16 @@ const QuizProgress = require("../src/models/QuizProgress");
 const QuizAttempt = require("../src/models/QuizAttempt");
 const notificationService = require("../src/services/notificationService");
 const activityLogger = require("../src/utils/activityLogger");
-const { QUIZ_BANKS } = require("../src/data/quizQuestions");
-const { createAttemptToken, applyShuffleToQuestions } = require("../src/utils/quizShuffle");
+const {
+  FAST_TRACK_BANKS,
+  QUIZ_BANK_VERSION,
+  getDifficultyQuotas,
+} = require("../src/data/quizQuestions");
+const {
+  createAttemptToken,
+  selectStratifiedQuestions,
+  applyShuffleToQuestions,
+} = require("../src/utils/quizShuffle");
 
 process.env.JWT_SECRET = process.env.JWT_SECRET || "test-jwt-secret-notification-suite";
 
@@ -369,13 +377,19 @@ async function runTests() {
   };
   const quizController = require("../src/controllers/quizController");
 
-  const bank = QUIZ_BANKS.git;
+  const bank = FAST_TRACK_BANKS.git;
+  const selected = selectStratifiedQuestions(bank, {
+    quotas: getDifficultyQuotas({ isFastTrack: true }),
+    seed: "notif-fast-track-seed",
+  });
   const { attemptToken, seed } = createAttemptToken({
     userId: String(u4),
     pathwayId: "git",
     isFastTrack: true,
+    questionIds: selected.map((q) => q.id),
+    bankVersion: QUIZ_BANK_VERSION,
   });
-  const shuffled = applyShuffleToQuestions(bank, seed);
+  const shuffled = applyShuffleToQuestions(selected, seed);
 
   // Select canonical correct answer index in shuffled options for every question
   const answers = {};

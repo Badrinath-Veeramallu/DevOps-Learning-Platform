@@ -1,0 +1,1122 @@
+[
+  {
+    "id": "docker-eq-001",
+    "moduleId": "docker-01",
+    "difficulty": "easy",
+    "question": "What does the phrase it works on my machine describe?",
+    "options": [
+      "An app works only after it has been deployed to production",
+      "An app works only when every teammate uses the same editor",
+      "An app runs only while Docker Desktop is open on one laptop",
+      "An app runs on one computer but fails elsewhere"
+    ],
+    "correctOption": 3,
+    "explanation": "The problem comes from differences in versions, dependencies or system setup. Containers solve it by packaging the app with what it needs."
+  },
+  {
+    "id": "docker-eq-002",
+    "moduleId": "docker-01",
+    "difficulty": "easy",
+    "question": "What does a container package together?",
+    "options": [
+      "The hardware drivers of the machine that runs it",
+      "The whole host operating system including its kernel",
+      "The source code only, without any dependencies",
+      "The application and the dependencies it needs to run"
+    ],
+    "correctOption": 3,
+    "explanation": "A container bundles the app with its required libraries and runtime. This lets it behave the same way in development, testing and production."
+  },
+  {
+    "id": "docker-eq-003",
+    "moduleId": "docker-01",
+    "difficulty": "easy",
+    "question": "Which command checks that Docker can run containers by starting a test image?",
+    "options": [
+      "docker login hello-world",
+      "docker build hello-world",
+      "docker push hello-world",
+      "docker run hello-world"
+    ],
+    "correctOption": 3,
+    "explanation": "docker run hello-world downloads a small test image if needed and runs it. A confirmation message means Docker is working."
+  },
+  {
+    "id": "docker-eq-004",
+    "moduleId": "docker-01",
+    "difficulty": "medium",
+    "question": "How do containers differ from virtual machines?",
+    "options": [
+      "Containers share the host kernel, so they are lighter",
+      "Containers run a full guest operating system on a hypervisor",
+      "Containers cannot isolate applications from one another",
+      "Containers need their own physical hardware to be isolated"
+    ],
+    "correctOption": 0,
+    "explanation": "Virtual machines boot separate guest operating systems. Containers isolate apps while sharing the host kernel, which makes them lighter."
+  },
+  {
+    "id": "docker-eq-005",
+    "moduleId": "docker-01",
+    "difficulty": "medium",
+    "question": "Which description best fits Docker?",
+    "options": [
+      "An open-source platform for building and running apps in containers",
+      "A programming language for writing server applications",
+      "A hypervisor that runs guest operating systems on hardware",
+      "A hosting service for storing and reviewing source code"
+    ],
+    "correctOption": 0,
+    "explanation": "Docker provides the tools for working with images and containers, plus networks and storage. Git and GitHub handle code history and collaboration instead."
+  },
+  {
+    "id": "docker-eq-006",
+    "moduleId": "docker-01",
+    "difficulty": "medium",
+    "question": "Which command shows detailed information about your Docker installation?",
+    "options": [
+      "docker images",
+      "docker ps",
+      "docker logs",
+      "docker info"
+    ],
+    "correctOption": 3,
+    "explanation": "docker info reports details such as the daemon and resource configuration. docker --version only prints the version number."
+  },
+  {
+    "id": "docker-eq-007",
+    "moduleId": "docker-01",
+    "difficulty": "medium",
+    "question": "When might a virtual machine still be the better choice?",
+    "options": [
+      "When the app must start as quickly as possible",
+      "When resource usage must be kept to a minimum",
+      "When a separate operating system is required",
+      "When the app needs to be as portable as possible"
+    ],
+    "correctOption": 2,
+    "explanation": "VMs run their own guest operating systems, so they suit cases that need a different OS. Containers are better for portable, efficient apps."
+  },
+  {
+    "id": "docker-eq-008",
+    "moduleId": "docker-01",
+    "difficulty": "hard",
+    "question": "A teammate clones your React and Node.js project and hits errors because of a different Node.js version. How does containerization help?",
+    "options": [
+      "It removes the need for any dependencies in the project",
+      "It makes the teammate install your exact Node.js version by hand",
+      "The app and its dependencies run in one isolated environment",
+      "It copies your computer's operating system onto theirs"
+    ],
+    "correctOption": 2,
+    "explanation": "A container carries the runtime and dependencies with the app. Everyone runs the same environment instead of rebuilding it manually."
+  },
+  {
+    "id": "docker-eq-009",
+    "moduleId": "docker-01",
+    "difficulty": "hard",
+    "question": "Why do containers usually start faster than virtual machines?",
+    "options": [
+      "They share the host kernel instead of booting a guest OS",
+      "They skip running the application until it is requested",
+      "They run on dedicated hardware that is reserved for them",
+      "They avoid loading any libraries or dependencies"
+    ],
+    "correctOption": 0,
+    "explanation": "A container does not need a full OS boot, so startup is quick. A VM has to start its own guest operating system first."
+  },
+  {
+    "id": "docker-eq-010",
+    "moduleId": "docker-01",
+    "difficulty": "hard",
+    "question": "docker run hello-world succeeds. What does this confirm?",
+    "options": [
+      "Your own application is ready for production",
+      "Your Dockerfile has been checked and is valid",
+      "Docker can pull an image, create a container and run it",
+      "Your Docker Hub account is correctly configured"
+    ],
+    "correctOption": 2,
+    "explanation": "The test shows the Docker installation works end to end. It says nothing about your own application or its configuration."
+  },
+  {
+    "id": "docker-eq-011",
+    "moduleId": "docker-02",
+    "difficulty": "easy",
+    "question": "What is a Docker image?",
+    "options": [
+      "A storage area managed by Docker",
+      "A running instance of an application",
+      "A read-only template used to create containers",
+      "A network that links several containers"
+    ],
+    "correctOption": 2,
+    "explanation": "An image holds the app code, runtime and dependencies. Containers are created from it and run the application."
+  },
+  {
+    "id": "docker-eq-012",
+    "moduleId": "docker-02",
+    "difficulty": "easy",
+    "question": "Which command downloads the nginx image?",
+    "options": [
+      "docker stop nginx",
+      "docker pull nginx",
+      "docker build nginx",
+      "docker push nginx"
+    ],
+    "correctOption": 1,
+    "explanation": "docker pull retrieves an image from a registry such as Docker Hub. docker push does the opposite and uploads an image."
+  },
+  {
+    "id": "docker-eq-013",
+    "moduleId": "docker-02",
+    "difficulty": "easy",
+    "question": "Which command shows all containers, including stopped ones?",
+    "options": [
+      "docker images",
+      "docker logs",
+      "docker ps -a",
+      "docker ps"
+    ],
+    "correctOption": 2,
+    "explanation": "Plain docker ps lists only running containers. The -a option adds the ones that have stopped."
+  },
+  {
+    "id": "docker-eq-014",
+    "moduleId": "docker-02",
+    "difficulty": "medium",
+    "question": "Which component runs in the background and manages images, containers, networks and volumes?",
+    "options": [
+      "The Docker Daemon (dockerd)",
+      "The Docker Client",
+      "Docker Hub",
+      "The Docker Registry"
+    ],
+    "correctOption": 0,
+    "explanation": "The client sends requests, and the daemon does the work. The registry only stores and distributes images."
+  },
+  {
+    "id": "docker-eq-015",
+    "moduleId": "docker-02",
+    "difficulty": "medium",
+    "question": "In docker run -d -p 8080:80 nginx, what does -p 8080:80 do?",
+    "options": [
+      "Maps host port 8080 to container port 80",
+      "Opens every port on the container",
+      "Sets the port the image listens on permanently",
+      "Maps container port 8080 to host port 80"
+    ],
+    "correctOption": 0,
+    "explanation": "The host port comes first and the container port second. Visiting localhost:8080 then reaches Nginx inside the container."
+  },
+  {
+    "id": "docker-eq-016",
+    "moduleId": "docker-02",
+    "difficulty": "medium",
+    "question": "What does the -d option do in docker run?",
+    "options": [
+      "Starts the container in debug mode",
+      "Downloads the image again",
+      "Deletes the container after it exits",
+      "Runs the container in the background"
+    ],
+    "correctOption": 3,
+    "explanation": "With -d the container runs detached, so your terminal stays free. Use docker logs to see its output."
+  },
+  {
+    "id": "docker-eq-017",
+    "moduleId": "docker-02",
+    "difficulty": "medium",
+    "question": "How are an image and a container related?",
+    "options": [
+      "An image is created from a container every time the container runs",
+      "A container is an instance of an image, and many can share one image",
+      "An image and a container are really the same thing in Docker",
+      "A container must change its image in order to start running"
+    ],
+    "correctOption": 1,
+    "explanation": "The image is the template and the container is the running environment. Each container has its own writable layer."
+  },
+  {
+    "id": "docker-eq-018",
+    "moduleId": "docker-02",
+    "difficulty": "medium",
+    "question": "Which command shows the logs of the container named my-nginx?",
+    "options": [
+      "docker logs my-nginx",
+      "docker rm my-nginx",
+      "docker ps my-nginx",
+      "docker start my-nginx"
+    ],
+    "correctOption": 0,
+    "explanation": "docker logs prints what the container has written to its output. It is a first place to look when something misbehaves."
+  },
+  {
+    "id": "docker-eq-019",
+    "moduleId": "docker-02",
+    "difficulty": "medium",
+    "question": "What happens when you run docker run nginx and the image is not available locally?",
+    "options": [
+      "Docker builds the image from a Dockerfile it finds",
+      "Docker pulls it from a registry, then creates the container",
+      "Docker asks Git for the nginx source code and builds it",
+      "The command fails until you pull the image yourself first"
+    ],
+    "correctOption": 1,
+    "explanation": "The daemon checks locally, then pulls from a registry if needed. This happens automatically."
+  },
+  {
+    "id": "docker-eq-020",
+    "moduleId": "docker-02",
+    "difficulty": "hard",
+    "question": "You stopped the container my-nginx. Which command starts that same container again?",
+    "options": [
+      "docker start my-nginx",
+      "docker build my-nginx",
+      "docker pull my-nginx",
+      "docker run my-nginx"
+    ],
+    "correctOption": 0,
+    "explanation": "docker start restarts an existing container. docker run would try to create a new one from an image."
+  },
+  {
+    "id": "docker-eq-021",
+    "moduleId": "docker-02",
+    "difficulty": "hard",
+    "question": "Two containers are created from the same image. What is true?",
+    "options": [
+      "Each has its own writable layer and runs independently",
+      "A change in one container modifies the image for the other",
+      "They share a single writable layer",
+      "They must always use the same host port"
+    ],
+    "correctOption": 0,
+    "explanation": "The image stays read-only and shared. Each container's changes live in its own layer."
+  },
+  {
+    "id": "docker-eq-022",
+    "moduleId": "docker-02",
+    "difficulty": "hard",
+    "question": "Which command removes a stopped container named my-nginx?",
+    "options": [
+      "docker images my-nginx",
+      "docker stop my-nginx",
+      "docker rm my-nginx",
+      "docker start my-nginx"
+    ],
+    "correctOption": 2,
+    "explanation": "docker rm deletes a stopped container. The image remains and can be used to create another container."
+  },
+  {
+    "id": "docker-eq-023",
+    "moduleId": "docker-03",
+    "difficulty": "easy",
+    "question": "What is a Dockerfile?",
+    "options": [
+      "A text file with instructions for building an image",
+      "A running container created from an image",
+      "A repository on a container registry",
+      "A configuration for a Docker volume"
+    ],
+    "correctOption": 0,
+    "explanation": "A Dockerfile defines the environment and steps used to build an image. Docker follows these instructions to produce it."
+  },
+  {
+    "id": "docker-eq-024",
+    "moduleId": "docker-03",
+    "difficulty": "easy",
+    "question": "Which Dockerfile instruction specifies the base image?",
+    "options": [
+      "FROM",
+      "RUN",
+      "CMD",
+      "COPY"
+    ],
+    "correctOption": 0,
+    "explanation": "FROM sets the starting image, such as node:20. Every later instruction builds on top of it."
+  },
+  {
+    "id": "docker-eq-025",
+    "moduleId": "docker-03",
+    "difficulty": "easy",
+    "question": "Which command builds an image named my-node-app from the current directory?",
+    "options": [
+      "docker pull -t my-node-app .",
+      "docker build -t my-node-app .",
+      "docker tag my-node-app .",
+      "docker run -t my-node-app ."
+    ],
+    "correctOption": 1,
+    "explanation": "docker build creates the image, -t gives it a name and the final dot is the build context. The context is the current directory."
+  },
+  {
+    "id": "docker-eq-026",
+    "moduleId": "docker-03",
+    "difficulty": "medium",
+    "question": "What does WORKDIR /app do in a Dockerfile?",
+    "options": [
+      "Copies the project files into /app",
+      "Starts the application automatically",
+      "Publishes port 3000 to the host",
+      "Sets the working directory inside the image"
+    ],
+    "correctOption": 3,
+    "explanation": "WORKDIR sets where later instructions run. Following commands such as COPY and RUN use that directory."
+  },
+  {
+    "id": "docker-eq-027",
+    "moduleId": "docker-03",
+    "difficulty": "medium",
+    "question": "Which instruction runs a command while the image is being built, such as npm install?",
+    "options": [
+      "EXPOSE",
+      "ENV",
+      "RUN",
+      "CMD"
+    ],
+    "correctOption": 2,
+    "explanation": "RUN executes during the build and its result is stored in the image. CMD only defines what starts when a container runs."
+  },
+  {
+    "id": "docker-eq-028",
+    "moduleId": "docker-03",
+    "difficulty": "medium",
+    "question": "What does CMD [\"npm\", \"start\"] define?",
+    "options": [
+      "The default command executed when a container starts",
+      "An environment variable for the container",
+      "A command that runs once while the image is built",
+      "The port that the application listens on"
+    ],
+    "correctOption": 0,
+    "explanation": "CMD sets the default startup command. It does not run during the build."
+  },
+  {
+    "id": "docker-eq-029",
+    "moduleId": "docker-03",
+    "difficulty": "medium",
+    "question": "What does EXPOSE 3000 do?",
+    "options": [
+      "Documents the port used by the application",
+      "Starts the server on port 3000",
+      "Opens the port in the host firewall",
+      "Publishes the port to the host automatically"
+    ],
+    "correctOption": 0,
+    "explanation": "EXPOSE is documentation. To reach the port from the host you still publish it with -p when running the container."
+  },
+  {
+    "id": "docker-eq-030",
+    "moduleId": "docker-03",
+    "difficulty": "medium",
+    "question": "Why does the Dockerfile copy package*.json and run npm install before COPY . .?",
+    "options": [
+      "It always makes the final image much smaller",
+      "Docker requires package files to be copied before the source",
+      "Dependencies can be cached when only source changes",
+      "npm can read only the files that were copied earliest"
+    ],
+    "correctOption": 2,
+    "explanation": "Unchanged layers are reused. Installing dependencies before copying frequently changing code avoids repeating npm install."
+  },
+  {
+    "id": "docker-eq-031",
+    "moduleId": "docker-03",
+    "difficulty": "medium",
+    "question": "What does the final dot represent in docker build -t my-node-app .?",
+    "options": [
+      "The name given to the running container",
+      "The build context, which is the current directory",
+      "The base image that is used",
+      "The tag that is applied to the image"
+    ],
+    "correctOption": 1,
+    "explanation": "The context is the set of files Docker can send to the build. Running the command from the wrong folder can cause missing files."
+  },
+  {
+    "id": "docker-eq-032",
+    "moduleId": "docker-03",
+    "difficulty": "hard",
+    "question": "You change only server.js and rebuild with the recommended Dockerfile order. Which layers can be reused from cache?",
+    "options": [
+      "The layers after COPY . ., because they are always cached",
+      "None of them, because any change forces a full rebuild",
+      "Layers up to RUN npm install, as the package files are unchanged",
+      "Only the FROM layer, because everything else is rebuilt"
+    ],
+    "correctOption": 2,
+    "explanation": "Docker reuses layers until it reaches the first changed instruction. Only the source-copy step and later layers need rebuilding."
+  },
+  {
+    "id": "docker-eq-033",
+    "moduleId": "docker-03",
+    "difficulty": "hard",
+    "question": "A developer builds images tagged my-node-app:v1 and my-node-app:v2. What is the benefit?",
+    "options": [
+      "Tags encrypt the contents of each image you build",
+      "Tags identify and manage versions of the app",
+      "Tags make the images build faster every time",
+      "Tags merge both of the images into a single one"
+    ],
+    "correctOption": 1,
+    "explanation": "Version tags help teams tell releases apart. They also make it easier to roll back to a known version."
+  },
+  {
+    "id": "docker-eq-034",
+    "moduleId": "docker-03",
+    "difficulty": "hard",
+    "question": "The container runs, but nothing responds at localhost:3000 even though the Dockerfile has EXPOSE 3000. What is likely missing?",
+    "options": [
+      "Running docker build a second time",
+      "Publishing the port with -p 3000:3000 at run time",
+      "Another FROM instruction in the Dockerfile",
+      "Removing the EXPOSE line from the Dockerfile"
+    ],
+    "correctOption": 1,
+    "explanation": "EXPOSE only documents the port. Host access needs a published port mapping at run time."
+  },
+  {
+    "id": "docker-eq-035",
+    "moduleId": "docker-04",
+    "difficulty": "easy",
+    "question": "What happens to data stored only in a container's writable layer when the container is removed?",
+    "options": [
+      "It stays in a volume automatically",
+      "It is uploaded to Docker Hub automatically",
+      "It moves into the image",
+      "It is lost"
+    ],
+    "correctOption": 3,
+    "explanation": "The writable layer belongs to the container. Volumes or bind mounts are needed to keep data beyond its life."
+  },
+  {
+    "id": "docker-eq-036",
+    "moduleId": "docker-04",
+    "difficulty": "easy",
+    "question": "Which command creates a volume named mydata?",
+    "options": [
+      "docker network create mydata",
+      "docker create mydata",
+      "docker volume create mydata",
+      "docker run volume mydata"
+    ],
+    "correctOption": 2,
+    "explanation": "docker volume create makes a volume managed by Docker. You can list volumes with docker volume ls."
+  },
+  {
+    "id": "docker-eq-037",
+    "moduleId": "docker-04",
+    "difficulty": "easy",
+    "question": "Which network driver connects containers on the same Docker host?",
+    "options": [
+      "Bridge",
+      "None",
+      "Docker Hub",
+      "Overlay"
+    ],
+    "correctOption": 0,
+    "explanation": "Bridge is the common driver for a single host. Overlay is for connecting containers across several hosts."
+  },
+  {
+    "id": "docker-eq-038",
+    "moduleId": "docker-04",
+    "difficulty": "medium",
+    "question": "What is a bind mount?",
+    "options": [
+      "Storage that Docker manages with no connection to the host",
+      "A feature of the container registry",
+      "A link between a host directory or file and a path in the container",
+      "A network driver that spans several hosts"
+    ],
+    "correctOption": 2,
+    "explanation": "A bind mount exposes a specific host location inside the container. It is common in development."
+  },
+  {
+    "id": "docker-eq-039",
+    "moduleId": "docker-04",
+    "difficulty": "medium",
+    "question": "Why are bind mounts useful during development?",
+    "options": [
+      "They keep database data safe across several hosts",
+      "They make the images smaller automatically on build",
+      "Local file changes are visible inside the container",
+      "They encrypt the files that the container uses"
+    ],
+    "correctOption": 2,
+    "explanation": "Mounting the project folder lets the container see edits made on the host. That avoids rebuilding the image for each change."
+  },
+  {
+    "id": "docker-eq-040",
+    "moduleId": "docker-04",
+    "difficulty": "medium",
+    "question": "What does -v mydata:/var/lib/mysql do in the MySQL example?",
+    "options": [
+      "Mounts the volume mydata at MySQL's data directory",
+      "Sets the MySQL root password to mydata",
+      "Copies the image into /var/lib/mysql",
+      "Creates a network named mydata for the database"
+    ],
+    "correctOption": 0,
+    "explanation": "The volume holds the data directory, so database files survive removing the container."
+  },
+  {
+    "id": "docker-eq-041",
+    "moduleId": "docker-04",
+    "difficulty": "medium",
+    "question": "Which network driver connects containers across multiple Docker hosts?",
+    "options": [
+      "Host",
+      "Bridge",
+      "None",
+      "Overlay"
+    ],
+    "correctOption": 3,
+    "explanation": "Overlay spans hosts, while bridge works on one host. Host shares the host's network, and none disables normal networking."
+  },
+  {
+    "id": "docker-eq-042",
+    "moduleId": "docker-04",
+    "difficulty": "medium",
+    "question": "On a user-defined bridge network, how can containers reach each other?",
+    "options": [
+      "Only through ports published on the host",
+      "They cannot communicate at all",
+      "By using container names",
+      "Only by using their IP addresses"
+    ],
+    "correctOption": 2,
+    "explanation": "Names resolve on user-defined networks, which keeps service connections simple. You do not need to expose every service."
+  },
+  {
+    "id": "docker-eq-043",
+    "moduleId": "docker-04",
+    "difficulty": "medium",
+    "question": "Which command creates a custom bridge network named my-network?",
+    "options": [
+      "docker run network my-network",
+      "docker network create my-network",
+      "docker volume create my-network",
+      "docker bridge my-network"
+    ],
+    "correctOption": 1,
+    "explanation": "docker network create makes a bridge network by default. Containers started with --network my-network join it."
+  },
+  {
+    "id": "docker-eq-044",
+    "moduleId": "docker-04",
+    "difficulty": "hard",
+    "question": "A MySQL container is removed and recreated, and users' records must remain. What should have been used?",
+    "options": [
+      "A larger tag on the MySQL image",
+      "The host network driver for the container",
+      "The container's writable layer only",
+      "A volume mounted where MySQL stores its data"
+    ],
+    "correctOption": 3,
+    "explanation": "Data in a volume remains after the container is gone. The new container can mount the same volume again."
+  },
+  {
+    "id": "docker-eq-045",
+    "moduleId": "docker-04",
+    "difficulty": "hard",
+    "question": "Two containers started with docker run cannot reach each other by name. What should you do?",
+    "options": [
+      "Remove the -d option from both commands",
+      "Publish more ports on the host",
+      "Use a different image for each container",
+      "Run both on the same user-defined network"
+    ],
+    "correctOption": 3,
+    "explanation": "Name resolution works on a user-defined network. The containers must share that network to find each other."
+  },
+  {
+    "id": "docker-eq-046",
+    "moduleId": "docker-04",
+    "difficulty": "hard",
+    "question": "When might you choose the host network driver?",
+    "options": [
+      "When a container must have no network access",
+      "When containers run on separate hosts",
+      "When containers need names resolved by Docker",
+      "When a container should share the host's network"
+    ],
+    "correctOption": 3,
+    "explanation": "The host driver removes network isolation for that container. Use it only when that behavior is wanted."
+  },
+  {
+    "id": "docker-eq-047",
+    "moduleId": "docker-05",
+    "difficulty": "easy",
+    "question": "What is Docker Compose used for?",
+    "options": [
+      "Defining and running multi-container apps",
+      "Creating virtual machines for apps",
+      "Uploading images to a container registry",
+      "Managing Git branches and commits"
+    ],
+    "correctOption": 0,
+    "explanation": "Compose describes all the services of an app in one file. You then start them together with one command."
+  },
+  {
+    "id": "docker-eq-048",
+    "moduleId": "docker-05",
+    "difficulty": "easy",
+    "question": "Which file commonly describes the services in a Compose project?",
+    "options": [
+      "Dockerfile",
+      "compose.yaml",
+      "package.json",
+      ".dockerignore"
+    ],
+    "correctOption": 1,
+    "explanation": "compose.yaml lists services, ports, environment variables, networks and volumes. A Dockerfile instead describes how to build one image."
+  },
+  {
+    "id": "docker-eq-049",
+    "moduleId": "docker-05",
+    "difficulty": "easy",
+    "question": "Which command starts all Compose services in the background?",
+    "options": [
+      "docker compose ps",
+      "docker compose up -d",
+      "docker compose logs",
+      "docker compose down"
+    ],
+    "correctOption": 1,
+    "explanation": "up creates and starts the services, and -d runs them detached. Use ps afterwards to see their state."
+  },
+  {
+    "id": "docker-eq-050",
+    "moduleId": "docker-05",
+    "difficulty": "medium",
+    "question": "Which command stops and removes the containers and network created by Compose?",
+    "options": [
+      "docker compose logs",
+      "docker compose ps",
+      "docker compose up",
+      "docker compose down"
+    ],
+    "correctOption": 3,
+    "explanation": "down cleans up the containers and the default network. Named volumes are kept unless you remove them."
+  },
+  {
+    "id": "docker-eq-051",
+    "moduleId": "docker-05",
+    "difficulty": "medium",
+    "question": "What happens to named volumes after docker compose down by default?",
+    "options": [
+      "They are deleted with the containers",
+      "They are retained",
+      "They are moved into the image",
+      "They are encrypted automatically"
+    ],
+    "correctOption": 1,
+    "explanation": "Volumes are kept so data survives removing containers. That is why the database data in the example is preserved."
+  },
+  {
+    "id": "docker-eq-052",
+    "moduleId": "docker-05",
+    "difficulty": "medium",
+    "question": "How can a backend reach a database service named db in Compose?",
+    "options": [
+      "By using db as the hostname",
+      "By using the host machine's public address",
+      "By using the name docker.db",
+      "By using localhost inside the backend container"
+    ],
+    "correctOption": 0,
+    "explanation": "Compose makes service names resolvable on the shared network. DB_HOST: db is the pattern in the lesson."
+  },
+  {
+    "id": "docker-eq-053",
+    "moduleId": "docker-05",
+    "difficulty": "medium",
+    "question": "Which command lists the running Compose services?",
+    "options": [
+      "docker compose up -d",
+      "docker compose logs",
+      "docker compose ps",
+      "docker compose down"
+    ],
+    "correctOption": 2,
+    "explanation": "ps shows each service and its state. Logs prints output rather than a list of services."
+  },
+  {
+    "id": "docker-eq-054",
+    "moduleId": "docker-05",
+    "difficulty": "medium",
+    "question": "What does the db-data volume do in the example file?",
+    "options": [
+      "Creates a network for the database service",
+      "Sets the database root password",
+      "Maps a port from the host machine",
+      "Stores database files outside the container layer"
+    ],
+    "correctOption": 3,
+    "explanation": "The named volume keeps MySQL's files separate from the container, so recreating the container does not lose data."
+  },
+  {
+    "id": "docker-eq-055",
+    "moduleId": "docker-05",
+    "difficulty": "medium",
+    "question": "Which Compose option configures dependencies between services?",
+    "options": [
+      "image",
+      "depends_on",
+      "ports",
+      "volumes"
+    ],
+    "correctOption": 1,
+    "explanation": "depends_on describes which services should be started first. It helps with startup order but does not replace connection settings."
+  },
+  {
+    "id": "docker-eq-056",
+    "moduleId": "docker-05",
+    "difficulty": "hard",
+    "question": "Why is Compose easier than several separate docker run commands for a web app and database?",
+    "options": [
+      "Compose makes the containers run faster than plain Docker does",
+      "Compose removes the need for networking between containers",
+      "Compose removes the need for building or pulling images",
+      "One YAML file defines the services and starts them together"
+    ],
+    "correctOption": 3,
+    "explanation": "Compose centralizes configuration and avoids many separate commands. It does not change how containers run."
+  },
+  {
+    "id": "docker-eq-057",
+    "moduleId": "docker-05",
+    "difficulty": "hard",
+    "question": "After docker compose down, the database data is still there. Why?",
+    "options": [
+      "Compose copies the data to Docker Hub",
+      "The MySQL image stores the user data",
+      "The containers are never actually removed",
+      "Named volumes are retained unless you delete them"
+    ],
+    "correctOption": 3,
+    "explanation": "Containers are removed, but the named volume remains. Running the stack again can reuse it."
+  },
+  {
+    "id": "docker-eq-058",
+    "moduleId": "docker-05",
+    "difficulty": "hard",
+    "question": "A backend using DB_HOST=localhost cannot reach the database in Compose. What is the likely fix?",
+    "options": [
+      "Use the host machine's public IP address",
+      "Use the service name db as the hostname",
+      "Switch both services to the host driver",
+      "Remove the depends_on setting"
+    ],
+    "correctOption": 1,
+    "explanation": "Inside the backend container, localhost points to itself. The database is reached through its service name on the shared network."
+  },
+  {
+    "id": "docker-eq-059",
+    "moduleId": "docker-06",
+    "difficulty": "easy",
+    "question": "What is a container registry?",
+    "options": [
+      "A file that lists patterns to ignore",
+      "A driver that connects containers",
+      "A central place to store and distribute images",
+      "A tool that runs containers locally"
+    ],
+    "correctOption": 2,
+    "explanation": "A registry lets teams share images instead of rebuilding them everywhere. Docker Hub is a popular example."
+  },
+  {
+    "id": "docker-eq-060",
+    "moduleId": "docker-06",
+    "difficulty": "easy",
+    "question": "Which command uploads an image to a registry?",
+    "options": [
+      "docker run",
+      "docker ps",
+      "docker pull",
+      "docker push"
+    ],
+    "correctOption": 3,
+    "explanation": "push uploads an image so others can pull it. You usually log in and tag the image first."
+  },
+  {
+    "id": "docker-eq-061",
+    "moduleId": "docker-06",
+    "difficulty": "easy",
+    "question": "What is a tag on an image?",
+    "options": [
+      "The name of a running container instance",
+      "A volume that is attached to a container",
+      "A label for an image version or variant",
+      "A port that is published on the host"
+    ],
+    "correctOption": 2,
+    "explanation": "Tags such as v1 or latest tell versions apart. The full name includes the repository and tag."
+  },
+  {
+    "id": "docker-eq-062",
+    "moduleId": "docker-06",
+    "difficulty": "medium",
+    "question": "Which command signs in to Docker Hub from the terminal?",
+    "options": [
+      "docker push",
+      "docker pull",
+      "docker tag",
+      "docker login"
+    ],
+    "correctOption": 3,
+    "explanation": "docker login authenticates you with the registry. You need it before pushing to a private or personal repository."
+  },
+  {
+    "id": "docker-eq-063",
+    "moduleId": "docker-06",
+    "difficulty": "medium",
+    "question": "Which command prepares my-node-app:latest to be pushed as YOUR-USERNAME/my-node-app:v1?",
+    "options": [
+      "docker tag my-node-app:latest YOUR-USERNAME/my-node-app:v1",
+      "docker push my-node-app:latest YOUR-USERNAME/my-node-app:v1",
+      "docker login my-node-app:latest YOUR-USERNAME/my-node-app:v1",
+      "docker build my-node-app:latest YOUR-USERNAME/my-node-app:v1"
+    ],
+    "correctOption": 0,
+    "explanation": "docker tag adds a new name that includes your username. Push then uses that repository name."
+  },
+  {
+    "id": "docker-eq-064",
+    "moduleId": "docker-06",
+    "difficulty": "medium",
+    "question": "What does a .dockerignore file do?",
+    "options": [
+      "Ignores errors that happen while an image builds",
+      "Hides images from other users",
+      "Excludes files like node_modules and .env from the build",
+      "Deletes containers that are no longer needed"
+    ],
+    "correctOption": 2,
+    "explanation": "Excluded files are not sent to the build. That keeps images smaller and avoids copying sensitive files."
+  },
+  {
+    "id": "docker-eq-065",
+    "moduleId": "docker-06",
+    "difficulty": "medium",
+    "question": "Which of these is a Docker best practice from the lesson?",
+    "options": [
+      "Include .env files in the build context",
+      "Store credentials inside the Dockerfile",
+      "Use any untagged base image you find",
+      "Use non-root users whenever possible"
+    ],
+    "correctOption": 3,
+    "explanation": "Running as a non-root user limits damage if the app is compromised. Credentials should never be placed in a Dockerfile."
+  },
+  {
+    "id": "docker-eq-066",
+    "moduleId": "docker-06",
+    "difficulty": "medium",
+    "question": "What can multi-stage builds do?",
+    "options": [
+      "Remove the need for a Dockerfile in the project",
+      "Reduce image size by separating build and runtime stages",
+      "Make an image writable while the container runs",
+      "Run several containers from one Dockerfile at once"
+    ],
+    "correctOption": 1,
+    "explanation": "Build tools stay in an earlier stage and only the needed output goes into the final image. This gives a smaller, cleaner image."
+  },
+  {
+    "id": "docker-eq-067",
+    "moduleId": "docker-06",
+    "difficulty": "hard",
+    "question": "Why exclude .env from the build context?",
+    "options": [
+      "Because Docker cannot read environment files",
+      "Because a .env file stops builds from working",
+      "To keep sensitive configuration out of the image",
+      "To make docker pull run faster"
+    ],
+    "correctOption": 2,
+    "explanation": "Files in the context can end up in the image. Keeping secrets out reduces the risk of leaking them."
+  },
+  {
+    "id": "docker-eq-068",
+    "moduleId": "docker-06",
+    "difficulty": "hard",
+    "question": "A teammate wants to run your published image without any setup. Which steps fit?",
+    "options": [
+      "docker build the image locally, then run docker tag",
+      "docker pull YOUR-USERNAME/my-node-app:v1, then docker run it",
+      "docker push the image again, then run docker login",
+      "docker tag the image on the server, then docker rm the container"
+    ],
+    "correctOption": 1,
+    "explanation": "Pulling retrieves the packaged app and run starts it. The same image works on another machine."
+  },
+  {
+    "id": "docker-eq-069",
+    "moduleId": "docker-06",
+    "difficulty": "hard",
+    "question": "What is the difference between a public and a private repository?",
+    "options": [
+      "A private repository restricts access to authorized users",
+      "A private repository downloads faster",
+      "A public repository always requires a login to pull",
+      "A private repository cannot be pulled by anyone at all"
+    ],
+    "correctOption": 0,
+    "explanation": "Visibility controls who can pull the image. Private repos are for images that should not be shared with everyone."
+  },
+  {
+    "id": "docker-eq-070",
+    "moduleId": "docker-07",
+    "difficulty": "easy",
+    "question": "What does Docker add to the Git and GitHub workflow?",
+    "options": [
+      "It packages the app and its dependencies into images",
+      "It hosts pull requests and code reviews",
+      "It replaces version control for the project",
+      "It writes the automated tests for the project"
+    ],
+    "correctOption": 0,
+    "explanation": "Git and GitHub manage code and collaboration. Docker packages the result so it runs the same everywhere."
+  },
+  {
+    "id": "docker-eq-071",
+    "moduleId": "docker-07",
+    "difficulty": "easy",
+    "question": "Where should registry credentials be stored for GitHub Actions?",
+    "options": [
+      "Directly in the workflow file",
+      "In GitHub Actions secrets",
+      "In the project's README",
+      "Inside the Dockerfile"
+    ],
+    "correctOption": 1,
+    "explanation": "Secrets keep credentials out of source files. Hardcoding them risks exposing them to anyone who can read the repository."
+  },
+  {
+    "id": "docker-eq-072",
+    "moduleId": "docker-07",
+    "difficulty": "medium",
+    "question": "Which sequence matches the typical workflow in the lesson?",
+    "options": [
+      "Deploy, build image, test, commit, then push the code",
+      "Commit, push, automated tests, image build, image push, deploy",
+      "Test only after the app has been deployed to production",
+      "Build image, deploy, commit, then test the result"
+    ],
+    "correctOption": 1,
+    "explanation": "Code is committed and pushed, automation tests it, then the image is built, published and deployed."
+  },
+  {
+    "id": "docker-eq-073",
+    "moduleId": "docker-07",
+    "difficulty": "medium",
+    "question": "What role does Continuous Integration play here?",
+    "options": [
+      "Replaces Docker in the whole workflow",
+      "Automates checking changes by building and testing",
+      "Deploys every change without running tests",
+      "Stores the image for the deployment servers to use"
+    ],
+    "correctOption": 1,
+    "explanation": "CI verifies each change automatically. This catches problems before an image is published or deployed."
+  },
+  {
+    "id": "docker-eq-074",
+    "moduleId": "docker-07",
+    "difficulty": "medium",
+    "question": "Which workflow step comes before pushing the image to Docker Hub?",
+    "options": [
+      "Creating a new Git branch",
+      "Running docker run hello-world",
+      "Checking out the repository again",
+      "Authenticating with the container registry"
+    ],
+    "correctOption": 3,
+    "explanation": "The workflow must log in before it can push. The credentials come from secrets."
+  },
+  {
+    "id": "docker-eq-075",
+    "moduleId": "docker-07",
+    "difficulty": "medium",
+    "question": "What does the deployment server do with the published image?",
+    "options": [
+      "Edits the Dockerfile before running",
+      "Builds the source code from scratch only",
+      "Pulls it from Docker Hub and runs a container",
+      "Pushes the image back to GitHub"
+    ],
+    "correctOption": 2,
+    "explanation": "The server retrieves the packaged app and starts a container. It does not need the source code."
+  },
+  {
+    "id": "docker-eq-076",
+    "moduleId": "docker-07",
+    "difficulty": "medium",
+    "question": "What else may production environments need besides running the container?",
+    "options": [
+      "Only a copy of Docker Desktop on the server",
+      "Nothing more, because a basic docker run is enough",
+      "Storage, environment variables, monitoring, health checks and security",
+      "Only a Git repository cloned onto the server"
+    ],
+    "correctOption": 2,
+    "explanation": "The lesson notes that real deployments need more than a basic run command. Data, configuration and visibility must be planned."
+  },
+  {
+    "id": "docker-eq-077",
+    "moduleId": "docker-07",
+    "difficulty": "medium",
+    "question": "What is built after the automated tests pass in a typical workflow?",
+    "options": [
+      "A virtual machine",
+      "A Compose file",
+      "A new Git repository",
+      "A Docker image"
+    ],
+    "correctOption": 3,
+    "explanation": "The image is then published to a registry. Deployment servers can pull it from there."
+  },
+  {
+    "id": "docker-eq-078",
+    "moduleId": "docker-07",
+    "difficulty": "medium",
+    "question": "Why run a container from the Dockerfile-built image before releasing?",
+    "options": [
+      "To replace the automated tests with a quick manual check",
+      "To confirm the app runs in the Dockerfile's environment",
+      "To commit the code to Git before the build",
+      "To publish the image to Docker Hub for other users"
+    ],
+    "correctOption": 1,
+    "explanation": "Running the image verifies the packaged environment works. It supports, but does not replace, automated testing."
+  },
+  {
+    "id": "docker-eq-079",
+    "moduleId": "docker-07",
+    "difficulty": "hard",
+    "question": "A push triggers the workflow and the tests fail. What should happen to image publishing?",
+    "options": [
+      "The image should be published manually by the team",
+      "The image should wait until the required checks pass",
+      "The image should be published anyway to save time",
+      "The image should be published to production only"
+    ],
+    "correctOption": 1,
+    "explanation": "The pipeline protects the registry from broken builds. Only changes that pass the required checks should be published."
+  },
+  {
+    "id": "docker-eq-080",
+    "moduleId": "docker-07",
+    "difficulty": "hard",
+    "question": "Why should a registry password be a GitHub secret rather than part of a workflow file?",
+    "options": [
+      "Workflow files live in the repository, so credentials can leak",
+      "GitHub Actions cannot read normal files in the repository",
+      "Secrets make the workflow run faster than plain files",
+      "Docker rejects any workflow file that contains passwords"
+    ],
+    "correctOption": 0,
+    "explanation": "Anyone with access to the repository can read workflow files. Secrets are stored separately and injected when needed."
+  }
+]

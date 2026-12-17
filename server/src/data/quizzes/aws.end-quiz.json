@@ -1,0 +1,1122 @@
+[
+  {
+    "id": "aws-eq-001",
+    "moduleId": "aws-01",
+    "difficulty": "easy",
+    "question": "What does cloud computing provide?",
+    "options": [
+      "A local network cable that links the offices of a company",
+      "Computing resources such as servers and storage over the internet",
+      "A physical data center that each company must build and run",
+      "A free copy of an operating system for every user"
+    ],
+    "correctOption": 1,
+    "explanation": "Cloud providers offer infrastructure on demand, so organizations do not need to maintain their own data center. Resources are used through the internet."
+  },
+  {
+    "id": "aws-eq-002",
+    "moduleId": "aws-01",
+    "difficulty": "medium",
+    "question": "What is an AWS Availability Zone?",
+    "options": [
+      "A location that delivers content closer to users",
+      "An isolated location within a Region",
+      "A geographical area that contains many Regions",
+      "A virtual network created inside a VPC"
+    ],
+    "correctOption": 1,
+    "explanation": "Each Region contains multiple Availability Zones. They are isolated from one another, which helps limit the impact of failures."
+  },
+  {
+    "id": "aws-eq-003",
+    "moduleId": "aws-01",
+    "difficulty": "medium",
+    "question": "Which command verifies the AWS identity that the CLI is currently using?",
+    "options": [
+      "aws sts get-caller-identity",
+      "aws --version",
+      "aws configure",
+      "aws ecr describe-repositories"
+    ],
+    "correctOption": 0,
+    "explanation": "get-caller-identity shows the account and identity behind your credentials. aws configure sets credentials and aws --version only prints the CLI version."
+  },
+  {
+    "id": "aws-eq-004",
+    "moduleId": "aws-01",
+    "difficulty": "hard",
+    "question": "Why deploy an application across multiple Availability Zones?",
+    "options": [
+      "It lowers the price of every instance that is launched",
+      "It keeps all resources inside a single data center",
+      "It removes the need for IAM permissions",
+      "It improves availability and limits the impact of failures"
+    ],
+    "correctOption": 3,
+    "explanation": "If one zone has a problem, the application can keep running in another. This is a common availability practice."
+  },
+  {
+    "id": "aws-eq-005",
+    "moduleId": "aws-01",
+    "difficulty": "hard",
+    "question": "Which AWS service runs containers without you managing the servers?",
+    "options": [
+      "Amazon CloudWatch",
+      "AWS Fargate",
+      "Amazon EC2",
+      "Amazon VPC"
+    ],
+    "correctOption": 1,
+    "explanation": "Fargate is a serverless compute engine for containers. With EC2, you manage the instances that host the containers yourself."
+  },
+  {
+    "id": "aws-eq-006",
+    "moduleId": "aws-02",
+    "difficulty": "easy",
+    "question": "What does AWS IAM control?",
+    "options": [
+      "Who can access AWS resources and what they can do",
+      "How containers are scheduled across a cluster",
+      "How network traffic is routed between subnets",
+      "Where application logs are stored and searched"
+    ],
+    "correctOption": 0,
+    "explanation": "IAM manages identities and permissions. It lets organizations control access without sharing root account credentials."
+  },
+  {
+    "id": "aws-eq-007",
+    "moduleId": "aws-02",
+    "difficulty": "easy",
+    "question": "In which format are IAM policies written?",
+    "options": [
+      "Dockerfiles",
+      "YAML files",
+      "JSON documents",
+      "Shell scripts"
+    ],
+    "correctOption": 2,
+    "explanation": "Policies are JSON documents with statements that allow or deny actions on resources. The lesson shows a read-only S3 example."
+  },
+  {
+    "id": "aws-eq-008",
+    "moduleId": "aws-02",
+    "difficulty": "medium",
+    "question": "What does an IAM Role provide?",
+    "options": [
+      "A container image that is used for deployment",
+      "A virtual network that the instances use",
+      "Temporary permissions that trusted users or services assume",
+      "Permanent credentials stored inside the application"
+    ],
+    "correctOption": 2,
+    "explanation": "Roles avoid long-term keys. An EC2 instance can use a role to reach S3 or ECR without credentials in the app."
+  },
+  {
+    "id": "aws-eq-009",
+    "moduleId": "aws-02",
+    "difficulty": "medium",
+    "question": "Which action does the example IAM policy allow?",
+    "options": [
+      "s3:DeleteBucket",
+      "s3:GetObject",
+      "ec2:RunInstances",
+      "s3:PutObject"
+    ],
+    "correctOption": 1,
+    "explanation": "The example grants read access to objects in an S3 bucket. The Effect is Allow and the Resource is the bucket's objects."
+  },
+  {
+    "id": "aws-eq-010",
+    "moduleId": "aws-02",
+    "difficulty": "medium",
+    "question": "What does the principle of least privilege mean?",
+    "options": [
+      "Allowing all actions unless they are denied",
+      "Sharing one set of credentials across the team",
+      "Giving every user full administrator access",
+      "Granting only the permissions each workload requires"
+    ],
+    "correctOption": 3,
+    "explanation": "Limiting permissions reduces the damage a mistake or compromise can cause. Docker workloads should receive only what they need."
+  },
+  {
+    "id": "aws-eq-011",
+    "moduleId": "aws-02",
+    "difficulty": "medium",
+    "question": "What does the lesson say about the root account credentials?",
+    "options": [
+      "Store them in the Docker image",
+      "Use them for all deployments",
+      "Share them with the whole team",
+      "Avoid using them for everyday tasks"
+    ],
+    "correctOption": 3,
+    "explanation": "Root has unrestricted access. Everyday work should use IAM identities with limited permissions."
+  },
+  {
+    "id": "aws-eq-012",
+    "moduleId": "aws-02",
+    "difficulty": "hard",
+    "question": "An EC2 instance must read from S3 without storing long-term access keys in the app. What fits best?",
+    "options": [
+      "Use the root account credentials",
+      "Hardcode the access keys in the application",
+      "Attach an IAM Role to the instance",
+      "Make the S3 bucket public"
+    ],
+    "correctOption": 2,
+    "explanation": "A role supplies temporary permissions to the instance. The application never has to hold long-term keys."
+  },
+  {
+    "id": "aws-eq-013",
+    "moduleId": "aws-02",
+    "difficulty": "hard",
+    "question": "A pipeline only needs to push images to ECR. What should its permissions be?",
+    "options": [
+      "Only the ECR permissions needed to push images",
+      "The root account credentials",
+      "All ECS and EC2 permissions together",
+      "Full administrator access to the account"
+    ],
+    "correctOption": 0,
+    "explanation": "Least privilege limits what a compromised pipeline can do. Grant only the permissions required by that workload."
+  },
+  {
+    "id": "aws-eq-014",
+    "moduleId": "aws-03",
+    "difficulty": "easy",
+    "question": "What does Amazon EC2 provide?",
+    "options": [
+      "An isolated virtual network",
+      "Virtual servers in the AWS cloud",
+      "A service for monitoring metrics",
+      "A managed registry for container images"
+    ],
+    "correctOption": 1,
+    "explanation": "EC2 instances can run applications, websites, databases and Docker containers. You choose the operating system, size and network settings."
+  },
+  {
+    "id": "aws-eq-015",
+    "moduleId": "aws-03",
+    "difficulty": "easy",
+    "question": "Which EC2 instance family provides balanced CPU and memory?",
+    "options": [
+      "Memory Optimized",
+      "General Purpose",
+      "Storage Optimized",
+      "Compute Optimized"
+    ],
+    "correctOption": 1,
+    "explanation": "General Purpose instances balance CPU and memory. Other families focus on one resource such as CPU, memory or storage."
+  },
+  {
+    "id": "aws-eq-016",
+    "moduleId": "aws-03",
+    "difficulty": "medium",
+    "question": "Which command sets the permission the lesson uses on the SSH key file?",
+    "options": [
+      "chmod +x my-key.pem",
+      "chmod 777 my-key.pem",
+      "chmod 400 my-key.pem",
+      "chown 400 my-key.pem"
+    ],
+    "correctOption": 2,
+    "explanation": "SSH requires the private key to be protected. 400 lets only the owner read it."
+  },
+  {
+    "id": "aws-eq-017",
+    "moduleId": "aws-03",
+    "difficulty": "medium",
+    "question": "Which EC2 instance family suits CPU-intensive applications?",
+    "options": [
+      "Compute Optimized",
+      "Storage Optimized",
+      "Memory Optimized",
+      "Accelerated Computing"
+    ],
+    "correctOption": 0,
+    "explanation": "Compute Optimized instances target CPU-heavy work. Memory Optimized is for memory-intensive workloads."
+  },
+  {
+    "id": "aws-eq-018",
+    "moduleId": "aws-03",
+    "difficulty": "medium",
+    "question": "Which command connects to the instance over SSH using the key?",
+    "options": [
+      "ssh -i my-key.pem ubuntu@EC2_PUBLIC_IP",
+      "ssh -k my-key.pem ubuntu@EC2_PUBLIC_IP",
+      "scp -i my-key.pem ubuntu@EC2_PUBLIC_IP",
+      "aws ssh ubuntu@EC2_PUBLIC_IP"
+    ],
+    "correctOption": 0,
+    "explanation": "The -i option selects the identity file. The username, ubuntu here, depends on the AMI."
+  },
+  {
+    "id": "aws-eq-019",
+    "moduleId": "aws-03",
+    "difficulty": "medium",
+    "question": "Which commands start Docker now and enable it at boot?",
+    "options": [
+      "sudo systemctl start docker and sudo systemctl enable docker",
+      "sudo apt update and sudo apt upgrade",
+      "sudo docker run and sudo docker ps",
+      "sudo docker pull and sudo docker push"
+    ],
+    "correctOption": 0,
+    "explanation": "start affects the running system and enable makes the service start after reboots. Both are used in the lesson."
+  },
+  {
+    "id": "aws-eq-020",
+    "moduleId": "aws-03",
+    "difficulty": "medium",
+    "question": "What must be allowed for the Nginx container to be reachable on the public IP?",
+    "options": [
+      "A NAT Gateway for the private subnet",
+      "Outbound SSH traffic in the route table",
+      "A new IAM user for the container",
+      "Inbound HTTP traffic in the Security Group"
+    ],
+    "correctOption": 3,
+    "explanation": "Security Groups filter traffic to the instance. Without an HTTP rule the page will not load."
+  },
+  {
+    "id": "aws-eq-021",
+    "moduleId": "aws-03",
+    "difficulty": "hard",
+    "question": "Which choice determines the operating system an instance starts with?",
+    "options": [
+      "The key pair",
+      "The Availability Zone",
+      "The instance family",
+      "The AMI"
+    ],
+    "correctOption": 3,
+    "explanation": "The AMI contains the operating system and software configuration. The other choices control resources, access or location."
+  },
+  {
+    "id": "aws-eq-022",
+    "moduleId": "aws-03",
+    "difficulty": "hard",
+    "question": "The Nginx container runs, but the page does not load from the public IP. What should you check?",
+    "options": [
+      "Whether Docker has been uninstalled from the instance",
+      "Whether CloudWatch has been enabled yet",
+      "Whether the Security Group allows inbound HTTP traffic",
+      "Whether the AMI is stored in a different Region"
+    ],
+    "correctOption": 2,
+    "explanation": "The lesson says access works only if the Security Group allows inbound HTTP. Check the rule before debugging the container."
+  },
+  {
+    "id": "aws-eq-023",
+    "moduleId": "aws-03",
+    "difficulty": "hard",
+    "question": "Which command shows the logs of the container named web-server?",
+    "options": [
+      "sudo docker ps web-server",
+      "sudo docker stop web-server",
+      "sudo docker rm -f web-server",
+      "sudo docker logs web-server"
+    ],
+    "correctOption": 3,
+    "explanation": "docker logs prints the container's output. It is the first place to look when an application misbehaves."
+  },
+  {
+    "id": "aws-eq-024",
+    "moduleId": "aws-04",
+    "difficulty": "easy",
+    "question": "What does an Amazon VPC provide?",
+    "options": [
+      "An isolated virtual network inside AWS",
+      "A dashboard for monitoring metrics",
+      "A managed container image registry",
+      "A set of permissions for users"
+    ],
+    "correctOption": 0,
+    "explanation": "A VPC defines the network environment where resources such as EC2 instances and containers run."
+  },
+  {
+    "id": "aws-eq-025",
+    "moduleId": "aws-04",
+    "difficulty": "easy",
+    "question": "Which notation defines the IP address range of a VPC?",
+    "options": [
+      "AMI notation",
+      "IAM notation",
+      "CIDR notation",
+      "ECS notation"
+    ],
+    "correctOption": 2,
+    "explanation": "CIDR notation such as 10.0.0.0/16 defines the range of available addresses."
+  },
+  {
+    "id": "aws-eq-026",
+    "moduleId": "aws-04",
+    "difficulty": "medium",
+    "question": "What is a public subnet?",
+    "options": [
+      "A subnet that only contains a NAT Gateway",
+      "A subnet with no route to the internet at all",
+      "A subnet with a route to an Internet Gateway",
+      "A subnet whose traffic is always encrypted"
+    ],
+    "correctOption": 2,
+    "explanation": "A public subnet can reach the internet through the Internet Gateway when routes and addressing are configured."
+  },
+  {
+    "id": "aws-eq-027",
+    "moduleId": "aws-04",
+    "difficulty": "medium",
+    "question": "What does a NAT Gateway allow?",
+    "options": [
+      "SSH access to every instance inside the whole VPC",
+      "Containers to communicate with each other without any port mapping",
+      "Private subnet resources to start outbound connections only",
+      "Public subnet resources to receive all inbound internet traffic"
+    ],
+    "correctOption": 2,
+    "explanation": "NAT gives private resources outbound access, such as downloading updates, while keeping them unreachable from the internet."
+  },
+  {
+    "id": "aws-eq-028",
+    "moduleId": "aws-04",
+    "difficulty": "medium",
+    "question": "What do Security Groups act as?",
+    "options": [
+      "Documents that define IAM permissions",
+      "Registries for container images",
+      "Templates for launching instances",
+      "Virtual firewalls for AWS resources"
+    ],
+    "correctOption": 3,
+    "explanation": "Security Groups control inbound and outbound traffic. Rules typically specify protocol and port."
+  },
+  {
+    "id": "aws-eq-029",
+    "moduleId": "aws-04",
+    "difficulty": "medium",
+    "question": "In the example route table, which route sends internet-bound traffic out?",
+    "options": [
+      "10.0.0.0/16 to local",
+      "0.0.0.0/0 to local",
+      "10.0.0.0/16 to the Internet Gateway",
+      "0.0.0.0/0 to the Internet Gateway"
+    ],
+    "correctOption": 3,
+    "explanation": "The default route 0.0.0.0/0 matches all other destinations. Its target is the Internet Gateway in a public subnet."
+  },
+  {
+    "id": "aws-eq-030",
+    "moduleId": "aws-04",
+    "difficulty": "hard",
+    "question": "Where should internal application services run?",
+    "options": [
+      "Directly on the Internet Gateway",
+      "In Edge Locations",
+      "In private subnets",
+      "In public subnets only"
+    ],
+    "correctOption": 2,
+    "explanation": "Private subnets have no direct route from the internet. Internet-facing parts can sit in public subnets."
+  },
+  {
+    "id": "aws-eq-031",
+    "moduleId": "aws-04",
+    "difficulty": "hard",
+    "question": "A container is started with docker run -d -p 80:80 nginx on EC2. How does traffic reach it?",
+    "options": [
+      "Only through an IAM role attached to the instance",
+      "Through the EC2 network interface and its Security Group rules",
+      "Only through a NAT Gateway in a private subnet",
+      "Only through the ECR repository for the image"
+    ],
+    "correctOption": 1,
+    "explanation": "Traffic passes the instance's network interface and Security Group before port mapping reaches the container."
+  },
+  {
+    "id": "aws-eq-032",
+    "moduleId": "aws-05",
+    "difficulty": "easy",
+    "question": "What is Amazon ECR?",
+    "options": [
+      "A service for monitoring logs",
+      "A service for running virtual servers",
+      "A managed container image registry",
+      "A serverless compute engine for containers"
+    ],
+    "correctOption": 2,
+    "explanation": "ECR stores Docker images so EC2 instances, ECS services and other environments can pull them."
+  },
+  {
+    "id": "aws-eq-033",
+    "moduleId": "aws-05",
+    "difficulty": "easy",
+    "question": "Which command pushes an image to ECR?",
+    "options": [
+      "docker login ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/devops-app:v1",
+      "docker pull ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/devops-app:v1",
+      "docker tag ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/devops-app:v1",
+      "docker push ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/devops-app:v1"
+    ],
+    "correctOption": 3,
+    "explanation": "Push uploads the tagged image to the repository. After it succeeds, the image appears in ECR."
+  },
+  {
+    "id": "aws-eq-034",
+    "moduleId": "aws-05",
+    "difficulty": "medium",
+    "question": "What does the repository URI identify?",
+    "options": [
+      "Which IAM role the image uses",
+      "Which AMI the image came from",
+      "Where the image will be stored",
+      "Which subnet the image runs in"
+    ],
+    "correctOption": 2,
+    "explanation": "The URI includes the account ID, Region and repository name. Docker uses it to know where to push or pull."
+  },
+  {
+    "id": "aws-eq-035",
+    "moduleId": "aws-05",
+    "difficulty": "medium",
+    "question": "Which command prepares a local image for ECR?",
+    "options": [
+      "docker login devops-app:v1 ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/devops-app:v1",
+      "docker build devops-app:v1 ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/devops-app:v1",
+      "docker tag devops-app:v1 ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/devops-app:v1",
+      "docker run devops-app:v1 ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/devops-app:v1"
+    ],
+    "correctOption": 2,
+    "explanation": "Tagging gives the local image the registry URI name. Without it, Docker would not know to push it to ECR."
+  },
+  {
+    "id": "aws-eq-036",
+    "moduleId": "aws-05",
+    "difficulty": "medium",
+    "question": "What does piping aws ecr get-login-password into docker login do?",
+    "options": [
+      "Pushes the image to the registry for you",
+      "Lists all of the images in the repository",
+      "Creates a new repository in the Region",
+      "Provides a password so Docker can log in to ECR"
+    ],
+    "correctOption": 3,
+    "explanation": "The CLI generates a temporary password. Docker uses it with the username AWS to log in."
+  },
+  {
+    "id": "aws-eq-037",
+    "moduleId": "aws-05",
+    "difficulty": "medium",
+    "question": "Which practice helps control access to ECR repositories?",
+    "options": [
+      "Use IAM policies to control repository access",
+      "Make every repository public",
+      "Embed credentials inside the Docker images",
+      "Share the root credentials with the team"
+    ],
+    "correctOption": 0,
+    "explanation": "IAM policies decide who can push and pull. Keeping repositories private by default limits exposure."
+  },
+  {
+    "id": "aws-eq-038",
+    "moduleId": "aws-05",
+    "difficulty": "hard",
+    "question": "Why keep repositories private unless public access is required?",
+    "options": [
+      "To limit who can access the images",
+      "To make pulls run faster",
+      "To avoid using any image tags",
+      "To skip authentication entirely"
+    ],
+    "correctOption": 0,
+    "explanation": "Private repositories protect the images. Access is then granted through IAM policies."
+  },
+  {
+    "id": "aws-eq-039",
+    "moduleId": "aws-05",
+    "difficulty": "hard",
+    "question": "A docker push to ECR is denied. What is a likely cause?",
+    "options": [
+      "The CIDR block conflicts with another VPC",
+      "Missing authentication or ECR permissions",
+      "The AMI belongs to a different Region",
+      "The NAT Gateway has not been created"
+    ],
+    "correctOption": 1,
+    "explanation": "Pushing needs Docker to be authenticated and the identity to have ECR permissions."
+  },
+  {
+    "id": "aws-eq-040",
+    "moduleId": "aws-06",
+    "difficulty": "easy",
+    "question": "What is Amazon ECS?",
+    "options": [
+      "A registry that stores container images",
+      "AWS's container orchestration service",
+      "A virtual network inside AWS",
+      "A service for managing keys"
+    ],
+    "correctOption": 1,
+    "explanation": "ECS helps deploy, manage and scale Docker containers. It uses clusters, task definitions, tasks and services."
+  },
+  {
+    "id": "aws-eq-041",
+    "moduleId": "aws-06",
+    "difficulty": "easy",
+    "question": "What does AWS Fargate let you do?",
+    "options": [
+      "Create subnets and route tables",
+      "Manage IAM policies for users",
+      "Run ECS tasks without managing EC2 hosts",
+      "Store container images in a repository"
+    ],
+    "correctOption": 2,
+    "explanation": "Fargate is serverless compute for containers. AWS manages the underlying infrastructure."
+  },
+  {
+    "id": "aws-eq-042",
+    "moduleId": "aws-06",
+    "difficulty": "medium",
+    "question": "What is an ECS task definition?",
+    "options": [
+      "A running instance of a container",
+      "A service that maintains the desired task count",
+      "A logical grouping of resources",
+      "A blueprint describing how containers should run"
+    ],
+    "correctOption": 3,
+    "explanation": "The task definition lists the image, resources, ports, variables, logging and roles."
+  },
+  {
+    "id": "aws-eq-043",
+    "moduleId": "aws-06",
+    "difficulty": "medium",
+    "question": "What does an ECS service do?",
+    "options": [
+      "Describes how containers should be configured",
+      "Maintains the desired number of running tasks",
+      "Groups the resources used for tasks",
+      "Stores the images for the cluster"
+    ],
+    "correctOption": 1,
+    "explanation": "A service keeps the specified number of tasks running and replaces tasks that stop."
+  },
+  {
+    "id": "aws-eq-044",
+    "moduleId": "aws-06",
+    "difficulty": "medium",
+    "question": "What is an ECS task?",
+    "options": [
+      "A blueprint for running containers",
+      "A running instance of a task definition",
+      "A stored container image",
+      "A logical group of cluster resources"
+    ],
+    "correctOption": 1,
+    "explanation": "A task is created from a task definition and runs the containers."
+  },
+  {
+    "id": "aws-eq-045",
+    "moduleId": "aws-06",
+    "difficulty": "medium",
+    "question": "Which items does a task definition include?",
+    "options": [
+      "Route tables, subnet ranges and gateway settings",
+      "Image, CPU and memory, ports, variables, logging and IAM roles",
+      "Billing details, invoices and cost reports",
+      "Only the name of the cluster and its Region"
+    ],
+    "correctOption": 1,
+    "explanation": "The task definition holds the configuration ECS needs to run the container."
+  },
+  {
+    "id": "aws-eq-046",
+    "moduleId": "aws-06",
+    "difficulty": "hard",
+    "question": "Which deployment order matches the lesson?",
+    "options": [
+      "Verify, build image, create task definition, then push to ECR and finish",
+      "Create task definition, create service, push the image, then build the image",
+      "Build image, push to ECR, create cluster and task definition, create service, verify",
+      "Create service, build image, push to ECR, create cluster, then verify the app"
+    ],
+    "correctOption": 2,
+    "explanation": "The image has to exist in ECR before a task definition can reference it."
+  },
+  {
+    "id": "aws-eq-047",
+    "moduleId": "aws-06",
+    "difficulty": "hard",
+    "question": "A team wants to reduce infrastructure management for its containers. Which option fits?",
+    "options": [
+      "ECS on Fargate",
+      "Using a bastion host for each container",
+      "ECS on EC2",
+      "Running docker run by hand on an instance"
+    ],
+    "correctOption": 0,
+    "explanation": "Fargate removes the need to provision and manage EC2 container hosts."
+  },
+  {
+    "id": "aws-eq-048",
+    "moduleId": "aws-07",
+    "difficulty": "easy",
+    "question": "What is Amazon CloudWatch?",
+    "options": [
+      "A monitoring service for metrics and logs",
+      "A registry that stores container images",
+      "A compute engine that runs containers",
+      "A virtual network service for instances"
+    ],
+    "correctOption": 0,
+    "explanation": "CloudWatch collects and analyzes data from AWS resources to monitor infrastructure and applications."
+  },
+  {
+    "id": "aws-eq-049",
+    "moduleId": "aws-07",
+    "difficulty": "easy",
+    "question": "What does a container health check detect?",
+    "options": [
+      "Which route table the subnet is using",
+      "Which IAM role is attached to the task",
+      "Which AMI was used to launch the instance",
+      "Whether the application is working correctly"
+    ],
+    "correctOption": 3,
+    "explanation": "A health check finds containers whose applications are not responding as expected."
+  },
+  {
+    "id": "aws-eq-050",
+    "moduleId": "aws-07",
+    "difficulty": "medium",
+    "question": "How can ECS send container logs to CloudWatch Logs?",
+    "options": [
+      "Through the logging settings in the task definition",
+      "Through the route table of the VPC",
+      "Through the AMI that launched the instance",
+      "Through a lifecycle policy in ECR"
+    ],
+    "correctOption": 0,
+    "explanation": "The task definition's logging settings define where logs are sent."
+  },
+  {
+    "id": "aws-eq-051",
+    "moduleId": "aws-07",
+    "difficulty": "medium",
+    "question": "Which Dockerfile instruction defines a health check?",
+    "options": [
+      "EXPOSE",
+      "RUN",
+      "HEALTHCHECK",
+      "WORKDIR"
+    ],
+    "correctOption": 2,
+    "explanation": "HEALTHCHECK defines the command, interval, timeout and retries Docker uses."
+  },
+  {
+    "id": "aws-eq-052",
+    "moduleId": "aws-07",
+    "difficulty": "medium",
+    "question": "What can ECS service scaling do?",
+    "options": [
+      "Change the Region of the service when demand rises",
+      "Adjust the number of running tasks to match demand",
+      "Create new AMIs for the cluster hosts",
+      "Edit the Dockerfile automatically when load changes"
+    ],
+    "correctOption": 1,
+    "explanation": "Scaling raises the task count when CPU is high and lowers it when demand drops."
+  },
+  {
+    "id": "aws-eq-053",
+    "moduleId": "aws-07",
+    "difficulty": "medium",
+    "question": "Which service ends the final project's workflow?",
+    "options": [
+      "Amazon CloudWatch",
+      "Amazon ECR",
+      "Docker Build",
+      "AWS Fargate"
+    ],
+    "correctOption": 0,
+    "explanation": "After the application runs, CloudWatch is used to inspect logs and metrics."
+  },
+  {
+    "id": "aws-eq-054",
+    "moduleId": "aws-07",
+    "difficulty": "hard",
+    "question": "CPU is consistently high at peak times. Which feature helps maintain availability?",
+    "options": [
+      "Using a smaller AMI for the instances",
+      "Removing the container health checks",
+      "ECS service scaling that increases the task count",
+      "Adding a NAT Gateway to the subnet"
+    ],
+    "correctOption": 2,
+    "explanation": "Scaling adds tasks when load rises, keeping the application available."
+  },
+  {
+    "id": "aws-eq-055",
+    "moduleId": "aws-07",
+    "difficulty": "hard",
+    "question": "Why plan deployment rollback procedures?",
+    "options": [
+      "To avoid using any image tags",
+      "To disable all logs in production",
+      "To skip monitoring after every release",
+      "To restore a previous working version after a failed deployment"
+    ],
+    "correctOption": 3,
+    "explanation": "Rollback planning reduces downtime when a release misbehaves."
+  },
+  {
+    "id": "aws-eq-056",
+    "moduleId": "aws-08",
+    "difficulty": "easy",
+    "question": "What does Amazon S3 provide?",
+    "options": [
+      "A virtual network for isolating cloud resources",
+      "A managed registry for storing container images",
+      "Scalable object storage for files in the cloud",
+      "A virtual server for running your applications"
+    ],
+    "correctOption": 2,
+    "explanation": "S3 stores and retrieves files without you managing physical storage infrastructure. It is durable, scalable and highly available, which suits growing applications."
+  },
+  {
+    "id": "aws-eq-057",
+    "moduleId": "aws-08",
+    "difficulty": "easy",
+    "question": "In Amazon S3, what are objects stored inside?",
+    "options": [
+      "Clusters",
+      "Subnets",
+      "Task definitions",
+      "Buckets"
+    ],
+    "correctOption": 3,
+    "explanation": "S3 stores data as objects inside containers called buckets. Each bucket is created in a specific AWS Region."
+  },
+  {
+    "id": "aws-eq-058",
+    "moduleId": "aws-08",
+    "difficulty": "easy",
+    "question": "Which AWS CLI command lists the objects in the bucket my-app-storage?",
+    "options": [
+      "aws ec2 describe-instances",
+      "aws s3 ls s3://my-app-storage/",
+      "aws iam list-users",
+      "aws s3 cp s3://my-app-storage/"
+    ],
+    "correctOption": 1,
+    "explanation": "aws s3 ls shows what is stored in a bucket. aws s3 cp copies files to or from a bucket instead."
+  },
+  {
+    "id": "aws-eq-059",
+    "moduleId": "aws-08",
+    "difficulty": "medium",
+    "question": "Which three parts make up an S3 object?",
+    "options": [
+      "Name, role and tag",
+      "Bucket, Region and policy",
+      "Data, key and metadata",
+      "Version, class and lifecycle"
+    ],
+    "correctOption": 2,
+    "explanation": "The data is the file, the key is its unique name in the bucket, and metadata describes it, such as file type and size."
+  },
+  {
+    "id": "aws-eq-060",
+    "moduleId": "aws-08",
+    "difficulty": "medium",
+    "question": "What must a bucket name be?",
+    "options": [
+      "Globally unique within the AWS partition",
+      "Shorter than ten characters",
+      "Unique only inside your own account",
+      "Identical to the name of its Region"
+    ],
+    "correctOption": 0,
+    "explanation": "Bucket names are shared across AWS accounts in the partition, so a name that is already used cannot be created again."
+  },
+  {
+    "id": "aws-eq-061",
+    "moduleId": "aws-08",
+    "difficulty": "medium",
+    "question": "Which command uploads profile.jpg to the bucket my-app-storage?",
+    "options": [
+      "aws s3 cp s3://my-app-storage/profile.jpg ./profile.jpg",
+      "aws s3 cp profile.jpg s3://my-app-storage/profile.jpg",
+      "aws s3 rm s3://my-app-storage/profile.jpg",
+      "aws s3 ls s3://my-app-storage/profile.jpg"
+    ],
+    "correctOption": 1,
+    "explanation": "The source comes first and the destination second. Reversing the arguments downloads the object instead of uploading it."
+  },
+  {
+    "id": "aws-eq-062",
+    "moduleId": "aws-08",
+    "difficulty": "medium",
+    "question": "Which storage class suits frequently accessed data?",
+    "options": [
+      "S3 One Zone-IA",
+      "S3 Standard",
+      "S3 Standard-IA",
+      "S3 Glacier Deep Archive"
+    ],
+    "correctOption": 1,
+    "explanation": "S3 Standard is for data that is used often. The other classes lower cost for data that is accessed less frequently or archived."
+  },
+  {
+    "id": "aws-eq-063",
+    "moduleId": "aws-08",
+    "difficulty": "medium",
+    "question": "What does S3 Versioning help with?",
+    "options": [
+      "Encrypting data while it travels over the network",
+      "Making every bucket in the account publicly readable",
+      "Reducing the latency of every request to the bucket",
+      "Recovering files after accidental overwrites"
+    ],
+    "correctOption": 3,
+    "explanation": "With versioning enabled, S3 keeps several versions of an object. You can recover an earlier version if a file was overwritten or deleted by mistake."
+  },
+  {
+    "id": "aws-eq-064",
+    "moduleId": "aws-08",
+    "difficulty": "medium",
+    "question": "What does Block Public Access help prevent?",
+    "options": [
+      "Uploads of very large files",
+      "Creation of new buckets",
+      "Accidental public exposure of data",
+      "Changes to the storage class"
+    ],
+    "correctOption": 2,
+    "explanation": "It is a safety setting that reduces the risk of data becoming public by mistake. Bucket policies and IAM permissions control who may access the data."
+  },
+  {
+    "id": "aws-eq-065",
+    "moduleId": "aws-08",
+    "difficulty": "hard",
+    "question": "A team keeps active images and old backups. Which storage pairing fits best?",
+    "options": [
+      "Active images in Standard, old backups in Glacier Deep Archive",
+      "Both active images and old backups in S3 One Zone-IA",
+      "Both active images and old backups in S3 Standard-IA",
+      "Active images in Glacier Deep Archive, old backups in S3 Standard"
+    ],
+    "correctOption": 0,
+    "explanation": "Frequently used data belongs in Standard, while rarely needed long-term backups can go to a low-cost archive class."
+  },
+  {
+    "id": "aws-eq-066",
+    "moduleId": "aws-08",
+    "difficulty": "hard",
+    "question": "A static website in S3 should be served to visitors over HTTPS in production. What does the lesson suggest?",
+    "options": [
+      "Make the bucket completely public",
+      "Put CloudFront in front of the bucket",
+      "Run a proxy on an EC2 instance",
+      "Attach an IAM role to the website"
+    ],
+    "correctOption": 1,
+    "explanation": "S3 can host the static content. CloudFront can be used for production delivery with HTTPS."
+  },
+  {
+    "id": "aws-eq-067",
+    "moduleId": "aws-09",
+    "difficulty": "easy",
+    "question": "What is AWS Lambda?",
+    "options": [
+      "A managed registry that stores container images",
+      "A virtual server that you patch and manage yourself",
+      "A virtual private network between your data centers",
+      "A serverless compute service that runs code on events"
+    ],
+    "correctOption": 3,
+    "explanation": "Lambda executes your code when an event occurs, without you provisioning or managing servers. AWS handles the infrastructure."
+  },
+  {
+    "id": "aws-eq-068",
+    "moduleId": "aws-09",
+    "difficulty": "easy",
+    "question": "What does serverless mean?",
+    "options": [
+      "Developers do not manage the underlying servers",
+      "The code can only run on a developer laptop",
+      "There are no servers anywhere in the system",
+      "Functions never need any permissions"
+    ],
+    "correctOption": 0,
+    "explanation": "Servers still exist, but AWS manages infrastructure, scaling and execution environments so developers focus on code."
+  },
+  {
+    "id": "aws-eq-069",
+    "moduleId": "aws-09",
+    "difficulty": "easy",
+    "question": "Which part of a Lambda function is its entry point?",
+    "options": [
+      "The trigger",
+      "The execution role",
+      "The runtime",
+      "The handler"
+    ],
+    "correctOption": 3,
+    "explanation": "The handler is the function that Lambda calls. In Python it is often named lambda_handler and receives event and context."
+  },
+  {
+    "id": "aws-eq-070",
+    "moduleId": "aws-09",
+    "difficulty": "easy",
+    "question": "Which AWS service can invoke Lambda when a file is uploaded?",
+    "options": [
+      "Amazon S3",
+      "Amazon ECR",
+      "Amazon VPC",
+      "AWS IAM"
+    ],
+    "correctOption": 0,
+    "explanation": "S3 generates an object-created event that can invoke a Lambda function, for example to resize an uploaded image."
+  },
+  {
+    "id": "aws-eq-071",
+    "moduleId": "aws-09",
+    "difficulty": "medium",
+    "question": "What does a Lambda execution role provide?",
+    "options": [
+      "IAM permissions for the function",
+      "The source code for the function",
+      "The memory size of the function",
+      "The runtime language of the function"
+    ],
+    "correctOption": 0,
+    "explanation": "The role lets the function call other AWS services, such as reading from S3 or writing logs to CloudWatch."
+  },
+  {
+    "id": "aws-eq-072",
+    "moduleId": "aws-09",
+    "difficulty": "medium",
+    "question": "Which AWS service delivers HTTP requests to trigger a Lambda function?",
+    "options": [
+      "AWS IAM",
+      "Amazon API Gateway",
+      "Amazon ECR",
+      "Amazon VPC"
+    ],
+    "correctOption": 1,
+    "explanation": "API Gateway receives HTTP requests and invokes the function. It is a common way to build serverless API backends."
+  },
+  {
+    "id": "aws-eq-073",
+    "moduleId": "aws-09",
+    "difficulty": "medium",
+    "question": "Which service can trigger Lambda on a schedule?",
+    "options": [
+      "Amazon SNS",
+      "Amazon SQS",
+      "Amazon EventBridge",
+      "DynamoDB Streams"
+    ],
+    "correctOption": 2,
+    "explanation": "EventBridge supports scheduled events. SQS, SNS and DynamoDB Streams trigger on messages, notifications and record changes."
+  },
+  {
+    "id": "aws-eq-074",
+    "moduleId": "aws-09",
+    "difficulty": "medium",
+    "question": "How is AWS Lambda billed?",
+    "options": [
+      "Based on provisioned storage volumes only",
+      "Based on requests and execution duration",
+      "Based on instance hours that are running",
+      "Based on the number of users"
+    ],
+    "correctOption": 1,
+    "explanation": "You do not pay for idle servers. Pricing depends on requests and how long the code runs, subject to AWS pricing."
+  },
+  {
+    "id": "aws-eq-075",
+    "moduleId": "aws-09",
+    "difficulty": "medium",
+    "question": "Where should sensitive credentials be stored instead of plain environment variables?",
+    "options": [
+      "Inside the source code of the Lambda function",
+      "In the README file of the project repository",
+      "In a publicly readable storage bucket",
+      "Secrets Manager or Parameter Store"
+    ],
+    "correctOption": 3,
+    "explanation": "Plain environment variables are not meant for secrets. Dedicated services protect and manage sensitive values."
+  },
+  {
+    "id": "aws-eq-076",
+    "moduleId": "aws-09",
+    "difficulty": "medium",
+    "question": "Which Python code reads the environment variable BUCKET_NAME?",
+    "options": [
+      "os.environ.get(\"BUCKET_NAME\")",
+      "os.getenv.bucket(\"BUCKET_NAME\")",
+      "env.read(BUCKET_NAME)",
+      "lambda.config(\"BUCKET_NAME\")"
+    ],
+    "correctOption": 0,
+    "explanation": "Python's os module exposes environment variables. The function can then use the value without hardcoding the bucket name."
+  },
+  {
+    "id": "aws-eq-077",
+    "moduleId": "aws-09",
+    "difficulty": "medium",
+    "question": "What do CloudWatch Logs show for a Lambda function?",
+    "options": [
+      "The DNS records that exist in the account",
+      "The IAM policies that every user has",
+      "The layers of a Docker image you built",
+      "Execution logs, if the role allows them"
+    ],
+    "correctOption": 3,
+    "explanation": "Logs, errors, invocation counts, duration and throttling help you monitor a function. The execution role must permit log writing."
+  },
+  {
+    "id": "aws-eq-078",
+    "moduleId": "aws-09",
+    "difficulty": "hard",
+    "question": "A function reads files from S3 and writes processed files back. Which permissions does it need?",
+    "options": [
+      "s3:GetObject, s3:PutObject and log permissions",
+      "Only ec2:RunInstances permissions for the whole account",
+      "Only s3:DeleteBucket permissions for the whole account",
+      "Only iam:CreateUser permissions for the whole account"
+    ],
+    "correctOption": 0,
+    "explanation": "Least privilege means granting just what the task needs: read and write the objects, and write logs."
+  },
+  {
+    "id": "aws-eq-079",
+    "moduleId": "aws-09",
+    "difficulty": "hard",
+    "question": "Which workload suits Lambda better than EC2?",
+    "options": [
+      "A long-running database server",
+      "A server that needs full control of the OS",
+      "A backend that must run continuously",
+      "Processing images whenever users upload them"
+    ],
+    "correctOption": 3,
+    "explanation": "Lambda fits event-driven tasks that run on demand. EC2 suits long-running applications that run continuously."
+  },
+  {
+    "id": "aws-eq-080",
+    "moduleId": "aws-09",
+    "difficulty": "hard",
+    "question": "What does Lambda do as the number of incoming requests grows?",
+    "options": [
+      "Stops accepting new requests immediately at once",
+      "Scales concurrent executions automatically",
+      "Requires you to launch more instances by hand first",
+      "Scales only once a day at midnight"
+    ],
+    "correctOption": 1,
+    "explanation": "Lambda scales concurrent executions automatically, subject to AWS concurrency limits, so you do not provision capacity yourself."
+  }
+]

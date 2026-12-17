@@ -1,0 +1,1122 @@
+[
+  {
+    "id": "linux-eq-001",
+    "moduleId": "linux-01",
+    "difficulty": "easy",
+    "question": "Which directory sits at the top of the Linux file system hierarchy?",
+    "options": [
+      "/, the root directory",
+      "/etc, the folder for configuration files",
+      "/var, the folder for logs and data",
+      "/home, the folder for user files"
+    ],
+    "correctOption": 0,
+    "explanation": "The file system is a tree that begins at the root directory, written as /. Folders such as /home and /etc branch out beneath it."
+  },
+  {
+    "id": "linux-eq-002",
+    "moduleId": "linux-01",
+    "difficulty": "easy",
+    "question": "Which command prints your current location in the file system?",
+    "options": [
+      "cat",
+      "cd ~",
+      "ls -la",
+      "pwd"
+    ],
+    "correctOption": 3,
+    "explanation": "pwd stands for print working directory and shows where you are. It is a good first check before creating, moving or deleting anything."
+  },
+  {
+    "id": "linux-eq-003",
+    "moduleId": "linux-01",
+    "difficulty": "easy",
+    "question": "Which command creates an empty file named notes.txt?",
+    "options": [
+      "touch notes.txt",
+      "cp notes.txt",
+      "mkdir notes.txt",
+      "mv notes.txt"
+    ],
+    "correctOption": 0,
+    "explanation": "touch creates a new empty file if it does not exist. mkdir would create a directory instead, which is a common mix-up."
+  },
+  {
+    "id": "linux-eq-004",
+    "moduleId": "linux-01",
+    "difficulty": "easy",
+    "question": "What does the command cd .. do?",
+    "options": [
+      "Moves to your home directory",
+      "Moves up to the parent directory",
+      "Deletes the current directory",
+      "Lists the parent directory"
+    ],
+    "correctOption": 1,
+    "explanation": "The two dots mean the parent of the current directory. cd ~ is the command that jumps to your home directory."
+  },
+  {
+    "id": "linux-eq-005",
+    "moduleId": "linux-01",
+    "difficulty": "medium",
+    "question": "Which directory normally holds system and application configuration files?",
+    "options": [
+      "/etc",
+      "/tmp",
+      "/home",
+      "/var"
+    ],
+    "correctOption": 0,
+    "explanation": "/etc is where configuration lives, such as service settings. /tmp is for temporary files and /var holds logs and application data."
+  },
+  {
+    "id": "linux-eq-006",
+    "moduleId": "linux-01",
+    "difficulty": "medium",
+    "question": "Which command lists all entries, including hidden ones, in long format?",
+    "options": [
+      "cd -la",
+      "pwd -l",
+      "ls -la",
+      "ls -x"
+    ],
+    "correctOption": 2,
+    "explanation": "The -l option gives details and -a includes hidden entries. cd and pwd do not list directory contents."
+  },
+  {
+    "id": "linux-eq-007",
+    "moduleId": "linux-01",
+    "difficulty": "medium",
+    "question": "What is a relative path?",
+    "options": [
+      "A path that points only to files inside the /tmp folder",
+      "A path written from the current directory, not from /",
+      "A path that works only on remote Linux servers over SSH",
+      "A path that always begins with the / symbol"
+    ],
+    "correctOption": 1,
+    "explanation": "Relative paths depend on where you currently are, so they can break if you run the same command elsewhere. Absolute paths start at /."
+  },
+  {
+    "id": "linux-eq-008",
+    "moduleId": "linux-01",
+    "difficulty": "medium",
+    "question": "What does mkdir -p projects/linux do?",
+    "options": [
+      "Deletes projects and linux if they already exist",
+      "Creates only a file called linux inside projects",
+      "Creates the directories, including missing parents",
+      "Moves the projects folder into a folder called linux"
+    ],
+    "correctOption": 2,
+    "explanation": "The -p option creates parent directories as needed. Without it, mkdir fails when projects does not exist yet."
+  },
+  {
+    "id": "linux-eq-009",
+    "moduleId": "linux-01",
+    "difficulty": "medium",
+    "question": "Which command renames notes.txt to old-notes.txt?",
+    "options": [
+      "rm notes.txt old-notes.txt",
+      "mv notes.txt old-notes.txt",
+      "cp notes.txt old-notes.txt",
+      "touch notes.txt old-notes.txt"
+    ],
+    "correctOption": 1,
+    "explanation": "mv moves or renames a file. cp would leave the original in place and create a second copy instead."
+  },
+  {
+    "id": "linux-eq-010",
+    "moduleId": "linux-01",
+    "difficulty": "medium",
+    "question": "Which command follows new lines added to application.log as they appear?",
+    "options": [
+      "cat application.log",
+      "less application.log",
+      "head -n 5 application.log",
+      "tail -f application.log"
+    ],
+    "correctOption": 3,
+    "explanation": "tail -f keeps the file open and prints new lines in real time, which is useful while reproducing a bug. head shows only the beginning."
+  },
+  {
+    "id": "linux-eq-011",
+    "moduleId": "linux-01",
+    "difficulty": "medium",
+    "question": "What does grep -i \"error\" application.log do?",
+    "options": [
+      "Counts how many files in the folder are named error",
+      "Shows lines containing error, ignoring letter case",
+      "Opens the log file in a text editor for you",
+      "Deletes every line that contains the word error from the file"
+    ],
+    "correctOption": 1,
+    "explanation": "The -i option makes the search case-insensitive, so Error and ERROR also match. grep prints matches but does not change the file."
+  },
+  {
+    "id": "linux-eq-012",
+    "moduleId": "linux-01",
+    "difficulty": "medium",
+    "question": "Why does the lesson tell you to use rm carefully?",
+    "options": [
+      "rm only works when you are the root user",
+      "rm hides files instead of deleting them",
+      "Deleted files generally cannot be undone",
+      "rm sends files to a recycle bin first"
+    ],
+    "correctOption": 2,
+    "explanation": "Linux has no built-in recycle bin for rm, so a mistake can be permanent. Always check the path before deleting, especially with -r."
+  },
+  {
+    "id": "linux-eq-013",
+    "moduleId": "linux-01",
+    "difficulty": "hard",
+    "question": "You need every line mentioning database in all files under ./logs. Which command fits?",
+    "options": [
+      "cat \"database\" ./logs",
+      "grep -r \"database\" ./logs",
+      "head -n 5 ./logs",
+      "grep \"database\" ./logs"
+    ],
+    "correctOption": 1,
+    "explanation": "The -r option makes grep search through a directory recursively. Without it, grep is pointed at a directory instead of files."
+  },
+  {
+    "id": "linux-eq-014",
+    "moduleId": "linux-01",
+    "difficulty": "hard",
+    "question": "You are in /home/student/projects and run cd ../.. . Where do you end up?",
+    "options": [
+      "/home",
+      "/home/student/projects",
+      "/home/student",
+      "/"
+    ],
+    "correctOption": 0,
+    "explanation": "Each .. moves up one level, so you go from projects to student and then to /home. Tracing the path step by step avoids surprises."
+  },
+  {
+    "id": "linux-eq-015",
+    "moduleId": "linux-01",
+    "difficulty": "hard",
+    "question": "A script reads ./logs/app.log and works in the project folder but fails elsewhere. What concept explains this?",
+    "options": [
+      "Absolute paths change depending on the current directory",
+      "The file system tree is rebuilt every time you log in",
+      "Linux paths are case-insensitive, so the name is ignored",
+      "Relative paths depend on where you run it; absolute paths do not"
+    ],
+    "correctOption": 3,
+    "explanation": "./logs/app.log is relative, so it resolves from wherever you run the script. An absolute path starting at / always points to the same place."
+  },
+  {
+    "id": "linux-eq-016",
+    "moduleId": "linux-01",
+    "difficulty": "hard",
+    "question": "You want to delete the projects directory with everything inside. Which statement is right?",
+    "options": [
+      "rmdir -r projects removes it and keeps a recoverable copy",
+      "rm projects removes directories by default and can be undone",
+      "rm -r projects does it, and it generally cannot be undone",
+      "rm -r projects moves the directory into a recycle bin"
+    ],
+    "correctOption": 2,
+    "explanation": "The -r option makes rm remove a directory and its contents recursively. There is no recycle bin, so verify the path first."
+  },
+  {
+    "id": "linux-eq-017",
+    "moduleId": "linux-02",
+    "difficulty": "easy",
+    "question": "Which command shows the username you are currently using?",
+    "options": [
+      "ls -l",
+      "chown",
+      "whoami",
+      "id"
+    ],
+    "correctOption": 2,
+    "explanation": "whoami prints your current username. id also shows user and group numbers, and ls -l shows file permissions rather than your identity."
+  },
+  {
+    "id": "linux-eq-018",
+    "moduleId": "linux-02",
+    "difficulty": "easy",
+    "question": "What do the three groups in a permission string like -rwxr-xr-- represent?",
+    "options": [
+      "Root, admin and guest",
+      "Read, write and execute",
+      "Owner, group and others",
+      "Files, folders and links"
+    ],
+    "correctOption": 2,
+    "explanation": "After the first character, the string is split into permissions for the owner, the group and everyone else. Each group can have r, w and x."
+  },
+  {
+    "id": "linux-eq-019",
+    "moduleId": "linux-02",
+    "difficulty": "easy",
+    "question": "Which number does the lesson give to the read permission?",
+    "options": [
+      "2",
+      "1",
+      "4",
+      "7"
+    ],
+    "correctOption": 2,
+    "explanation": "Read is 4, write is 2 and execute is 1. Adding them gives the digit for each group, such as 7 for read, write and execute."
+  },
+  {
+    "id": "linux-eq-020",
+    "moduleId": "linux-02",
+    "difficulty": "medium",
+    "question": "Which permission string does the numeric value 755 represent?",
+    "options": [
+      "r-xr-xr-x",
+      "rw-r--r--",
+      "rwxr-xr-x",
+      "rwxrwxrwx"
+    ],
+    "correctOption": 2,
+    "explanation": "7 is rwx for the owner, and each 5 is r-x for the group and others. This is a common choice for scripts that others may run but not edit."
+  },
+  {
+    "id": "linux-eq-021",
+    "moduleId": "linux-02",
+    "difficulty": "medium",
+    "question": "Which command gives the owner of deploy.sh execute permission?",
+    "options": [
+      "sudo u+x deploy.sh",
+      "chown u+x deploy.sh",
+      "chmod 644 deploy.sh",
+      "chmod u+x deploy.sh"
+    ],
+    "correctOption": 3,
+    "explanation": "chmod changes permissions, and u+x adds execute for the user who owns the file. 644 would not include any execute bit."
+  },
+  {
+    "id": "linux-eq-022",
+    "moduleId": "linux-02",
+    "difficulty": "medium",
+    "question": "What does the numeric permission 644 mean?",
+    "options": [
+      "Owner can only read; group and others can write",
+      "Owner can read and write; others can only read",
+      "Everyone can read, write and execute the file",
+      "Only the owner can execute the file"
+    ],
+    "correctOption": 1,
+    "explanation": "6 is read plus write, and each 4 is read only. This is typical for ordinary text and configuration files."
+  },
+  {
+    "id": "linux-eq-023",
+    "moduleId": "linux-02",
+    "difficulty": "medium",
+    "question": "Which command sets the owner to student and the group to developers for notes.txt?",
+    "options": [
+      "sudo id student:developers notes.txt",
+      "sudo whoami student:developers notes.txt",
+      "sudo chown student:developers notes.txt",
+      "sudo chmod student:developers notes.txt"
+    ],
+    "correctOption": 2,
+    "explanation": "chown changes ownership, and user:group sets both at once. chmod changes permissions, not who owns the file."
+  },
+  {
+    "id": "linux-eq-024",
+    "moduleId": "linux-02",
+    "difficulty": "medium",
+    "question": "What is the purpose of sudo?",
+    "options": [
+      "Lets an allowed user run an administrative command",
+      "Switches your account to a different group",
+      "Removes every permission from a file",
+      "Permanently converts your account into the root user"
+    ],
+    "correctOption": 0,
+    "explanation": "sudo runs one command with elevated privileges if you are allowed to. It is safer than working as root all the time, but it still needs care."
+  },
+  {
+    "id": "linux-eq-025",
+    "moduleId": "linux-02",
+    "difficulty": "medium",
+    "question": "In -rwxr-xr--, what are the permissions for others?",
+    "options": [
+      "Read and execute",
+      "No access at all",
+      "Read, write and execute",
+      "Read only"
+    ],
+    "correctOption": 3,
+    "explanation": "The last three characters belong to others and are r--. That means others can read the file but cannot write to it or run it."
+  },
+  {
+    "id": "linux-eq-026",
+    "moduleId": "linux-02",
+    "difficulty": "hard",
+    "question": "A script should be editable and runnable by its owner, and only readable and runnable by everyone else. Which value fits?",
+    "options": [
+      "755",
+      "644",
+      "777",
+      "600"
+    ],
+    "correctOption": 0,
+    "explanation": "7 gives the owner read, write and execute, and 5 gives the others read and execute. 644 lacks execute, while 777 lets everyone modify the file."
+  },
+  {
+    "id": "linux-eq-027",
+    "moduleId": "linux-02",
+    "difficulty": "hard",
+    "question": "A teammate says sudo chmod 777 fixes every permission error. What is the best reply?",
+    "options": [
+      "It is the safe, recommended fix for every permission problem",
+      "It only affects the owner of the file, so it is harmless",
+      "It gives everyone full access, so grant only what is needed",
+      "It is blocked by sudo, so it cannot cause any damage"
+    ],
+    "correctOption": 2,
+    "explanation": "777 lets all users read, write and execute, which is rarely appropriate. Granting the minimum needed keeps files and servers safer."
+  },
+  {
+    "id": "linux-eq-028",
+    "moduleId": "linux-02",
+    "difficulty": "hard",
+    "question": "ls -l shows -rw-r--r-- for deploy.sh, and ./deploy.sh fails with permission denied. What is the likely fix?",
+    "options": [
+      "Change the file's owner to root with chown root deploy.sh",
+      "Rename the file so that it ends with the .exe extension",
+      "Run chmod 644 deploy.sh to refresh the permissions",
+      "Add execute permission, for example chmod u+x deploy.sh"
+    ],
+    "correctOption": 3,
+    "explanation": "The file has no execute bit, so Linux will not run it as a program. Adding x for the owner solves it without opening access to everyone."
+  },
+  {
+    "id": "linux-eq-029",
+    "moduleId": "linux-03",
+    "difficulty": "easy",
+    "question": "What does Linux assign to every program that is running?",
+    "options": [
+      "A fixed network port number",
+      "A unique Process ID (PID)",
+      "A separate copy of the file system",
+      "A new username for the program"
+    ],
+    "correctOption": 1,
+    "explanation": "Each process gets its own PID, and tools such as ps and kill use it. The PID identifies one specific running instance."
+  },
+  {
+    "id": "linux-eq-030",
+    "moduleId": "linux-03",
+    "difficulty": "easy",
+    "question": "Which command shows a snapshot of the running processes?",
+    "options": [
+      "chmod",
+      "journalctl",
+      "kill",
+      "ps aux"
+    ],
+    "correctOption": 3,
+    "explanation": "ps aux lists processes at that moment, including their PIDs and resource use. Unlike top, it does not keep updating."
+  },
+  {
+    "id": "linux-eq-031",
+    "moduleId": "linux-03",
+    "difficulty": "easy",
+    "question": "Which command continuously shows CPU and memory usage?",
+    "options": [
+      "top",
+      "cat",
+      "pwd",
+      "ps aux"
+    ],
+    "correctOption": 0,
+    "explanation": "top refreshes its display so you can watch resource use change. ps aux is just a one-time snapshot."
+  },
+  {
+    "id": "linux-eq-032",
+    "moduleId": "linux-03",
+    "difficulty": "easy",
+    "question": "What does systemctl manage on systemd-based Linux systems?",
+    "options": [
+      "File permissions",
+      "User passwords",
+      "Services",
+      "Network cables"
+    ],
+    "correctOption": 2,
+    "explanation": "Services are background programs such as web servers and databases. systemctl lets you check, start, stop, restart and enable them."
+  },
+  {
+    "id": "linux-eq-033",
+    "moduleId": "linux-03",
+    "difficulty": "medium",
+    "question": "What does kill 2450 do by default?",
+    "options": [
+      "Deletes the program's files",
+      "Forces the process to stop at once",
+      "Restarts the process automatically",
+      "Asks the process to terminate gracefully"
+    ],
+    "correctOption": 3,
+    "explanation": "By default kill requests graceful termination, giving the program a chance to clean up. Forcing is done with kill -9."
+  },
+  {
+    "id": "linux-eq-034",
+    "moduleId": "linux-03",
+    "difficulty": "medium",
+    "question": "When should kill -9 be used?",
+    "options": [
+      "Only when a process will not stop gracefully",
+      "To restart a service after a failure",
+      "To display a list of all processes",
+      "As the first and normal way to stop any process"
+    ],
+    "correctOption": 0,
+    "explanation": "kill -9 forces termination and gives the process no chance to clean up. It should be a last resort rather than a habit."
+  },
+  {
+    "id": "linux-eq-035",
+    "moduleId": "linux-03",
+    "difficulty": "medium",
+    "question": "Which command starts nginx now but does not make it start at boot?",
+    "options": [
+      "journalctl -u nginx",
+      "sudo systemctl start nginx",
+      "sudo systemctl enable nginx",
+      "systemctl status nginx"
+    ],
+    "correctOption": 1,
+    "explanation": "start changes the current state only. To start at boot you need enable, which is a separate setting."
+  },
+  {
+    "id": "linux-eq-036",
+    "moduleId": "linux-03",
+    "difficulty": "medium",
+    "question": "Which command makes nginx start automatically when the system boots?",
+    "options": [
+      "sudo systemctl enable nginx",
+      "sudo systemctl start nginx",
+      "sudo systemctl restart nginx",
+      "sudo systemctl status nginx"
+    ],
+    "correctOption": 0,
+    "explanation": "enable configures automatic startup, but it does not necessarily start the service right now. Use start for the current session."
+  },
+  {
+    "id": "linux-eq-037",
+    "moduleId": "linux-03",
+    "difficulty": "medium",
+    "question": "Which command shows the last 20 log lines for the nginx service?",
+    "options": [
+      "ps aux nginx 20",
+      "systemctl status nginx -20",
+      "journalctl -u nginx -n 20",
+      "tail -f nginx"
+    ],
+    "correctOption": 2,
+    "explanation": "journalctl reads logs collected by systemd, -u selects the unit and -n limits the number of lines. It is useful for seeing why a service failed."
+  },
+  {
+    "id": "linux-eq-038",
+    "moduleId": "linux-03",
+    "difficulty": "medium",
+    "question": "Which command follows nginx logs as new messages arrive?",
+    "options": [
+      "journalctl -u nginx -f",
+      "systemctl follow nginx",
+      "journalctl -u nginx -n",
+      "ps -u nginx"
+    ],
+    "correctOption": 0,
+    "explanation": "The -f option follows the log, similar to tail -f. It lets you watch messages while you restart or test the service."
+  },
+  {
+    "id": "linux-eq-039",
+    "moduleId": "linux-03",
+    "difficulty": "hard",
+    "question": "nginx fails after a configuration change. Which pair is the best starting point?",
+    "options": [
+      "systemctl status nginx and journalctl -u nginx -n 20",
+      "ls -la and cd without ever looking at the service itself",
+      "kill -9 and rm -r on the nginx folder and its logs",
+      "chmod 777 and chown on every file in the system folders"
+    ],
+    "correctOption": 0,
+    "explanation": "Status shows the service state and the log shows recent messages, which together usually explain the failure. Destructive commands are not a diagnosis."
+  },
+  {
+    "id": "linux-eq-040",
+    "moduleId": "linux-03",
+    "difficulty": "hard",
+    "question": "A service was started with systemctl start but is not running after a reboot. Why?",
+    "options": [
+      "Services can only keep running while a user stays logged in",
+      "Reboots always remove every service that was installed",
+      "Start affects the current state; enable sets boot behaviour",
+      "Start and enable do exactly the same thing on every system"
+    ],
+    "correctOption": 2,
+    "explanation": "start affects the running system, while enable sets boot behaviour. Using both gives a service that runs now and after a restart."
+  },
+  {
+    "id": "linux-eq-041",
+    "moduleId": "linux-03",
+    "difficulty": "hard",
+    "question": "A process ignores kill 2450. What is the appropriate next step?",
+    "options": [
+      "Delete the program's folder so that the process stops",
+      "Use kill -9 only if needed, since it forces termination",
+      "Restart the file system so every process is cleared",
+      "Run the same kill command repeatedly until it works"
+    ],
+    "correctOption": 1,
+    "explanation": "A stronger signal is available but should be used only when needed, since the process cannot clean up. Deleting files does not stop a running process."
+  },
+  {
+    "id": "linux-eq-042",
+    "moduleId": "linux-03",
+    "difficulty": "hard",
+    "question": "You need a live view of CPU and memory and also a one-time list for a ticket. Which pair fits?",
+    "options": [
+      "kill for the live view, journalctl for the snapshot",
+      "top for the live view, ps aux for the snapshot",
+      "ls for the live view, cd for the snapshot",
+      "ps aux for the live view, top for the snapshot"
+    ],
+    "correctOption": 1,
+    "explanation": "top updates continuously, while ps aux prints a snapshot you can copy. Picking the right tool saves time when troubleshooting."
+  },
+  {
+    "id": "linux-eq-043",
+    "moduleId": "linux-04",
+    "difficulty": "easy",
+    "question": "Which port does SSH commonly use?",
+    "options": [
+      "22",
+      "3000",
+      "443",
+      "80"
+    ],
+    "correctOption": 0,
+    "explanation": "SSH normally listens on port 22. HTTP uses 80 and HTTPS uses 443, so each service has a familiar port."
+  },
+  {
+    "id": "linux-eq-044",
+    "moduleId": "linux-04",
+    "difficulty": "easy",
+    "question": "What does DNS do?",
+    "options": [
+      "Encrypts connections to remote servers",
+      "Translates domain names into IP addresses",
+      "Assigns permissions to files and folders",
+      "Lists the ports that are listening"
+    ],
+    "correctOption": 1,
+    "explanation": "DNS lets people use names like example.com instead of numeric addresses. Without it you would need to remember every IP address."
+  },
+  {
+    "id": "linux-eq-045",
+    "moduleId": "linux-04",
+    "difficulty": "easy",
+    "question": "Which command checks whether a host responds to network requests?",
+    "options": [
+      "ss -tuln",
+      "ping -c 4 google.com",
+      "chmod 755 google.com",
+      "ssh-keygen -t ed25519"
+    ],
+    "correctOption": 1,
+    "explanation": "ping sends test packets and reports whether replies come back. -c 4 limits it to four attempts."
+  },
+  {
+    "id": "linux-eq-046",
+    "moduleId": "linux-04",
+    "difficulty": "medium",
+    "question": "Which command lists the ports that are listening on a machine?",
+    "options": [
+      "curl -I",
+      "ping -c 4",
+      "ssh-copy-id",
+      "ss -tuln"
+    ],
+    "correctOption": 3,
+    "explanation": "ss shows sockets, and these options display TCP and UDP listeners with numeric ports. It helps confirm an application is listening where expected."
+  },
+  {
+    "id": "linux-eq-047",
+    "moduleId": "linux-04",
+    "difficulty": "medium",
+    "question": "What does curl -I https://example.com do?",
+    "options": [
+      "Fetches only the response headers",
+      "Downloads the page and saves it as a file",
+      "Opens an interactive SSH session",
+      "Sends four ping packets to the host"
+    ],
+    "correctOption": 0,
+    "explanation": "The -I option asks for headers only. It is a quick way to check status and basic response information from a website or API."
+  },
+  {
+    "id": "linux-eq-048",
+    "moduleId": "linux-04",
+    "difficulty": "medium",
+    "question": "Which command tests a backend running on local port 3000?",
+    "options": [
+      "ssh localhost:3000",
+      "curl http://localhost:3000",
+      "ss http://localhost",
+      "ping localhost:3000"
+    ],
+    "correctOption": 1,
+    "explanation": "curl sends an HTTP request to the address, so you can see whether the app responds. ping works on hosts, not on port numbers."
+  },
+  {
+    "id": "linux-eq-049",
+    "moduleId": "linux-04",
+    "difficulty": "medium",
+    "question": "What does SSH provide?",
+    "options": [
+      "A package manager for installing software",
+      "A way to translate domain names to addresses",
+      "A tool for listing the running processes",
+      "An encrypted connection to a remote Linux machine"
+    ],
+    "correctOption": 3,
+    "explanation": "Secure Shell encrypts traffic, which is why it is commonly used to reach cloud servers. It protects commands and data on the connection."
+  },
+  {
+    "id": "linux-eq-050",
+    "moduleId": "linux-04",
+    "difficulty": "medium",
+    "question": "Which command generates an SSH key pair using ed25519?",
+    "options": [
+      "ssh -t ed25519 -C student@example.com",
+      "keygen ssh ed25519 -C student@example.com",
+      "ssh-copy-id -t ed25519 -C student@example.com",
+      "ssh-keygen -t ed25519 -C \"student@example.com\""
+    ],
+    "correctOption": 3,
+    "explanation": "ssh-keygen creates the public and private key pair, -t selects the key type and -C adds a comment. The result can then be used for key-based login."
+  },
+  {
+    "id": "linux-eq-051",
+    "moduleId": "linux-04",
+    "difficulty": "medium",
+    "question": "What does ssh-copy-id student@192.168.1.50 do?",
+    "options": [
+      "Installs your public key on the remote server",
+      "Changes the remote server's login password",
+      "Creates a brand new key pair on the server",
+      "Copies your private key to the remote server"
+    ],
+    "correctOption": 0,
+    "explanation": "Only the public key is placed on the server. Your matching private key stays with you and is used to authenticate."
+  },
+  {
+    "id": "linux-eq-052",
+    "moduleId": "linux-04",
+    "difficulty": "hard",
+    "question": "Which key must stay secret and must never be committed to GitHub?",
+    "options": [
+      "The port number",
+      "The public key",
+      "The server's hostname",
+      "The private key"
+    ],
+    "correctOption": 3,
+    "explanation": "Anyone holding your private key can authenticate as you. The public key is meant to be shared with servers."
+  },
+  {
+    "id": "linux-eq-053",
+    "moduleId": "linux-04",
+    "difficulty": "hard",
+    "question": "A web app should listen on port 3000, but the page does not load. Which command checks whether it is listening?",
+    "options": [
+      "ssh-keygen -p 3000",
+      "sudo ss -tulpn",
+      "ping -c 4 localhost:3000",
+      "chmod 3000 app"
+    ],
+    "correctOption": 1,
+    "explanation": "ss -tulpn shows listening ports and the processes that own them. If nothing is on 3000, the problem is the application rather than the network."
+  },
+  {
+    "id": "linux-eq-054",
+    "moduleId": "linux-04",
+    "difficulty": "hard",
+    "question": "You can ping a domain, but curl to it fails. What does this suggest?",
+    "options": [
+      "DNS cannot translate the domain name into IP addresses",
+      "SSH has been disabled on the remote machine entirely",
+      "The host responds, but the web service may have a problem",
+      "The network cable is unplugged from the computer or router"
+    ],
+    "correctOption": 2,
+    "explanation": "A ping reply shows basic connectivity. A failing curl points at the HTTP service, the port or the request itself."
+  },
+  {
+    "id": "linux-eq-055",
+    "moduleId": "linux-05",
+    "difficulty": "easy",
+    "question": "Which package manager do Ubuntu and Debian commonly use?",
+    "options": [
+      "yum",
+      "dnf",
+      "apt",
+      "nano"
+    ],
+    "correctOption": 2,
+    "explanation": "Ubuntu and Debian use apt, while Red Hat-based systems use dnf or older yum. Knowing the distribution tells you which commands to run."
+  },
+  {
+    "id": "linux-eq-056",
+    "moduleId": "linux-05",
+    "difficulty": "easy",
+    "question": "Which key combination saves a file in nano?",
+    "options": [
+      ":wq",
+      "Esc",
+      "Ctrl + X",
+      "Ctrl + O"
+    ],
+    "correctOption": 3,
+    "explanation": "In nano, Ctrl + O writes the file and Ctrl + X exits. The :wq command belongs to Vim."
+  },
+  {
+    "id": "linux-eq-057",
+    "moduleId": "linux-05",
+    "difficulty": "medium",
+    "question": "Which command helps you check which distribution a server is running?",
+    "options": [
+      "pwd /etc",
+      "ls /etc/dnf",
+      "cat /etc/os-release",
+      "cat /var/release"
+    ],
+    "correctOption": 2,
+    "explanation": "The os-release file describes the distribution and version. That tells you whether to use apt or dnf for packages."
+  },
+  {
+    "id": "linux-eq-058",
+    "moduleId": "linux-05",
+    "difficulty": "medium",
+    "question": "Which command refreshes the package lists on an Ubuntu system?",
+    "options": [
+      "sudo systemctl enable nginx",
+      "sudo apt update",
+      "sudo dnf update",
+      "sudo apt remove nginx"
+    ],
+    "correctOption": 1,
+    "explanation": "apt update refreshes the package index. dnf update is the Red Hat style equivalent for that family."
+  },
+  {
+    "id": "linux-eq-059",
+    "moduleId": "linux-05",
+    "difficulty": "medium",
+    "question": "Which command installs nginx on a Red Hat-based system using DNF?",
+    "options": [
+      "sudo systemctl nginx",
+      "sudo dnf install nginx",
+      "sudo apt install nginx",
+      "sudo nano nginx"
+    ],
+    "correctOption": 1,
+    "explanation": "DNF follows the same idea as apt with different command names. Using the wrong manager for the distribution will fail."
+  },
+  {
+    "id": "linux-eq-060",
+    "moduleId": "linux-05",
+    "difficulty": "medium",
+    "question": "How do you enter Insert mode in Vim?",
+    "options": [
+      "Press Esc",
+      "Press Ctrl + X",
+      "Press i",
+      "Type :wq"
+    ],
+    "correctOption": 2,
+    "explanation": "Pressing i lets you type text, and Esc returns you to Normal mode. Many beginners forget which mode they are in."
+  },
+  {
+    "id": "linux-eq-061",
+    "moduleId": "linux-05",
+    "difficulty": "medium",
+    "question": "Which Vim command quits without saving changes?",
+    "options": [
+      ":w",
+      ":q!",
+      ":wq",
+      ":q"
+    ],
+    "correctOption": 1,
+    "explanation": "The exclamation mark forces quit and discards edits. :wq would save before quitting."
+  },
+  {
+    "id": "linux-eq-062",
+    "moduleId": "linux-05",
+    "difficulty": "medium",
+    "question": "What is a package manager used for?",
+    "options": [
+      "Monitoring CPU and memory use of processes",
+      "Managing user passwords and group membership",
+      "Installing, updating and removing software",
+      "Editing configuration files from the terminal"
+    ],
+    "correctOption": 2,
+    "explanation": "Package managers handle software lifecycle tasks and dependency management. Examples are apt and dnf."
+  },
+  {
+    "id": "linux-eq-063",
+    "moduleId": "linux-05",
+    "difficulty": "hard",
+    "question": "You must edit a config file on a remote server with no graphical editor, and you want the simpler option. What do you run?",
+    "options": [
+      "code app.conf",
+      "notepad app.conf",
+      "gedit app.conf",
+      "nano app.conf"
+    ],
+    "correctOption": 3,
+    "explanation": "Nano is a terminal editor with simple shortcuts, suited to servers without a GUI. The other editors usually need a graphical environment."
+  },
+  {
+    "id": "linux-eq-064",
+    "moduleId": "linux-05",
+    "difficulty": "hard",
+    "question": "In Vim, your typing does not appear and keys seem to run commands. What is the likely cause?",
+    "options": [
+      "You are in Normal mode and must press i to insert",
+      "The file is protected, so Vim will refuse to start",
+      "Vim is frozen and has to be reinstalled again",
+      "Ctrl + O has switched Vim into a hidden editing mode"
+    ],
+    "correctOption": 0,
+    "explanation": "Normal mode treats keys as commands. Pressing i switches to Insert mode, and Esc brings you back."
+  },
+  {
+    "id": "linux-eq-065",
+    "moduleId": "linux-06",
+    "difficulty": "easy",
+    "question": "What does the first line #!/bin/bash do in a script?",
+    "options": [
+      "Prints a greeting when the script starts",
+      "Makes the file executable automatically",
+      "Adds a comment that is ignored completely",
+      "Tells the system to run the script with Bash"
+    ],
+    "correctOption": 3,
+    "explanation": "The shebang names the interpreter for the script. It does not change file permissions, which still need chmod."
+  },
+  {
+    "id": "linux-eq-066",
+    "moduleId": "linux-06",
+    "difficulty": "easy",
+    "question": "Which command makes hello.sh executable?",
+    "options": [
+      "chmod +x hello.sh",
+      "chown +x hello.sh",
+      "sudo hello.sh",
+      "mkdir hello.sh"
+    ],
+    "correctOption": 0,
+    "explanation": "chmod +x adds execute permission so the script can run as a program. Without it you usually get permission denied."
+  },
+  {
+    "id": "linux-eq-067",
+    "moduleId": "linux-06",
+    "difficulty": "easy",
+    "question": "How do you run hello.sh from the current directory after making it executable?",
+    "options": [
+      "ls hello.sh",
+      "cd hello.sh",
+      "run hello.sh",
+      "./hello.sh"
+    ],
+    "correctOption": 3,
+    "explanation": "The ./ prefix points to the current directory. Bash does not search the current folder by default for executables."
+  },
+  {
+    "id": "linux-eq-068",
+    "moduleId": "linux-06",
+    "difficulty": "easy",
+    "question": "What do $1 and $2 represent inside a script?",
+    "options": [
+      "Loop counters created by a for loop",
+      "Command-line arguments given to the script",
+      "File permissions for the script",
+      "Folders used for storing backups"
+    ],
+    "correctOption": 1,
+    "explanation": "$1 is the first argument and $2 is the second. They let one script work with different inputs."
+  },
+  {
+    "id": "linux-eq-069",
+    "moduleId": "linux-06",
+    "difficulty": "medium",
+    "question": "Which line correctly assigns a value to a variable in Bash?",
+    "options": [
+      "$name=\"Student\"",
+      "name = \"Student\"",
+      "set name Student",
+      "name=\"Student\""
+    ],
+    "correctOption": 3,
+    "explanation": "Bash does not allow spaces around the equals sign in an assignment. You use the dollar sign only when reading the value."
+  },
+  {
+    "id": "linux-eq-070",
+    "moduleId": "linux-06",
+    "difficulty": "medium",
+    "question": "Which test checks whether config.txt exists as a regular file?",
+    "options": [
+      "[ -f \"config.txt\" ]",
+      "[ -d \"config.txt\" ]",
+      "[ -z \"config.txt\" ]",
+      "[ -x \"config.txt\" ]"
+    ],
+    "correctOption": 0,
+    "explanation": "The -f test is true for a regular file. -d is for directories and -z checks for an empty string."
+  },
+  {
+    "id": "linux-eq-071",
+    "moduleId": "linux-06",
+    "difficulty": "medium",
+    "question": "What does [ ! -d \"$SOURCE_DIR\" ] check in backup.sh?",
+    "options": [
+      "That the directory is executable",
+      "That the directory does not exist",
+      "That the directory exists and is readable",
+      "That the variable contains an empty value"
+    ],
+    "correctOption": 1,
+    "explanation": "The ! negates the test, so it is true when the path is not a directory. The script uses this to reject invalid input."
+  },
+  {
+    "id": "linux-eq-072",
+    "moduleId": "linux-06",
+    "difficulty": "medium",
+    "question": "Which structure repeats an action for Git, Linux and Docker?",
+    "options": [
+      "echo \"item\" && exit 1",
+      "if [ -f \"item\" ]; then ... fi",
+      "chmod +x item && ./item",
+      "for item in Git Linux Docker; do ... done"
+    ],
+    "correctOption": 3,
+    "explanation": "A for loop runs the body once for each value in the list. The lesson uses it to print a message for each topic."
+  },
+  {
+    "id": "linux-eq-073",
+    "moduleId": "linux-06",
+    "difficulty": "medium",
+    "question": "What does exit 1 signal in backup.sh?",
+    "options": [
+      "The script will restart from the beginning",
+      "The script finished successfully without errors",
+      "The script is ending because something went wrong",
+      "The script is waiting for user input"
+    ],
+    "correctOption": 2,
+    "explanation": "A non-zero exit status indicates failure. Other tools can check it to decide what to do next."
+  },
+  {
+    "id": "linux-eq-074",
+    "moduleId": "linux-06",
+    "difficulty": "medium",
+    "question": "What does TIMESTAMP=$(date +\"%Y-%m-%d_%H-%M-%S\") provide?",
+    "options": [
+      "A date and time string that keeps each folder name unique",
+      "A copy of the date command stored in a script file",
+      "A random password that is used for protecting the backup",
+      "The name of the source directory that is being copied"
+    ],
+    "correctOption": 0,
+    "explanation": "Command substitution captures the output of date. Including it in the folder name keeps each backup separate."
+  },
+  {
+    "id": "linux-eq-075",
+    "moduleId": "linux-06",
+    "difficulty": "medium",
+    "question": "Why does each run of backup.sh create a separate backup?",
+    "options": [
+      "The script always runs twice",
+      "mkdir removes the older backup folders",
+      "cp -r renames every file automatically",
+      "The folder name includes a timestamp"
+    ],
+    "correctOption": 3,
+    "explanation": "Because the name changes with the time, a new run writes to a new folder. Earlier backups are not overwritten."
+  },
+  {
+    "id": "linux-eq-076",
+    "moduleId": "linux-06",
+    "difficulty": "medium",
+    "question": "What does cp -r \"$SOURCE_DIR\" \"$BACKUP_DIR\" do?",
+    "options": [
+      "Copies the directory and its contents recursively",
+      "Creates an empty directory without any files",
+      "Moves the directory to the backup folder",
+      "Deletes the source directory after copying"
+    ],
+    "correctOption": 0,
+    "explanation": "The -r option is needed to copy directories with their contents. The original stays where it is."
+  },
+  {
+    "id": "linux-eq-077",
+    "moduleId": "linux-06",
+    "difficulty": "hard",
+    "question": "backup.sh is run with no arguments. What happens?",
+    "options": [
+      "It deletes all of the existing backups",
+      "It creates an empty backup folder and finishes",
+      "It backs up the home directory by default",
+      "It prints the usage message and exits with status 1"
+    ],
+    "correctOption": 3,
+    "explanation": "The script checks whether SOURCE_DIR is empty or not a directory. If so, it shows usage text and stops."
+  },
+  {
+    "id": "linux-eq-078",
+    "moduleId": "linux-06",
+    "difficulty": "hard",
+    "question": "./backup.sh reports permission denied. What is the likely cause?",
+    "options": [
+      "The directory being backed up is empty",
+      "The file has not been made executable",
+      "Bash is not installed anywhere on the system",
+      "The shebang line is missing a space"
+    ],
+    "correctOption": 1,
+    "explanation": "Without the execute bit, Linux refuses to run the file as a program. Running chmod +x fixes it."
+  },
+  {
+    "id": "linux-eq-079",
+    "moduleId": "linux-06",
+    "difficulty": "hard",
+    "question": "You want a script to stop early with a clear message if the input directory is missing. Which pattern fits?",
+    "options": [
+      "Test with [ ! -d \"$SOURCE_DIR\" ], print usage, then exit 1",
+      "Run chmod 777 on SOURCE_DIR before the copying starts",
+      "Use a for loop to create the missing directory silently",
+      "Replace $1 with $2 so that the check always passes"
+    ],
+    "correctOption": 0,
+    "explanation": "Validating input first prevents the script from doing damage or failing in confusing ways. A clear message and a failure status help users."
+  },
+  {
+    "id": "linux-eq-080",
+    "moduleId": "linux-06",
+    "difficulty": "hard",
+    "question": "What is the benefit of copying into a timestamped folder rather than overwriting one fixed folder?",
+    "options": [
+      "It makes the copy run faster than a normal copy would",
+      "It avoids needing the cp command at all",
+      "Earlier backups are kept as separate restore points",
+      "It compresses the files so they use less disk space"
+    ],
+    "correctOption": 2,
+    "explanation": "Timestamped names prevent overwriting. You can go back to the backup from any previous run."
+  }
+]

@@ -1,0 +1,1122 @@
+[
+  {
+    "id": "kubernetes-eq-001",
+    "moduleId": "kubernetes-01",
+    "difficulty": "easy",
+    "question": "What is container orchestration?",
+    "options": [
+      "Automating the deployment, scaling and recovery of many containers",
+      "Storing container images in a central registry for the team",
+      "Writing an application in a special container language for clusters",
+      "Building a single container image from the application source code"
+    ],
+    "correctOption": 0,
+    "explanation": "Orchestration manages containers across machines, restarting failed ones and scaling when traffic grows. Doing this manually becomes difficult as the number of containers increases."
+  },
+  {
+    "id": "kubernetes-eq-002",
+    "moduleId": "kubernetes-01",
+    "difficulty": "easy",
+    "question": "Who originally developed Kubernetes?",
+    "options": [
+      "Google",
+      "Amazon",
+      "Microsoft",
+      "Docker"
+    ],
+    "correctOption": 0,
+    "explanation": "Kubernetes (K8s) is an open-source orchestration platform that was originally developed by Google. It automates deployment, scaling, networking and management of containers."
+  },
+  {
+    "id": "kubernetes-eq-003",
+    "moduleId": "kubernetes-01",
+    "difficulty": "easy",
+    "question": "Which tool is the command-line client used to communicate with a Kubernetes cluster?",
+    "options": [
+      "docker",
+      "kubectl",
+      "minikube",
+      "helm"
+    ],
+    "correctOption": 1,
+    "explanation": "kubectl sends commands to the cluster, for example to list Pods or apply a manifest. Minikube creates a local cluster, and Helm manages packaged applications."
+  },
+  {
+    "id": "kubernetes-eq-004",
+    "moduleId": "kubernetes-01",
+    "difficulty": "medium",
+    "question": "Which Kubernetes capability replaces failed containers and Pods?",
+    "options": [
+      "Auto-scaling",
+      "Self-healing",
+      "Service discovery",
+      "Load balancing"
+    ],
+    "correctOption": 1,
+    "explanation": "Self-healing keeps the application running by replacing what fails. Auto-scaling changes the number of replicas according to demand."
+  },
+  {
+    "id": "kubernetes-eq-005",
+    "moduleId": "kubernetes-01",
+    "difficulty": "medium",
+    "question": "How does Kubernetes differ from Docker?",
+    "options": [
+      "Kubernetes replaces containers with full virtual machines",
+      "Docker manages clusters of machines; Kubernetes builds the images",
+      "Docker builds and runs containers; Kubernetes manages them across a cluster",
+      "The two tools do exactly the same job in exactly the same way"
+    ],
+    "correctOption": 2,
+    "explanation": "Docker packages applications into containers. Kubernetes coordinates those containers across multiple machines, which suits applications at scale."
+  },
+  {
+    "id": "kubernetes-eq-006",
+    "moduleId": "kubernetes-01",
+    "difficulty": "medium",
+    "question": "What is the Control Plane of a cluster?",
+    "options": [
+      "The machines that run the application workloads",
+      "The smallest deployable unit holding containers",
+      "The part that manages the cluster and makes decisions",
+      "The command-line tool used to talk to the cluster"
+    ],
+    "correctOption": 2,
+    "explanation": "The control plane decides how the cluster behaves. Worker nodes run the workloads and Pods hold the containers."
+  },
+  {
+    "id": "kubernetes-eq-007",
+    "moduleId": "kubernetes-01",
+    "difficulty": "medium",
+    "question": "What do worker nodes do?",
+    "options": [
+      "Provide the kubectl command-line tool",
+      "Run the application workloads",
+      "Store the desired state of the cluster",
+      "Manage the cluster and make decisions"
+    ],
+    "correctOption": 1,
+    "explanation": "Worker nodes host the Pods that run applications. The control plane tells them what should run."
+  },
+  {
+    "id": "kubernetes-eq-008",
+    "moduleId": "kubernetes-01",
+    "difficulty": "medium",
+    "question": "Which tool creates a local Kubernetes cluster for learning?",
+    "options": [
+      "Prometheus",
+      "Helm",
+      "Minikube",
+      "Grafana"
+    ],
+    "correctOption": 2,
+    "explanation": "Minikube runs a small cluster on your own machine. You install it with kubectl and start it with minikube start."
+  },
+  {
+    "id": "kubernetes-eq-009",
+    "moduleId": "kubernetes-01",
+    "difficulty": "medium",
+    "question": "Which command lists the nodes in the cluster?",
+    "options": [
+      "kubectl get pods",
+      "kubectl config current-context",
+      "kubectl cluster-info",
+      "kubectl get nodes"
+    ],
+    "correctOption": 3,
+    "explanation": "get nodes shows the machines in the cluster and their status. It is a quick check that Minikube started correctly."
+  },
+  {
+    "id": "kubernetes-eq-010",
+    "moduleId": "kubernetes-01",
+    "difficulty": "medium",
+    "question": "What do namespaces do in Kubernetes?",
+    "options": [
+      "Help organize resources inside a cluster",
+      "Scale the replicas of a Deployment",
+      "Store passwords and tokens for applications",
+      "Schedule Pods onto worker nodes"
+    ],
+    "correctOption": 0,
+    "explanation": "Namespaces group resources, for example dev and production. You can list a namespace's Pods with kubectl get pods -n dev."
+  },
+  {
+    "id": "kubernetes-eq-011",
+    "moduleId": "kubernetes-01",
+    "difficulty": "hard",
+    "question": "Traffic grows and an application needs many containers across several servers, with failed ones restarted. What approach does the lesson describe?",
+    "options": [
+      "Storing the images in a registry only",
+      "Running docker run by hand on each server",
+      "Container orchestration",
+      "Building a bigger container image"
+    ],
+    "correctOption": 2,
+    "explanation": "Orchestration handles restarts, scaling, load distribution and multi-machine management automatically. Manual management does not scale well."
+  },
+  {
+    "id": "kubernetes-eq-012",
+    "moduleId": "kubernetes-01",
+    "difficulty": "hard",
+    "question": "Which commands create a namespace called dev and list the Pods inside it?",
+    "options": [
+      "kubectl get namespace dev and kubectl get pods dev",
+      "kubectl create namespace dev and kubectl get pods -n dev",
+      "kubectl run dev and kubectl logs dev",
+      "kubectl create pods dev and kubectl get namespace"
+    ],
+    "correctOption": 1,
+    "explanation": "The -n option selects the namespace. Creating it first gives you a separate space for your resources."
+  },
+  {
+    "id": "kubernetes-eq-013",
+    "moduleId": "kubernetes-01",
+    "difficulty": "hard",
+    "question": "Applications must communicate with stable names even when containers are replaced. Which capability provides this?",
+    "options": [
+      "Rolling updates",
+      "Auto-scaling",
+      "Service discovery",
+      "Self-healing"
+    ],
+    "correctOption": 2,
+    "explanation": "Service discovery lets applications use stable Service names instead of changing Pod addresses. It keeps communication working as Pods come and go."
+  },
+  {
+    "id": "kubernetes-eq-014",
+    "moduleId": "kubernetes-02",
+    "difficulty": "easy",
+    "question": "Which component is the main communication point of Kubernetes?",
+    "options": [
+      "The Scheduler",
+      "etcd",
+      "The API Server",
+      "The Kubelet"
+    ],
+    "correctOption": 2,
+    "explanation": "Tools such as kubectl talk to the cluster through the API Server. Other components also use it to coordinate."
+  },
+  {
+    "id": "kubernetes-eq-015",
+    "moduleId": "kubernetes-02",
+    "difficulty": "easy",
+    "question": "What does etcd store?",
+    "options": [
+      "Passwords typed by users",
+      "Container images for the cluster",
+      "Application logs from every Pod",
+      "Cluster data and configuration"
+    ],
+    "correctOption": 3,
+    "explanation": "etcd is a distributed key-value store that holds the cluster's data and configuration. It is part of the control plane."
+  },
+  {
+    "id": "kubernetes-eq-016",
+    "moduleId": "kubernetes-02",
+    "difficulty": "easy",
+    "question": "What does the Scheduler decide?",
+    "options": [
+      "Which image should be pulled for a Pod",
+      "Which label a Pod should receive",
+      "Which namespace a Pod belongs to",
+      "Which worker node should run a new Pod"
+    ],
+    "correctOption": 3,
+    "explanation": "The Scheduler considers available resources and scheduling requirements. It places new Pods on suitable nodes."
+  },
+  {
+    "id": "kubernetes-eq-017",
+    "moduleId": "kubernetes-02",
+    "difficulty": "medium",
+    "question": "What does the Controller Manager do?",
+    "options": [
+      "Decides which node a new Pod should use",
+      "Runs controllers that keep the desired state",
+      "Runs the containers on each worker node of the cluster",
+      "Forwards network traffic to the Services of the cluster"
+    ],
+    "correctOption": 1,
+    "explanation": "Controllers watch cluster resources and work to maintain what was requested. They react when reality differs."
+  },
+  {
+    "id": "kubernetes-eq-018",
+    "moduleId": "kubernetes-02",
+    "difficulty": "medium",
+    "question": "What does the Kubelet do?",
+    "options": [
+      "Stores the cluster configuration in a database",
+      "Ensures the required Pods are running on its node",
+      "Exposes the API that kubectl uses",
+      "Decides where each new Pod is placed"
+    ],
+    "correctOption": 1,
+    "explanation": "The Kubelet communicates with the control plane and manages Pods on one node. It runs on every worker."
+  },
+  {
+    "id": "kubernetes-eq-019",
+    "moduleId": "kubernetes-02",
+    "difficulty": "medium",
+    "question": "What does kube-proxy help implement?",
+    "options": [
+      "Scheduling of Pods on nodes",
+      "Service networking and traffic forwarding",
+      "Pulling of images from registries",
+      "Encryption of Secrets at rest"
+    ],
+    "correctOption": 1,
+    "explanation": "kube-proxy supports how Services route traffic to Pods. It runs on worker nodes."
+  },
+  {
+    "id": "kubernetes-eq-020",
+    "moduleId": "kubernetes-02",
+    "difficulty": "medium",
+    "question": "What is reconciliation in Kubernetes?",
+    "options": [
+      "Deleting every Pod in the cluster and creating it again",
+      "Building container images from the application code on each node",
+      "Comparing the actual state with the desired state and correcting it",
+      "Encrypting all of the data stored in the etcd database"
+    ],
+    "correctOption": 2,
+    "explanation": "Reconciliation is how Kubernetes keeps replicas at the requested number. If a Pod fails, a replacement is created."
+  },
+  {
+    "id": "kubernetes-eq-021",
+    "moduleId": "kubernetes-02",
+    "difficulty": "medium",
+    "question": "What are labels in Kubernetes?",
+    "options": [
+      "Key-value pairs attached to resources",
+      "Controllers that scale applications",
+      "Machines in the cluster",
+      "Passwords stored for applications"
+    ],
+    "correctOption": 0,
+    "explanation": "Labels such as app: nginx identify resources. Selectors use them to find and connect resources."
+  },
+  {
+    "id": "kubernetes-eq-022",
+    "moduleId": "kubernetes-02",
+    "difficulty": "hard",
+    "question": "You request three replicas and one Pod fails. What does Kubernetes do?",
+    "options": [
+      "Creates a replacement Pod to maintain three replicas",
+      "Deletes the whole Deployment and starts again",
+      "Changes the desired state to two replicas",
+      "Does nothing until an administrator intervenes"
+    ],
+    "correctOption": 0,
+    "explanation": "The desired state says three replicas, so Kubernetes works to restore three. This is the reconciliation loop in action."
+  },
+  {
+    "id": "kubernetes-eq-023",
+    "moduleId": "kubernetes-02",
+    "difficulty": "hard",
+    "question": "Which command finds the Pods labeled app=nginx?",
+    "options": [
+      "kubectl get labels app=nginx",
+      "kubectl describe app nginx",
+      "kubectl select pods nginx",
+      "kubectl get pods -l app=nginx"
+    ],
+    "correctOption": 3,
+    "explanation": "The -l option filters by label. It is a common way to inspect the Pods behind a Deployment or Service."
+  },
+  {
+    "id": "kubernetes-eq-024",
+    "moduleId": "kubernetes-02",
+    "difficulty": "hard",
+    "question": "What connects resources such as Deployments and Services?",
+    "options": [
+      "Labels and selectors",
+      "Node names",
+      "etcd keys",
+      "Namespaces only"
+    ],
+    "correctOption": 0,
+    "explanation": "A Service selects Pods through matching labels. A Deployment uses labels to manage its Pods."
+  },
+  {
+    "id": "kubernetes-eq-025",
+    "moduleId": "kubernetes-03",
+    "difficulty": "easy",
+    "question": "What is a Pod?",
+    "options": [
+      "A tool that stores and distributes container images",
+      "A rule that routes external HTTP traffic to Services",
+      "A group of machines that run the application workloads",
+      "The smallest deployable unit, holding one or more containers"
+    ],
+    "correctOption": 3,
+    "explanation": "Containers in a Pod share networking and storage. Most applications use one main container per Pod."
+  },
+  {
+    "id": "kubernetes-eq-026",
+    "moduleId": "kubernetes-03",
+    "difficulty": "easy",
+    "question": "Which command applies the configuration in pod.yaml?",
+    "options": [
+      "kubectl run pod.yaml",
+      "kubectl apply -f pod.yaml",
+      "kubectl create logs pod.yaml",
+      "kubectl get pod.yaml"
+    ],
+    "correctOption": 1,
+    "explanation": "apply creates or updates the resources defined in the file. The -f option points to the manifest."
+  },
+  {
+    "id": "kubernetes-eq-027",
+    "moduleId": "kubernetes-03",
+    "difficulty": "easy",
+    "question": "What does a ReplicaSet ensure?",
+    "options": [
+      "That images are scanned for known problems",
+      "That all traffic to the Pods is encrypted",
+      "That a set number of identical Pod replicas are running",
+      "That storage is attached to every single Pod"
+    ],
+    "correctOption": 2,
+    "explanation": "If a Pod fails, the ReplicaSet creates another one. It keeps the replica count at the desired value."
+  },
+  {
+    "id": "kubernetes-eq-028",
+    "moduleId": "kubernetes-03",
+    "difficulty": "medium",
+    "question": "What does a Deployment provide?",
+    "options": [
+      "Secure storage of passwords and tokens",
+      "Scaling, rolling updates, rollbacks and replicas",
+      "Persistent storage for databases and files",
+      "Routing of external HTTP and HTTPS traffic"
+    ],
+    "correctOption": 1,
+    "explanation": "Deployments manage application Pods through ReplicaSets. They are the usual way to run stateless apps."
+  },
+  {
+    "id": "kubernetes-eq-029",
+    "moduleId": "kubernetes-03",
+    "difficulty": "medium",
+    "question": "How are Deployments and ReplicaSets related?",
+    "options": [
+      "A ReplicaSet manages Deployments through Pods",
+      "They are two names for the same resource",
+      "They are unrelated resources",
+      "A Deployment manages Pods through ReplicaSets"
+    ],
+    "correctOption": 3,
+    "explanation": "The Deployment creates and updates ReplicaSets. That makes rolling updates and rollbacks possible."
+  },
+  {
+    "id": "kubernetes-eq-030",
+    "moduleId": "kubernetes-03",
+    "difficulty": "medium",
+    "question": "Which command scales nginx-deployment to five replicas?",
+    "options": [
+      "kubectl rollout nginx-deployment 5",
+      "kubectl set replicas nginx-deployment 5",
+      "kubectl autoscale nginx-deployment 5",
+      "kubectl scale deployment nginx-deployment --replicas=5"
+    ],
+    "correctOption": 3,
+    "explanation": "scale changes the replica count of the Deployment. Check the result with kubectl get pods."
+  },
+  {
+    "id": "kubernetes-eq-031",
+    "moduleId": "kubernetes-03",
+    "difficulty": "medium",
+    "question": "Which command updates the container image of nginx-deployment?",
+    "options": [
+      "kubectl set image deployment/nginx-deployment nginx=nginx:1.28",
+      "kubectl scale image deployment/nginx-deployment",
+      "kubectl apply image deployment/nginx-deployment",
+      "kubectl rollout undo deployment/nginx-deployment"
+    ],
+    "correctOption": 0,
+    "explanation": "set image starts a rolling update to the new image. You can follow it with rollout status."
+  },
+  {
+    "id": "kubernetes-eq-032",
+    "moduleId": "kubernetes-03",
+    "difficulty": "medium",
+    "question": "Which command undoes the latest update of a Deployment?",
+    "options": [
+      "kubectl delete deployment nginx-deployment",
+      "kubectl rollout undo deployment/nginx-deployment",
+      "kubectl rollout history deployment/nginx-deployment",
+      "kubectl rollout status deployment/nginx-deployment"
+    ],
+    "correctOption": 1,
+    "explanation": "rollout undo returns to the previous revision. It is the quick fix for a bad release."
+  },
+  {
+    "id": "kubernetes-eq-033",
+    "moduleId": "kubernetes-03",
+    "difficulty": "medium",
+    "question": "What do the containers in a Pod share?",
+    "options": [
+      "Only the container image that they were started from",
+      "Only the CPU limit that the node enforces",
+      "Nothing at all, because each container is fully isolated",
+      "A network and IP address, storage volumes and an environment"
+    ],
+    "correctOption": 3,
+    "explanation": "Sharing the network lets containers in a Pod talk through localhost. Shared volumes let them exchange files."
+  },
+  {
+    "id": "kubernetes-eq-034",
+    "moduleId": "kubernetes-03",
+    "difficulty": "medium",
+    "question": "Which command shows the logs of the Pod nginx-pod?",
+    "options": [
+      "kubectl get logs nginx-pod",
+      "kubectl logs nginx-pod",
+      "kubectl describe nginx-pod",
+      "kubectl exec nginx-pod"
+    ],
+    "correctOption": 1,
+    "explanation": "logs prints container output, which helps with troubleshooting. describe shows events and configuration."
+  },
+  {
+    "id": "kubernetes-eq-035",
+    "moduleId": "kubernetes-03",
+    "difficulty": "hard",
+    "question": "Why are ReplicaSets generally managed through Deployments?",
+    "options": [
+      "Deployments always run much faster than ReplicaSets",
+      "Deployments add scaling, updates and rollbacks to ReplicaSets",
+      "ReplicaSets are no longer supported in recent clusters",
+      "ReplicaSets cannot create any Pods on their own at all"
+    ],
+    "correctOption": 1,
+    "explanation": "The Deployment manages ReplicaSets for you. This gives update and rollback features that a bare ReplicaSet lacks."
+  },
+  {
+    "id": "kubernetes-eq-036",
+    "moduleId": "kubernetes-03",
+    "difficulty": "hard",
+    "question": "After kubectl set image, how do you check the progress of the update?",
+    "options": [
+      "kubectl apply -f deployment.yaml",
+      "kubectl scale deployment nginx-deployment",
+      "kubectl rollout status deployment/nginx-deployment",
+      "kubectl get nodes"
+    ],
+    "correctOption": 2,
+    "explanation": "rollout status reports whether the update has finished. History shows past revisions."
+  },
+  {
+    "id": "kubernetes-eq-037",
+    "moduleId": "kubernetes-03",
+    "difficulty": "hard",
+    "question": "A rolling update introduces a bug. What is the quickest rollback in the lesson?",
+    "options": [
+      "Edit the data stored in etcd directly",
+      "Delete the cluster and start again",
+      "kubectl rollout undo deployment/nginx-deployment",
+      "Restart every worker node"
+    ],
+    "correctOption": 2,
+    "explanation": "Undo returns the Deployment to its previous revision. The Deployment replaces Pods gradually in the process."
+  },
+  {
+    "id": "kubernetes-eq-038",
+    "moduleId": "kubernetes-04",
+    "difficulty": "easy",
+    "question": "Why does Kubernetes use Services?",
+    "options": [
+      "Pods do not receive any IP address of their own",
+      "Services store the container images for the whole cluster",
+      "Services run the containers in place of the Pods",
+      "Pod IPs are temporary, so a Service provides a stable endpoint"
+    ],
+    "correctOption": 3,
+    "explanation": "A Service gives a group of Pods one stable address. Pods and their IPs can change when they are recreated."
+  },
+  {
+    "id": "kubernetes-eq-039",
+    "moduleId": "kubernetes-04",
+    "difficulty": "easy",
+    "question": "Which Service type is the default?",
+    "options": [
+      "ClusterIP",
+      "Ingress",
+      "NodePort",
+      "LoadBalancer"
+    ],
+    "correctOption": 0,
+    "explanation": "ClusterIP is used when no type is given. It gives internal access within the cluster."
+  },
+  {
+    "id": "kubernetes-eq-040",
+    "moduleId": "kubernetes-04",
+    "difficulty": "easy",
+    "question": "Which Service type exposes an application through a port on each worker node?",
+    "options": [
+      "LoadBalancer",
+      "NodePort",
+      "Ingress",
+      "ClusterIP"
+    ],
+    "correctOption": 1,
+    "explanation": "NodePort is useful for basic external access and development. LoadBalancer is more common in cloud environments."
+  },
+  {
+    "id": "kubernetes-eq-041",
+    "moduleId": "kubernetes-04",
+    "difficulty": "medium",
+    "question": "What does a ClusterIP Service provide?",
+    "options": [
+      "A port on every worker node",
+      "An external cloud load balancer",
+      "HTTP routing by domain name",
+      "Internal access within the cluster"
+    ],
+    "correctOption": 3,
+    "explanation": "It is commonly used for communication between application components. It is not reachable from outside the cluster by itself."
+  },
+  {
+    "id": "kubernetes-eq-042",
+    "moduleId": "kubernetes-04",
+    "difficulty": "medium",
+    "question": "What is a LoadBalancer Service commonly used for?",
+    "options": [
+      "Allowing access only from inside the cluster network",
+      "Storing configuration values for applications",
+      "Testing locally on a single developer machine only",
+      "Exposing an app through an external load balancer in the cloud"
+    ],
+    "correctOption": 3,
+    "explanation": "The cloud provider supplies the external load balancer. It is a common way to publish an application."
+  },
+  {
+    "id": "kubernetes-eq-043",
+    "moduleId": "kubernetes-04",
+    "difficulty": "medium",
+    "question": "How does a Service find its Pods?",
+    "options": [
+      "Using the names of the worker nodes",
+      "Using a fixed list of Pod IP addresses",
+      "Using the namespace of the Pods only",
+      "Using a selector that matches the Pod labels"
+    ],
+    "correctOption": 3,
+    "explanation": "The selector app: nginx matches Pods with that label. Pods that match become the Service's endpoints."
+  },
+  {
+    "id": "kubernetes-eq-044",
+    "moduleId": "kubernetes-04",
+    "difficulty": "medium",
+    "question": "How can one application reach another using Kubernetes DNS?",
+    "options": [
+      "Only by using the IP address of the Pod",
+      "Only by using the IP address of the node",
+      "Only by using the address of etcd",
+      "By using the Service name, e.g. http://nginx-service"
+    ],
+    "correctOption": 3,
+    "explanation": "DNS-based service discovery resolves Service names. That avoids depending on changing Pod IPs."
+  },
+  {
+    "id": "kubernetes-eq-045",
+    "moduleId": "kubernetes-04",
+    "difficulty": "medium",
+    "question": "What does Ingress manage?",
+    "options": [
+      "Encryption of Secrets in the cluster",
+      "Scheduling of Pods onto nodes",
+      "Storage for Pods that need to keep data",
+      "External HTTP and HTTPS access to Services"
+    ],
+    "correctOption": 3,
+    "explanation": "Ingress routes requests by domain name, URL path and HTTP rules. It sits in front of Services."
+  },
+  {
+    "id": "kubernetes-eq-046",
+    "moduleId": "kubernetes-04",
+    "difficulty": "medium",
+    "question": "What does an Ingress resource require in order to work?",
+    "options": [
+      "An Ingress Controller",
+      "A LoadBalancer Service only",
+      "A PersistentVolumeClaim",
+      "A ConfigMap with routing data"
+    ],
+    "correctOption": 0,
+    "explanation": "The controller implements the rules. Without one, the Ingress resource does nothing."
+  },
+  {
+    "id": "kubernetes-eq-047",
+    "moduleId": "kubernetes-04",
+    "difficulty": "medium",
+    "question": "Which command shows the endpoints selected by nginx-service?",
+    "options": [
+      "kubectl get endpoints nginx-service",
+      "kubectl describe nodes nginx-service",
+      "kubectl get nodes nginx-service",
+      "kubectl logs nginx-service"
+    ],
+    "correctOption": 0,
+    "explanation": "Endpoints list the Pods behind the Service. It is a key check when a Service does not respond."
+  },
+  {
+    "id": "kubernetes-eq-048",
+    "moduleId": "kubernetes-04",
+    "difficulty": "hard",
+    "question": "A Service has no endpoints. What is a likely cause?",
+    "options": [
+      "The namespace has been deleted",
+      "The etcd database has become full",
+      "Its selector does not match any Pod labels",
+      "The nodes do not have Docker installed"
+    ],
+    "correctOption": 2,
+    "explanation": "Endpoints come from Pods that match the selector. A mismatch leaves the list empty."
+  },
+  {
+    "id": "kubernetes-eq-049",
+    "moduleId": "kubernetes-04",
+    "difficulty": "hard",
+    "question": "Which command lets you open nginx-service locally at http://localhost:8080?",
+    "options": [
+      "kubectl expose service/nginx-service 8080:80",
+      "kubectl get service/nginx-service 8080:80",
+      "kubectl proxy service/nginx-service 8080:80",
+      "kubectl port-forward service/nginx-service 8080:80"
+    ],
+    "correctOption": 3,
+    "explanation": "port-forward maps a local port to the Service port, which helps testing without public access."
+  },
+  {
+    "id": "kubernetes-eq-050",
+    "moduleId": "kubernetes-04",
+    "difficulty": "hard",
+    "question": "How can an application in another namespace address nginx-service in dev?",
+    "options": [
+      "http://nginx-service on its own",
+      "http://dev.nginx",
+      "http://cluster.local/dev",
+      "http://nginx-service.dev.svc.cluster.local"
+    ],
+    "correctOption": 3,
+    "explanation": "The namespace and svc.cluster.local parts make the Service name unique across namespaces."
+  },
+  {
+    "id": "kubernetes-eq-051",
+    "moduleId": "kubernetes-05",
+    "difficulty": "easy",
+    "question": "What does a ConfigMap store?",
+    "options": [
+      "Non-sensitive configuration data kept outside the image",
+      "Passwords and API keys used by the applications",
+      "Storage volumes that are attached to the Pods",
+      "The running Pods that belong to a Deployment"
+    ],
+    "correctOption": 0,
+    "explanation": "ConfigMaps keep settings such as APP_ENV out of the image. This makes images reusable across environments."
+  },
+  {
+    "id": "kubernetes-eq-052",
+    "moduleId": "kubernetes-05",
+    "difficulty": "easy",
+    "question": "What do Kubernetes Secrets store?",
+    "options": [
+      "Container images for the cluster",
+      "Logs from the worker nodes",
+      "Sensitive information such as passwords and API keys",
+      "Non-sensitive settings for applications"
+    ],
+    "correctOption": 2,
+    "explanation": "Secrets hold credentials separately from application code. Pods can use them as environment variables or mounted files."
+  },
+  {
+    "id": "kubernetes-eq-053",
+    "moduleId": "kubernetes-05",
+    "difficulty": "easy",
+    "question": "What does a PersistentVolumeClaim (PVC) represent?",
+    "options": [
+      "A machine that provides storage space",
+      "Storage that is available to the cluster",
+      "A definition of how storage is provisioned",
+      "A request for storage made by an application"
+    ],
+    "correctOption": 3,
+    "explanation": "A PVC asks for storage. A PersistentVolume is the storage and a StorageClass describes provisioning."
+  },
+  {
+    "id": "kubernetes-eq-054",
+    "moduleId": "kubernetes-05",
+    "difficulty": "medium",
+    "question": "How can Pods consume ConfigMap values?",
+    "options": [
+      "Only through labels on the Pod",
+      "Only through a Service selector",
+      "Through environment variables or mounted files",
+      "Only through an Ingress rule"
+    ],
+    "correctOption": 2,
+    "explanation": "Both methods keep configuration outside the image. Updates do not require rebuilding it."
+  },
+  {
+    "id": "kubernetes-eq-055",
+    "moduleId": "kubernetes-05",
+    "difficulty": "medium",
+    "question": "Are Kubernetes Secret values encrypted by default?",
+    "options": [
+      "No, they are only Base64-encoded, not encrypted",
+      "Yes, they are encrypted with TLS certificates by default",
+      "Yes, they are fully hidden by RBAC alone",
+      "Yes, they are always encrypted with AES keys"
+    ],
+    "correctOption": 0,
+    "explanation": "Base64 is easily decoded. Use RBAC permissions and encryption at rest to protect Secrets."
+  },
+  {
+    "id": "kubernetes-eq-056",
+    "moduleId": "kubernetes-05",
+    "difficulty": "medium",
+    "question": "What does a PersistentVolume (PV) represent?",
+    "options": [
+      "A rule for dynamic provisioning",
+      "A request for storage by an application",
+      "Storage available to the cluster",
+      "A Pod that mounts a volume"
+    ],
+    "correctOption": 2,
+    "explanation": "A PV is the storage resource itself. A PVC claims it."
+  },
+  {
+    "id": "kubernetes-eq-057",
+    "moduleId": "kubernetes-05",
+    "difficulty": "medium",
+    "question": "What does a StorageClass define?",
+    "options": [
+      "How storage can be dynamically provisioned",
+      "Which Secrets a Pod may read",
+      "Which labels a volume has",
+      "Which node a Pod should run on"
+    ],
+    "correctOption": 0,
+    "explanation": "With a StorageClass, a claim can trigger creation of storage automatically."
+  },
+  {
+    "id": "kubernetes-eq-058",
+    "moduleId": "kubernetes-05",
+    "difficulty": "hard",
+    "question": "A container is recreated and the data stored inside it is lost. How can the data be retained?",
+    "options": [
+      "Increase the number of replicas of the Deployment",
+      "Mount a volume backed by a PVC",
+      "Use a larger worker node for the Pod",
+      "Move the data into a ConfigMap object"
+    ],
+    "correctOption": 1,
+    "explanation": "Persistent storage lives outside the container's lifecycle. A mounted PVC keeps the data across recreation."
+  },
+  {
+    "id": "kubernetes-eq-059",
+    "moduleId": "kubernetes-05",
+    "difficulty": "hard",
+    "question": "Which protections does the lesson recommend for Secrets?",
+    "options": [
+      "RBAC permissions and encryption at rest",
+      "Placing them in a public namespace",
+      "Base64 encoding on its own",
+      "Labels on the Secret resources"
+    ],
+    "correctOption": 0,
+    "explanation": "Base64 is not protection. Restricting access and encrypting stored data helps keep sensitive information safe."
+  },
+  {
+    "id": "kubernetes-eq-060",
+    "moduleId": "kubernetes-05",
+    "difficulty": "hard",
+    "question": "A PVC stays unbound. What does the lesson say is required?",
+    "options": [
+      "A larger ConfigMap for the application settings",
+      "A suitable StorageClass or a free PersistentVolume",
+      "An Ingress Controller installed in the cluster",
+      "A new Service of type LoadBalancer for the claim"
+    ],
+    "correctOption": 1,
+    "explanation": "A claim can only bind when matching storage exists or can be provisioned. Otherwise it stays Pending."
+  },
+  {
+    "id": "kubernetes-eq-061",
+    "moduleId": "kubernetes-06",
+    "difficulty": "easy",
+    "question": "Which probe checks whether a container is ready to receive traffic?",
+    "options": [
+      "Health Probe",
+      "Readiness Probe",
+      "Liveness Probe",
+      "Startup Probe"
+    ],
+    "correctOption": 1,
+    "explanation": "An unready Pod is removed from the Service's endpoints. This avoids sending traffic to a container that cannot handle it."
+  },
+  {
+    "id": "kubernetes-eq-062",
+    "moduleId": "kubernetes-06",
+    "difficulty": "easy",
+    "question": "Which error means the container image cannot be pulled?",
+    "options": [
+      "CrashLoopBackOff",
+      "OOMKilled",
+      "ImagePullBackOff",
+      "Pending"
+    ],
+    "correctOption": 2,
+    "explanation": "ImagePullBackOff points to image name, tag or registry access problems. describe pod shows the details."
+  },
+  {
+    "id": "kubernetes-eq-063",
+    "moduleId": "kubernetes-06",
+    "difficulty": "medium",
+    "question": "What happens when a liveness probe repeatedly fails?",
+    "options": [
+      "The namespace is deleted",
+      "Kubernetes restarts the container",
+      "The Pod is removed from the Service endpoints",
+      "Nothing happens to the container"
+    ],
+    "correctOption": 1,
+    "explanation": "Liveness checks whether the container is still functioning. Repeated failures lead to a restart."
+  },
+  {
+    "id": "kubernetes-eq-064",
+    "moduleId": "kubernetes-06",
+    "difficulty": "medium",
+    "question": "What do resource requests represent?",
+    "options": [
+      "The total capacity of a single worker node",
+      "The number of replicas that a Deployment has",
+      "The minimum resources a container asks for to be scheduled",
+      "The maximum CPU and memory that a container may use"
+    ],
+    "correctOption": 2,
+    "explanation": "Requests help the scheduler place Pods. Limits cap what the container can consume."
+  },
+  {
+    "id": "kubernetes-eq-065",
+    "moduleId": "kubernetes-06",
+    "difficulty": "medium",
+    "question": "What does the OOMKilled error indicate?",
+    "options": [
+      "The container exceeded its memory limit",
+      "The Pod could not be scheduled",
+      "The image could not be pulled",
+      "The container keeps crashing at start"
+    ],
+    "correctOption": 0,
+    "explanation": "OOMKilled means the container used more memory than its limit. Raising the limit or fixing the leak resolves it."
+  },
+  {
+    "id": "kubernetes-eq-066",
+    "moduleId": "kubernetes-06",
+    "difficulty": "medium",
+    "question": "What does an RBAC Role define?",
+    "options": [
+      "Permissions within a namespace",
+      "A grant of permissions to a single user",
+      "An identity that is used by applications",
+      "A class of storage for volumes"
+    ],
+    "correctOption": 0,
+    "explanation": "A Role lists allowed actions in one namespace. A RoleBinding gives those permissions to a subject."
+  },
+  {
+    "id": "kubernetes-eq-067",
+    "moduleId": "kubernetes-06",
+    "difficulty": "medium",
+    "question": "Which command views logs from the previous container instance?",
+    "options": [
+      "kubectl top pods",
+      "kubectl get events",
+      "kubectl logs <pod-name> --previous",
+      "kubectl describe pod <pod-name>"
+    ],
+    "correctOption": 2,
+    "explanation": "After a crash, the previous instance's logs often show the cause. This helps with CrashLoopBackOff."
+  },
+  {
+    "id": "kubernetes-eq-068",
+    "moduleId": "kubernetes-06",
+    "difficulty": "hard",
+    "question": "A Pod stays in the Pending state. What does the lesson say?",
+    "options": [
+      "It cannot be scheduled",
+      "The container keeps crashing",
+      "The image cannot be pulled",
+      "The memory limit was exceeded"
+    ],
+    "correctOption": 0,
+    "explanation": "Pending usually points to scheduling problems such as not enough resources. kubectl describe pod shows why."
+  },
+  {
+    "id": "kubernetes-eq-069",
+    "moduleId": "kubernetes-06",
+    "difficulty": "hard",
+    "question": "An application only needs to read Pods. Which principle applies?",
+    "options": [
+      "Least privilege: grant only the permissions required",
+      "Give administrator permissions to be safe",
+      "Use a ClusterRole for every application",
+      "Share one ServiceAccount between all apps"
+    ],
+    "correctOption": 0,
+    "explanation": "Least privilege limits damage from mistakes or compromise. Create a narrow Role instead of broad access."
+  },
+  {
+    "id": "kubernetes-eq-070",
+    "moduleId": "kubernetes-07",
+    "difficulty": "easy",
+    "question": "What is Helm?",
+    "options": [
+      "A scheduler for Pods",
+      "A container runtime for nodes",
+      "A package manager for Kubernetes",
+      "A monitoring tool for metrics"
+    ],
+    "correctOption": 2,
+    "explanation": "Helm simplifies installing, configuring, upgrading and managing applications. It uses charts, values and releases."
+  },
+  {
+    "id": "kubernetes-eq-071",
+    "moduleId": "kubernetes-07",
+    "difficulty": "easy",
+    "question": "Which tool collects and stores metrics such as CPU and memory usage?",
+    "options": [
+      "Minikube",
+      "Prometheus",
+      "Grafana",
+      "Helm"
+    ],
+    "correctOption": 1,
+    "explanation": "Prometheus gathers and stores metrics. Grafana then builds dashboards from them."
+  },
+  {
+    "id": "kubernetes-eq-072",
+    "moduleId": "kubernetes-07",
+    "difficulty": "easy",
+    "question": "Which tool creates dashboards and visualizations from collected metrics?",
+    "options": [
+      "Grafana",
+      "Helm",
+      "Prometheus",
+      "kubectl"
+    ],
+    "correctOption": 0,
+    "explanation": "Grafana visualizes data from systems such as Prometheus. Together they are a common monitoring pair."
+  },
+  {
+    "id": "kubernetes-eq-073",
+    "moduleId": "kubernetes-07",
+    "difficulty": "medium",
+    "question": "What is a Helm release?",
+    "options": [
+      "A set of configuration values",
+      "An installed instance of a chart",
+      "A package of Kubernetes templates",
+      "A namespace for an application"
+    ],
+    "correctOption": 1,
+    "explanation": "A chart is the package, values configure it and a release is what gets installed in the cluster."
+  },
+  {
+    "id": "kubernetes-eq-074",
+    "moduleId": "kubernetes-07",
+    "difficulty": "medium",
+    "question": "What does the Horizontal Pod Autoscaler do?",
+    "options": [
+      "Provisions storage for Pods that request it",
+      "Routes external traffic to the Services",
+      "Increases or decreases Pod replicas based on metrics such as CPU",
+      "Restarts containers that fail their health probes"
+    ],
+    "correctOption": 2,
+    "explanation": "HPA adjusts the replica count to match demand. It needs metrics such as those from Metrics Server."
+  },
+  {
+    "id": "kubernetes-eq-075",
+    "moduleId": "kubernetes-07",
+    "difficulty": "medium",
+    "question": "Which command installs a chart as the release my-release?",
+    "options": [
+      "helm install my-release ./my-app",
+      "helm create my-release ./my-app",
+      "helm list my-release ./my-app",
+      "helm upgrade my-release ./my-app"
+    ],
+    "correctOption": 0,
+    "explanation": "install creates a release from the chart. upgrade changes an existing release instead."
+  },
+  {
+    "id": "kubernetes-eq-076",
+    "moduleId": "kubernetes-07",
+    "difficulty": "medium",
+    "question": "Which strategy releases a new version to a small portion of users first?",
+    "options": [
+      "Blue-Green deployment",
+      "Rolling update",
+      "Recreate deployment",
+      "Canary deployment"
+    ],
+    "correctOption": 3,
+    "explanation": "A canary limits exposure while the new version is observed. Blue-Green switches traffic between two environments."
+  },
+  {
+    "id": "kubernetes-eq-077",
+    "moduleId": "kubernetes-07",
+    "difficulty": "medium",
+    "question": "Which command checks the status of autoscaling?",
+    "options": [
+      "kubectl top nodes",
+      "kubectl get events",
+      "kubectl get hpa",
+      "kubectl get pvc"
+    ],
+    "correctOption": 2,
+    "explanation": "get hpa shows targets and current replica counts. It confirms whether autoscaling is working."
+  },
+  {
+    "id": "kubernetes-eq-078",
+    "moduleId": "kubernetes-07",
+    "difficulty": "hard",
+    "question": "What does CPU-based autoscaling need in order to work?",
+    "options": [
+      "A Secret holding the scaling threshold value",
+      "An Ingress rule for the Deployment's Pods",
+      "A LoadBalancer Service for the application's Pods",
+      "Resource requests on the containers and available metrics"
+    ],
+    "correctOption": 3,
+    "explanation": "Utilization is a percentage of the request, so requests must be set. Metrics must also be available."
+  },
+  {
+    "id": "kubernetes-eq-079",
+    "moduleId": "kubernetes-07",
+    "difficulty": "hard",
+    "question": "Which deployment strategies generally need extra configuration or tooling beyond Deployments?",
+    "options": [
+      "Using labels only",
+      "Rolling updates only",
+      "Scaling replicas only",
+      "Blue-Green and Canary"
+    ],
+    "correctOption": 3,
+    "explanation": "Deployments support rolling updates directly. The other strategies need additional setup or deployment tools."
+  },
+  {
+    "id": "kubernetes-eq-080",
+    "moduleId": "kubernetes-07",
+    "difficulty": "hard",
+    "question": "In the practical project, what happens after you delete one Pod of the Deployment?",
+    "options": [
+      "Nothing happens until you scale the Deployment by hand",
+      "The ReplicaSet creates a replacement Pod",
+      "The whole namespace is removed with its resources",
+      "The Deployment is deleted as well as the Pod"
+    ],
+    "correctOption": 1,
+    "explanation": "This demonstrates self-healing. The desired replica count is restored automatically."
+  }
+]

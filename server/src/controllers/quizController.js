@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const Progress = require("../models/Progress");
 const QuizProgress = require("../models/QuizProgress");
 const QuizAttempt = require("../models/QuizAttempt");
@@ -10,10 +11,14 @@ const {
   PASSING_SCORE,
   FAST_TRACK_PASSING_SCORE,
   TOTAL_QUESTIONS_PER_QUIZ,
+  QUIZ_BANK_VERSION,
+  getQuestionBank,
+  getDifficultyQuotas,
   getSanitizedQuestions,
   evaluateQuiz,
 } = require("../data/quizQuestions");
 const {
+  selectStratifiedQuestions,
   createAttemptToken,
   verifyAttemptToken,
   applyShuffleToQuestions,
@@ -145,16 +150,72 @@ async function checkPathwayCompletion(userId, pathwayId) {
 }
 
 /**
+ * Selects 20 stratified random questions from the pathway/mode bank,
+ * binds their exact IDs and bank version into a signed attempt token,
+ * and returns shuffled sanitized questions (no answers/explanations).
+ */
+function buildQuizSession({ userId, pathwayId, isFastTrack }) {
+  const bank = getQuestionBank(pathwayId, { isFastTrack });
+  if (!bank) return null;
+
+  const seed = crypto.randomBytes(16).toString("hex");
+  const quotas = getDifficultyQuotas({ isFastTrack });
+  const selected = selectStratifiedQuestions(bank, { quotas, seed });
+  const questionIds = selected.map((q) => q.id);
+
+  const sanitized20 = getSanitizedQuestions(pathwayId, {
+    isFastTrack,
+    questionIds,
+  });
+  if (!sanitized20 || sanitized20.length !== TOTAL_QUESTIONS_PER_QUIZ) {
+    throw new Error(`Failed to assemble 20 questions for ${pathwayId}.`);
+  }
+
+  const questions = applyShuffleToQuestions(sanitized20, seed);
+  const { attemptToken } = createAttemptToken({
+    userId,
+    pathwayId,
+    isFastTrack,
+    questionIds,
+    bankVersion: QUIZ_BANK_VERSION,
+    seed,
+  });
+
+  return { attemptToken, questions };
+}
+
+/**
+ * Resolves the exact 20 sanitized questions bound to a verified attempt token.
+ * Rejects tampered/legacy tokens missing exact 20-question bindings.
+ */
+function resolveBoundSessionQuestions({ pathwayId, tokenClaims, isFastTrack }) {
+  if (
+    !tokenClaims ||
+    !Array.isArray(tokenClaims.qIds) ||
+    tokenClaims.qIds.length !== TOTAL_QUESTIONS_PER_QUIZ
+  ) {
+    return null;
+  }
+  const bound = getSanitizedQuestions(pathwayId, {
+    isFastTrack,
+    questionIds: tokenClaims.qIds,
+  });
+  if (!bound || bound.length !== TOTAL_QUESTIONS_PER_QUIZ) {
+    return null;
+  }
+  return bound;
+}
+
+/**
  * GET /api/quiz/:pathwayId
- * Fetches randomized, sanitized quiz questions (without answers) if prerequisites are met.
+ * Fetches randomized, difficulty-stratified quiz questions (without answers) if prerequisites are met.
  */
 async function getQuiz(req, res) {
   try {
     const pathwayId = (req.params.pathwayId || "git").toLowerCase();
     const userId = req.user._id;
 
-    const baseQuestions = getSanitizedQuestions(pathwayId);
-    if (!baseQuestions) {
+    if (!getQuestionBank(pathwayId, { isFastTrack: false })) {
       return res.status(404).json({
         success: false,
         message: `Pathway "${pathwayId}" not found or has no quiz configured.`,
@@ -187,12 +248,11 @@ async function getQuiz(req, res) {
       };
     }
 
-    const { attemptToken, seed } = createAttemptToken({
+    const { attemptToken, questions } = buildQuizSession({
       userId,
       pathwayId,
       isFastTrack: false,
     });
-    const questions = applyShuffleToQuestions(baseQuestions, seed);
     const { retryAfterSeconds, retryAvailableAt } = getRetryCooldownInfo(quizProgress);
 
     return res.status(200).json({
@@ -222,8 +282,10 @@ async function getQuiz(req, res) {
 
 /**
  * POST /api/quiz/:pathwayId/submit
- * Requires a valid single-use signed attemptToken, enforces in-flight lock and failed-attempt retry cooldown,
- * updates QuizProgress, logs quiz_passed activity with stopSlug, and hides answer keys after any failed attempt.
+ * Requires a valid single-use signed attemptToken bound to 20 selected questions,
+ * enforces in-flight lock and failed-attempt retry cooldown, updates QuizProgress,
+ * logs quiz_passed activity with stopSlug, and returns complete 20-question review
+ * (correct answers + explanations) for both passing and failing End Quiz attempts.
  */
 async function submitQuiz(req, res) {
   const pathwayId = (req.params.pathwayId || "git").toLowerCase();
@@ -282,15 +344,28 @@ async function submitQuiz(req, res) {
       });
     }
 
-    const baseQuestions = getSanitizedQuestions(pathwayId);
-    if (!baseQuestions) {
+    if (!getQuestionBank(pathwayId, { isFastTrack: false })) {
       return res.status(404).json({
         success: false,
         message: `Pathway "${pathwayId}" not found or has no quiz.`,
       });
     }
 
-    const answerValidation = validateAnswersPayload(baseQuestions, answers);
+    const boundQuestions = resolveBoundSessionQuestions({
+      pathwayId,
+      tokenClaims,
+      isFastTrack: false,
+    });
+    if (!boundQuestions) {
+      return res.status(400).json({
+        success: false,
+        code: "QUIZ_SESSION_EXPIRED",
+        message:
+          "Quiz session is out of date. Please reload the quiz and try again.",
+      });
+    }
+
+    const answerValidation = validateAnswersPayload(boundQuestions, answers);
     if (!answerValidation.valid) {
       return res.status(400).json({
         success: false,
@@ -328,13 +403,15 @@ async function submitQuiz(req, res) {
     markTokenConsumed(tokenClaims.jti, tokenClaims.exp);
 
     const canonicalAnswers = unmapAnswers(
-      baseQuestions,
+      boundQuestions,
       answers,
       tokenClaims.seed
     );
 
-    // Evaluate answers strictly on the server
+    // Evaluate answers strictly on the server against ONLY the 20 bound questions
     const evaluation = evaluateQuiz(pathwayId, canonicalAnswers, {
+      isFastTrack: false,
+      questionIds: tokenClaims.qIds,
       passingScore: PASSING_SCORE,
     });
 
@@ -342,6 +419,8 @@ async function submitQuiz(req, res) {
     const attempt = await QuizAttempt.create({
       userId,
       pathwayId,
+      quizType: "end-quiz",
+      questionIds: tokenClaims.qIds,
       score: evaluation.score,
       totalQuestions: evaluation.totalQuestions,
       percentage: evaluation.percentage,
@@ -392,10 +471,10 @@ async function submitQuiz(req, res) {
       });
     }
 
-    // Hide exact answer keys on EVERY failed attempt (even for previously passed learners)
+    // End Quiz shows complete 20-question review (correct answers + explanations) for BOTH pass and fail
     const clientReview = formatReviewForClient(evaluation.review, {
       seed: tokenClaims.seed,
-      hideCorrectOption: !evaluation.passed,
+      hideCorrectOption: false,
     });
 
     return res.status(200).json({
@@ -487,8 +566,7 @@ async function getFastTrackQuiz(req, res) {
     const pathwayId = (req.params.pathwayId || "git").toLowerCase();
     const userId = req.user._id;
 
-    const baseQuestions = getSanitizedQuestions(pathwayId);
-    if (!baseQuestions) {
+    if (!getQuestionBank(pathwayId, { isFastTrack: true })) {
       return res.status(404).json({
         success: false,
         message: `Pathway "${pathwayId}" not found or has no quiz configured.`,
@@ -528,12 +606,11 @@ async function getFastTrackQuiz(req, res) {
       };
     }
 
-    const { attemptToken, seed } = createAttemptToken({
+    const { attemptToken, questions } = buildQuizSession({
       userId,
       pathwayId,
       isFastTrack: true,
     });
-    const questions = applyShuffleToQuestions(baseQuestions, seed);
     const { retryAfterSeconds, retryAvailableAt } = getRetryCooldownInfo(quizProgress);
 
     return res.status(200).json({
@@ -623,15 +700,28 @@ async function submitFastTrackQuiz(req, res) {
       });
     }
 
-    const baseQuestions = getSanitizedQuestions(pathwayId);
-    if (!baseQuestions) {
+    if (!getQuestionBank(pathwayId, { isFastTrack: true })) {
       return res.status(404).json({
         success: false,
         message: `Pathway "${pathwayId}" not found or has no quiz.`,
       });
     }
 
-    const answerValidation = validateAnswersPayload(baseQuestions, answers);
+    const boundQuestions = resolveBoundSessionQuestions({
+      pathwayId,
+      tokenClaims,
+      isFastTrack: true,
+    });
+    if (!boundQuestions) {
+      return res.status(400).json({
+        success: false,
+        code: "QUIZ_SESSION_EXPIRED",
+        message:
+          "Quiz session is out of date. Please reload the assessment and try again.",
+      });
+    }
+
+    const answerValidation = validateAnswersPayload(boundQuestions, answers);
     if (!answerValidation.valid) {
       return res.status(400).json({
         success: false,
@@ -677,13 +767,15 @@ async function submitFastTrackQuiz(req, res) {
     markTokenConsumed(tokenClaims.jti, tokenClaims.exp);
 
     const canonicalAnswers = unmapAnswers(
-      baseQuestions,
+      boundQuestions,
       answers,
       tokenClaims.seed
     );
 
-    // Server-side evaluation (higher 70% threshold for fast-track assessment)
+    // Server-side evaluation against ONLY the 20 bound Fast-Track questions (70% threshold required)
     const evaluation = evaluateQuiz(pathwayId, canonicalAnswers, {
+      isFastTrack: true,
+      questionIds: tokenClaims.qIds,
       passingScore: FAST_TRACK_PASSING_SCORE,
     });
 
@@ -691,6 +783,8 @@ async function submitFastTrackQuiz(req, res) {
     const attempt = await QuizAttempt.create({
       userId,
       pathwayId,
+      quizType: "fast-track",
+      questionIds: tokenClaims.qIds,
       score: evaluation.score,
       totalQuestions: evaluation.totalQuestions,
       percentage: evaluation.percentage,

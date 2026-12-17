@@ -74,21 +74,79 @@ function buildQuizPermutation(questions, seed) {
 }
 
 /**
- * Issues a signed short-lived token encapsulating the shuffle seed and unique JTI
- * for a single quiz session.
+ * Performs deterministic Fisher-Yates stratified sampling without replacement
+ * using the supplied difficulty quotas (e.g. { easy: 5, medium: 10, hard: 5 }).
  */
-function createAttemptToken({ userId, pathwayId, isFastTrack }) {
-  const seed = crypto.randomBytes(16).toString("hex");
+function selectStratifiedQuestions(bank, { quotas, seed }) {
+  if (!Array.isArray(bank) || !quotas || !seed) {
+    throw new Error("Bank, difficulty quotas, and seed are required for selection.");
+  }
+
+  const buckets = { easy: [], medium: [], hard: [] };
+  for (const q of bank) {
+    if (q && buckets[q.difficulty]) {
+      buckets[q.difficulty].push(q);
+    }
+  }
+
+  const selected = [];
+  const seenIds = new Set();
+
+  for (const level of ["easy", "medium", "hard"]) {
+    const needed = quotas[level] || 0;
+    const pool = buckets[level];
+    if (pool.length < needed) {
+      throw new Error(
+        `Insufficient "${level}" questions in bank: required ${needed}, found ${pool.length}.`
+      );
+    }
+    const rng = createSeededRng(hashToUint32(`select:${seed}:${level}`));
+    const shuffled = shuffleWithRng(pool, rng);
+    for (let i = 0; i < needed; i += 1) {
+      const candidate = shuffled[i];
+      if (!seenIds.has(candidate.id)) {
+        seenIds.add(candidate.id);
+        selected.push(candidate);
+      }
+    }
+  }
+
+  return selected;
+}
+
+/**
+ * Issues a signed short-lived token encapsulating the shuffle seed, selected question IDs,
+ * bank version, and unique JTI for a single quiz session.
+ */
+function createAttemptToken({
+  userId,
+  pathwayId,
+  isFastTrack,
+  questionIds = null,
+  bankVersion = null,
+  seed: providedSeed = null,
+}) {
+  const seed =
+    typeof providedSeed === "string" && providedSeed
+      ? providedSeed
+      : crypto.randomBytes(16).toString("hex");
   const jti = crypto.randomUUID();
+  const claims = {
+    purpose: "quiz_attempt",
+    jti,
+    uid: String(userId),
+    pid: String(pathwayId).toLowerCase(),
+    ft: Boolean(isFastTrack),
+    seed,
+  };
+  if (Array.isArray(questionIds)) {
+    claims.qIds = [...questionIds];
+  }
+  if (typeof bankVersion === "string" && bankVersion) {
+    claims.bv = bankVersion;
+  }
   const token = jwt.sign(
-    {
-      purpose: "quiz_attempt",
-      jti,
-      uid: String(userId),
-      pid: String(pathwayId).toLowerCase(),
-      ft: Boolean(isFastTrack),
-      seed,
-    },
+    claims,
     getSigningSecret(),
     { algorithm: "HS256", expiresIn: "4h" }
   );
@@ -97,7 +155,7 @@ function createAttemptToken({ userId, pathwayId, isFastTrack }) {
 
 /**
  * Verifies an attemptToken against the authenticated user, pathway, and mode.
- * Returns { seed, jti, exp } if valid, or null if missing/invalid/expired/mismatched.
+ * Returns { seed, jti, exp, qIds, bankVersion } if valid, or null otherwise.
  */
 function verifyAttemptToken(attemptToken, { userId, pathwayId, isFastTrack }) {
   if (!attemptToken || typeof attemptToken !== "string") {
@@ -119,10 +177,26 @@ function verifyAttemptToken(attemptToken, { userId, pathwayId, isFastTrack }) {
     ) {
       return null;
     }
+
+    let qIds = null;
+    if (payload.qIds !== undefined) {
+      if (
+        !Array.isArray(payload.qIds) ||
+        payload.qIds.length === 0 ||
+        payload.qIds.some((id) => typeof id !== "string" || !id.trim()) ||
+        new Set(payload.qIds).size !== payload.qIds.length
+      ) {
+        return null;
+      }
+      qIds = payload.qIds;
+    }
+
     return {
       seed: payload.seed,
       jti: payload.jti,
       exp: payload.exp || null,
+      qIds,
+      bankVersion: typeof payload.bv === "string" ? payload.bv : null,
     };
   } catch {
     return null;
@@ -275,6 +349,7 @@ function formatReviewForClient(
 
 module.exports = {
   getSigningSecret,
+  selectStratifiedQuestions,
   createAttemptToken,
   verifyAttemptToken,
   applyShuffleToQuestions,

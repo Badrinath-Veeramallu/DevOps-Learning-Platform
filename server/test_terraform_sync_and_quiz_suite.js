@@ -10,7 +10,7 @@ const QuizAttempt = require("./src/models/QuizAttempt");
 const progressController = require("./src/controllers/progressController");
 const activityController = require("./src/controllers/activityController");
 const quizController = require("./src/controllers/quizController");
-const { QUIZ_BANKS, evaluateQuiz } = require("./src/data/quizQuestions");
+const { QUIZ_BANKS, FAST_TRACK_BANKS, evaluateQuiz } = require("./src/data/quizQuestions");
 
 function createMockRes() {
   const res = {
@@ -141,8 +141,8 @@ async function runTests() {
   QuizAttempt.create = async (doc) => ({ _id: new mongoose.Types.ObjectId(), ...doc });
 
   try {
-    // 1. Terraform quiz bank has 20 questions covering terraform-01..terraform-07
-    assert.strictEqual(QUIZ_BANKS.terraform.length, 20);
+    // 1. Terraform quiz bank has 80 questions covering terraform-01..terraform-07
+    assert.strictEqual(QUIZ_BANKS.terraform.length, 80);
     const coveredModules = new Set(QUIZ_BANKS.terraform.map((q) => q.moduleId));
     for (let i = 1; i <= 7; i++) {
       assert.ok(coveredModules.has(`terraform-0${i}`), `Missing quiz coverage for terraform-0${i}`);
@@ -198,11 +198,15 @@ async function runTests() {
     assert.ok(tfStatus.lastActivityAt, "pathways.terraform.lastActivityAt must be populated");
 
     // 5. Fast-track Terraform quiz pass unlocks and marks all 7 modules complete
+    const tfSample20 = FAST_TRACK_BANKS.terraform.slice(0, 20);
     const allCorrectAnswers = {};
-    for (const q of QUIZ_BANKS.terraform) {
+    for (const q of tfSample20) {
       allCorrectAnswers[q.id] = q.correctOption;
     }
-    const evalRes = evaluateQuiz("terraform", allCorrectAnswers);
+    const evalRes = evaluateQuiz("terraform", allCorrectAnswers, {
+      isFastTrack: true,
+      questionIds: tfSample20.map((q) => q.id),
+    });
     assert.strictEqual(evalRes.score, 20);
     assert.strictEqual(evalRes.passed, true);
 
@@ -212,11 +216,12 @@ async function runTests() {
       ftGetRes
     );
     assert.strictEqual(ftGetRes.statusCode, 200);
+    assert.strictEqual(ftGetRes.body.questions.length, 20);
     assert.ok(ftGetRes.body.attemptToken, "getFastTrackQuiz must issue signed attemptToken");
 
     const shuffledCorrectAnswers = {};
     for (const sq of ftGetRes.body.questions) {
-      const origQ = QUIZ_BANKS.terraform.find((q) => q.id === sq.id);
+      const origQ = FAST_TRACK_BANKS.terraform.find((q) => q.id === sq.id);
       const correctText = origQ.options[origQ.correctOption];
       shuffledCorrectAnswers[sq.id] = sq.options.indexOf(correctText);
     }

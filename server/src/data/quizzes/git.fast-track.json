@@ -1,0 +1,1042 @@
+[
+  {
+    "id": "git-ft-001",
+    "moduleId": "git-01",
+    "difficulty": "easy",
+    "question": "What author information does every commit record?",
+    "options": [
+      "A password and an access token",
+      "A phone number and a home address",
+      "A name and an email address",
+      "Only the computer's IP address"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-002",
+    "moduleId": "git-01",
+    "difficulty": "medium",
+    "question": "Which command displays your global Git configuration so you can verify it?",
+    "options": [
+      "git config --global --list",
+      "git show --config",
+      "git list --user",
+      "git identity --show"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-003",
+    "moduleId": "git-01",
+    "difficulty": "medium",
+    "question": "In Git terms, what is a repository?",
+    "options": [
+      "Where a project's files and history are stored",
+      "A GitHub user account used to sign in and share code",
+      "A text file that contains the passwords for a project",
+      "A terminal window"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-004",
+    "moduleId": "git-01",
+    "difficulty": "medium",
+    "question": "Which benefit of version control does the lesson highlight?",
+    "options": [
+      "Deploying the application automatically after every file you save",
+      "Making files smaller",
+      "Removing the need for testing before a release",
+      "Inspecting earlier versions and recovering from mistakes"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-005",
+    "moduleId": "git-01",
+    "difficulty": "hard",
+    "question": "Which capability needs GitHub rather than Git alone?",
+    "options": [
+      "Hosting repositories online with reviews and issues",
+      "Keeping a complete local history of every change you commit",
+      "Creating snapshots of your files with every commit you record",
+      "Recording commits with an author, time and message attached"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-006",
+    "moduleId": "git-01",
+    "difficulty": "hard",
+    "question": "Why might one repository use a different Git identity from your global one?",
+    "options": [
+      "Git forbids using more than one identity on the same computer",
+      "A repository-level setting can override the global default",
+      "Global settings can never be changed once they have been set",
+      "It is needed to rename files"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-007",
+    "moduleId": "git-01",
+    "difficulty": "hard",
+    "question": "After several days of changes, a login feature breaks. Which question can version control help answer?",
+    "options": [
+      "How many users are online",
+      "Which files and changes introduced the problem",
+      "How fast the server's CPU is when it handles requests",
+      "Which font and colour theme the code editor uses"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-008",
+    "moduleId": "git-02",
+    "difficulty": "easy",
+    "question": "What does git add . stage?",
+    "options": [
+      "The remote repository",
+      "Only the single file that is named README.md",
+      "Nothing at all until you run a commit command",
+      "Eligible changes under the current directory"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-009",
+    "moduleId": "git-02",
+    "difficulty": "easy",
+    "question": "Which command records staged changes in your local history?",
+    "options": [
+      "git commit -m \"message\"",
+      "git remote add",
+      "git init",
+      "git push"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-010",
+    "moduleId": "git-02",
+    "difficulty": "medium",
+    "question": "Which statement about file states is correct?",
+    "options": [
+      "Staged means the file has already been pushed to GitHub",
+      "Staged means a change is selected for the next commit",
+      "Modified means the file was deleted",
+      "Untracked means the file has already been committed to the history"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-011",
+    "moduleId": "git-02",
+    "difficulty": "medium",
+    "question": "What is a risk of running git add . carelessly?",
+    "options": [
+      "It can stage unrelated work you did not mean to commit",
+      "It rewrites the commit history of the whole project",
+      "It publishes your code to GitHub straight away",
+      "It deletes untracked files"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-012",
+    "moduleId": "git-02",
+    "difficulty": "medium",
+    "question": "Which command gives the best check for accidental edits before committing staged work?",
+    "options": [
+      "git clone",
+      "git remote -v",
+      "git init",
+      "git diff --staged"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-013",
+    "moduleId": "git-02",
+    "difficulty": "medium",
+    "question": "Which statement is true about git commit?",
+    "options": [
+      "It creates a new remote repository for the project",
+      "It uploads the code to GitHub automatically after every commit",
+      "It stores the commit locally and does not upload it to GitHub",
+      "It only stages files"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-014",
+    "moduleId": "git-02",
+    "difficulty": "hard",
+    "question": "After a commit, you run git status and still see a modified file. What explains this?",
+    "options": [
+      "The file is now untracked",
+      "That file was not staged, so it was not part of the commit",
+      "The file was pushed to GitHub before the commit finished",
+      "Git failed to run the commit and left the file behind"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-015",
+    "moduleId": "git-02",
+    "difficulty": "hard",
+    "question": "Which sequence correctly separates the three operations?",
+    "options": [
+      "add publishes, commit stages, push records",
+      "commit stages, add records locally, push deletes",
+      "add stages, commit records locally, push publishes to a remote",
+      "push stages, add commits, commit publishes"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-016",
+    "moduleId": "git-02",
+    "difficulty": "hard",
+    "question": "Why is a smaller, focused commit usually better?",
+    "options": [
+      "It avoids the need to write commit messages for every change",
+      "It uploads much faster to GitHub than larger commits do",
+      "Git rejects any commit that contains several changed files",
+      "It makes history easier to understand and problems easier to find"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-017",
+    "moduleId": "git-03",
+    "difficulty": "easy",
+    "question": "Which command shows the current branch name?",
+    "options": [
+      "git clone",
+      "git branch --show-current",
+      "git pull",
+      "git remote -v"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-018",
+    "moduleId": "git-03",
+    "difficulty": "easy",
+    "question": "Which command shows the configured remote URLs?",
+    "options": [
+      "git init",
+      "git remote -v",
+      "git status",
+      "git commit"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-019",
+    "moduleId": "git-03",
+    "difficulty": "medium",
+    "question": "When you create a GitHub repository for an existing local project, which option is usually simplest?",
+    "options": [
+      "Initialize it with some sample files from GitHub",
+      "Create an empty repository without a separate README",
+      "Initialize it with a README and a license file",
+      "Copy the project files by hand into GitHub"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-020",
+    "moduleId": "git-03",
+    "difficulty": "medium",
+    "question": "Which command publishes your local main branch and sets its upstream?",
+    "options": [
+      "git remote add main",
+      "git push -u origin main",
+      "git pull origin -u",
+      "git clone main"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-021",
+    "moduleId": "git-03",
+    "difficulty": "medium",
+    "question": "Which of these should never be placed directly in source code?",
+    "options": [
+      "Function names and variable names",
+      "Comments",
+      "README text that explains the project",
+      "Passwords, access tokens and private keys"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-022",
+    "moduleId": "git-03",
+    "difficulty": "medium",
+    "question": "What can happen when git pull cannot combine remote and local changes automatically?",
+    "options": [
+      "Your local commits are lost permanently and cannot return",
+      "Git may require you to resolve conflicts",
+      "Your remote repository is deleted from the server",
+      "Your branch is renamed"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-023",
+    "moduleId": "git-03",
+    "difficulty": "hard",
+    "question": "You run git clone and then cd task-manager. What have you done?",
+    "options": [
+      "Published all of your local code to GitHub automatically",
+      "Downloaded the repository and entered its local folder",
+      "Deleted the project",
+      "Created a new empty repository in another folder"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-024",
+    "moduleId": "git-03",
+    "difficulty": "hard",
+    "question": "Your local repository has commits but no remote. What is the usual order to publish it?",
+    "options": [
+      "Run git pull before any remote repository exists at all",
+      "Push first, and only afterwards create the repository on GitHub",
+      "Clone it first, then add commits",
+      "Create a GitHub repository, add the remote, then push"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-025",
+    "moduleId": "git-03",
+    "difficulty": "hard",
+    "question": "Why is origin considered a convention rather than a rule?",
+    "options": [
+      "It means the username of the original developer of the repository",
+      "It is built into Git as the only name allowed",
+      "It is a common alias, and another remote name could be used",
+      "It must always match the name of the repository exactly"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-026",
+    "moduleId": "git-04",
+    "difficulty": "easy",
+    "question": "Which command switches to the main branch?",
+    "options": [
+      "git merge main",
+      "git switch main",
+      "git branch -d main",
+      "git push main"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-027",
+    "moduleId": "git-04",
+    "difficulty": "easy",
+    "question": "What does a feature branch help you do?",
+    "options": [
+      "Delete the commit history of the project",
+      "Skip testing before the code is shared",
+      "Develop a feature separately from the main branch",
+      "Remove the need for GitHub when sharing work"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-028",
+    "moduleId": "git-04",
+    "difficulty": "medium",
+    "question": "What does a merge conflict marker section below ======= represent?",
+    "options": [
+      "The incoming changes",
+      "The current branch's version",
+      "A backup of the original file",
+      "Text Git wants deleted"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-029",
+    "moduleId": "git-04",
+    "difficulty": "medium",
+    "question": "What should you do after resolving a conflict and staging the file when Git is waiting for a merge commit?",
+    "options": [
+      "Run git init",
+      "Run git clone to download the project again",
+      "Run git commit to finish",
+      "Delete the feature branch and start the merge again"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-030",
+    "moduleId": "git-04",
+    "difficulty": "hard",
+    "question": "Git cannot merge two branches automatically. Which action is appropriate?",
+    "options": [
+      "Delete the file and recreate it from memory later",
+      "Decide the intended behavior and edit the conflicted file",
+      "Ignore the markers and commit the file as it is",
+      "Run git init again inside the project folder"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-031",
+    "moduleId": "git-04",
+    "difficulty": "hard",
+    "question": "Which statement about merging into main is correct?",
+    "options": [
+      "Switch to main, update it, then merge the feature branch",
+      "Push main to GitHub before it has received any commits",
+      "Delete main first and recreate it from the feature",
+      "Merge while staying on the feature branch to update main"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-032",
+    "moduleId": "git-04",
+    "difficulty": "hard",
+    "question": "After a feature is merged, many teams use pull requests. What advantage does the lesson give?",
+    "options": [
+      "The team can review and test changes before integration",
+      "They prevent merge conflicts from ever occurring again",
+      "They upload code faster",
+      "Pull requests remove the need to make commits at all"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-033",
+    "moduleId": "git-05",
+    "difficulty": "easy",
+    "question": "What does git restore --staged .env do to the staging area?",
+    "options": [
+      "Commits .env",
+      "Deletes the .env file from your working directory",
+      "Pushes the .env file to GitHub with your next commit",
+      "Removes .env from staging without deleting its contents"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-034",
+    "moduleId": "git-05",
+    "difficulty": "easy",
+    "question": "What does git revert create?",
+    "options": [
+      "A new branch that contains the reverted work",
+      "A new remote that points to the old commit",
+      "A new commit that reverses an earlier commit",
+      "A copy of the whole repository at that commit"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-035",
+    "moduleId": "git-05",
+    "difficulty": "medium",
+    "question": "Which situation is best suited to git commit --amend?",
+    "options": [
+      "A file that was never saved to your computer at all",
+      "A commit that teammates have already pulled and are working on",
+      "A local, unshared commit that is missing a related file",
+      "A change that is only staged and has not been committed yet"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-036",
+    "moduleId": "git-05",
+    "difficulty": "medium",
+    "question": "Which command discards unstaged changes to src/App.jsx?",
+    "options": [
+      "git revert src/App.jsx",
+      "git remote src/App.jsx",
+      "git restore src/App.jsx",
+      "git push src/App.jsx"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-037",
+    "moduleId": "git-05",
+    "difficulty": "medium",
+    "question": "Why is git revert usually safer than reset-and-force-push for a shared branch?",
+    "options": [
+      "It hides the commit so nobody can find it again",
+      "It adds a new commit instead of rewriting shared history",
+      "It avoids the need to supply a commit hash",
+      "It deletes the remote repository as part of the command"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-038",
+    "moduleId": "git-05",
+    "difficulty": "hard",
+    "question": "Which command sequence correctly amends the previous local commit with a forgotten README change?",
+    "options": [
+      "git commit --amend, then git add README.md",
+      "git restore README.md",
+      "git add README.md, then git commit --amend",
+      "git revert README.md"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-039",
+    "moduleId": "git-05",
+    "difficulty": "hard",
+    "question": "A commit has been pushed to a shared branch and contains a bug. Which is the better recovery?",
+    "options": [
+      "git commit --amend and then force-push to replace the history",
+      "git revert the commit and push the new commit",
+      "git restore --staged on the buggy commit to remove it",
+      "Delete the repository if the change looks wrong"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-040",
+    "moduleId": "git-05",
+    "difficulty": "hard",
+    "question": "You staged an unrelated config file by mistake. Which fix keeps your edits to it?",
+    "options": [
+      "git restore --staged on that file",
+      "git revert on that file",
+      "Delete the file and recreate it from memory later",
+      "git restore on that file without --staged"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-041",
+    "moduleId": "git-06",
+    "difficulty": "easy",
+    "question": "What does a README usually explain?",
+    "options": [
+      "Only the author's name",
+      "Every password used by the project's developers",
+      "The full commit history of every contributor",
+      "What the project does and how to install and run it"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-042",
+    "moduleId": "git-06",
+    "difficulty": "easy",
+    "question": "Which GitHub feature tracks bugs and feature requests?",
+    "options": [
+      "Issues",
+      "Stars",
+      "Forks",
+      "Releases"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-043",
+    "moduleId": "git-06",
+    "difficulty": "medium",
+    "question": "Which pattern in a Node.js .gitignore excludes installed dependencies?",
+    "options": [
+      "!node_modules/",
+      "node_modules/",
+      "README.md",
+      "src/"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-044",
+    "moduleId": "git-06",
+    "difficulty": "medium",
+    "question": "What can teammates do on a pull request?",
+    "options": [
+      "Edit the author's local files directly on their computer",
+      "Inspect the diff, comment, request changes and approve",
+      "Delete the repository if the change looks wrong",
+      "Bypass all checks"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-045",
+    "moduleId": "git-06",
+    "difficulty": "medium",
+    "question": "Which statement about local environment files is correct for a team project?",
+    "options": [
+      "Commit every .env file so teammates can run the app",
+      "Paste the real secrets into the README for easy access",
+      "Keep real .env files out of Git and commit a .env.example",
+      "Rename .env to .txt and commit it with the other files"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-046",
+    "moduleId": "git-06",
+    "difficulty": "hard",
+    "question": "A bug report says the dashboard crashes when there are no tasks. What is a good workflow?",
+    "options": [
+      "Fix it directly on main without keeping any record of it",
+      "Email the changed code to the whole team",
+      "Close the issue immediately without investigating it",
+      "Open an issue, fix it on a branch and link the pull request"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-047",
+    "moduleId": "git-06",
+    "difficulty": "hard",
+    "question": "Why does a contributor to an open-source project often use a fork?",
+    "options": [
+      "They replace issues as a way to track problems",
+      "Forks avoid the need for pull requests entirely",
+      "Forks speed up Git on the original repository",
+      "They cannot push branches to the original repository"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-048",
+    "moduleId": "git-06",
+    "difficulty": "hard",
+    "question": "What is the main purpose of a pull request beyond merging code?",
+    "options": [
+      "To discuss the change and confirm it meets expectations",
+      "To create a README for the repository",
+      "To create an Issue for the project's maintainers",
+      "To download the repository to your local machine"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-049",
+    "moduleId": "git-07",
+    "difficulty": "easy",
+    "question": "What does CI stand for?",
+    "options": [
+      "Continuous Integration",
+      "Code Inspection",
+      "Central Interface",
+      "Container Image"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-050",
+    "moduleId": "git-07",
+    "difficulty": "medium",
+    "question": "Which step normally comes immediately after pushing a feature branch for team work?",
+    "options": [
+      "Cloning the repository onto a second computer",
+      "Deleting the branch after the work is pushed",
+      "Running git init",
+      "Opening a pull request for review"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-051",
+    "moduleId": "git-07",
+    "difficulty": "medium",
+    "question": "What can GitHub Actions do for a pull request?",
+    "options": [
+      "Delete failing tests",
+      "Write the feature for you",
+      "Approve the pull request automatically",
+      "Run automated tests and build the project"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-052",
+    "moduleId": "git-07",
+    "difficulty": "medium",
+    "question": "Which description fits Continuous Delivery?",
+    "options": [
+      "Code is released only by email",
+      "Every commit is released instantly with no checks",
+      "The application is always kept in a releasable state",
+      "Deployment never happens"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-053",
+    "moduleId": "git-07",
+    "difficulty": "medium",
+    "question": "Which description fits Continuous Deployment?",
+    "options": [
+      "Code is never tested",
+      "Only the documentation is released to users",
+      "Releases always need a manual click from a team member",
+      "Qualifying changes are released to production automatically"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-054",
+    "moduleId": "git-07",
+    "difficulty": "hard",
+    "question": "Which checks would a React frontend, Node.js API and containerized service likely need?",
+    "options": [
+      "Exactly the same single validation step for each part",
+      "Only a check that the README exists",
+      "Different validation steps for each part",
+      "No checks"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-055",
+    "moduleId": "git-07",
+    "difficulty": "hard",
+    "question": "Why can a pull request pass on one developer's laptop yet fail CI?",
+    "options": [
+      "A shared environment may reveal a problem your laptop hid",
+      "Git ignores tests",
+      "GitHub rewrites the commits before the checks run",
+      "CI changes the code before it runs the tests"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-056",
+    "moduleId": "git-07",
+    "difficulty": "medium",
+    "question": "Which statement about CI/CD choices is most accurate?",
+    "options": [
+      "It depends on test coverage, operations and risk tolerance",
+      "One approach is always the correct choice for every team",
+      "Delivery means that no releases ever happen",
+      "Deployment needs no tests"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-057",
+    "moduleId": "git-04",
+    "difficulty": "medium",
+    "question": "What must you remove from a conflicted file before finishing the merge?",
+    "options": [
+      "The conflict markers, once you pick the code",
+      "The branch name of the project's main line",
+      "The remote URL",
+      "All of the commit history, including old commits"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-058",
+    "moduleId": "git-04",
+    "difficulty": "medium",
+    "question": "Which GitHub feature lets a team review a feature branch before it is merged?",
+    "options": [
+      "Pull request",
+      "Issue",
+      "Fork",
+      "README"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-059",
+    "moduleId": "git-05",
+    "difficulty": "medium",
+    "question": "Which action risks disrupting teammates on a shared branch?",
+    "options": [
+      "Creating a revert commit for the earlier change",
+      "Running git show on a commit to inspect its changes",
+      "Amending and force-pushing commits that others already use",
+      "Viewing git log"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-060",
+    "moduleId": "git-06",
+    "difficulty": "medium",
+    "question": "Which details make a GitHub Issue useful?",
+    "options": [
+      "Only the word bug",
+      "The reporter's password for their account",
+      "A copy of the whole codebase for reviewers",
+      "Reproduction steps and the expected behavior"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-061",
+    "moduleId": "git-01",
+    "difficulty": "hard",
+    "question": "A teammate pushes fine, but their commits on GitHub are not linked to their profile. What is the most likely fix?",
+    "options": [
+      "Reinstall Git on their own machine and push again",
+      "Use an email that is added to their GitHub account",
+      "Run git init again inside the project folder to link commits",
+      "Push using a different branch name next time"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-062",
+    "moduleId": "git-01",
+    "difficulty": "hard",
+    "question": "Which point best explains the advantage of version control over copied folders?",
+    "options": [
+      "History shows what changed and when, so you can recover",
+      "It uploads each saved file to GitHub on its own schedule",
+      "It removes the need to test your code before you share it",
+      "It lets you keep many differently named copies in one place"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-063",
+    "moduleId": "git-01",
+    "difficulty": "hard",
+    "question": "After installing Git, the terminal says git is not recognized. What is the best first step?",
+    "options": [
+      "Create a GitHub account and sign in to it from the terminal",
+      "Run git config --global --list to repair the install",
+      "Run git init in your home folder to repair the install",
+      "Check that Git is on your PATH and restart the terminal"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-064",
+    "moduleId": "git-02",
+    "difficulty": "hard",
+    "question": "You edited login.js and README.md, staged only login.js and committed. What does git status show now?",
+    "options": [
+      "README.md appears in the commit history",
+      "Both files appear clean and fully committed",
+      "login.js appears as an untracked file",
+      "README.md still appears as modified and not staged"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-065",
+    "moduleId": "git-02",
+    "difficulty": "hard",
+    "question": "A teammate says their work is backed up on GitHub because they ran git commit. What is wrong with that?",
+    "options": [
+      "Commits upload automatically after about an hour",
+      "Commits upload as soon as you run git add",
+      "The commit is only local until it is pushed to a remote",
+      "GitHub copies the folder when Git is installed"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-066",
+    "moduleId": "git-02",
+    "difficulty": "hard",
+    "question": "git diff shows nothing, but you know you edited a tracked file. What is the likely reason?",
+    "options": [
+      "Git does not track edits made in a code editor window",
+      "The file was deleted from the repository by Git itself",
+      "They are already staged, so git diff --staged shows them",
+      "git diff only compares your files against the remote copy"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-067",
+    "moduleId": "git-03",
+    "difficulty": "hard",
+    "question": "You created a GitHub repository with a README, then pushed your existing local project and Git complained. Why?",
+    "options": [
+      "GitHub does not accept repositories that include a README",
+      "The two repositories have separate histories that must be reconciled",
+      "Pushing always requires the -u option every time",
+      "The remote repository must be named main"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-068",
+    "moduleId": "git-03",
+    "difficulty": "hard",
+    "question": "You pushed to GitHub, but a teammate's local main does not show your commits. What should they do?",
+    "options": [
+      "Run git pull on main to fetch and integrate the new commits",
+      "Run git init to refresh their copy of the project",
+      "Delete their local main and create it again",
+      "Run git remote add origin again with a new name"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-069",
+    "moduleId": "git-03",
+    "difficulty": "hard",
+    "question": "Why is pasting an access token into a script you plan to push risky?",
+    "options": [
+      "It exposes a credential, so use supported sign-in instead",
+      "GitHub deletes any file that contains a token once it is pushed",
+      "Tokens make every push noticeably slower than normal",
+      "Git cannot read or commit any file that contains a token"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-070",
+    "moduleId": "git-04",
+    "difficulty": "hard",
+    "question": "You are on feature/login and run git merge main. What happens?",
+    "options": [
+      "Both branches are deleted as soon as the merge is done",
+      "Changes from feature/login are brought into main",
+      "Nothing happens because merging needs a pull request",
+      "Changes from main come into your current branch"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-071",
+    "moduleId": "git-04",
+    "difficulty": "hard",
+    "question": "A file shows conflict markers with feature/login-validation. What finishes the merge?",
+    "options": [
+      "Leave the markers in place and run git push to share the file",
+      "Run git init in the folder to reset the conflict state",
+      "Fix the code, remove the markers, stage the file and commit",
+      "Delete the feature branch and then merge it again from scratch"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-072",
+    "moduleId": "git-04",
+    "difficulty": "hard",
+    "question": "Why might a team prefer a pull request over a local merge into main for a new login feature?",
+    "options": [
+      "Pull requests merge faster because they skip all checks",
+      "Local merges are not possible in Git",
+      "Reviewers can inspect and test the change before it reaches main",
+      "Pull requests rewrite the history of the feature commits"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-073",
+    "moduleId": "git-05",
+    "difficulty": "hard",
+    "question": "You staged .env with real keys inside by mistake. What is the best immediate action?",
+    "options": [
+      "Commit it now and delete it in the next commit",
+      "Unstage it with git restore --staged .env",
+      "Run git revert on the .env file before you commit",
+      "Run git restore .env so that the keys are removed"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-074",
+    "moduleId": "git-05",
+    "difficulty": "hard",
+    "question": "A local commit has the right message but is missing a file, and it is not pushed. What fits best?",
+    "options": [
+      "Push first and fix the commit afterward",
+      "Run git restore --staged on every file",
+      "Run git revert on the commit",
+      "Stage the file and run git commit --amend"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-075",
+    "moduleId": "git-05",
+    "difficulty": "hard",
+    "question": "A faulty commit is on main and three teammates already pulled it. Which approach avoids rewriting their history?",
+    "options": [
+      "Run git restore on the commit",
+      "Amend the commit and force-push",
+      "Delete the repository and clone it again",
+      "Create a revert commit and push it"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-076",
+    "moduleId": "git-06",
+    "difficulty": "hard",
+    "question": "A contributor has no write access to a popular repository and wants to fix a typo. What is the best route?",
+    "options": [
+      "Fork the repository, make the change and open a pull request",
+      "Email the maintainers a zip file of the project",
+      "Push a branch directly to the original repository",
+      "Clone it and run git push -u origin main"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "git-ft-077",
+    "moduleId": "git-06",
+    "difficulty": "hard",
+    "question": ".env was committed last month and you add it to .gitignore today. What should you expect?",
+    "options": [
+      "Git stops tracking it at once without any other step",
+      "Git keeps tracking it until you remove it from the index",
+      "Git deletes it from the history right away for everyone",
+      "GitHub hides it from the repository page for everyone"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "git-ft-078",
+    "moduleId": "git-06",
+    "difficulty": "hard",
+    "question": "Which pull request description gives reviewers the most useful context?",
+    "options": [
+      "It lists only the author's name and today's date",
+      "It repeats the commit hashes of the branch in order",
+      "It simply asks reviewers to merge it as soon as possible",
+      "It explains what changed, why, and how it was tested"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "git-ft-079",
+    "moduleId": "git-07",
+    "difficulty": "hard",
+    "question": "A team has strong automated tests and low release risk, and wants every change that passes checks released. Which practice fits?",
+    "options": [
+      "Continuous Delivery, where every release waits for approval",
+      "Continuous Integration alone, without any release step",
+      "Continuous Deployment, releasing qualifying changes automatically",
+      "Manual copying of files to the production server"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "git-ft-080",
+    "moduleId": "git-07",
+    "difficulty": "hard",
+    "question": "A change passes on your laptop, but CI fails on the pull request. Which response fits the workflow?",
+    "options": [
+      "Ask reviewers to approve without the checks",
+      "Merge anyway because it worked on your laptop",
+      "Investigate the failure and fix it before merging",
+      "Disable the check for this one pull request"
+    ],
+    "correctOption": 2
+  }
+]

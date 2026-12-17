@@ -1,0 +1,1042 @@
+[
+  {
+    "id": "kubernetes-ft-001",
+    "moduleId": "kubernetes-01",
+    "difficulty": "easy",
+    "question": "Which command shows information about the Kubernetes cluster?",
+    "options": [
+      "minikube stop",
+      "kubectl create namespace dev",
+      "kubectl get pods",
+      "kubectl cluster-info"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-002",
+    "moduleId": "kubernetes-01",
+    "difficulty": "easy",
+    "question": "Which command starts the local Minikube cluster?",
+    "options": [
+      "kubectl start",
+      "minikube start",
+      "helm install",
+      "docker run"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-003",
+    "moduleId": "kubernetes-01",
+    "difficulty": "medium",
+    "question": "What does auto-scaling do in Kubernetes?",
+    "options": [
+      "Updates applications without downtime",
+      "Adjusts application replicas based on demand",
+      "Replaces failed containers and Pods",
+      "Distributes traffic across instances"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-004",
+    "moduleId": "kubernetes-01",
+    "difficulty": "medium",
+    "question": "What does load balancing do?",
+    "options": [
+      "Distributes traffic across instances",
+      "Scales the replicas up and down",
+      "Resolves the Service names",
+      "Replaces any failed containers"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-005",
+    "moduleId": "kubernetes-01",
+    "difficulty": "medium",
+    "question": "What do rolling updates provide?",
+    "options": [
+      "Persistent storage that Pods can mount",
+      "Dashboards that show the cluster metrics",
+      "Application updates without complete downtime",
+      "Encrypted storage for the cluster's Secrets"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-006",
+    "moduleId": "kubernetes-01",
+    "difficulty": "medium",
+    "question": "Which command shows the active Kubernetes context?",
+    "options": [
+      "kubectl get nodes",
+      "kubectl get namespaces",
+      "kubectl cluster-info",
+      "kubectl config current-context"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-007",
+    "moduleId": "kubernetes-01",
+    "difficulty": "medium",
+    "question": "Which commands list Pods, Deployments and Services?",
+    "options": [
+      "kubectl get pods, kubectl get deployments and kubectl get services",
+      "kubectl logs pods, kubectl logs deployments and kubectl logs services",
+      "kubectl scale pods, kubectl scale deployments and kubectl scale services",
+      "kubectl apply pods, kubectl apply deployments and kubectl apply services"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-008",
+    "moduleId": "kubernetes-01",
+    "difficulty": "hard",
+    "question": "Why is Docker alone not enough for many containers across servers?",
+    "options": [
+      "It cannot run containers on its own at all",
+      "It has no concept of container images or registries",
+      "It can only run when Helm is already installed on the host",
+      "It mainly handles single containers, not coordination"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-009",
+    "moduleId": "kubernetes-01",
+    "difficulty": "hard",
+    "question": "Which statement about Docker and Kubernetes is correct?",
+    "options": [
+      "Kubernetes builds the images; Docker manages the whole cluster",
+      "Docker packages and runs containers; Kubernetes manages them in a cluster",
+      "Neither tool is able to work with containers",
+      "They are the same tool, just under different names"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-010",
+    "moduleId": "kubernetes-01",
+    "difficulty": "hard",
+    "question": "What are the main parts of a Kubernetes cluster?",
+    "options": [
+      "Docker, Compose and Swarm",
+      "Pods, Secrets and Helm charts",
+      "etcd, Grafana and Prometheus",
+      "Control Plane, Worker Nodes and Pods"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-011",
+    "moduleId": "kubernetes-01",
+    "difficulty": "hard",
+    "question": "Why use Minikube while learning?",
+    "options": [
+      "It only works inside cloud environments",
+      "It is a monitoring dashboard for Pods",
+      "It is the required platform for production",
+      "It creates a local cluster on your own machine"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-012",
+    "moduleId": "kubernetes-01",
+    "difficulty": "hard",
+    "question": "Which problem does orchestration solve as traffic grows?",
+    "options": [
+      "Scaling applications and spreading traffic automatically",
+      "Writing the application code much faster",
+      "Replacing the need for any container images",
+      "Reducing the size of the container images"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-013",
+    "moduleId": "kubernetes-01",
+    "difficulty": "hard",
+    "question": "What does kubectl get pods -n dev show?",
+    "options": [
+      "The Services of the dev namespace",
+      "The Pods in every namespace of the cluster",
+      "The nodes of the cluster",
+      "The Pods that run inside the dev namespace"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-014",
+    "moduleId": "kubernetes-02",
+    "difficulty": "easy",
+    "question": "Which component is a distributed key-value store?",
+    "options": [
+      "etcd",
+      "Kubelet",
+      "Scheduler",
+      "API Server"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-015",
+    "moduleId": "kubernetes-02",
+    "difficulty": "easy",
+    "question": "Which component do tools such as kubectl communicate with?",
+    "options": [
+      "API Server",
+      "Kubelet",
+      "kube-proxy",
+      "Container Runtime"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-016",
+    "moduleId": "kubernetes-02",
+    "difficulty": "medium",
+    "question": "Which component runs the containers on a worker node?",
+    "options": [
+      "etcd",
+      "Controller Manager",
+      "Scheduler",
+      "Container Runtime"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-017",
+    "moduleId": "kubernetes-02",
+    "difficulty": "medium",
+    "question": "Which container runtimes does Kubernetes commonly work with?",
+    "options": [
+      "Helm and Kustomize",
+      "containerd and CRI-O",
+      "Compose and Swarm",
+      "Prometheus and Grafana"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-018",
+    "moduleId": "kubernetes-02",
+    "difficulty": "medium",
+    "question": "What does replicas: 3 in a spec express?",
+    "options": [
+      "The current state of the cluster",
+      "The number of nodes to create",
+      "The desired state of three replicas",
+      "The tag of the image"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-019",
+    "moduleId": "kubernetes-02",
+    "difficulty": "medium",
+    "question": "Which labels appear in the lesson's metadata example?",
+    "options": [
+      "name: nginx and version: one",
+      "app: web and owner: team",
+      "app: nginx and environment: development",
+      "tier: web and env: production"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-020",
+    "moduleId": "kubernetes-02",
+    "difficulty": "hard",
+    "question": "Which pair describes who decides where a Pod runs and who runs it?",
+    "options": [
+      "The Controller Manager decides and kube-proxy runs it",
+      "kubectl decides and etcd runs it",
+      "etcd decides and the API Server runs it",
+      "The Scheduler decides and the Kubelet ensures it runs"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-021",
+    "moduleId": "kubernetes-02",
+    "difficulty": "hard",
+    "question": "What happens when the actual state differs from the desired state?",
+    "options": [
+      "Kubernetes deletes the whole cluster",
+      "Kubernetes works to reconcile the difference",
+      "Kubernetes waits for a user to fix it",
+      "Kubernetes ignores the difference"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-022",
+    "moduleId": "kubernetes-02",
+    "difficulty": "hard",
+    "question": "Why do tools such as kubectl go through the API Server?",
+    "options": [
+      "It runs the containers on nodes",
+      "It stores all of the cluster data",
+      "It is the main communication point of the cluster",
+      "It schedules Pods onto nodes"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-023",
+    "moduleId": "kubernetes-02",
+    "difficulty": "hard",
+    "question": "Which component helps forward traffic for Services?",
+    "options": [
+      "Scheduler",
+      "kube-proxy",
+      "etcd",
+      "Controller Manager"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-024",
+    "moduleId": "kubernetes-02",
+    "difficulty": "hard",
+    "question": "What do selectors do?",
+    "options": [
+      "Create new worker nodes",
+      "Encrypt the data of Secrets",
+      "Store the cluster configuration",
+      "Identify resources based on their labels"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-025",
+    "moduleId": "kubernetes-03",
+    "difficulty": "easy",
+    "question": "Which command lists the Pods in the current namespace?",
+    "options": [
+      "kubectl scale",
+      "kubectl logs",
+      "kubectl get nodes",
+      "kubectl get pods"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-026",
+    "moduleId": "kubernetes-03",
+    "difficulty": "easy",
+    "question": "Which command deletes the Pod named nginx-pod?",
+    "options": [
+      "kubectl rm nginx-pod",
+      "kubectl stop pod nginx-pod",
+      "kubectl delete pod nginx-pod",
+      "kubectl remove pod nginx-pod"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-027",
+    "moduleId": "kubernetes-03",
+    "difficulty": "medium",
+    "question": "Which command shows detailed information about nginx-pod?",
+    "options": [
+      "kubectl get pod nginx-pod",
+      "kubectl logs nginx-pod",
+      "kubectl apply nginx-pod",
+      "kubectl describe pod nginx-pod"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-028",
+    "moduleId": "kubernetes-03",
+    "difficulty": "medium",
+    "question": "Which kind is used in the lesson's pod.yaml example?",
+    "options": [
+      "ReplicaSet",
+      "Service",
+      "Deployment",
+      "Pod"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-029",
+    "moduleId": "kubernetes-03",
+    "difficulty": "medium",
+    "question": "What does replicas: 3 in the Deployment example request?",
+    "options": [
+      "Three Pod replicas",
+      "Three container images",
+      "Three worker nodes",
+      "Three namespaces"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-030",
+    "moduleId": "kubernetes-03",
+    "difficulty": "medium",
+    "question": "Which command shows the rollout history of nginx-deployment?",
+    "options": [
+      "kubectl rollout undo deployment/nginx-deployment",
+      "kubectl get deployments nginx-deployment",
+      "kubectl rollout status deployment/nginx-deployment",
+      "kubectl rollout history deployment/nginx-deployment"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-031",
+    "moduleId": "kubernetes-03",
+    "difficulty": "hard",
+    "question": "A ReplicaSet is set to three Pods and one fails. What does it do?",
+    "options": [
+      "Changes the desired count to two",
+      "Does nothing and keeps two Pods",
+      "Deletes the other two Pods",
+      "Creates another Pod to maintain the desired count"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-032",
+    "moduleId": "kubernetes-03",
+    "difficulty": "hard",
+    "question": "Which image does the lesson's Pod example use?",
+    "options": [
+      "nginx:latest",
+      "nginx:1.28",
+      "httpd:2.4",
+      "nginx:1.27"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-033",
+    "moduleId": "kubernetes-03",
+    "difficulty": "hard",
+    "question": "What does kubectl rollout status deployment/nginx-deployment show?",
+    "options": [
+      "The progress of the rollout",
+      "The endpoints of a Service",
+      "The list of worker nodes",
+      "The logs of the Pods"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-034",
+    "moduleId": "kubernetes-03",
+    "difficulty": "hard",
+    "question": "How many containers does most applications' Pods run, according to the lesson?",
+    "options": [
+      "Ten or more containers per Pod",
+      "No container at all",
+      "One main container per Pod",
+      "One container per node"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-035",
+    "moduleId": "kubernetes-03",
+    "difficulty": "hard",
+    "question": "Why does the Deployment template define the label app: nginx?",
+    "options": [
+      "The Pods get labels that the selector uses",
+      "It sets the storage size of the Pods",
+      "It selects which logs the Pods write",
+      "It names the namespace that the Deployment is in"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-036",
+    "moduleId": "kubernetes-03",
+    "difficulty": "hard",
+    "question": "Which command increases nginx-deployment to five replicas?",
+    "options": [
+      "kubectl scale deployment nginx-deployment --replicas=5",
+      "kubectl set replicas nginx-deployment 5",
+      "kubectl rollout deployment nginx-deployment 5",
+      "kubectl apply replicas=5 nginx-deployment"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-037",
+    "moduleId": "kubernetes-03",
+    "difficulty": "hard",
+    "question": "What does kubectl apply -f deployment.yaml do?",
+    "options": [
+      "Deletes the Deployment described in the file",
+      "Scales the Deployment down to zero",
+      "Creates or updates the Deployment as described in the file",
+      "Restarts every worker node"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-038",
+    "moduleId": "kubernetes-04",
+    "difficulty": "easy",
+    "question": "Which Service type provides internal access within the cluster?",
+    "options": [
+      "NodePort",
+      "ClusterIP",
+      "LoadBalancer",
+      "Ingress"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-039",
+    "moduleId": "kubernetes-04",
+    "difficulty": "easy",
+    "question": "Which Service type is commonly used in cloud environments such as AWS?",
+    "options": [
+      "NodePort",
+      "LoadBalancer",
+      "ClusterIP",
+      "Ingress"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-040",
+    "moduleId": "kubernetes-04",
+    "difficulty": "medium",
+    "question": "What does targetPort: 80 specify in the Service example?",
+    "options": [
+      "The IP address of the Service",
+      "The container port that receives the traffic",
+      "The namespace of the Service",
+      "The port opened on every worker node"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-041",
+    "moduleId": "kubernetes-04",
+    "difficulty": "medium",
+    "question": "Which command inspects the details of nginx-service?",
+    "options": [
+      "kubectl describe service nginx-service",
+      "kubectl get nodes",
+      "kubectl logs nginx-service",
+      "kubectl get namespaces"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-042",
+    "moduleId": "kubernetes-04",
+    "difficulty": "medium",
+    "question": "What can Ingress route requests based on?",
+    "options": [
+      "Secret names and label values",
+      "Pod IP addresses and node CPUs",
+      "Volume names and storage classes",
+      "Domain names, URL paths and HTTP or HTTPS rules"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-043",
+    "moduleId": "kubernetes-04",
+    "difficulty": "medium",
+    "question": "What is the benefit of DNS-based service discovery?",
+    "options": [
+      "The cluster no longer needs a network",
+      "Pods no longer need any labels",
+      "Applications use a Service name instead of a Pod IP",
+      "Services no longer need selectors"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-044",
+    "moduleId": "kubernetes-04",
+    "difficulty": "hard",
+    "question": "Why can applications not rely on Pod IP addresses?",
+    "options": [
+      "Pods never receive an IP address in the cluster",
+      "Pod IP addresses never change after creation",
+      "Pod IP addresses are always kept secret from other Pods",
+      "Pods are temporary and their IPs can change"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-045",
+    "moduleId": "kubernetes-04",
+    "difficulty": "hard",
+    "question": "Which Service type is useful for basic external access and development?",
+    "options": [
+      "NodePort",
+      "ClusterIP",
+      "ExternalName",
+      "LoadBalancer"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-046",
+    "moduleId": "kubernetes-04",
+    "difficulty": "hard",
+    "question": "What does a Service use to track the Pods that receive traffic?",
+    "options": [
+      "ConfigMaps",
+      "PersistentVolumeClaims",
+      "Endpoints",
+      "Namespaces"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-047",
+    "moduleId": "kubernetes-04",
+    "difficulty": "hard",
+    "question": "Why does an Ingress need an Ingress Controller?",
+    "options": [
+      "The controller stores the Ingress data",
+      "The controller schedules the Pods",
+      "The controller implements the routing rules",
+      "The controller runs the containers"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-048",
+    "moduleId": "kubernetes-04",
+    "difficulty": "hard",
+    "question": "What does kubectl port-forward service/nginx-service 8080:80 do?",
+    "options": [
+      "Forwards local port 8080 to port 80 of the Service",
+      "Changes the port of the Service to 8080",
+      "Exposes the Service publicly on port 8080",
+      "Scales the Service to 8080 Pods"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-049",
+    "moduleId": "kubernetes-04",
+    "difficulty": "hard",
+    "question": "Which label does the lesson's Service selector use?",
+    "options": [
+      "name: nginx-service",
+      "tier: web",
+      "app: nginx",
+      "env: dev"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-050",
+    "moduleId": "kubernetes-04",
+    "difficulty": "hard",
+    "question": "Which troubleshooting command lists the Services?",
+    "options": [
+      "kubectl top pods",
+      "kubectl get pvc",
+      "kubectl get services",
+      "kubectl get endpoints"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-051",
+    "moduleId": "kubernetes-05",
+    "difficulty": "easy",
+    "question": "Which resource stores non-sensitive configuration data?",
+    "options": [
+      "Secret",
+      "PersistentVolumeClaim",
+      "ConfigMap",
+      "PersistentVolume"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-052",
+    "moduleId": "kubernetes-05",
+    "difficulty": "medium",
+    "question": "Which access mode does the example PVC use?",
+    "options": [
+      "ReadWriteOnce",
+      "ReadOnlyOnce",
+      "ReadWriteMany",
+      "ReadOnlyMany"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-053",
+    "moduleId": "kubernetes-05",
+    "difficulty": "medium",
+    "question": "How much storage does the example PVC request?",
+    "options": [
+      "1Gi",
+      "100Gi",
+      "1Mi",
+      "10Gi"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-054",
+    "moduleId": "kubernetes-05",
+    "difficulty": "medium",
+    "question": "Which command lists the Secrets in the current namespace?",
+    "options": [
+      "kubectl get pvc",
+      "kubectl get configmaps",
+      "kubectl get pv",
+      "kubectl get secrets"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-055",
+    "moduleId": "kubernetes-05",
+    "difficulty": "medium",
+    "question": "Which part of a Pod spec attaches a PVC to the Pod?",
+    "options": [
+      "env with valueFrom",
+      "labels with selectors",
+      "volumes with persistentVolumeClaim",
+      "probes with httpGet"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-056",
+    "moduleId": "kubernetes-05",
+    "difficulty": "hard",
+    "question": "Why is Base64 not enough to protect Secrets?",
+    "options": [
+      "It is encoding, not encryption",
+      "It hashes the Secret data",
+      "It makes the Secret too large",
+      "It compresses the Secret data"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-057",
+    "moduleId": "kubernetes-05",
+    "difficulty": "hard",
+    "question": "What does mountPath: /usr/share/nginx/html do in the example?",
+    "options": [
+      "Labels the Pod using that path",
+      "Creates a new PVC for that path",
+      "Mounts the volume at that path in the container",
+      "Exposes that path through the Service"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-058",
+    "moduleId": "kubernetes-05",
+    "difficulty": "hard",
+    "question": "Which values does the ConfigMap example define?",
+    "options": [
+      "LOG_LEVEL: debug and APP_NAME: web",
+      "APP_ENV: production and APP_PORT: \"8080\"",
+      "DB_HOST: db and DB_PORT: \"3306\"",
+      "APP_MODE: test and APP_PORT: \"80\""
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-059",
+    "moduleId": "kubernetes-05",
+    "difficulty": "hard",
+    "question": "Why does the lesson call containers replaceable?",
+    "options": [
+      "Containers are always created together with a PVC",
+      "Data stored only in a container can be lost when it is recreated",
+      "Containers cannot be restarted once they stop",
+      "Containers can never store any kind of data"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-060",
+    "moduleId": "kubernetes-05",
+    "difficulty": "hard",
+    "question": "Which resource defines how storage can be dynamically provisioned?",
+    "options": [
+      "StorageClass",
+      "ConfigMap",
+      "PersistentVolumeClaim",
+      "PersistentVolume"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-061",
+    "moduleId": "kubernetes-06",
+    "difficulty": "easy",
+    "question": "Which probe protects slow-starting applications from premature liveness checks?",
+    "options": [
+      "Startup Probe",
+      "Liveness Probe",
+      "Health Probe",
+      "Readiness Probe"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-062",
+    "moduleId": "kubernetes-06",
+    "difficulty": "medium",
+    "question": "What happens to a Pod that is not ready?",
+    "options": [
+      "It is deleted from its namespace at once",
+      "It is removed from the Service's endpoints",
+      "It is scaled down to zero replicas",
+      "It is restarted immediately by the Kubelet"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-063",
+    "moduleId": "kubernetes-06",
+    "difficulty": "medium",
+    "question": "What do resource limits define?",
+    "options": [
+      "The maximum CPU and memory a container can use",
+      "The total capacity of a node",
+      "The number of replicas of a Pod",
+      "The minimum resources used for scheduling"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-064",
+    "moduleId": "kubernetes-06",
+    "difficulty": "medium",
+    "question": "Which error means a container repeatedly crashes?",
+    "options": [
+      "OOMKilled",
+      "Pending",
+      "CrashLoopBackOff",
+      "ImagePullBackOff"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-065",
+    "moduleId": "kubernetes-06",
+    "difficulty": "medium",
+    "question": "Which command shows resource usage when Metrics Server is available?",
+    "options": [
+      "kubectl describe pod",
+      "kubectl top pods",
+      "kubectl logs",
+      "kubectl get events"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-066",
+    "moduleId": "kubernetes-06",
+    "difficulty": "hard",
+    "question": "What does a ClusterRole define?",
+    "options": [
+      "An identity that is used by applications",
+      "Permissions across the cluster or cluster-scoped resources",
+      "Permissions that apply inside one namespace only",
+      "A grant of permissions to a single user"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-067",
+    "moduleId": "kubernetes-06",
+    "difficulty": "hard",
+    "question": "What does a RoleBinding do?",
+    "options": [
+      "Defines the permissions that a Role contains",
+      "Grants a Role or ClusterRole to a user or ServiceAccount",
+      "Provisions storage for a single Pod",
+      "Provides an identity for the applications"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-068",
+    "moduleId": "kubernetes-06",
+    "difficulty": "hard",
+    "question": "What does a ServiceAccount represent?",
+    "options": [
+      "A worker node that belongs to the cluster",
+      "An administrator user who manages the whole cluster",
+      "An identity used by applications inside the cluster",
+      "A Secret that holds the credentials for users"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-069",
+    "moduleId": "kubernetes-06",
+    "difficulty": "hard",
+    "question": "Which command checks the cluster events in order of creation?",
+    "options": [
+      "kubectl logs <pod-name>",
+      "kubectl get events --sort-by=.metadata.creationTimestamp",
+      "kubectl get pvc",
+      "kubectl top pods"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-070",
+    "moduleId": "kubernetes-07",
+    "difficulty": "easy",
+    "question": "Which Helm concept is a package containing Kubernetes resource templates?",
+    "options": [
+      "Release",
+      "Values",
+      "Chart",
+      "Repository"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-071",
+    "moduleId": "kubernetes-07",
+    "difficulty": "easy",
+    "question": "Which command lists the installed Helm releases?",
+    "options": [
+      "helm uninstall",
+      "helm create",
+      "helm install",
+      "helm list"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-072",
+    "moduleId": "kubernetes-07",
+    "difficulty": "medium",
+    "question": "Which command rolls my-release back to revision 1?",
+    "options": [
+      "helm install my-release 1",
+      "helm upgrade my-release 1",
+      "helm rollback my-release 1",
+      "helm uninstall my-release 1"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "kubernetes-ft-073",
+    "moduleId": "kubernetes-07",
+    "difficulty": "medium",
+    "question": "Which command upgrades the release my-release?",
+    "options": [
+      "helm create my-release ./my-app",
+      "helm upgrade my-release ./my-app",
+      "helm rollback my-release ./my-app",
+      "helm list my-release ./my-app"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-074",
+    "moduleId": "kubernetes-07",
+    "difficulty": "medium",
+    "question": "Which Service type does the practical project use to expose web-app?",
+    "options": [
+      "LoadBalancer",
+      "NodePort",
+      "Ingress",
+      "ClusterIP"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-075",
+    "moduleId": "kubernetes-07",
+    "difficulty": "hard",
+    "question": "What are Helm values?",
+    "options": [
+      "A namespace created for a chart",
+      "An installed instance of a chart",
+      "A package of Kubernetes templates",
+      "Configuration settings used by a chart"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "kubernetes-ft-076",
+    "moduleId": "kubernetes-07",
+    "difficulty": "hard",
+    "question": "Which command autoscales nginx-deployment between 2 and 10 replicas at 50% CPU?",
+    "options": [
+      "kubectl scale deployment nginx-deployment --cpu-percent=50 --min=2 --max=10",
+      "kubectl autoscale deployment nginx-deployment --cpu-percent=50 --min=2 --max=10",
+      "helm autoscale nginx-deployment --cpu-percent=50 --min=2 --max=10",
+      "kubectl set hpa nginx-deployment --cpu-percent=50 --min=2 --max=10"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-077",
+    "moduleId": "kubernetes-07",
+    "difficulty": "hard",
+    "question": "Which strategy maintains two environments and switches traffic between them?",
+    "options": [
+      "Blue-Green deployment",
+      "Recreate deployment",
+      "Rolling update",
+      "Canary deployment"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-078",
+    "moduleId": "kubernetes-07",
+    "difficulty": "hard",
+    "question": "Which strategy is supported directly by Kubernetes Deployments?",
+    "options": [
+      "Rolling update",
+      "Canary deployment",
+      "None of these strategies",
+      "Blue-Green deployment"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "kubernetes-ft-079",
+    "moduleId": "kubernetes-07",
+    "difficulty": "hard",
+    "question": "What does Prometheus collect and store?",
+    "options": [
+      "Dashboards and visualizations built from metrics",
+      "Metrics such as CPU use, memory use and performance",
+      "The Secrets that exist in the cluster",
+      "Only the logs written by the Pods"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "kubernetes-ft-080",
+    "moduleId": "kubernetes-07",
+    "difficulty": "hard",
+    "question": "What does the last step of the practical project do?",
+    "options": [
+      "Applies the Service manifest to the cluster",
+      "Scales the application up to five replicas",
+      "Deletes the kubernetes-demo namespace to clean up",
+      "Creates the namespace that holds the application"
+    ],
+    "correctOption": 2
+  }
+]

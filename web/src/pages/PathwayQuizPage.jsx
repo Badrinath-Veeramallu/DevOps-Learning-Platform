@@ -586,7 +586,6 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
                 const optLetters = ["A", "B", "C", "D"];
                 const {
                   isAttempted,
-                  isIncorrectAttempt,
                   showExplanation,
                   statusClass,
                   statusLabel,
@@ -682,7 +681,7 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
                       })}
                     </div>
 
-                    {isIncorrectAttempt && item.answerHidden && (
+                    {!item.isCorrect && item.answerHidden && (
                       <div
                         style={{
                           marginTop: "0.75rem",
@@ -691,7 +690,9 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
                           fontStyle: "italic",
                         }}
                       >
-                        Answer key is revealed once you pass the quiz. Study the explanation below before your next attempt.
+                        {showExplanation
+                          ? "Answer key is revealed once you pass the assessment. Study the explanation below before your next attempt."
+                          : "Answer key is revealed once you pass the assessment. Review the module concepts before your next attempt."}
                       </div>
                     )}
 

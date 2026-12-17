@@ -1,0 +1,1042 @@
+[
+  {
+    "id": "aws-ft-001",
+    "moduleId": "aws-01",
+    "difficulty": "easy",
+    "question": "Which AWS service monitors applications and containers?",
+    "options": [
+      "CloudWatch",
+      "EC2",
+      "ECS",
+      "ECR"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-002",
+    "moduleId": "aws-01",
+    "difficulty": "medium",
+    "question": "What is an AWS Region?",
+    "options": [
+      "An isolated location that exists within an Availability Zone",
+      "A location that is used to deliver content to users",
+      "A geographical area where AWS operates its infrastructure",
+      "A virtual firewall that protects the resources"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-003",
+    "moduleId": "aws-01",
+    "difficulty": "hard",
+    "question": "Which AWS service provides the network infrastructure for Docker workloads?",
+    "options": [
+      "VPC",
+      "Fargate",
+      "IAM",
+      "ECR"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-004",
+    "moduleId": "aws-01",
+    "difficulty": "hard",
+    "question": "Which statement about cloud computing is correct?",
+    "options": [
+      "Cloud computing only provides storage for the files",
+      "Organizations can use infrastructure on demand without a data center",
+      "Organizations must buy and maintain physical servers before use",
+      "Cloud computing only works inside a company network"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-005",
+    "moduleId": "aws-01",
+    "difficulty": "hard",
+    "question": "Which AWS service runs Docker containers on virtual machines that you manage?",
+    "options": [
+      "EC2",
+      "IAM",
+      "CloudWatch",
+      "ECR"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-006",
+    "moduleId": "aws-02",
+    "difficulty": "easy",
+    "question": "Which feature adds a second authentication factor to sign-ins?",
+    "options": [
+      "Multi-factor authentication",
+      "CIDR planning for the network",
+      "Lifecycle policies for the images",
+      "Route tables for the subnets"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-007",
+    "moduleId": "aws-02",
+    "difficulty": "medium",
+    "question": "What does Effect: Allow in an IAM policy statement do?",
+    "options": [
+      "Creates a new role that the resources assume",
+      "Encrypts the bucket that is named in the resource",
+      "Denies the listed actions on all of the resources",
+      "Permits the listed actions on the listed resources"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-008",
+    "moduleId": "aws-02",
+    "difficulty": "medium",
+    "question": "Which resource does the example S3 policy refer to?",
+    "options": [
+      "arn:aws:ec2:::example-instance/*",
+      "arn:aws:s3:::example-bucket/*",
+      "arn:aws:iam:::example-user/*",
+      "arn:aws:ecr:::example-repository/*"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-009",
+    "moduleId": "aws-02",
+    "difficulty": "medium",
+    "question": "Who can assume an IAM role?",
+    "options": [
+      "Only the root user of the account",
+      "Trusted users or AWS services",
+      "Anyone who has an internet connection",
+      "Only containers that run on Fargate"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-010",
+    "moduleId": "aws-02",
+    "difficulty": "hard",
+    "question": "Why does the lesson prefer roles over hardcoded access keys?",
+    "options": [
+      "Roles never need any permissions to work",
+      "Roles are free while access keys are billed",
+      "Roles avoid storing long-term keys in the app",
+      "Roles make the application start much faster"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-011",
+    "moduleId": "aws-02",
+    "difficulty": "hard",
+    "question": "A Developers group has development permissions. How does a new developer get them?",
+    "options": [
+      "Add the user to the group",
+      "Share the permissions of another user",
+      "Use the root account for the first week",
+      "Create a separate policy for every action"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-012",
+    "moduleId": "aws-02",
+    "difficulty": "hard",
+    "question": "Which policy statement can block a specific action?",
+    "options": [
+      "A Version field at the top",
+      "A Resource field with an ARN",
+      "A statement with Effect set to Allow",
+      "A statement with Effect set to Deny"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-013",
+    "moduleId": "aws-02",
+    "difficulty": "hard",
+    "question": "A container workload only needs to publish logs. Which permission fits?",
+    "options": [
+      "Full access to ECS and ECR",
+      "CloudWatch permissions to publish logs",
+      "Every permission in the account",
+      "Root account access"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-014",
+    "moduleId": "aws-03",
+    "difficulty": "easy",
+    "question": "Which instance family uses hardware accelerators such as GPUs?",
+    "options": [
+      "General Purpose",
+      "Memory Optimized",
+      "Storage Optimized",
+      "Accelerated Computing"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-015",
+    "moduleId": "aws-03",
+    "difficulty": "easy",
+    "question": "What do you configure to be able to SSH into a new instance?",
+    "options": [
+      "A lifecycle policy",
+      "An ECR repository",
+      "A key pair",
+      "A route table"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-016",
+    "moduleId": "aws-03",
+    "difficulty": "medium",
+    "question": "Which command downloads the Nginx image on the EC2 instance?",
+    "options": [
+      "sudo docker pull nginx",
+      "sudo docker run nginx",
+      "sudo docker ps",
+      "sudo docker rm nginx"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-017",
+    "moduleId": "aws-03",
+    "difficulty": "medium",
+    "question": "Which instance family suits memory-intensive workloads?",
+    "options": [
+      "Memory Optimized",
+      "Compute Optimized",
+      "General Purpose",
+      "Storage Optimized"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-018",
+    "moduleId": "aws-03",
+    "difficulty": "medium",
+    "question": "Which command stops the container named web-server?",
+    "options": [
+      "sudo docker stop web-server",
+      "sudo docker start web-server",
+      "sudo docker logs web-server",
+      "sudo docker ps web-server"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-019",
+    "moduleId": "aws-03",
+    "difficulty": "medium",
+    "question": "Which command verifies that Docker is installed?",
+    "options": [
+      "docker ps",
+      "docker rm",
+      "docker --version",
+      "docker pull"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-020",
+    "moduleId": "aws-03",
+    "difficulty": "hard",
+    "question": "In the launch steps, which choice comes right after choosing an AMI?",
+    "options": [
+      "Select an instance type",
+      "Launch the instance",
+      "Configure the security groups",
+      "Configure storage"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-021",
+    "moduleId": "aws-03",
+    "difficulty": "hard",
+    "question": "Why set chmod 400 on the key file before using SSH?",
+    "options": [
+      "To restrict access to the private key",
+      "To encrypt the contents of the key",
+      "To share the key with other users",
+      "To make the key file executable"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-022",
+    "moduleId": "aws-03",
+    "difficulty": "hard",
+    "question": "Docker should start automatically after the instance reboots. Which command does that?",
+    "options": [
+      "sudo docker ps",
+      "sudo systemctl start docker",
+      "sudo apt update",
+      "sudo systemctl enable docker"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-023",
+    "moduleId": "aws-03",
+    "difficulty": "hard",
+    "question": "What does choosing an instance family let you do?",
+    "options": [
+      "Pick which IAM role the instance will use",
+      "Decide which subnet the instance will be placed in",
+      "Match the instance to the kind of workload it will run",
+      "Choose the Region where the instance is going to be stored"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-024",
+    "moduleId": "aws-04",
+    "difficulty": "easy",
+    "question": "Which gateway lets resources in a public subnet reach the internet?",
+    "options": [
+      "Security Group",
+      "Route table",
+      "Internet Gateway",
+      "NAT Gateway"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-025",
+    "moduleId": "aws-04",
+    "difficulty": "medium",
+    "question": "What is a private subnet?",
+    "options": [
+      "A subnet with a direct route to an Internet Gateway",
+      "A subnet that only holds a NAT Gateway and nothing else",
+      "A subnet without a direct route to an Internet Gateway",
+      "A subnet that cannot contain any instances at all"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-026",
+    "moduleId": "aws-04",
+    "difficulty": "medium",
+    "question": "Which value is an example of a CIDR block in the lesson?",
+    "options": [
+      "443/tcp",
+      "10.0.0.0/16",
+      "0.0.0.0/0",
+      "192.168.0.1"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-027",
+    "moduleId": "aws-04",
+    "difficulty": "medium",
+    "question": "What does the local route in the example route table handle?",
+    "options": [
+      "Traffic within the VPC's address range",
+      "Traffic that is blocked by the firewall",
+      "Traffic that is bound for the internet",
+      "Traffic that must pass through a NAT Gateway"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-028",
+    "moduleId": "aws-04",
+    "difficulty": "medium",
+    "question": "What does a subnet do?",
+    "options": [
+      "Scales the number of tasks of a service",
+      "Encrypts all of the traffic inside a VPC",
+      "Stores container images for use inside a VPC",
+      "Divides a VPC into smaller network segments"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-029",
+    "moduleId": "aws-04",
+    "difficulty": "hard",
+    "question": "Which rule is best for SSH access to an instance?",
+    "options": [
+      "Deny all inbound traffic to the instance",
+      "Allow TCP 80 from every address on the internet",
+      "Allow TCP 22 only from trusted IP addresses",
+      "Allow TCP 22 from every address on the internet"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-030",
+    "moduleId": "aws-04",
+    "difficulty": "hard",
+    "question": "A private subnet service needs outbound internet access only. Which component fits?",
+    "options": [
+      "Internet Gateway with a public address",
+      "A larger CIDR block",
+      "A Security Group rule for port 22",
+      "NAT Gateway"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-031",
+    "moduleId": "aws-04",
+    "difficulty": "hard",
+    "question": "Which two concepts matter when exposing a container securely on EC2?",
+    "options": [
+      "Docker networking and AWS VPC networking",
+      "IAM users, groups and ECR repositories",
+      "AMIs, key pairs and CIDR planning",
+      "CloudWatch logs, metrics and ECS tasks"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-032",
+    "moduleId": "aws-05",
+    "difficulty": "easy",
+    "question": "Which command pulls the image from the ECR repository?",
+    "options": [
+      "docker push ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/devops-app:v1",
+      "docker pull ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/devops-app:v1",
+      "docker login ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/devops-app:v1",
+      "docker tag ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/devops-app:v1"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-033",
+    "moduleId": "aws-05",
+    "difficulty": "medium",
+    "question": "What does the example repository name devops-app identify?",
+    "options": [
+      "The subnet that hosts the image",
+      "The ECS cluster that runs the image",
+      "The IAM role that pushes the image",
+      "The repository that stores the image"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-034",
+    "moduleId": "aws-05",
+    "difficulty": "medium",
+    "question": "Which image tag does the lesson example use?",
+    "options": [
+      "v1",
+      "latest",
+      "prod",
+      "stable"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-035",
+    "moduleId": "aws-05",
+    "difficulty": "medium",
+    "question": "Which practice avoids leaking secrets through images?",
+    "options": [
+      "Avoid embedding credentials in Docker images",
+      "Make every repository public for easy access",
+      "Disable all image scanning to save time",
+      "Embed access keys in every image you build"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-036",
+    "moduleId": "aws-05",
+    "difficulty": "medium",
+    "question": "Which ECR feature looks for known vulnerabilities in images?",
+    "options": [
+      "Route tables for the subnets",
+      "Image scanning",
+      "Image tagging",
+      "Lifecycle policies for the images"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-037",
+    "moduleId": "aws-05",
+    "difficulty": "hard",
+    "question": "What does an ECR registry address contain?",
+    "options": [
+      "Only the tag of the image and its size",
+      "The account ID, the Region and the ECR domain",
+      "Only the username of the developer who pushed it",
+      "Only the IP address of a server in the VPC"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-038",
+    "moduleId": "aws-05",
+    "difficulty": "hard",
+    "question": "A docker push to ECR fails with an authentication error. Which step may be missing?",
+    "options": [
+      "Creating a new VPC",
+      "Authenticating Docker with ECR",
+      "Launching an EC2 instance",
+      "Creating a task definition"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-039",
+    "moduleId": "aws-05",
+    "difficulty": "hard",
+    "question": "Why use meaningful image tags?",
+    "options": [
+      "To disable image scanning",
+      "To avoid using any IAM policies",
+      "To identify image versions clearly",
+      "To make pushes finish sooner"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-040",
+    "moduleId": "aws-06",
+    "difficulty": "easy",
+    "question": "What does ECS stand for?",
+    "options": [
+      "Elastic Compute System",
+      "Elastic Cloud Storage",
+      "Easy Container Setup",
+      "Elastic Container Service"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-041",
+    "moduleId": "aws-06",
+    "difficulty": "easy",
+    "question": "Which statement about Fargate is correct?",
+    "options": [
+      "It is a registry that stores container images",
+      "It is a serverless compute engine for containers",
+      "It is a virtual network service for subnets",
+      "It requires you to patch and manage EC2 hosts yourself"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-042",
+    "moduleId": "aws-06",
+    "difficulty": "medium",
+    "question": "Which ECS component maintains the desired number of running tasks?",
+    "options": [
+      "Container",
+      "Cluster",
+      "Service",
+      "Task Definition"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-043",
+    "moduleId": "aws-06",
+    "difficulty": "medium",
+    "question": "What does an ECS cluster group together?",
+    "options": [
+      "IAM roles, policies and permission boundaries",
+      "Container images, tags and repository policies",
+      "Subnets, route tables and internet gateways",
+      "Resources used to run tasks and services"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-044",
+    "moduleId": "aws-06",
+    "difficulty": "medium",
+    "question": "Which option lets AWS manage the underlying compute infrastructure?",
+    "options": [
+      "ECR",
+      "ECS on Fargate",
+      "ECS on EC2",
+      "Docker on EC2"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-045",
+    "moduleId": "aws-06",
+    "difficulty": "hard",
+    "question": "Why use orchestration instead of manually running docker run in production?",
+    "options": [
+      "Orchestration makes every container image smaller",
+      "Many containers across machines need automated scaling and recovery",
+      "Orchestration removes the need for container images",
+      "Orchestration removes the need for any networking setup"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-046",
+    "moduleId": "aws-06",
+    "difficulty": "hard",
+    "question": "Which settings appear in a task definition?",
+    "options": [
+      "AMI identifiers, key pairs, instance types and storage volumes",
+      "Billing alerts, invoices, budgets and cost reports",
+      "CPU and memory, ports, environment variables, logging and roles",
+      "Route tables, subnets, gateways, CIDR blocks and security groups"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-047",
+    "moduleId": "aws-06",
+    "difficulty": "hard",
+    "question": "What is a trade-off of ECS on EC2 compared with Fargate?",
+    "options": [
+      "No hosts to maintain or monitor at all",
+      "AWS manages every host and its patches for you",
+      "More control over hosts, but more infrastructure to manage",
+      "No control over the hosts at all, ever"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-048",
+    "moduleId": "aws-07",
+    "difficulty": "easy",
+    "question": "What does a container health check help identify?",
+    "options": [
+      "The IAM users that exist in the account",
+      "The size of the AMI that is in use",
+      "The cheapest Region for running the workload for a year",
+      "Containers whose apps are not responding as expected"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-049",
+    "moduleId": "aws-07",
+    "difficulty": "medium",
+    "question": "Which CloudWatch capability can trigger alerts?",
+    "options": [
+      "Metrics such as CPU and memory usage",
+      "Route tables and subnets of a VPC",
+      "Subnets and gateways of a VPC",
+      "AMIs and key pairs of an instance"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-050",
+    "moduleId": "aws-07",
+    "difficulty": "medium",
+    "question": "Which service runs the containers in the final project's workflow?",
+    "options": [
+      "IAM",
+      "ECR",
+      "Fargate",
+      "EC2"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-051",
+    "moduleId": "aws-07",
+    "difficulty": "hard",
+    "question": "What does the HEALTHCHECK command in the example do?",
+    "options": [
+      "Scales the number of running tasks up or down",
+      "Pushes the image to the registry for you",
+      "Lists the repositories that exist in the account",
+      "Runs curl against localhost and exits with 1 on failure"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-052",
+    "moduleId": "aws-07",
+    "difficulty": "hard",
+    "question": "Why send container logs to CloudWatch in production?",
+    "options": [
+      "To access logs centrally for troubleshooting",
+      "To make the containers start much faster",
+      "To avoid having to write any logs at all",
+      "To reduce the monthly cost of the instances"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-053",
+    "moduleId": "aws-07",
+    "difficulty": "hard",
+    "question": "Which tasks does the final project include?",
+    "options": [
+      "Only configuring a VPC with subnets, routes and several security groups",
+      "Only creating one EC2 instance, connecting to it with SSH and installing Docker",
+      "Only creating IAM users, attaching policies and enabling MFA for each one",
+      "Building and pushing an image, deploying it on Fargate and checking logs"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-054",
+    "moduleId": "aws-07",
+    "difficulty": "hard",
+    "question": "Which tool is used in the final project to inspect application logs?",
+    "options": [
+      "ECR",
+      "CloudWatch",
+      "IAM",
+      "VPC"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-055",
+    "moduleId": "aws-07",
+    "difficulty": "hard",
+    "question": "Which practice helps when a new release misbehaves?",
+    "options": [
+      "Disabling monitoring after the release",
+      "Planning deployment rollback procedures",
+      "Using only the latest tag for every image",
+      "Removing health checks to save resources"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-056",
+    "moduleId": "aws-08",
+    "difficulty": "easy",
+    "question": "Which AWS service provides scalable object storage?",
+    "options": [
+      "Amazon VPC",
+      "Amazon S3",
+      "AWS Lambda",
+      "Amazon EC2"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-057",
+    "moduleId": "aws-08",
+    "difficulty": "medium",
+    "question": "Which command downloads profile.jpg from the bucket to the current folder?",
+    "options": [
+      "aws s3 rm s3://my-app-storage/profile.jpg",
+      "aws s3 ls s3://my-app-storage/profile.jpg",
+      "aws s3 cp ./profile.jpg s3://my-app-storage/profile.jpg",
+      "aws s3 cp s3://my-app-storage/profile.jpg ./profile.jpg"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-058",
+    "moduleId": "aws-08",
+    "difficulty": "medium",
+    "question": "What is an object key in S3?",
+    "options": [
+      "The password used to encrypt the bucket",
+      "The Region where the object is stored",
+      "The unique name of an object within a bucket",
+      "The IAM user that owns the object"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-059",
+    "moduleId": "aws-08",
+    "difficulty": "medium",
+    "question": "Which storage class is for infrequently accessed data kept in one Availability Zone?",
+    "options": [
+      "S3 Glacier Instant Retrieval",
+      "S3 One Zone-IA",
+      "S3 Intelligent-Tiering",
+      "S3 Standard"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-060",
+    "moduleId": "aws-08",
+    "difficulty": "hard",
+    "question": "Which storage class is meant for data with changing access patterns?",
+    "options": [
+      "S3 One Zone-IA",
+      "S3 Standard-IA",
+      "S3 Intelligent-Tiering",
+      "S3 Glacier Deep Archive"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-061",
+    "moduleId": "aws-08",
+    "difficulty": "hard",
+    "question": "What is an S3 bucket policy?",
+    "options": [
+      "A Dockerfile that describes how to build the bucket",
+      "A JSON document that defines who can access the bucket",
+      "A shell script that uploads the objects to it",
+      "A YAML manifest that creates the bucket itself"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-062",
+    "moduleId": "aws-08",
+    "difficulty": "hard",
+    "question": "Which statement about a bucket's Region is correct?",
+    "options": [
+      "The Region is stored as part of each object key",
+      "One bucket automatically spans every Region",
+      "The Region can be left empty when creating a bucket",
+      "Each bucket is created in a specific AWS Region"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-063",
+    "moduleId": "aws-08",
+    "difficulty": "hard",
+    "question": "Which problem of storing files on the application server does S3 address?",
+    "options": [
+      "Limited storage capacity and hard backups",
+      "Slow CPU performance of the app server",
+      "Missing IAM roles for the app users",
+      "Failing DNS lookups for the application users"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-064",
+    "moduleId": "aws-08",
+    "difficulty": "hard",
+    "question": "Which kinds of files can S3 static website hosting serve?",
+    "options": [
+      "Only Docker image layers",
+      "Only HTML pages with no other files",
+      "HTML, CSS, JavaScript and images",
+      "Only database dump files"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-065",
+    "moduleId": "aws-08",
+    "difficulty": "hard",
+    "question": "Which principle should guide how access to S3 buckets is granted?",
+    "options": [
+      "Public access by default",
+      "Least privilege",
+      "Shared root credentials",
+      "Maximum access for every user"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-066",
+    "moduleId": "aws-08",
+    "difficulty": "hard",
+    "question": "What does a lifecycle rule do with long-term backups in the lesson's example?",
+    "options": [
+      "Encrypts them with a new key",
+      "Makes them publicly readable",
+      "Moves them to S3 Glacier",
+      "Deletes them after one day"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-067",
+    "moduleId": "aws-09",
+    "difficulty": "easy",
+    "question": "Which runtimes does Lambda support, according to the lesson?",
+    "options": [
+      "Python, Node.js and Java",
+      "Only Bash scripts",
+      "Only SQL queries",
+      "Only COBOL programs"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-068",
+    "moduleId": "aws-09",
+    "difficulty": "easy",
+    "question": "What does the context parameter of a handler provide?",
+    "options": [
+      "The size of the deployment package",
+      "The data of the triggering event",
+      "Information about the execution",
+      "The IAM role of the function"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-069",
+    "moduleId": "aws-09",
+    "difficulty": "medium",
+    "question": "What does the example Python function return?",
+    "options": [
+      "An object read from S3",
+      "A Docker image of the function",
+      "An IAM policy document",
+      "A status code 200 and a JSON body"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-070",
+    "moduleId": "aws-09",
+    "difficulty": "medium",
+    "question": "Which setting limits how long a Lambda function may run?",
+    "options": [
+      "Trigger",
+      "Runtime",
+      "Timeout",
+      "Handler"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-071",
+    "moduleId": "aws-09",
+    "difficulty": "medium",
+    "question": "Which trigger source matches the example \"message received\"?",
+    "options": [
+      "Amazon S3",
+      "Amazon API Gateway",
+      "Amazon EventBridge",
+      "Amazon SQS"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-072",
+    "moduleId": "aws-09",
+    "difficulty": "medium",
+    "question": "Which trigger source matches the example \"database record changed\"?",
+    "options": [
+      "Amazon SNS",
+      "DynamoDB Streams",
+      "Amazon API Gateway",
+      "Amazon SQS"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-073",
+    "moduleId": "aws-09",
+    "difficulty": "hard",
+    "question": "Which statement about EC2 and Lambda is correct?",
+    "options": [
+      "With Lambda you manage the instances; AWS manages the infrastructure for EC2",
+      "You manage the servers for both services",
+      "AWS manages everything for EC2 and nothing for Lambda",
+      "With EC2 you manage the instances; AWS manages the infrastructure for Lambda"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-074",
+    "moduleId": "aws-09",
+    "difficulty": "hard",
+    "question": "Which configuration options does the lesson list for Lambda?",
+    "options": [
+      "Tags, budgets, invoices and cost reports",
+      "Route tables, subnets, gateways and CIDR ranges",
+      "AMI identifiers, key pairs, volumes and instance types",
+      "Memory, timeout, storage, concurrency and package size"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-075",
+    "moduleId": "aws-09",
+    "difficulty": "hard",
+    "question": "Why can Lambda be cheaper than an always-on server for resizing images?",
+    "options": [
+      "The function never needs any permissions to run",
+      "The function stores the images by itself forever",
+      "It replaces S3 as the storage for all the images",
+      "You pay for requests and run time, not idle servers"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-076",
+    "moduleId": "aws-09",
+    "difficulty": "hard",
+    "question": "What happens after S3 generates an object-created event in the image example?",
+    "options": [
+      "CloudWatch resizes the image automatically",
+      "Lambda deletes the bucket that sent the event",
+      "An EC2 instance is launched for each image",
+      "The event invokes Lambda, which resizes the image"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "aws-ft-077",
+    "moduleId": "aws-09",
+    "difficulty": "hard",
+    "question": "What is a sensible use of environment variables in Lambda?",
+    "options": [
+      "Storing plaintext passwords for the database",
+      "Storing the execution logs of the function",
+      "Keeping settings such as BUCKET_NAME out of code",
+      "Storing the full source code of the function"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "aws-ft-078",
+    "moduleId": "aws-09",
+    "difficulty": "hard",
+    "question": "Which Python code writes a message to CloudWatch Logs?",
+    "options": [
+      "logger.info(\"Lambda function started\")",
+      "os.environ.log(\"Lambda function started\")",
+      "boto3.delete(\"Lambda function started\")",
+      "print_to_s3(\"Lambda function started\")"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "aws-ft-079",
+    "moduleId": "aws-09",
+    "difficulty": "hard",
+    "question": "In the order-processing example, what happens right after Lambda processes the order?",
+    "options": [
+      "An event triggers the function",
+      "The result is stored in a database",
+      "A server is provisioned for it",
+      "The customer places the order"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "aws-ft-080",
+    "moduleId": "aws-09",
+    "difficulty": "hard",
+    "question": "Where do you set the memory and timeout of a function?",
+    "options": [
+      "In the function's configuration",
+      "In an S3 bucket policy",
+      "In a VPC route table",
+      "In an AMI definition"
+    ],
+    "correctOption": 0
+  }
+]

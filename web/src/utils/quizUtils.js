@@ -63,8 +63,9 @@ export function getReviewItemEvaluation(item) {
   const isIncorrectAttempt = isAttempted && !isCorrect;
   const isUnattempted = !isAttempted && !isCorrect;
 
-  // Show explanations strictly for incorrectly attempted questions only.
-  const showExplanation = Boolean(isIncorrectAttempt && item?.explanation);
+  // Show explanations whenever present (all 20 End Quiz items on both pass and fail; FastTrack banks have no explanations).
+  const showExplanation =
+    typeof item?.explanation === "string" && item.explanation.trim().length > 0;
 
   return {
     isAttempted,

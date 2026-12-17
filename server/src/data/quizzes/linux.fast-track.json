@@ -1,0 +1,1042 @@
+[
+  {
+    "id": "linux-ft-001",
+    "moduleId": "linux-01",
+    "difficulty": "easy",
+    "question": "Which command lists the contents of a directory?",
+    "options": [
+      "cd",
+      "mv",
+      "rm",
+      "ls"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-002",
+    "moduleId": "linux-01",
+    "difficulty": "easy",
+    "question": "What does cd ~ do?",
+    "options": [
+      "Moves up to the parent directory",
+      "Lists the hidden files in the folder",
+      "Creates a new home folder here",
+      "Takes you to your home directory"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-003",
+    "moduleId": "linux-01",
+    "difficulty": "medium",
+    "question": "Which command copies notes.txt to backup.txt?",
+    "options": [
+      "touch notes.txt backup.txt",
+      "rm notes.txt backup.txt",
+      "cp notes.txt backup.txt",
+      "mv notes.txt backup.txt"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-004",
+    "moduleId": "linux-01",
+    "difficulty": "medium",
+    "question": "Which command shows the first five lines of application.log?",
+    "options": [
+      "tail -n 5 application.log",
+      "less -5 application.log",
+      "cat -5 application.log",
+      "head -n 5 application.log"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-005",
+    "moduleId": "linux-01",
+    "difficulty": "medium",
+    "question": "Which command lets you scroll through a long file one screen at a time?",
+    "options": [
+      "touch application.log",
+      "pwd application.log",
+      "cp application.log",
+      "less application.log"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-006",
+    "moduleId": "linux-01",
+    "difficulty": "medium",
+    "question": "Which directory typically stores logs and application data?",
+    "options": [
+      "/home",
+      "/tmp",
+      "/bin",
+      "/var"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-007",
+    "moduleId": "linux-01",
+    "difficulty": "medium",
+    "question": "What is an absolute path?",
+    "options": [
+      "A path measured from the current directory",
+      "A path that starts at the root directory /",
+      "A path that always ends with .txt",
+      "A path that only works inside /tmp"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-008",
+    "moduleId": "linux-01",
+    "difficulty": "medium",
+    "question": "Why is Linux important for DevOps work?",
+    "options": [
+      "Linux replaces cloud platforms entirely for DevOps",
+      "Linux is required for writing any HTML and CSS code",
+      "Docker and Kubernetes commonly run on Linux",
+      "Git cannot be installed on any other operating system"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-009",
+    "moduleId": "linux-01",
+    "difficulty": "hard",
+    "question": "You are unsure which folder you are in and the file you expect is missing. What is a sensible first step?",
+    "options": [
+      "Run rm -r on the folder and start again",
+      "Run chmod 777 on every file nearby",
+      "Create a new directory with mkdir and hope",
+      "Run pwd to confirm your location, then ls -la"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-010",
+    "moduleId": "linux-01",
+    "difficulty": "hard",
+    "question": "A log file contains ERROR, Error and error lines. Which command finds all of them?",
+    "options": [
+      "grep -r \"error\" application.log",
+      "grep -i \"error\" application.log",
+      "grep \"error\" application.log",
+      "cat \"error\" application.log"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-011",
+    "moduleId": "linux-01",
+    "difficulty": "hard",
+    "question": "A script must work no matter which folder it is run from. Which kind of path is safest?",
+    "options": [
+      "Absolute paths that start at /",
+      "Paths containing only a file name",
+      "Relative paths from the current folder",
+      "Paths that begin with two dots"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-012",
+    "moduleId": "linux-01",
+    "difficulty": "hard",
+    "question": "From /home/student you run mkdir -p projects/linux and then cd projects/linux. Which command takes you back to /home/student?",
+    "options": [
+      "cd ../..",
+      "pwd",
+      "cd ..",
+      "cd ~/projects"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-013",
+    "moduleId": "linux-01",
+    "difficulty": "hard",
+    "question": "You run mv notes.txt projects/. What is true afterwards?",
+    "options": [
+      "notes.txt left the current folder and is now in projects",
+      "notes.txt is deleted and projects is left empty",
+      "A copy of notes.txt stays in the current folder",
+      "projects is renamed to notes.txt by the command"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-014",
+    "moduleId": "linux-01",
+    "difficulty": "hard",
+    "question": "Which sequence creates projects/linux and then an empty notes.txt inside it?",
+    "options": [
+      "mkdir -p projects/linux, then touch projects/linux/notes.txt",
+      "touch projects/linux/notes.txt, then mkdir -p projects/linux",
+      "cp projects/linux notes.txt, then mv notes.txt projects",
+      "cd projects/linux, then rm notes.txt afterwards"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-015",
+    "moduleId": "linux-01",
+    "difficulty": "hard",
+    "question": "Which command searches every file under ./logs for database, ignoring case?",
+    "options": [
+      "grep -r \"Database\" ./logs",
+      "cat -ri \"database\" ./logs",
+      "grep -ri \"database\" ./logs",
+      "grep -i \"database\" ./logs"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-016",
+    "moduleId": "linux-01",
+    "difficulty": "hard",
+    "question": "A path begins with /etc. What does that tell you?",
+    "options": [
+      "It points to a temporary folder cleared at reboot",
+      "It points to the folder for logs and application data",
+      "It is a relative path from your home directory",
+      "It is an absolute path into the configuration directory"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-017",
+    "moduleId": "linux-02",
+    "difficulty": "easy",
+    "question": "Which command shows your user and group identity numbers?",
+    "options": [
+      "touch",
+      "ps",
+      "id",
+      "cd"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-018",
+    "moduleId": "linux-02",
+    "difficulty": "easy",
+    "question": "What does the permission letter x stand for?",
+    "options": [
+      "Expand",
+      "Execute",
+      "Exclude",
+      "Extract"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-019",
+    "moduleId": "linux-02",
+    "difficulty": "medium",
+    "question": "Which number represents write permission in numeric mode?",
+    "options": [
+      "2",
+      "4",
+      "6",
+      "1"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-020",
+    "moduleId": "linux-02",
+    "difficulty": "medium",
+    "question": "Which command sets deploy.sh to rwxr-xr-x using numbers?",
+    "options": [
+      "chmod 755 deploy.sh",
+      "chown 755 deploy.sh",
+      "chmod 644 deploy.sh",
+      "sudo 755 deploy.sh"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-021",
+    "moduleId": "linux-02",
+    "difficulty": "medium",
+    "question": "What does ls -l show for each file?",
+    "options": [
+      "Its permissions, owner and group details",
+      "The IP address of the host holding the file",
+      "Only the names of the hidden files in it",
+      "The processes that are currently using the file"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-022",
+    "moduleId": "linux-02",
+    "difficulty": "medium",
+    "question": "Which user has extensive administrative privileges on Linux?",
+    "options": [
+      "student",
+      "visitor",
+      "guest",
+      "root"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-023",
+    "moduleId": "linux-02",
+    "difficulty": "hard",
+    "question": "Which value makes notes.txt readable and writable by its owner only?",
+    "options": [
+      "755",
+      "644",
+      "777",
+      "600"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-024",
+    "moduleId": "linux-02",
+    "difficulty": "hard",
+    "question": "What access does chmod 744 deploy.sh give?",
+    "options": [
+      "Everyone has full access to the file",
+      "Only the owner can run it, and nobody can read it",
+      "Owner has full access; group and others can only read",
+      "Owner can only read; group and others have full access"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-025",
+    "moduleId": "linux-02",
+    "difficulty": "hard",
+    "question": "A file shows -rwxr-xr-- and a user in its group runs it. What can that user do?",
+    "options": [
+      "Read and run it, but not modify it",
+      "Nothing, because the group has no permissions",
+      "Modify it, but not run it",
+      "Run it and modify it"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-026",
+    "moduleId": "linux-02",
+    "difficulty": "hard",
+    "question": "Why should you verify the command and path before running a sudo command?",
+    "options": [
+      "sudo only works on plain text files and scripts",
+      "Elevated commands can change or delete protected files",
+      "sudo always asks for the owner of the file first",
+      "sudo makes every command run much more slowly"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-027",
+    "moduleId": "linux-02",
+    "difficulty": "hard",
+    "question": "What is the difference between chmod and chown?",
+    "options": [
+      "chmod changes the owner; chown changes permissions",
+      "chmod changes permissions; chown changes the owner",
+      "chmod is for folders and chown is for files only",
+      "They are identical commands with different names"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-028",
+    "moduleId": "linux-02",
+    "difficulty": "hard",
+    "question": "A script must be runnable by everyone, but only its owner should edit it. Which command fits best?",
+    "options": [
+      "chmod 600 deploy.sh",
+      "chmod 777 deploy.sh",
+      "chmod 444 deploy.sh",
+      "chmod 755 deploy.sh"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-029",
+    "moduleId": "linux-03",
+    "difficulty": "easy",
+    "question": "Which command shows the status of the nginx service?",
+    "options": [
+      "top nginx",
+      "ps nginx",
+      "journalctl nginx status",
+      "systemctl status nginx"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-030",
+    "moduleId": "linux-03",
+    "difficulty": "easy",
+    "question": "What does PID stand for?",
+    "options": [
+      "Port Interface Domain",
+      "Permission ID",
+      "Process ID",
+      "Program Index Data"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-031",
+    "moduleId": "linux-03",
+    "difficulty": "easy",
+    "question": "Which command restarts the nginx service?",
+    "options": [
+      "ps aux nginx",
+      "sudo systemctl restart nginx",
+      "sudo systemctl enable nginx",
+      "systemctl status nginx"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-032",
+    "moduleId": "linux-03",
+    "difficulty": "medium",
+    "question": "Which command stops the nginx service?",
+    "options": [
+      "sudo systemctl status nginx",
+      "sudo systemctl enable nginx",
+      "sudo systemctl stop nginx",
+      "journalctl -u nginx"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-033",
+    "moduleId": "linux-03",
+    "difficulty": "medium",
+    "question": "Which command displays the logs for the nginx unit?",
+    "options": [
+      "ps -log nginx",
+      "journalctl -u nginx",
+      "systemctl logs nginx",
+      "cat nginx"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-034",
+    "moduleId": "linux-03",
+    "difficulty": "medium",
+    "question": "What does top help you spot?",
+    "options": [
+      "Processes using a lot of CPU or memory",
+      "Files with the wrong permissions",
+      "Domains that fail a DNS lookup",
+      "Keys that have expired"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-035",
+    "moduleId": "linux-03",
+    "difficulty": "medium",
+    "question": "Which pair of commands checks service state and recent logs?",
+    "options": [
+      "chmod +x nginx and chown nginx",
+      "systemctl status nginx and journalctl -u nginx -n 20",
+      "sudo apt update and sudo apt install nginx",
+      "ps aux and kill 2450"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-036",
+    "moduleId": "linux-03",
+    "difficulty": "hard",
+    "question": "After sudo systemctl enable nginx, what is true?",
+    "options": [
+      "nginx is running and will not return after a reboot",
+      "nginx is removed from the system entirely",
+      "nginx is set to start at boot, but may not run now",
+      "nginx is restarted immediately in every possible case"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-037",
+    "moduleId": "linux-03",
+    "difficulty": "hard",
+    "question": "You need to stop a stuck process with PID 3188 without damaging data if possible. Which approach fits?",
+    "options": [
+      "Delete the program's directory to stop it",
+      "Try kill 3188 first, then kill -9 only if it fails",
+      "Run kill -9 3188 straight away every single time",
+      "Run ps aux again and wait for it to stop"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-038",
+    "moduleId": "linux-03",
+    "difficulty": "hard",
+    "question": "A service crashes right after it starts. Which action shows the reason?",
+    "options": [
+      "Read the recent logs with journalctl -u servicename",
+      "Run kill -9 on it again until it stays up",
+      "Run chmod 777 on the service's whole folder tree",
+      "Reinstall the whole operating system from scratch"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-039",
+    "moduleId": "linux-03",
+    "difficulty": "hard",
+    "question": "A web server is slow and the machine feels overloaded. Which command shows the busiest processes live?",
+    "options": [
+      "ls -la",
+      "ps -l",
+      "top",
+      "pwd"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-040",
+    "moduleId": "linux-03",
+    "difficulty": "hard",
+    "question": "You want to watch nginx messages while you test requests. Which command fits?",
+    "options": [
+      "journalctl -u nginx -f",
+      "ps aux nginx",
+      "journalctl -u nginx -n 5",
+      "systemctl status nginx"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-041",
+    "moduleId": "linux-03",
+    "difficulty": "hard",
+    "question": "After editing nginx's configuration you want it to pick up the changes. Which command applies?",
+    "options": [
+      "sudo systemctl enable nginx",
+      "journalctl -u nginx -n 20",
+      "sudo systemctl restart nginx",
+      "systemctl status nginx"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-042",
+    "moduleId": "linux-03",
+    "difficulty": "hard",
+    "question": "Why is checking status and logs together a good troubleshooting start?",
+    "options": [
+      "Both commands change the permissions of the service",
+      "Both commands restart the service automatically",
+      "Status repairs the service and logs delete the errors",
+      "Status shows the state and logs explain events"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-043",
+    "moduleId": "linux-04",
+    "difficulty": "easy",
+    "question": "Which port does HTTPS commonly use?",
+    "options": [
+      "22",
+      "80",
+      "443",
+      "3000"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-044",
+    "moduleId": "linux-04",
+    "difficulty": "easy",
+    "question": "Which command makes an HTTP request to a website from the terminal?",
+    "options": [
+      "curl https://example.com",
+      "ssh https://example.com",
+      "ss https://example.com",
+      "chmod https://example.com"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-045",
+    "moduleId": "linux-04",
+    "difficulty": "medium",
+    "question": "What does an IP address identify?",
+    "options": [
+      "The owner of a file or folder",
+      "A package version number",
+      "A device or interface",
+      "A shell script on the machine"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-046",
+    "moduleId": "linux-04",
+    "difficulty": "medium",
+    "question": "Which command connects to a remote server as student at 192.168.1.50?",
+    "options": [
+      "ssh student@192.168.1.50",
+      "ping student@192.168.1.50",
+      "ssh-keygen student@192.168.1.50",
+      "curl student@192.168.1.50"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-047",
+    "moduleId": "linux-04",
+    "difficulty": "medium",
+    "question": "Which key can safely be installed on a remote server?",
+    "options": [
+      "A file of passwords",
+      "The public key",
+      "Both keys together",
+      "The private key"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-048",
+    "moduleId": "linux-04",
+    "difficulty": "medium",
+    "question": "What does ping -c 4 google.com send?",
+    "options": [
+      "Four SSH keys to the host",
+      "Four test requests to the host",
+      "Four files to the host",
+      "Four DNS records to the host"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-049",
+    "moduleId": "linux-04",
+    "difficulty": "hard",
+    "question": "What does a port number identify in network communication?",
+    "options": [
+      "A communication endpoint on a device",
+      "A software package source",
+      "A user's SSH key pair",
+      "A physical network card inside the device"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-050",
+    "moduleId": "linux-04",
+    "difficulty": "hard",
+    "question": "You need key-based login to a cloud server. Which order is right?",
+    "options": [
+      "Connect first and create the key afterwards",
+      "Generate a key pair, install the public key, then connect",
+      "Commit the private key to GitHub, then connect",
+      "Install the private key on the server, then generate the pair"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-051",
+    "moduleId": "linux-04",
+    "difficulty": "hard",
+    "question": "Which command shows whether a process is listening on port 3000 and which process it is?",
+    "options": [
+      "ping localhost",
+      "sudo ss -tulpn",
+      "ss -tuln without sudo",
+      "curl -I localhost"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-052",
+    "moduleId": "linux-04",
+    "difficulty": "hard",
+    "question": "Why does the lesson warn about SSH keys and GitHub?",
+    "options": [
+      "GitHub requires the private key in every repository",
+      "SSH keys are stored inside every commit",
+      "The private key must never be committed to GitHub",
+      "Public keys must be hidden from servers"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-053",
+    "moduleId": "linux-04",
+    "difficulty": "hard",
+    "question": "curl -I returns headers from a site, but the browser shows a blank page. What does this suggest?",
+    "options": [
+      "SSH is blocking the page from loading in the browser",
+      "The server responds, so the page or front end may be at fault",
+      "DNS has been switched off for the site by its owner",
+      "The domain name does not exist at all"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-054",
+    "moduleId": "linux-04",
+    "difficulty": "hard",
+    "question": "Which pair of commands first checks reachability and then the HTTP response?",
+    "options": [
+      "ss -tuln, then ssh-copy-id",
+      "ssh-keygen, then ping",
+      "curl -I https://example.com, then ssh-keygen",
+      "ping -c 4 example.com, then curl -I https://example.com"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-055",
+    "moduleId": "linux-05",
+    "difficulty": "easy",
+    "question": "Which package manager do newer Red Hat-based systems use?",
+    "options": [
+      "apt",
+      "dnf",
+      "ssh",
+      "nano"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-056",
+    "moduleId": "linux-05",
+    "difficulty": "medium",
+    "question": "Which command installs nginx on Ubuntu?",
+    "options": [
+      "sudo apt install nginx",
+      "sudo apt remove nginx",
+      "sudo nano nginx",
+      "sudo dnf install nginx"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-057",
+    "moduleId": "linux-05",
+    "difficulty": "medium",
+    "question": "Which command removes nginx on Ubuntu?",
+    "options": [
+      "sudo apt install nginx",
+      "sudo apt update",
+      "sudo dnf install nginx",
+      "sudo apt remove nginx"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-058",
+    "moduleId": "linux-05",
+    "difficulty": "medium",
+    "question": "Which shortcut exits nano?",
+    "options": [
+      "Ctrl + O",
+      "Ctrl + X",
+      "Esc",
+      ":q!"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-059",
+    "moduleId": "linux-05",
+    "difficulty": "medium",
+    "question": "Which Vim command saves the file and quits?",
+    "options": [
+      "i",
+      ":q!",
+      ":wq",
+      ":w"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-060",
+    "moduleId": "linux-05",
+    "difficulty": "hard",
+    "question": "Why do package manager commands differ between servers?",
+    "options": [
+      "Every distribution uses exactly the same apt tool",
+      "Package managers are tied to the type of CPU installed",
+      "Package managers are chosen randomly at boot time",
+      "The package manager depends on the Linux distribution"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-061",
+    "moduleId": "linux-05",
+    "difficulty": "hard",
+    "question": "You press Esc in Vim and type :wq. What happens?",
+    "options": [
+      "Vim exits without saving the file",
+      "The file is saved and Vim exits",
+      "Vim enters Insert mode for typing",
+      "Vim opens a second file for editing"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-062",
+    "moduleId": "linux-05",
+    "difficulty": "hard",
+    "question": "You edited a config file in Vim by mistake and want to leave without keeping changes. Which command?",
+    "options": [
+      ":w",
+      ":i",
+      ":q!",
+      ":wq"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-063",
+    "moduleId": "linux-05",
+    "difficulty": "hard",
+    "question": "Before installing a package on an unfamiliar server, which step helps you choose apt or dnf?",
+    "options": [
+      "Run sudo apt remove on everything",
+      "Run kill -9 on process 1",
+      "Check cat /etc/os-release",
+      "Run chmod 755 on the /etc folder"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-064",
+    "moduleId": "linux-05",
+    "difficulty": "hard",
+    "question": "Which statement about sudo apt update is accurate on Ubuntu?",
+    "options": [
+      "It starts the nginx service on the system",
+      "It installs the nginx package on the system",
+      "It removes any unused packages on the system",
+      "It refreshes the package information"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-065",
+    "moduleId": "linux-06",
+    "difficulty": "easy",
+    "question": "Which command runs a script named backup.sh in the current folder?",
+    "options": [
+      "./backup.sh",
+      "backup.sh run",
+      "ls ./backup.sh",
+      "cd backup.sh"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-066",
+    "moduleId": "linux-06",
+    "difficulty": "easy",
+    "question": "Which symbol do you put before a variable name to read its value?",
+    "options": [
+      "$",
+      "@",
+      "%",
+      "#"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-067",
+    "moduleId": "linux-06",
+    "difficulty": "medium",
+    "question": "Which line prints Welcome, Student using the variable name?",
+    "options": [
+      "print \"Welcome, $name\"",
+      "echo Welcome, $ name",
+      "echo \"Welcome, $name\"",
+      "echo \"Welcome, name\""
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-068",
+    "moduleId": "linux-06",
+    "difficulty": "medium",
+    "question": "What does mkdir -p \"$BACKUP_ROOT\" ensure in backup.sh?",
+    "options": [
+      "The backup folder is made read-only",
+      "The backup folder is renamed with a timestamp",
+      "The backup folder exists, including any missing parents",
+      "The backup folder is emptied of old files"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-069",
+    "moduleId": "linux-06",
+    "difficulty": "medium",
+    "question": "What does the fi keyword do in a Bash script?",
+    "options": [
+      "Exits the script",
+      "Creates a file",
+      "Starts a for loop",
+      "Ends an if block"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-070",
+    "moduleId": "linux-06",
+    "difficulty": "medium",
+    "question": "What does done mark in a for loop?",
+    "options": [
+      "The end of the whole script",
+      "The start of a function",
+      "A successful backup",
+      "The end of the loop body"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-071",
+    "moduleId": "linux-06",
+    "difficulty": "medium",
+    "question": "What is the purpose of the echo command in backup.sh?",
+    "options": [
+      "Changing the permissions of the script",
+      "Printing messages to the user",
+      "Creating the backup directory",
+      "Copying files into the backup folder"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-072",
+    "moduleId": "linux-06",
+    "difficulty": "medium",
+    "question": "Which test is true when the variable SOURCE_DIR is empty?",
+    "options": [
+      "[ -z \"$SOURCE_DIR\" ]",
+      "[ -x \"$SOURCE_DIR\" ]",
+      "[ -f \"$SOURCE_DIR\" ]",
+      "[ -d \"$SOURCE_DIR\" ]"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-073",
+    "moduleId": "linux-06",
+    "difficulty": "hard",
+    "question": "Which condition stops the script when no valid directory is supplied?",
+    "options": [
+      " [ ! -d \"$SOURCE_DIR\" ]",
+      "[ -z \"$SOURCE_DIR\" ] ",
+      "[ -r \"$SOURCE_DIR\" ]",
+      "[ -f \"$SOURCE_DIR\" ] && echo done"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-074",
+    "moduleId": "linux-06",
+    "difficulty": "hard",
+    "question": "The script prints Backup failed. and exits with 1. What probably happened?",
+    "options": [
+      "The shebang line was missing from the file",
+      "The home directory was empty at the time",
+      "The TIMESTAMP variable was empty and was ignored",
+      "The cp -r copy step returned a failure status"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-075",
+    "moduleId": "linux-06",
+    "difficulty": "hard",
+    "question": "Why does the script read the source directory from $1?",
+    "options": [
+      "So the user can choose the directory",
+      "So the timestamp is hidden from the user",
+      "So the script always copies the same folder",
+      "So the script becomes read-only for everyone"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "linux-ft-076",
+    "moduleId": "linux-06",
+    "difficulty": "hard",
+    "question": "Which command checks that a new backup exists after you run the script?",
+    "options": [
+      "rm $HOME/backups",
+      "chmod $HOME/backups",
+      "cat $HOME/backups",
+      "ls $HOME/backups"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "linux-ft-077",
+    "moduleId": "linux-06",
+    "difficulty": "hard",
+    "question": "You run ./backup.sh missing-folder. What should the lesson's script do?",
+    "options": [
+      "Create missing-folder and copy it anyway",
+      "Delete the backups folder first",
+      "Print the usage message and exit with 1",
+      "Back up the home directory instead"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-078",
+    "moduleId": "linux-06",
+    "difficulty": "hard",
+    "question": "Which feature lets a script behave differently if config.txt exists or not?",
+    "options": [
+      "The chmod command with +x",
+      "A for loop over values",
+      "An if/else conditional",
+      "The shebang line at the top"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "linux-ft-079",
+    "moduleId": "linux-06",
+    "difficulty": "hard",
+    "question": "Why are names like SOURCE_DIR and BACKUP_ROOT helpful?",
+    "options": [
+      "They hide the directory name from users",
+      "They make the script easier to read",
+      "They make Bash run the script faster",
+      "They make the script executable by Bash"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "linux-ft-080",
+    "moduleId": "linux-06",
+    "difficulty": "hard",
+    "question": "What does the backup mini project demonstrate?",
+    "options": [
+      "Combining variables, conditions and file operations to automate",
+      "Installing packages automatically every time the system boots",
+      "Starting services in the background with systemd",
+      "Replacing Linux permissions with shell variables"
+    ],
+    "correctOption": 0
+  }
+]

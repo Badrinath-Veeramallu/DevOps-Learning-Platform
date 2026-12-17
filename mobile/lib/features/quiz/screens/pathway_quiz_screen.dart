@@ -1752,13 +1752,29 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
-                          'Answer key unlocks after passing. Review the explanation below before retrying.',
+                          item.explanation != null
+                              ? 'Answer key unlocks after passing. Review the explanation below before retrying.'
+                              : 'Answer key unlocks after passing. Review the module concepts before retrying.',
                           style: AppTypography.bodySmall.copyWith(
                             color: AppColors.textSubtle,
                             fontStyle: FontStyle.italic,
                           ),
                         ),
                       ),
+                    if (!item.answerHidden &&
+                        item.correctOption != null &&
+                        item.correctOption! >= 0 &&
+                        item.correctOption! < item.options.length &&
+                        !item.isAttempted) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        'Selected Answer: Skipped',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textMuted,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                     if (item.explanation != null) ...[
                       const SizedBox(height: 6),
                       Container(
@@ -1767,11 +1783,29 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                           color: AppColors.surfaceElevated,
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: Text(
-                          'Explanation: ${item.explanation}',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textMuted,
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (!item.answerHidden &&
+                                item.correctOption != null &&
+                                item.correctOption! >= 0 &&
+                                item.correctOption! < item.options.length) ...[
+                              Text(
+                                'Correct Answer: ${String.fromCharCode(65 + item.correctOption!)}. ${item.options[item.correctOption!]}',
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: AppColors.success,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                            ],
+                            Text(
+                              'Explanation: ${item.explanation}',
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],

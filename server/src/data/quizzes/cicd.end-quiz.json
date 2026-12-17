@@ -1,0 +1,1122 @@
+[
+  {
+    "id": "cicd-eq-001",
+    "moduleId": "cicd-01",
+    "difficulty": "easy",
+    "question": "What is the main goal of CI/CD?",
+    "options": [
+      "Hosting the finished website for all of its users",
+      "Storing a complete copy of the code history on every server",
+      "Replacing developers with scripts that write the application code",
+      "Automating testing, building and deployment so problems are found early"
+    ],
+    "correctOption": 3,
+    "explanation": "CI/CD automates the repeated tasks around every change. Doing them manually is slow and can introduce errors, so automation makes delivery more reliable."
+  },
+  {
+    "id": "cicd-eq-002",
+    "moduleId": "cicd-01",
+    "difficulty": "easy",
+    "question": "What does Continuous Integration do when a developer pushes code?",
+    "options": [
+      "Merges the change into main without running any of the checks",
+      "Immediately releases the change to production for all of the users",
+      "Automatically validates it by installing, testing and building",
+      "Deletes the older commits so that the history stays short"
+    ],
+    "correctOption": 2,
+    "explanation": "CI runs automated workflows on each push. Problems are found before changes are merged into the main branch."
+  },
+  {
+    "id": "cicd-eq-003",
+    "moduleId": "cicd-01",
+    "difficulty": "easy",
+    "question": "Which pipeline stage creates a deployable artifact or Docker image?",
+    "options": [
+      "Quality Checks",
+      "Source",
+      "Monitor",
+      "Package"
+    ],
+    "correctOption": 3,
+    "explanation": "The Package stage prepares what will be released, such as an artifact or a Docker image. Deploy then releases it."
+  },
+  {
+    "id": "cicd-eq-004",
+    "moduleId": "cicd-01",
+    "difficulty": "medium",
+    "question": "What is the difference between Continuous Delivery and Continuous Deployment?",
+    "options": [
+      "They are exactly the same practice, just with two different names",
+      "Delivery keeps the app release-ready, maybe with approval; Deployment releases automatically",
+      "Delivery releases automatically; Deployment always needs a manual approval step",
+      "Delivery applies to mobile apps while Deployment applies to websites"
+    ],
+    "correctOption": 1,
+    "explanation": "Both extend CI. The difference is whether production release waits for a person or happens automatically once checks pass."
+  },
+  {
+    "id": "cicd-eq-005",
+    "moduleId": "cicd-01",
+    "difficulty": "medium",
+    "question": "Which commands represent the install, test and build steps for a Node.js app?",
+    "options": [
+      "npm install, npm test and npm run build",
+      "npm start, npm stop and npm restart",
+      "docker run, docker ps and docker stop",
+      "git add, git commit and git push"
+    ],
+    "correctOption": 0,
+    "explanation": "These commands install dependencies, run the tests and build the application. A pipeline runs them consistently on every change."
+  },
+  {
+    "id": "cicd-eq-006",
+    "moduleId": "cicd-01",
+    "difficulty": "medium",
+    "question": "Which pipeline stage uses automated tests to verify functionality?",
+    "options": [
+      "Test",
+      "Deploy",
+      "Package",
+      "Build"
+    ],
+    "correctOption": 0,
+    "explanation": "The Test stage checks that the application behaves correctly. Build prepares the application and Package creates the deployable output."
+  },
+  {
+    "id": "cicd-eq-007",
+    "moduleId": "cicd-01",
+    "difficulty": "medium",
+    "question": "Which stage checks application health and performance after a release?",
+    "options": [
+      "Monitor",
+      "Source",
+      "Package",
+      "Build"
+    ],
+    "correctOption": 0,
+    "explanation": "Monitoring is the last stage of the typical pipeline. It shows whether the released application is healthy and performing well."
+  },
+  {
+    "id": "cicd-eq-008",
+    "moduleId": "cicd-01",
+    "difficulty": "hard",
+    "question": "A team must choose between Continuous Delivery and Continuous Deployment. What should drive the decision?",
+    "options": [
+      "The number of developers who push code each day",
+      "The size of the repository on the server",
+      "The application's requirements and release policies",
+      "The name of the branch that the code lives on"
+    ],
+    "correctOption": 2,
+    "explanation": "The lesson says the choice depends on requirements and release policies. Some teams need manual approval before production."
+  },
+  {
+    "id": "cicd-eq-009",
+    "moduleId": "cicd-01",
+    "difficulty": "hard",
+    "question": "Why does automation help when several developers push changes often?",
+    "options": [
+      "It removes the need for any tests in the whole project",
+      "It reduces the number of commits that each developer must make",
+      "It makes sure that only one developer can push at a time",
+      "Every update is tested, built and deployed consistently, not manually"
+    ],
+    "correctOption": 3,
+    "explanation": "Manual testing, building and deploying takes time and invites mistakes. Automated pipelines repeat the same steps for every change."
+  },
+  {
+    "id": "cicd-eq-010",
+    "moduleId": "cicd-02",
+    "difficulty": "easy",
+    "question": "What is Jenkins?",
+    "options": [
+      "A container registry for storing and sharing the Docker images",
+      "A hosting platform for storing Git repositories online",
+      "A cloud provider that rents out virtual servers by the hour",
+      "An open-source server for building, testing and deploying software"
+    ],
+    "correctOption": 3,
+    "explanation": "Jenkins automates development tasks and uses plugins to connect with tools like Git, Docker and Kubernetes."
+  },
+  {
+    "id": "cicd-eq-011",
+    "moduleId": "cicd-02",
+    "difficulty": "easy",
+    "question": "What does the Jenkins controller do?",
+    "options": [
+      "Hosts the Git repositories used by the team",
+      "Executes only the assigned build and test tasks",
+      "Manages jobs, configuration and pipeline execution",
+      "Adds extra features through installed packages"
+    ],
+    "correctOption": 2,
+    "explanation": "The controller coordinates the work. Agents are the machines that actually run the assigned tasks."
+  },
+  {
+    "id": "cicd-eq-012",
+    "moduleId": "cicd-02",
+    "difficulty": "easy",
+    "question": "Which file stores a Jenkins pipeline as code in the repository?",
+    "options": [
+      "Jenkinsfile",
+      "Dockerfile",
+      "compose.yaml",
+      "package.json"
+    ],
+    "correctOption": 0,
+    "explanation": "A Jenkinsfile describes the pipeline, so it is versioned with the application. Dockerfile and compose.yaml belong to Docker."
+  },
+  {
+    "id": "cicd-eq-013",
+    "moduleId": "cicd-02",
+    "difficulty": "medium",
+    "question": "What does a Jenkins agent do?",
+    "options": [
+      "Stores the plugins that Jenkins uses",
+      "Starts jobs when GitHub sends an event",
+      "Manages jobs and pipeline configuration",
+      "Executes assigned build and testing tasks"
+    ],
+    "correctOption": 3,
+    "explanation": "Agents run the work handed out by the controller. This lets teams spread pipeline tasks across different machines."
+  },
+  {
+    "id": "cicd-eq-014",
+    "moduleId": "cicd-02",
+    "difficulty": "medium",
+    "question": "Which Jenkins trigger starts a job when GitHub events occur?",
+    "options": [
+      "Manual",
+      "Scheduled",
+      "Webhook",
+      "Poll SCM"
+    ],
+    "correctOption": 2,
+    "explanation": "A webhook lets GitHub notify Jenkins, for example after a push. It starts the job without waiting for a schedule or polling."
+  },
+  {
+    "id": "cicd-eq-015",
+    "moduleId": "cicd-02",
+    "difficulty": "medium",
+    "question": "What does the Poll SCM trigger do?",
+    "options": [
+      "Runs once at a configured time of day",
+      "Periodically checks the repository for changes",
+      "Starts the job when GitHub sends an event",
+      "Runs only when a developer clicks to start it"
+    ],
+    "correctOption": 1,
+    "explanation": "Polling asks the repository at intervals whether something changed. Webhooks are usually preferred because they react immediately."
+  },
+  {
+    "id": "cicd-eq-016",
+    "moduleId": "cicd-02",
+    "difficulty": "medium",
+    "question": "In a declarative Jenkinsfile, what does the steps block contain?",
+    "options": [
+      "The actions to run after execution",
+      "The commands to run in a stage",
+      "The environment variables for the pipeline",
+      "The agent that runs the pipeline"
+    ],
+    "correctOption": 1,
+    "explanation": "Each stage has steps that hold the actual commands, such as sh 'npm test'. Other blocks define the agent, variables and post actions."
+  },
+  {
+    "id": "cicd-eq-017",
+    "moduleId": "cicd-02",
+    "difficulty": "hard",
+    "question": "A stage in a Jenkins pipeline fails. What normally happens to later stages?",
+    "options": [
+      "They are skipped only if they use npm",
+      "They restart the controller to retry",
+      "They do not run",
+      "They run anyway in parallel"
+    ],
+    "correctOption": 2,
+    "explanation": "Stages run in sequence, and a failed stage normally stops the pipeline. This prevents broken code from reaching later stages."
+  },
+  {
+    "id": "cicd-eq-018",
+    "moduleId": "cicd-02",
+    "difficulty": "hard",
+    "question": "Why is it useful to keep the Jenkinsfile in Git?",
+    "options": [
+      "It hides the pipeline from developers",
+      "It makes every build run faster",
+      "Jenkins cannot read a pipeline from any other place",
+      "Pipeline changes can be reviewed and maintained like code"
+    ],
+    "correctOption": 3,
+    "explanation": "Storing pipeline configuration with the code gives history and review for pipeline changes too."
+  },
+  {
+    "id": "cicd-eq-019",
+    "moduleId": "cicd-02",
+    "difficulty": "hard",
+    "question": "Which declarative element defines actions to run after the pipeline finishes?",
+    "options": [
+      "post",
+      "stages",
+      "agent",
+      "environment"
+    ],
+    "correctOption": 0,
+    "explanation": "The post section handles follow-up actions after execution. stages holds the stages and agent selects where the pipeline runs."
+  },
+  {
+    "id": "cicd-eq-020",
+    "moduleId": "cicd-03",
+    "difficulty": "easy",
+    "question": "Where are GitHub Actions workflows stored in a repository?",
+    "options": [
+      ".github/workflows/",
+      ".actions/",
+      "workflows/github/",
+      ".github/actions/"
+    ],
+    "correctOption": 0,
+    "explanation": "Workflow YAML files live in the .github/workflows folder. GitHub reads them from there when repository events occur."
+  },
+  {
+    "id": "cicd-eq-021",
+    "moduleId": "cicd-03",
+    "difficulty": "easy",
+    "question": "Which file format defines a GitHub Actions workflow?",
+    "options": [
+      "Dockerfile syntax",
+      "Groovy",
+      "XML",
+      "YAML"
+    ],
+    "correctOption": 3,
+    "explanation": "Workflows are written in YAML files. Jenkins pipelines use a Jenkinsfile written in Groovy instead."
+  },
+  {
+    "id": "cicd-eq-022",
+    "moduleId": "cicd-03",
+    "difficulty": "easy",
+    "question": "Which trigger runs a workflow when code is pushed?",
+    "options": [
+      "push",
+      "workflow_dispatch",
+      "pull_request",
+      "schedule"
+    ],
+    "correctOption": 0,
+    "explanation": "The push trigger runs on pushes, often limited to branches such as main. pull_request runs for pull request events."
+  },
+  {
+    "id": "cicd-eq-023",
+    "moduleId": "cicd-03",
+    "difficulty": "medium",
+    "question": "What is a runner in GitHub Actions?",
+    "options": [
+      "The machine that executes a job",
+      "A reusable automation component",
+      "A group of related tasks",
+      "An individual command or action"
+    ],
+    "correctOption": 0,
+    "explanation": "Runners such as ubuntu-latest run the jobs. A job is a group of tasks and a step is a single command or action."
+  },
+  {
+    "id": "cicd-eq-024",
+    "moduleId": "cicd-03",
+    "difficulty": "medium",
+    "question": "Which keyword makes one job wait for another job?",
+    "options": [
+      "uses",
+      "runs-on",
+      "needs",
+      "with"
+    ],
+    "correctOption": 2,
+    "explanation": "needs configures dependencies between jobs. Without it, independent jobs can run in parallel."
+  },
+  {
+    "id": "cicd-eq-025",
+    "moduleId": "cicd-03",
+    "difficulty": "medium",
+    "question": "What does the uses property do in a workflow step?",
+    "options": [
+      "Sets the name of the job",
+      "Defines the workflow trigger",
+      "Executes a shell command",
+      "Runs a reusable action"
+    ],
+    "correctOption": 3,
+    "explanation": "uses calls an action such as actions/checkout@v4. run is the property that executes shell commands."
+  },
+  {
+    "id": "cicd-eq-026",
+    "moduleId": "cicd-03",
+    "difficulty": "medium",
+    "question": "Which trigger lets someone start a workflow manually?",
+    "options": [
+      "schedule",
+      "pull_request",
+      "workflow_dispatch",
+      "push"
+    ],
+    "correctOption": 2,
+    "explanation": "workflow_dispatch allows manual execution. schedule runs at set intervals and push reacts to code pushed."
+  },
+  {
+    "id": "cicd-eq-027",
+    "moduleId": "cicd-03",
+    "difficulty": "hard",
+    "question": "A workflow needs a deployment token. How should it be provided?",
+    "options": [
+      "As a note in the project README",
+      "As plain text written in the YAML file",
+      "As a GitHub Secret referenced in the workflow",
+      "As a committed .env file in the repository"
+    ],
+    "correctOption": 2,
+    "explanation": "Secrets keep sensitive values out of source files. The lesson says never to hardcode passwords or access tokens in workflow files."
+  },
+  {
+    "id": "cicd-eq-028",
+    "moduleId": "cicd-03",
+    "difficulty": "hard",
+    "question": "What can independent jobs in a workflow do?",
+    "options": [
+      "Run only one after the other in file order",
+      "Share one step between all of the jobs",
+      "Run only when triggered on a schedule",
+      "Run in parallel unless dependencies are set with needs"
+    ],
+    "correctOption": 3,
+    "explanation": "GitHub can run independent jobs at the same time. needs adds ordering when one job depends on another."
+  },
+  {
+    "id": "cicd-eq-029",
+    "moduleId": "cicd-03",
+    "difficulty": "hard",
+    "question": "Where can a developer review job results and error logs for a workflow run?",
+    "options": [
+      "In the Jenkins controller dashboard",
+      "In the Dockerfile of the project",
+      "In the repository's Actions tab",
+      "In the output of npm audit"
+    ],
+    "correctOption": 2,
+    "explanation": "The Actions tab shows workflow runs, job results and logs. It is the first place to look when a run fails."
+  },
+  {
+    "id": "cicd-eq-030",
+    "moduleId": "cicd-04",
+    "difficulty": "easy",
+    "question": "What does unit testing verify?",
+    "options": [
+      "Individual functions or components",
+      "The speed of the network connection",
+      "Complete user workflows through the browser",
+      "The hardware of the build server"
+    ],
+    "correctOption": 0,
+    "explanation": "Unit tests check small pieces of code, such as a calculateTotal function. End-to-end tests cover whole user workflows."
+  },
+  {
+    "id": "cicd-eq-031",
+    "moduleId": "cicd-04",
+    "difficulty": "easy",
+    "question": "Which tools support browser-based end-to-end testing?",
+    "options": [
+      "Jest and npm",
+      "Playwright and Cypress",
+      "Docker and Jenkins",
+      "Dependabot and SonarQube"
+    ],
+    "correctOption": 1,
+    "explanation": "Playwright and Cypress drive a real browser through user workflows. Jest is used in the lesson for unit tests."
+  },
+  {
+    "id": "cicd-eq-032",
+    "moduleId": "cicd-04",
+    "difficulty": "easy",
+    "question": "Which command checks npm dependencies for known vulnerabilities?",
+    "options": [
+      "npm test",
+      "npm audit",
+      "npm ci",
+      "npm run build"
+    ],
+    "correctOption": 1,
+    "explanation": "npm audit reports vulnerable packages. npm audit fix can apply available fixes, which should be reviewed before accepting."
+  },
+  {
+    "id": "cicd-eq-033",
+    "moduleId": "cicd-04",
+    "difficulty": "medium",
+    "question": "What does code coverage measure?",
+    "options": [
+      "How many developers work on the project",
+      "How fast the application builds",
+      "How many bugs users have reported",
+      "How much application code is executed by tests"
+    ],
+    "correctOption": 3,
+    "explanation": "Coverage shows how much code the tests run. Line, statement, branch and function coverage are common measures."
+  },
+  {
+    "id": "cicd-eq-034",
+    "moduleId": "cicd-04",
+    "difficulty": "medium",
+    "question": "What is a quality gate?",
+    "options": [
+      "An editor plugin that formats the code automatically",
+      "Conditions that must pass before code moves through the pipeline",
+      "A firewall that protects the build server from outside traffic",
+      "A separate environment that is used by the real users"
+    ],
+    "correctOption": 1,
+    "explanation": "Quality gates may require passing tests, minimum coverage and no critical security issues. Failing them stops the code from moving forward."
+  },
+  {
+    "id": "cicd-eq-035",
+    "moduleId": "cicd-04",
+    "difficulty": "medium",
+    "question": "What does SonarQube identify?",
+    "options": [
+      "Container images that are too large for the registry",
+      "Cloud costs that are above the monthly budget",
+      "Bugs, code smells, vulnerabilities and duplicated code",
+      "Network latency between the environments and users"
+    ],
+    "correctOption": 2,
+    "explanation": "SonarQube analyzes code quality and security. It can integrate with Jenkins and GitHub Actions to run automatically."
+  },
+  {
+    "id": "cicd-eq-036",
+    "moduleId": "cicd-04",
+    "difficulty": "medium",
+    "question": "What does integration testing verify?",
+    "options": [
+      "That one single function returns the right value",
+      "That several components work together, such as an API and database",
+      "That a page looks correct in every browser and device",
+      "That every line of the code has a useful comment"
+    ],
+    "correctOption": 1,
+    "explanation": "Integration tests check interactions between parts. Unit tests check parts in isolation."
+  },
+  {
+    "id": "cicd-eq-037",
+    "moduleId": "cicd-04",
+    "difficulty": "medium",
+    "question": "Why does the quality workflow include npm audit --audit-level=high?",
+    "options": [
+      "To build the production version of the application code",
+      "To check dependencies for known vulnerabilities before merging",
+      "To install all of the dependencies the project needs",
+      "To deploy the application to the production server"
+    ],
+    "correctOption": 1,
+    "explanation": "Applications use external packages that may have known security issues. The audit step helps catch serious ones in the pipeline."
+  },
+  {
+    "id": "cicd-eq-038",
+    "moduleId": "cicd-04",
+    "difficulty": "hard",
+    "question": "Why should you review the changes made by npm audit fix?",
+    "options": [
+      "The command skips the tests that follow",
+      "Updated dependencies can introduce compatibility problems",
+      "The command deletes the lock file for you",
+      "The command always removes working code"
+    ],
+    "correctOption": 1,
+    "explanation": "Fixes can bump versions in ways that break things. Reviewing them keeps the application compatible."
+  },
+  {
+    "id": "cicd-eq-039",
+    "moduleId": "cicd-04",
+    "difficulty": "hard",
+    "question": "A developer updates one feature and accidentally breaks another. Which practice catches this before deployment?",
+    "options": [
+      "Removing the tests that fail most often",
+      "Deploying only late on a Friday afternoon",
+      "Manual spot checks after the release is live",
+      "Automated tests that run whenever code changes"
+    ],
+    "correctOption": 3,
+    "explanation": "Automated tests run on every change, so regressions appear before deployment. This reduces manual effort and improves reliability."
+  },
+  {
+    "id": "cicd-eq-040",
+    "moduleId": "cicd-04",
+    "difficulty": "hard",
+    "question": "Which conditions might a quality gate include?",
+    "options": [
+      "Passing tests, minimum coverage and no critical security issues",
+      "Short commit messages and a large number of branches",
+      "Comments that are written on every single function",
+      "A fixed number of developers on the whole team"
+    ],
+    "correctOption": 0,
+    "explanation": "Quality gates combine quality and security criteria. Code progresses only when all of them are satisfied."
+  },
+  {
+    "id": "cicd-eq-041",
+    "moduleId": "cicd-04",
+    "difficulty": "hard",
+    "question": "In the quality-check workflow, what happens if npm test fails?",
+    "options": [
+      "The audit step fixes the failing test automatically",
+      "The pipeline stops because a required command failed",
+      "The workflow deploys the code to production",
+      "The remaining steps run anyway and the build passes"
+    ],
+    "correctOption": 1,
+    "explanation": "A failing required command ends the run. That keeps problems from moving to later steps."
+  },
+  {
+    "id": "cicd-eq-042",
+    "moduleId": "cicd-05",
+    "difficulty": "easy",
+    "question": "Which environment is used by actual application users?",
+    "options": [
+      "Staging",
+      "Production",
+      "Testing",
+      "Development"
+    ],
+    "correctOption": 1,
+    "explanation": "Production serves real users. Development is for building features and staging is for validating changes before release."
+  },
+  {
+    "id": "cicd-eq-043",
+    "moduleId": "cicd-05",
+    "difficulty": "easy",
+    "question": "What is a rolling deployment?",
+    "options": [
+      "A small share of users is sent to the new version",
+      "The old version is restored after a failure",
+      "Old instances are gradually replaced by new ones",
+      "Traffic is switched at once between two environments"
+    ],
+    "correctOption": 2,
+    "explanation": "Rolling updates replace instances one at a time, so the whole application is not stopped. Kubernetes supports this for Deployments."
+  },
+  {
+    "id": "cicd-eq-044",
+    "moduleId": "cicd-05",
+    "difficulty": "easy",
+    "question": "Which command restores the previous version of the web Deployment?",
+    "options": [
+      "kubectl get pods",
+      "kubectl set image deployment/web",
+      "kubectl rollout undo deployment/web",
+      "kubectl rollout status deployment/web"
+    ],
+    "correctOption": 2,
+    "explanation": "rollout undo performs the rollback. rollout status only watches progress and set image starts an update."
+  },
+  {
+    "id": "cicd-eq-045",
+    "moduleId": "cicd-05",
+    "difficulty": "medium",
+    "question": "What is the staging environment used for?",
+    "options": [
+      "Validating changes before release",
+      "Implementing and testing new features",
+      "Storing build artifacts for the workflow",
+      "Serving real users of the application"
+    ],
+    "correctOption": 0,
+    "explanation": "Staging mirrors production closely enough to check a release before users see it. Keeping environments separate reduces risk."
+  },
+  {
+    "id": "cicd-eq-046",
+    "moduleId": "cicd-05",
+    "difficulty": "medium",
+    "question": "In a Blue-Green deployment, what is Green?",
+    "options": [
+      "The current production version",
+      "The new application version",
+      "The database used by production",
+      "A small group of test users"
+    ],
+    "correctOption": 1,
+    "explanation": "Blue is the current version and Green is the new one. Traffic switches to Green after it has been deployed and tested."
+  },
+  {
+    "id": "cicd-eq-047",
+    "moduleId": "cicd-05",
+    "difficulty": "medium",
+    "question": "What does a canary release do?",
+    "options": [
+      "Replaces one instance at a time during an update",
+      "Switches all users to the new version at once",
+      "Deploys the new version only to staging",
+      "Gradually exposes a new version to a small share of users"
+    ],
+    "correctOption": 3,
+    "explanation": "A canary starts with something like 5% of traffic. If it performs well, the share grows."
+  },
+  {
+    "id": "cicd-eq-048",
+    "moduleId": "cicd-05",
+    "difficulty": "medium",
+    "question": "Which command shows the deployment history of the web Deployment?",
+    "options": [
+      "kubectl rollout status deployment/web",
+      "kubectl describe pod web",
+      "kubectl rollout history deployment/web",
+      "kubectl get deployments"
+    ],
+    "correctOption": 2,
+    "explanation": "History lists the revisions available, which helps when planning a rollback."
+  },
+  {
+    "id": "cicd-eq-049",
+    "moduleId": "cicd-05",
+    "difficulty": "hard",
+    "question": "A team wants to test the new version in a full copy of production and then switch traffic, with a path back. Which strategy fits?",
+    "options": [
+      "Blue-Green",
+      "Rolling",
+      "Canary",
+      "Manual restart"
+    ],
+    "correctOption": 0,
+    "explanation": "Blue-Green keeps two environments. Traffic can return to Blue if problems occur, provided the old version remains compatible."
+  },
+  {
+    "id": "cicd-eq-050",
+    "moduleId": "cicd-05",
+    "difficulty": "hard",
+    "question": "Why must database changes be considered when rolling back an application?",
+    "options": [
+      "Rolling back the app may not undo them, so the old version can break",
+      "Databases never change at all during a release",
+      "Rollbacks automatically delete the database as well",
+      "Kubernetes reverses every database change on its own"
+    ],
+    "correctOption": 0,
+    "explanation": "Application rollback restores code, not data changes. Planning is needed so the previous version still works."
+  },
+  {
+    "id": "cicd-eq-051",
+    "moduleId": "cicd-05",
+    "difficulty": "hard",
+    "question": "A team wants to send 5% of users to a new version and increase it if it performs well. Which strategy fits?",
+    "options": [
+      "Blue-Green",
+      "Canary",
+      "Recreate",
+      "Rolling"
+    ],
+    "correctOption": 1,
+    "explanation": "A canary release gradually raises traffic to the new version. If it misbehaves, the release can be stopped or rolled back."
+  },
+  {
+    "id": "cicd-eq-052",
+    "moduleId": "cicd-06",
+    "difficulty": "easy",
+    "question": "What is the source of truth for configuration in GitOps?",
+    "options": [
+      "Git",
+      "The container registry",
+      "The Kubernetes cluster",
+      "Jenkins"
+    ],
+    "correctOption": 0,
+    "explanation": "GitOps stores the desired configuration in Git. Automation then synchronizes the cluster to match it."
+  },
+  {
+    "id": "cicd-eq-053",
+    "moduleId": "cicd-06",
+    "difficulty": "easy",
+    "question": "What is Argo CD?",
+    "options": [
+      "A code quality and security analysis platform",
+      "A container runtime for running Docker images",
+      "A GitOps continuous delivery tool for Kubernetes",
+      "A hosted cloud provider for virtual machines"
+    ],
+    "correctOption": 2,
+    "explanation": "Argo CD monitors Git repositories and synchronizes application configuration with Kubernetes clusters."
+  },
+  {
+    "id": "cicd-eq-054",
+    "moduleId": "cicd-06",
+    "difficulty": "easy",
+    "question": "What does the OutOfSync state mean in Argo CD?",
+    "options": [
+      "The actual state matches Git",
+      "The actual state differs from Git",
+      "The application has been deleted",
+      "The sync state cannot be determined"
+    ],
+    "correctOption": 1,
+    "explanation": "OutOfSync means the cluster and the Git configuration disagree. Synced means they match."
+  },
+  {
+    "id": "cicd-eq-055",
+    "moduleId": "cicd-06",
+    "difficulty": "medium",
+    "question": "Which of these is a GitOps principle?",
+    "options": [
+      "Manual configuration",
+      "Temporary configuration",
+      "Declarative configuration",
+      "Private configuration"
+    ],
+    "correctOption": 2,
+    "explanation": "GitOps relies on declarative, version-controlled configuration with automated synchronization and continuous monitoring."
+  },
+  {
+    "id": "cicd-eq-056",
+    "moduleId": "cicd-06",
+    "difficulty": "medium",
+    "question": "What does the Argo CD Application Controller do?",
+    "options": [
+      "Allows users to monitor applications",
+      "Retrieves and processes Git configuration",
+      "Provides the interface and API",
+      "Compares the desired and actual states"
+    ],
+    "correctOption": 3,
+    "explanation": "The controller detects differences between Git and the cluster. The Repository Server retrieves configuration from Git."
+  },
+  {
+    "id": "cicd-eq-057",
+    "moduleId": "cicd-06",
+    "difficulty": "medium",
+    "question": "Which Argo CD component retrieves and processes Git configuration?",
+    "options": [
+      "API Server",
+      "User Interface",
+      "Repository Server",
+      "Application Controller"
+    ],
+    "correctOption": 2,
+    "explanation": "The Repository Server reads the Git repository. The API Server provides the interface and API."
+  },
+  {
+    "id": "cicd-eq-058",
+    "moduleId": "cicd-06",
+    "difficulty": "medium",
+    "question": "What does declarative configuration describe?",
+    "options": [
+      "The step-by-step commands to reach a state",
+      "The log output of the application",
+      "Only the current state of the cluster",
+      "The desired state of the system"
+    ],
+    "correctOption": 3,
+    "explanation": "A Deployment manifest declares what should exist, such as three replicas. Kubernetes works to maintain that state."
+  },
+  {
+    "id": "cicd-eq-059",
+    "moduleId": "cicd-06",
+    "difficulty": "medium",
+    "question": "What is configuration drift?",
+    "options": [
+      "The cluster differs from Git, for example after a manual change",
+      "A failed step in the build pipeline for the app",
+      "A Git branch that has not been merged into main yet",
+      "A new image version that appears in the registry"
+    ],
+    "correctOption": 0,
+    "explanation": "If Git says three replicas and someone sets five in the cluster, Argo CD detects the difference. That mismatch is drift."
+  },
+  {
+    "id": "cicd-eq-060",
+    "moduleId": "cicd-06",
+    "difficulty": "medium",
+    "question": "Which command creates the namespace for Argo CD?",
+    "options": [
+      "kubectl create namespace argocd",
+      "kubectl get pods -n argocd",
+      "kubectl port-forward svc/argocd-server",
+      "argocd app create web-app"
+    ],
+    "correctOption": 0,
+    "explanation": "The namespace holds the Argo CD components. It is created before installing with the manifest."
+  },
+  {
+    "id": "cicd-eq-061",
+    "moduleId": "cicd-06",
+    "difficulty": "medium",
+    "question": "Which command provides local access to the Argo CD API server?",
+    "options": [
+      "kubectl get pods -n argocd",
+      "argocd app create web-app",
+      "kubectl port-forward svc/argocd-server -n argocd 8080:443",
+      "kubectl apply -n argocd -f install.yaml"
+    ],
+    "correctOption": 2,
+    "explanation": "Port forwarding exposes the service on localhost, so you can open https://localhost:8080."
+  },
+  {
+    "id": "cicd-eq-062",
+    "moduleId": "cicd-06",
+    "difficulty": "medium",
+    "question": "What does argocd app create web-app --repo ... --path ... do?",
+    "options": [
+      "Reverts the latest commit in the Git repository",
+      "Builds the Docker image for the web app",
+      "Installs Argo CD into the Kubernetes cluster",
+      "Connects a Git repository and sets where the app is deployed"
+    ],
+    "correctOption": 3,
+    "explanation": "The command links the repository path to a destination server and namespace so Argo CD can manage the app."
+  },
+  {
+    "id": "cicd-eq-063",
+    "moduleId": "cicd-06",
+    "difficulty": "hard",
+    "question": "Git declares three replicas, but someone manually changes the cluster to five. What does Argo CD report?",
+    "options": [
+      "The state is Unknown until the pods restart",
+      "The app is OutOfSync because of configuration drift",
+      "The app is Synced because five is greater than three",
+      "Argo CD deletes the Git repository"
+    ],
+    "correctOption": 1,
+    "explanation": "Argo CD compares Git with the real cluster and detects the difference. Drift makes the application OutOfSync."
+  },
+  {
+    "id": "cicd-eq-064",
+    "moduleId": "cicd-06",
+    "difficulty": "hard",
+    "question": "How do you roll back a bad configuration in GitOps?",
+    "options": [
+      "Restart every node in the cluster",
+      "Edit the cluster by hand until it looks right",
+      "Delete Argo CD and install it again",
+      "Revert the commit in Git and let Argo CD synchronize"
+    ],
+    "correctOption": 3,
+    "explanation": "Because Git is the source of truth, git revert followed by a push restores the older configuration. Argo CD then syncs the cluster."
+  },
+  {
+    "id": "cicd-eq-065",
+    "moduleId": "cicd-06",
+    "difficulty": "hard",
+    "question": "Why does GitOps make deployments traceable?",
+    "options": [
+      "Argo CD stores a private history of edits",
+      "Cluster logs are always kept forever",
+      "Changes are recorded in Git history",
+      "Jenkins keeps a copy of each manifest"
+    ],
+    "correctOption": 2,
+    "explanation": "Every configuration change is a commit with an author and message. That history shows who changed what and when."
+  },
+  {
+    "id": "cicd-eq-066",
+    "moduleId": "cicd-07",
+    "difficulty": "easy",
+    "question": "Which tool in the final pipeline synchronizes Git configuration with the cluster?",
+    "options": [
+      "GitHub Actions",
+      "Docker",
+      "The container registry",
+      "Argo CD"
+    ],
+    "correctOption": 3,
+    "explanation": "Argo CD detects changes in the GitOps repository and synchronizes Kubernetes to match them."
+  },
+  {
+    "id": "cicd-eq-067",
+    "moduleId": "cicd-07",
+    "difficulty": "easy",
+    "question": "Which commands help find the cause of a failing pod?",
+    "options": [
+      "git log and git show",
+      "kubectl describe pod POD_NAME and kubectl logs POD_NAME",
+      "docker push and docker pull",
+      "npm ci and npm test"
+    ],
+    "correctOption": 1,
+    "explanation": "Describe shows pod events and status, and logs shows application output. Together they help identify deployment and application errors."
+  },
+  {
+    "id": "cicd-eq-068",
+    "moduleId": "cicd-07",
+    "difficulty": "medium",
+    "question": "In the final architecture, which tool tests code and builds images?",
+    "options": [
+      "GitHub Actions",
+      "Argo CD",
+      "The container registry",
+      "Kubernetes"
+    ],
+    "correctOption": 0,
+    "explanation": "GitHub Actions runs tests and builds images. Each tool has a separate responsibility in the pipeline."
+  },
+  {
+    "id": "cicd-eq-069",
+    "moduleId": "cicd-07",
+    "difficulty": "medium",
+    "question": "What does the container registry store?",
+    "options": [
+      "The pipeline's execution logs",
+      "Docker images",
+      "The desired deployment configuration",
+      "The application's source code"
+    ],
+    "correctOption": 1,
+    "explanation": "Registries such as Docker Hub, GitHub Container Registry and Amazon ECR store and distribute images."
+  },
+  {
+    "id": "cicd-eq-070",
+    "moduleId": "cicd-07",
+    "difficulty": "medium",
+    "question": "Where is the desired deployment configuration stored?",
+    "options": [
+      "Only inside the cluster",
+      "In the container registry",
+      "In Jenkins",
+      "In Git"
+    ],
+    "correctOption": 3,
+    "explanation": "The GitOps repository holds the desired state. Argo CD reads it and applies it to the cluster."
+  },
+  {
+    "id": "cicd-eq-071",
+    "moduleId": "cicd-07",
+    "difficulty": "medium",
+    "question": "What does Kubernetes do in the final workflow?",
+    "options": [
+      "Stores the built images",
+      "Runs the application",
+      "Tests and builds the code",
+      "Synchronizes configuration from Git"
+    ],
+    "correctOption": 1,
+    "explanation": "Kubernetes runs the containers. Other tools handle testing, storing, configuring and syncing."
+  },
+  {
+    "id": "cicd-eq-072",
+    "moduleId": "cicd-07",
+    "difficulty": "medium",
+    "question": "What happens if tests fail in the example Application CI workflow?",
+    "options": [
+      "The registry removes the older images",
+      "The image is built anyway and then tested",
+      "The pipeline stops before the image build",
+      "The image is deployed with a warning"
+    ],
+    "correctOption": 2,
+    "explanation": "Steps run in order and a failure stops the run. Broken code is not packaged into an image."
+  },
+  {
+    "id": "cicd-eq-073",
+    "moduleId": "cicd-07",
+    "difficulty": "medium",
+    "question": "Which are examples of container registries?",
+    "options": [
+      "Jenkins, Argo CD, kubectl and Helm",
+      "npm, Yarn, pnpm and Bun",
+      "Playwright, Cypress, Jest and Mocha",
+      "Docker Hub, GitHub Container Registry, Amazon ECR"
+    ],
+    "correctOption": 3,
+    "explanation": "A registry stores and distributes Docker images. The three named are commonly used ones."
+  },
+  {
+    "id": "cicd-eq-074",
+    "moduleId": "cicd-07",
+    "difficulty": "medium",
+    "question": "Which command applies the Deployment manifest in deployment.yaml?",
+    "options": [
+      "docker build -t devops-backend:v1 .",
+      "kubectl apply -f deployment.yaml",
+      "kubectl get deployments",
+      "kubectl rollout status deployment/backend"
+    ],
+    "correctOption": 1,
+    "explanation": "apply creates or updates the resources described in the file. Verification commands come afterwards."
+  },
+  {
+    "id": "cicd-eq-075",
+    "moduleId": "cicd-07",
+    "difficulty": "medium",
+    "question": "After an image is published, how does the pipeline trigger a GitOps deployment?",
+    "options": [
+      "It updates the image reference in the GitOps repo and commits it",
+      "It edits the running pods by hand",
+      "It runs docker run directly on the cluster nodes",
+      "It restarts Argo CD on the cluster"
+    ],
+    "correctOption": 0,
+    "explanation": "The updated manifest is committed to Git. Argo CD detects the change and synchronizes the cluster."
+  },
+  {
+    "id": "cicd-eq-076",
+    "moduleId": "cicd-07",
+    "difficulty": "medium",
+    "question": "What should production workflows use for registry access and image names?",
+    "options": [
+      "Shared passwords and the latest tag only",
+      "The same tag for every release",
+      "Credentials written in the workflow file",
+      "Securely configured credentials and unique image tags"
+    ],
+    "correctOption": 3,
+    "explanation": "Secure credentials protect the registry. Unique tags make it clear which version is running."
+  },
+  {
+    "id": "cicd-eq-077",
+    "moduleId": "cicd-07",
+    "difficulty": "medium",
+    "question": "Which command checks the rollout of the backend Deployment?",
+    "options": [
+      "docker ps -a",
+      "kubectl get namespaces",
+      "kubectl rollout status deployment/backend",
+      "docker images"
+    ],
+    "correctOption": 2,
+    "explanation": "rollout status reports whether the Deployment finished updating its pods. It is a standard check after applying a manifest."
+  },
+  {
+    "id": "cicd-eq-078",
+    "moduleId": "cicd-07",
+    "difficulty": "medium",
+    "question": "Which problems does the lesson list as common pipeline failures?",
+    "options": [
+      "Failed tests, Docker build errors, registry login issues and deployment failures",
+      "Slow typing, long commit messages and unused Git branches",
+      "Expired domain names, broken keyboards and power cuts",
+      "Missing README files, unpinned fonts and old logos"
+    ],
+    "correctOption": 0,
+    "explanation": "Knowing the usual failure types helps you choose the right troubleshooting command quickly."
+  },
+  {
+    "id": "cicd-eq-079",
+    "moduleId": "cicd-07",
+    "difficulty": "hard",
+    "question": "Argo CD detects a new image tag in the GitOps repository. What happens next?",
+    "options": [
+      "It synchronizes the cluster with the new configuration",
+      "It pushes the image again to Docker Hub",
+      "It runs all of the unit tests again",
+      "It rebuilds the Docker image again from the source"
+    ],
+    "correctOption": 0,
+    "explanation": "Argo CD compares desired and actual state and applies the difference. Building and testing happen earlier in the pipeline."
+  },
+  {
+    "id": "cicd-eq-080",
+    "moduleId": "cicd-07",
+    "difficulty": "hard",
+    "question": "A workflow fails at the registry login step. Which kind of problem is this?",
+    "options": [
+      "A Kubernetes deployment failure",
+      "A registry authentication issue",
+      "A failed unit test",
+      "A Docker build error"
+    ],
+    "correctOption": 1,
+    "explanation": "The lesson lists registry authentication as one common failure type. The fix is usually correcting credentials or secrets."
+  }
+]

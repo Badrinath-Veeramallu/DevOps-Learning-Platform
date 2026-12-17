@@ -1,0 +1,1042 @@
+[
+  {
+    "id": "cicd-ft-001",
+    "moduleId": "cicd-01",
+    "difficulty": "easy",
+    "question": "What does CI stand for?",
+    "options": [
+      "Container Infrastructure",
+      "Continuous Integration",
+      "Code Inspection",
+      "Central Interface"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-002",
+    "moduleId": "cicd-01",
+    "difficulty": "easy",
+    "question": "Which pipeline stage begins when developers push code to Git?",
+    "options": [
+      "Build",
+      "Monitor",
+      "Source",
+      "Deploy"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-003",
+    "moduleId": "cicd-01",
+    "difficulty": "medium",
+    "question": "Which pipeline stage compiles or packages the application?",
+    "options": [
+      "Source",
+      "Deploy",
+      "Monitor",
+      "Build"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-004",
+    "moduleId": "cicd-01",
+    "difficulty": "medium",
+    "question": "What does npm test do in a CI workflow?",
+    "options": [
+      "Releases the app to users",
+      "Creates the production bundle",
+      "Installs the dependencies",
+      "Runs the automated tests"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-005",
+    "moduleId": "cicd-01",
+    "difficulty": "medium",
+    "question": "Which statement describes Continuous Integration?",
+    "options": [
+      "Frequently merging code changes into a shared repository and validating them",
+      "Releasing software to the users only once every quarter",
+      "Testing every single change by hand before it is merged",
+      "Writing documentation after every single release is finished"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-006",
+    "moduleId": "cicd-01",
+    "difficulty": "hard",
+    "question": "A pipeline automatically releases to production whenever all checks pass. Which practice is this?",
+    "options": [
+      "Continuous Delivery with manual approval",
+      "A fully manual release process",
+      "Continuous Deployment",
+      "Continuous Integration without any release"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-007",
+    "moduleId": "cicd-01",
+    "difficulty": "hard",
+    "question": "Why does the lesson stress that automated steps execute consistently?",
+    "options": [
+      "They can skip tests whenever the code looks fine to the team",
+      "They remove the need for any Git repository",
+      "The same steps run the same way every time, not manually",
+      "They run faster than any developer's computer ever could"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-008",
+    "moduleId": "cicd-01",
+    "difficulty": "hard",
+    "question": "Which pipeline stage covers code quality and security analysis?",
+    "options": [
+      "Source",
+      "Package",
+      "Quality Checks",
+      "Monitor"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-009",
+    "moduleId": "cicd-01",
+    "difficulty": "hard",
+    "question": "What does CI help identify before changes are merged into the main branch?",
+    "options": [
+      "Customer preferences for new features",
+      "Problems found by automated tests and builds",
+      "The wording of the release notes",
+      "The monthly cost of the servers"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-010",
+    "moduleId": "cicd-02",
+    "difficulty": "easy",
+    "question": "In Jenkins, what does a job define?",
+    "options": [
+      "An extra feature that is added",
+      "A machine that runs the tasks",
+      "An execution of a task",
+      "An automation task"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-011",
+    "moduleId": "cicd-02",
+    "difficulty": "easy",
+    "question": "Which command checks the Java installation before installing Jenkins?",
+    "options": [
+      "node -v",
+      "java -version",
+      "docker ps",
+      "git status"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-012",
+    "moduleId": "cicd-02",
+    "difficulty": "medium",
+    "question": "Which host port opens the Jenkins web interface in the Docker example?",
+    "options": [
+      "443",
+      "8080",
+      "50000",
+      "3000"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-013",
+    "moduleId": "cicd-02",
+    "difficulty": "medium",
+    "question": "What are Jenkins plugins used for?",
+    "options": [
+      "Storing the pipelines inside the Jenkins controller",
+      "Replacing the agents that run the builds",
+      "Adding functionality and integrating tools like Git and Docker",
+      "Running builds directly on the physical hardware"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-014",
+    "moduleId": "cicd-02",
+    "difficulty": "medium",
+    "question": "Which Jenkins trigger runs at configured times?",
+    "options": [
+      "Poll SCM",
+      "Webhook",
+      "Scheduled",
+      "Manual"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-015",
+    "moduleId": "cicd-02",
+    "difficulty": "hard",
+    "question": "What is the benefit of the controller-agent architecture?",
+    "options": [
+      "Jobs are no longer needed for any automation",
+      "Pipeline workloads can be spread across machines",
+      "All tasks always run on the same single machine only",
+      "Plugins are no longer needed for any integrations"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-016",
+    "moduleId": "cicd-02",
+    "difficulty": "hard",
+    "question": "Which declarative element specifies the execution environment?",
+    "options": [
+      "agent",
+      "post",
+      "steps",
+      "stages"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-017",
+    "moduleId": "cicd-02",
+    "difficulty": "hard",
+    "question": "Why does the example pipeline use checkout scm in its first stage?",
+    "options": [
+      "To deploy the application to production",
+      "To install Java on the agent",
+      "To clean the workspace after the build",
+      "To retrieve the code before later stages use it"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-018",
+    "moduleId": "cicd-02",
+    "difficulty": "hard",
+    "question": "Which stage step runs the application's tests in the example Jenkinsfile?",
+    "options": [
+      "agent any",
+      "sh 'npm install'",
+      "sh 'npm test'",
+      "checkout scm"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-019",
+    "moduleId": "cicd-02",
+    "difficulty": "hard",
+    "question": "Which block defines environment variables in a Jenkinsfile?",
+    "options": [
+      "environment",
+      "agent",
+      "stage",
+      "steps"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-020",
+    "moduleId": "cicd-03",
+    "difficulty": "easy",
+    "question": "Which runner is used in the example workflows?",
+    "options": [
+      "debian-slim",
+      "ubuntu-latest",
+      "macos-10",
+      "windows-2019"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-021",
+    "moduleId": "cicd-03",
+    "difficulty": "easy",
+    "question": "Which action checks out the repository in the example?",
+    "options": [
+      "actions/checkout@v4",
+      "actions/cache@v4",
+      "actions/upload-artifact@v4",
+      "actions/setup-node@v4"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-022",
+    "moduleId": "cicd-03",
+    "difficulty": "medium",
+    "question": "What does the run property do in a step?",
+    "options": [
+      "Calls a reusable action",
+      "Defines the workflow triggers",
+      "Names the whole workflow",
+      "Executes shell commands"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-023",
+    "moduleId": "cicd-03",
+    "difficulty": "medium",
+    "question": "What is an artifact in GitHub Actions?",
+    "options": [
+      "A file generated during a workflow run and stored for later",
+      "A secret that is stored for the whole repository",
+      "A machine that executes the workflow jobs",
+      "An event that starts a workflow run"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-024",
+    "moduleId": "cicd-03",
+    "difficulty": "medium",
+    "question": "Which command installs dependencies in the Node.js workflow example?",
+    "options": [
+      "npm run build",
+      "npm audit",
+      "npm ci",
+      "npm test"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-025",
+    "moduleId": "cicd-03",
+    "difficulty": "hard",
+    "question": "Why do hosted runners not need a separate automation server?",
+    "options": [
+      "GitHub provides the machines that execute the workflows",
+      "They only run on a developer's own machine",
+      "The workflows run inside a Jenkins controller",
+      "Docker must be installed on every developer laptop"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-026",
+    "moduleId": "cicd-03",
+    "difficulty": "hard",
+    "question": "How should an API key be made available to a step safely?",
+    "options": [
+      "Commit the key into the dist folder",
+      "Reference it through secrets in the env section",
+      "Write the key directly in the run command",
+      "Put the key in the workflow name"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-027",
+    "moduleId": "cicd-03",
+    "difficulty": "hard",
+    "question": "What does node-version: 22 configure under setup-node?",
+    "options": [
+      "The Node.js version used by the workflow",
+      "The branch that is checked out",
+      "The Docker tag of the image",
+      "The npm package that is installed"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-028",
+    "moduleId": "cicd-03",
+    "difficulty": "hard",
+    "question": "Which trigger would run a workflow at regular intervals, such as every night?",
+    "options": [
+      "schedule",
+      "workflow_dispatch",
+      "push",
+      "pull_request"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-029",
+    "moduleId": "cicd-03",
+    "difficulty": "hard",
+    "question": "Which upload-artifact settings are shown for the React build?",
+    "options": [
+      "name dist and path frontend-build",
+      "name frontend-build and path dist/",
+      "name Node and path build/",
+      "path package.json and name npm"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-030",
+    "moduleId": "cicd-04",
+    "difficulty": "easy",
+    "question": "Which testing level checks individual functions?",
+    "options": [
+      "Integration testing",
+      "Load testing",
+      "Unit testing",
+      "End-to-end testing"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-031",
+    "moduleId": "cicd-04",
+    "difficulty": "medium",
+    "question": "Which tool is used for the unit test example in the lesson?",
+    "options": [
+      "Jest",
+      "Playwright",
+      "SonarQube",
+      "Cypress"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-032",
+    "moduleId": "cicd-04",
+    "difficulty": "medium",
+    "question": "What does end-to-end testing check?",
+    "options": [
+      "Complete user workflows",
+      "The database schema only",
+      "Individual functions only",
+      "Code coverage numbers"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-033",
+    "moduleId": "cicd-04",
+    "difficulty": "medium",
+    "question": "Which are common code coverage measurements?",
+    "options": [
+      "Line, statement, branch and function coverage",
+      "Build, push, pull and merge coverage",
+      "User, role, group and tenant coverage",
+      "Speed, cost, size and latency coverage"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-034",
+    "moduleId": "cicd-04",
+    "difficulty": "medium",
+    "question": "What does Dependabot provide?",
+    "options": [
+      "Automatic deployments to the production servers",
+      "Unit tests for every function in the code",
+      "Alerts about vulnerable dependencies in repositories",
+      "Quality gates for all of the pull requests"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-035",
+    "moduleId": "cicd-04",
+    "difficulty": "hard",
+    "question": "An API controller must work correctly with its database. Which kind of test verifies this?",
+    "options": [
+      "Integration testing",
+      "Code formatting",
+      "Coverage reporting",
+      "Unit testing"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-036",
+    "moduleId": "cicd-04",
+    "difficulty": "hard",
+    "question": "A quality gate requires minimum coverage and no critical security issues. What happens if either fails?",
+    "options": [
+      "The pipeline skips the gate for that run",
+      "The code is deployed anyway with a warning",
+      "The code does not move through the pipeline",
+      "The gate lowers its own threshold automatically"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-037",
+    "moduleId": "cicd-04",
+    "difficulty": "hard",
+    "question": "Which workflow step checks dependencies for high-severity vulnerabilities?",
+    "options": [
+      "npm test",
+      "npm ci",
+      "npm run build",
+      "npm audit --audit-level=high"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-038",
+    "moduleId": "cicd-04",
+    "difficulty": "hard",
+    "question": "Which issue types does SonarQube identify?",
+    "options": [
+      "Billing errors and cloud costs for the team",
+      "Container sizes and image tags in the registry",
+      "Network outages and power failures in the office",
+      "Bugs, code smells and vulnerabilities"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-039",
+    "moduleId": "cicd-04",
+    "difficulty": "hard",
+    "question": "Which workflow trigger runs the quality checks on proposed changes to main?",
+    "options": [
+      "pull_request on the main branch",
+      "schedule only",
+      "release publishing only",
+      "manual dispatch only"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-040",
+    "moduleId": "cicd-04",
+    "difficulty": "hard",
+    "question": "Why run the tests before building an image or deploying?",
+    "options": [
+      "To avoid having to make commits to the repository",
+      "To make the container registry respond more quickly",
+      "To stop broken code before it moves further along",
+      "To skip the build step entirely for every run"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-041",
+    "moduleId": "cicd-04",
+    "difficulty": "hard",
+    "question": "What does automated testing reduce?",
+    "options": [
+      "The number of commits made",
+      "The need for any source code",
+      "The monthly cloud bill",
+      "Manual testing effort"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-042",
+    "moduleId": "cicd-05",
+    "difficulty": "easy",
+    "question": "Which environment is used to validate changes before release?",
+    "options": [
+      "Staging",
+      "Local",
+      "Production",
+      "Development"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-043",
+    "moduleId": "cicd-05",
+    "difficulty": "easy",
+    "question": "Which command watches the progress of a Deployment rollout?",
+    "options": [
+      "kubectl get nodes",
+      "kubectl rollout undo deployment/web",
+      "kubectl rollout status deployment/web",
+      "kubectl set image deployment/web"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-044",
+    "moduleId": "cicd-05",
+    "difficulty": "medium",
+    "question": "In Blue-Green deployment, what is Blue?",
+    "options": [
+      "The new application version",
+      "A group of canary users",
+      "The current production version",
+      "The staging database"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-045",
+    "moduleId": "cicd-05",
+    "difficulty": "medium",
+    "question": "How is traffic split in the canary example in the lesson?",
+    "options": [
+      "5% to Version 1 and 95% to Version 2",
+      "100% to Version 2 from the start",
+      "95% to Version 1 and 5% to Version 2",
+      "50% to each of the two versions"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-046",
+    "moduleId": "cicd-05",
+    "difficulty": "medium",
+    "question": "Which command starts a rolling update to a new image version?",
+    "options": [
+      "kubectl rollout undo deployment/web",
+      "kubectl rollout history deployment/web",
+      "kubectl get pods",
+      "kubectl set image deployment/web web=example/web:v2"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-047",
+    "moduleId": "cicd-05",
+    "difficulty": "hard",
+    "question": "Which strategy switches traffic instantaneously between two distinct environments?",
+    "options": [
+      "Recreate",
+      "Canary",
+      "Rolling",
+      "Blue-Green"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-048",
+    "moduleId": "cicd-05",
+    "difficulty": "hard",
+    "question": "Which strategy updates instances one at a time so the whole application is never stopped?",
+    "options": [
+      "Rolling",
+      "Canary",
+      "Manual restart",
+      "Blue-Green"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-049",
+    "moduleId": "cicd-05",
+    "difficulty": "hard",
+    "question": "What does release management include besides rollback planning?",
+    "options": [
+      "Only monitoring the application logs",
+      "Only writing the application source code",
+      "Versioning, release notes, approvals and scheduling",
+      "Only buying the server hardware"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-050",
+    "moduleId": "cicd-05",
+    "difficulty": "hard",
+    "question": "Why keep development, staging and production separate?",
+    "options": [
+      "To lower the running cost of every environment",
+      "To make deployments run much faster",
+      "To reduce the risk of unfinished changes reaching production",
+      "To avoid using Git for the whole project"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-051",
+    "moduleId": "cicd-05",
+    "difficulty": "hard",
+    "question": "What must be true for switching traffic back to Blue to work safely?",
+    "options": [
+      "The Green environment must be deleted first",
+      "The database must be wiped",
+      "All users must log out",
+      "The old version must remain compatible"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-052",
+    "moduleId": "cicd-06",
+    "difficulty": "easy",
+    "question": "Which tool in the lesson synchronizes Git configuration with a Kubernetes cluster?",
+    "options": [
+      "SonarQube",
+      "Playwright",
+      "Jenkins",
+      "Argo CD"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-053",
+    "moduleId": "cicd-06",
+    "difficulty": "medium",
+    "question": "What does the Synced state mean in Argo CD?",
+    "options": [
+      "The actual state differs from Git",
+      "The state cannot be determined",
+      "The application has been removed",
+      "The actual state matches Git"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-054",
+    "moduleId": "cicd-06",
+    "difficulty": "medium",
+    "question": "What does the Unknown state mean in Argo CD?",
+    "options": [
+      "The application is running normally and healthy",
+      "The sync state cannot be determined",
+      "The actual state differs from Git",
+      "The actual state matches Git"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-055",
+    "moduleId": "cicd-06",
+    "difficulty": "medium",
+    "question": "Which command installs Argo CD from the stable manifest?",
+    "options": [
+      "kubectl get pods -n argocd",
+      "kubectl apply -n argocd -f install.yaml",
+      "kubectl port-forward svc/argocd-server",
+      "kubectl create namespace argocd"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-056",
+    "moduleId": "cicd-06",
+    "difficulty": "medium",
+    "question": "Which Argo CD component provides the interface and API?",
+    "options": [
+      "Git Server",
+      "Repository Server",
+      "Application Controller",
+      "API Server"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-057",
+    "moduleId": "cicd-06",
+    "difficulty": "medium",
+    "question": "Which tools can Argo CD use for application configuration?",
+    "options": [
+      "Maven, Gradle and Ant builds",
+      "Kubernetes manifests, Helm, Kustomize",
+      "Docker Compose files only, with no others",
+      "Terraform and Ansible only, with no others"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-058",
+    "moduleId": "cicd-06",
+    "difficulty": "medium",
+    "question": "What does replicas: 3 declare in the example Deployment?",
+    "options": [
+      "Three copies of the app should run",
+      "Three versions should be released",
+      "Three namespaces should exist",
+      "Three clusters should be created"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-059",
+    "moduleId": "cicd-06",
+    "difficulty": "medium",
+    "question": "Which GitOps principle means the system is checked for differences over time?",
+    "options": [
+      "Manual synchronization",
+      "Declarative configuration",
+      "Version-controlled configuration",
+      "Continuous monitoring"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-060",
+    "moduleId": "cicd-06",
+    "difficulty": "hard",
+    "question": "Which flow matches the GitOps architecture in the lesson?",
+    "options": [
+      "Developer, cluster, Git repository, registry, running application",
+      "Developer, Git repo, GitOps controller, cluster, running application",
+      "Cluster, controller, developer, Git repository, application",
+      "Registry, developer, cluster, Git repository, controller"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-061",
+    "moduleId": "cicd-06",
+    "difficulty": "hard",
+    "question": "Why is GitOps better than manually changing Kubernetes resources?",
+    "options": [
+      "It makes the cluster much slower to update",
+      "It improves consistency and traceability for the team",
+      "It removes the need for Git completely",
+      "It requires no Kubernetes cluster at all"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-062",
+    "moduleId": "cicd-06",
+    "difficulty": "hard",
+    "question": "What happens after you run git revert COMMIT_HASH and push to main?",
+    "options": [
+      "Git deletes the whole cluster configuration",
+      "Argo CD can sync the cluster with the restored configuration",
+      "Nothing happens until the pods are restarted by hand",
+      "The cluster is rolled back with no Argo CD involved at all"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-063",
+    "moduleId": "cicd-06",
+    "difficulty": "hard",
+    "question": "Which component compares the desired and actual states?",
+    "options": [
+      "Repository Server",
+      "API Server",
+      "User Interface",
+      "Application Controller"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-064",
+    "moduleId": "cicd-06",
+    "difficulty": "hard",
+    "question": "Why does a manual replica change matter in GitOps?",
+    "options": [
+      "Argo CD deletes the Git repository",
+      "Git updates itself to match the cluster",
+      "The cluster ignores the manual change",
+      "It creates drift between Git and the cluster"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-065",
+    "moduleId": "cicd-06",
+    "difficulty": "hard",
+    "question": "Which Argo CD application settings identify where the app is deployed?",
+    "options": [
+      "--dest-server and --dest-namespace",
+      "--repo and --path",
+      "--name and --sync",
+      "--revision and --auth"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-066",
+    "moduleId": "cicd-07",
+    "difficulty": "easy",
+    "question": "Which tools can run the automated tests and build in the final pipeline?",
+    "options": [
+      "GitHub Actions or Jenkins",
+      "Argo CD or Kubernetes",
+      "The registry or kubectl",
+      "Docker Hub or Helm"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-067",
+    "moduleId": "cicd-07",
+    "difficulty": "easy",
+    "question": "Which command lists all containers, including stopped ones?",
+    "options": [
+      "kubectl get pods",
+      "docker images",
+      "kubectl logs",
+      "docker ps -a"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-068",
+    "moduleId": "cicd-07",
+    "difficulty": "medium",
+    "question": "What does the final pipeline do right after the automated tests?",
+    "options": [
+      "Argo CD synchronization",
+      "Docker image build",
+      "Container registry upload",
+      "Cluster deployment"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-069",
+    "moduleId": "cicd-07",
+    "difficulty": "medium",
+    "question": "Which command pushes the image to the registry?",
+    "options": [
+      "docker build -t devops-backend:v1 .",
+      "docker push username/devops-backend:v1",
+      "docker tag devops-backend:v1 username/devops-backend:v1",
+      "docker run -d --name backend devops-backend:v1"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-070",
+    "moduleId": "cicd-07",
+    "difficulty": "medium",
+    "question": "Which command shows details for a failing pod?",
+    "options": [
+      "kubectl get deployments",
+      "docker images",
+      "kubectl describe pod POD_NAME",
+      "docker ps -a"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-071",
+    "moduleId": "cicd-07",
+    "difficulty": "medium",
+    "question": "How many replicas does the backend Deployment manifest request in the example?",
+    "options": [
+      "5",
+      "2",
+      "3",
+      "1"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-072",
+    "moduleId": "cicd-07",
+    "difficulty": "medium",
+    "question": "What does the lesson's final objective emphasize?",
+    "options": [
+      "How version control, automation, containers, Kubernetes and GitOps connect",
+      "How to run only Docker containers on one machine",
+      "How to learn only the Kubernetes commands by heart",
+      "How to use only Jenkins for every part of delivery"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-073",
+    "moduleId": "cicd-07",
+    "difficulty": "hard",
+    "question": "In the GitOps integration, what stores the desired deployment configuration?",
+    "options": [
+      "GitHub Actions",
+      "The Kubernetes cluster",
+      "The container registry",
+      "Git"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-074",
+    "moduleId": "cicd-07",
+    "difficulty": "hard",
+    "question": "A pipeline built and pushed an image, but Argo CD never deployed it. What did the pipeline likely forget?",
+    "options": [
+      "Running npm test one more time locally",
+      "Updating the image reference in the GitOps repo and committing it",
+      "Deleting the old pods from the cluster",
+      "Installing Argo CD on the developer's laptop again"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-075",
+    "moduleId": "cicd-07",
+    "difficulty": "hard",
+    "question": "Which responsibility belongs to GitHub Actions in the lesson?",
+    "options": [
+      "Storing the images",
+      "Synchronizing the configuration",
+      "Testing code and building images",
+      "Running the application"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "cicd-ft-076",
+    "moduleId": "cicd-07",
+    "difficulty": "hard",
+    "question": "Which responsibility belongs to the container registry?",
+    "options": [
+      "Running the application",
+      "Storing images",
+      "Synchronizing the cluster",
+      "Storing the desired configuration"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-077",
+    "moduleId": "cicd-07",
+    "difficulty": "hard",
+    "question": "Why use unique image tags in production workflows?",
+    "options": [
+      "To avoid using a container registry",
+      "To make image pulls run faster",
+      "To hide the image from all of the users",
+      "To identify which version is deployed"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "cicd-ft-078",
+    "moduleId": "cicd-07",
+    "difficulty": "hard",
+    "question": "The Application CI workflow fails at npm test. What happens to the Docker image build?",
+    "options": [
+      "It is skipped because the pipeline stops",
+      "It runs anyway and publishes the image",
+      "It runs in parallel with the tests",
+      "It is deployed straight to production"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "cicd-ft-079",
+    "moduleId": "cicd-07",
+    "difficulty": "hard",
+    "question": "Which commands verify a Deployment after kubectl apply -f deployment.yaml?",
+    "options": [
+      "docker build, docker tag and docker push",
+      "kubectl get pods, kubectl get deployments and kubectl rollout status deployment/backend",
+      "npm ci, npm test and npm run build",
+      "git log, git show and git status"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "cicd-ft-080",
+    "moduleId": "cicd-07",
+    "difficulty": "hard",
+    "question": "Pods fail to start after deployment. Which command shows an application's logs?",
+    "options": [
+      "kubectl get deployments",
+      "docker images",
+      "kubectl logs POD_NAME",
+      "kubectl rollout history deployment/backend"
+    ],
+    "correctOption": 2
+  }
+]

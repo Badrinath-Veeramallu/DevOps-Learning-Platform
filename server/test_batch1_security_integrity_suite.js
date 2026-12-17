@@ -28,6 +28,8 @@ const {
 const {
   PATHWAY_PREREQUISITES,
   QUIZ_BANKS,
+  END_QUIZ_BANKS,
+  FAST_TRACK_BANKS,
   PASSING_SCORE,
   FAST_TRACK_PASSING_SCORE,
 } = require("./src/data/quizQuestions");
@@ -157,12 +159,17 @@ async function runTests() {
   }
 
   // ------------------------------------------------------------------
-  // 3. Static Balance + Activity Tracking + Migration Safety
+  // 3. Static 80-Question Bank Structure + Activity Tracking + Migration Safety
   // ------------------------------------------------------------------
-  for (const [pathway, bank] of Object.entries(QUIZ_BANKS)) {
-    const dist = [0, 0, 0, 0];
-    for (const q of bank) dist[q.correctOption] += 1;
-    assert.deepStrictEqual(dist, [5, 5, 5, 5], `Pathway ${pathway} answer distribution must be [5,5,5,5]`);
+  for (const pathway of Object.keys(PATHWAY_PREREQUISITES)) {
+    const eq = END_QUIZ_BANKS[pathway];
+    const ft = FAST_TRACK_BANKS[pathway];
+    assert.strictEqual(eq.length, 80, `${pathway} End Quiz bank must have 80 questions`);
+    assert.strictEqual(ft.length, 80, `${pathway} FastTrack bank must have 80 questions`);
+    const eqDiffs = eq.reduce((acc, q) => ((acc[q.difficulty] += 1), acc), { easy: 0, medium: 0, hard: 0 });
+    const ftDiffs = ft.reduce((acc, q) => ((acc[q.difficulty] += 1), acc), { easy: 0, medium: 0, hard: 0 });
+    assert.deepStrictEqual(eqDiffs, { easy: 20, medium: 40, hard: 20 });
+    assert.deepStrictEqual(ftDiffs, { easy: 12, medium: 28, hard: 40 });
   }
 
   const testUserId = new mongoose.Types.ObjectId();
@@ -174,7 +181,7 @@ async function runTests() {
   assert.strictEqual(new Activity({ userId: testUserId, type: "stop_completed", stopSlug: "git-01" }).validateSync(), undefined);
   assert.strictEqual(new Activity({ userId: testUserId, type: "quiz_passed", pathwayId: "git", stopSlug: "git-quiz" }).validateSync(), undefined);
 
-  console.log("✓ 3. All 7 pathways balanced [5,5,5,5] & DB schema backward compatibility verified");
+  console.log("✓ 3. All 14 banks (80 each) & DB schema backward compatibility verified");
 
   // ------------------------------------------------------------------
   // 4. Mandatory Token Security, Shuffling, Failed Review Redaction,
@@ -374,7 +381,7 @@ async function runTests() {
     );
     assert.strictEqual(ftWrongModeRes.statusCode, 400, "Standard token must be rejected on fast-track");
 
-    // C. Failed Review Redaction + Retry Cooldown for Previously Passed Users + Joint Standard/Fast-Track Cooldown
+    // C. End Quiz Complete Review on Failed Retake + Retry Cooldown + Joint Standard/Fast-Track Cooldown
     // User already passed AWS (score 20) above. Now retake and FAIL!
     const failTokRes = createMockRes();
     await quizController.getQuiz({ params: { pathwayId: "aws" }, user: { _id: testUserId } }, failTokRes);
@@ -391,12 +398,13 @@ async function runTests() {
     assert.strictEqual(failRetakeRes.body.passed, false);
     assert.strictEqual(failRetakeRes.body.hasPassedEver, true, "Previous pass status must remain preserved");
     assert.strictEqual(failRetakeRes.body.bestScore, 20, "Best score must never decrease after failed retake");
+    assert.strictEqual(failRetakeRes.body.review.length, 20, "Failed End Quiz must return all 20 review items");
     assert.strictEqual(
-      failRetakeRes.body.review[0].correctOption,
-      null,
-      "Failed retake by previously passed user must STILL hide correctOption"
+      typeof failRetakeRes.body.review[0].correctOption,
+      "number",
+      "Failed End Quiz review must include correctOption for learning"
     );
-    assert.strictEqual(failRetakeRes.body.review[0].answerHidden, true);
+    assert.strictEqual(failRetakeRes.body.review[0].answerHidden, false);
     assert.ok(failRetakeRes.body.review[0].explanation, "Explanation remains available");
 
     // Immediate retry on EITHER standard OR fast-track must be blocked with 429 cooldown
@@ -405,7 +413,7 @@ async function runTests() {
     await quizController.getFastTrackQuiz({ params: { pathwayId: "aws" }, user: { _id: testUserId } }, ftCooldownGet);
     const ftAnswers14 = {};
     ftCooldownGet.body.questions.forEach((sq, idx) => {
-      const origQ = QUIZ_BANKS.aws.find((x) => x.id === sq.id);
+      const origQ = FAST_TRACK_BANKS.aws.find((x) => x.id === sq.id);
       const corrIdx = sq.options.indexOf(origQ.options[origQ.correctOption]);
       ftAnswers14[sq.id] = idx < 14 ? corrIdx : (corrIdx + 1) % 4;
     });
@@ -447,7 +455,7 @@ async function runTests() {
     await quizController.getFastTrackQuiz({ params: { pathwayId: "git" }, user: { _id: otherUserId } }, otherFtGet);
     const tenCorrect = {};
     otherFtGet.body.questions.forEach((sq, idx) => {
-      const origQ = QUIZ_BANKS.git.find((x) => x.id === sq.id);
+      const origQ = FAST_TRACK_BANKS.git.find((x) => x.id === sq.id);
       const corrIdx = sq.options.indexOf(origQ.options[origQ.correctOption]);
       tenCorrect[sq.id] = idx < 10 ? corrIdx : (corrIdx + 1) % 4;
     });
@@ -498,15 +506,20 @@ async function runTests() {
     // F. Strict Answer Validation (HTTP 400 + standalone unmapAnswers)
     const valGet = createMockRes();
     await quizController.getQuiz({ params: { pathwayId: "linux" }, user: { _id: testUserId } }, valGet);
+    const dealtLinuxId = valGet.body.questions[0].id;
+    const unassignedLinuxQ = QUIZ_BANKS.linux.find(
+      (q) => !valGet.body.questions.some((dq) => dq.id === q.id)
+    );
     const invalidPayloads = [
       { label: "unknown question ID", answers: { "unknown-q99": 0 } },
-      { label: "cross-pathway question ID", answers: { "git-q01": 0 } },
-      { label: "negative option index", answers: { "linux-q01": -1 } },
-      { label: "out-of-range option index", answers: { "linux-q01": 4 } },
-      { label: "non-integer float", answers: { "linux-q01": 1.5 } },
-      { label: "string option", answers: { "linux-q01": "1" } },
-      { label: "boolean option", answers: { "linux-q01": true } },
-      { label: "null option", answers: { "linux-q01": null } },
+      { label: "unassigned bank question ID", answers: { [unassignedLinuxQ.id]: 0 } },
+      { label: "cross-pathway question ID", answers: { "git-eq-001": 0 } },
+      { label: "negative option index", answers: { [dealtLinuxId]: -1 } },
+      { label: "out-of-range option index", answers: { [dealtLinuxId]: 4 } },
+      { label: "non-integer float", answers: { [dealtLinuxId]: 1.5 } },
+      { label: "string option", answers: { [dealtLinuxId]: "1" } },
+      { label: "boolean option", answers: { [dealtLinuxId]: true } },
+      { label: "null option", answers: { [dealtLinuxId]: null } },
     ];
     for (const inv of invalidPayloads) {
       const invRes = createMockRes();
@@ -528,11 +541,11 @@ async function runTests() {
 
     // Verify standalone unmapAnswers throws instead of silently preserving malformed values
     assert.throws(
-      () => unmapAnswers(QUIZ_BANKS.linux, { "git-q01": 1 }, "seed-123"),
+      () => unmapAnswers(QUIZ_BANKS.linux, { "git-eq-001": 1 }, "seed-123"),
       /unknown question ID/
     );
     assert.throws(
-      () => unmapAnswers(QUIZ_BANKS.linux, { "linux-q01": "2" }, "seed-123"),
+      () => unmapAnswers(QUIZ_BANKS.linux, { [QUIZ_BANKS.linux[0].id]: "2" }, "seed-123"),
       /Invalid option index/
     );
     // Validation errors did NOT burn the token -> submitting empty/missing answers still succeeds (200)
@@ -778,7 +791,7 @@ async function runTests() {
       });
       const ans15 = {};
       ftGet2.body.questions.forEach((sq, idx) => {
-        const origQ = QUIZ_BANKS.docker.find((x) => x.id === sq.id);
+        const origQ = FAST_TRACK_BANKS.docker.find((x) => x.id === sq.id);
         const corr = sq.options.indexOf(origQ.options[origQ.correctOption]);
         ans15[sq.id] = idx < 15 ? corr : (corr + 1) % 4;
       });

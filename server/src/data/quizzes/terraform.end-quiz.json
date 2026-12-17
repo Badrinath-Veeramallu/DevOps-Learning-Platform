@@ -1,0 +1,1122 @@
+[
+  {
+    "id": "terraform-eq-001",
+    "moduleId": "terraform-01",
+    "difficulty": "easy",
+    "question": "What does Infrastructure as Code (IaC) allow you to do?",
+    "options": [
+      "Write application code without needing any servers",
+      "Define and manage infrastructure using configuration files",
+      "Avoid using a cloud provider altogether",
+      "Create every resource only through a cloud dashboard"
+    ],
+    "correctOption": 1,
+    "explanation": "IaC replaces repetitive manual steps with code that describes the infrastructure. It makes environments easier to automate, repeat and track."
+  },
+  {
+    "id": "terraform-eq-002",
+    "moduleId": "terraform-01",
+    "difficulty": "easy",
+    "question": "Which company developed Terraform?",
+    "options": [
+      "Amazon",
+      "Google",
+      "Docker",
+      "HashiCorp"
+    ],
+    "correctOption": 3,
+    "explanation": "Terraform is an Infrastructure as Code tool developed by HashiCorp. It uses HashiCorp Configuration Language (HCL) for its configuration files."
+  },
+  {
+    "id": "terraform-eq-003",
+    "moduleId": "terraform-01",
+    "difficulty": "easy",
+    "question": "In which language are Terraform configuration files written?",
+    "options": [
+      "HCL, HashiCorp Configuration Language",
+      "Shell scripts and Bash functions",
+      "Python scripts and pip packages",
+      "Java source files and Maven builds"
+    ],
+    "correctOption": 0,
+    "explanation": "HCL is designed to be readable and describes infrastructure with blocks, arguments and expressions."
+  },
+  {
+    "id": "terraform-eq-004",
+    "moduleId": "terraform-01",
+    "difficulty": "medium",
+    "question": "What does a declarative approach mean?",
+    "options": [
+      "You list every step the tool must execute in the right order",
+      "You create each resource by hand in a cloud dashboard",
+      "You describe the desired state and the tool works out the actions",
+      "You write a separate script for each change to the system"
+    ],
+    "correctOption": 2,
+    "explanation": "Terraform focuses on the final result. It works out what must be created, changed or removed to reach it."
+  },
+  {
+    "id": "terraform-eq-005",
+    "moduleId": "terraform-01",
+    "difficulty": "medium",
+    "question": "Which of these is a benefit of Infrastructure as Code?",
+    "options": [
+      "Less ability to track changes made over time",
+      "No need to review what will be created first",
+      "More manual steps to repeat for each environment",
+      "Consistency across environments"
+    ],
+    "correctOption": 3,
+    "explanation": "Using the same configuration reduces differences between environments. Git also lets you track infrastructure changes."
+  },
+  {
+    "id": "terraform-eq-006",
+    "moduleId": "terraform-01",
+    "difficulty": "medium",
+    "question": "Which order describes the basic Terraform workflow?",
+    "options": [
+      "Plan, write, apply, initialize",
+      "Write, initialize, plan, apply",
+      "Apply, plan, initialize, write",
+      "Initialize, apply, write, plan"
+    ],
+    "correctOption": 1,
+    "explanation": "You write the configuration, initialize the project, generate a plan and then apply it. Terraform creates or updates the infrastructure."
+  },
+  {
+    "id": "terraform-eq-007",
+    "moduleId": "terraform-01",
+    "difficulty": "medium",
+    "question": "Which of these is an example of an imperative approach?",
+    "options": [
+      "Shell scripts and Bash functions",
+      "Declarative state files",
+      "Terraform configuration",
+      "HCL resource blocks"
+    ],
+    "correctOption": 0,
+    "explanation": "Imperative tools describe the steps to execute. Terraform describes the desired result and decides the steps itself."
+  },
+  {
+    "id": "terraform-eq-008",
+    "moduleId": "terraform-01",
+    "difficulty": "hard",
+    "question": "A team must create identical environments repeatedly and track every change. Why is IaC a good fit?",
+    "options": [
+      "It removes the need for a cloud provider in any project",
+      "It makes planning any changes unnecessary for the team",
+      "It makes version control unnecessary for the infrastructure",
+      "Configurations can be reused and tracked in Git, not repeated by hand"
+    ],
+    "correctOption": 3,
+    "explanation": "IaC makes environment creation repeatable and reviewable. Manual dashboard work is slow and hard to track."
+  },
+  {
+    "id": "terraform-eq-009",
+    "moduleId": "terraform-01",
+    "difficulty": "hard",
+    "question": "What does the example aws_s3_bucket configuration describe?",
+    "options": [
+      "An S3 bucket that Terraform should manage",
+      "A shell script that creates a bucket",
+      "A virtual network for the bucket",
+      "An IAM user who owns the bucket"
+    ],
+    "correctOption": 0,
+    "explanation": "The resource block declares the bucket as desired infrastructure. Terraform decides how to create or update it."
+  },
+  {
+    "id": "terraform-eq-010",
+    "moduleId": "terraform-02",
+    "difficulty": "easy",
+    "question": "Which command verifies that Terraform is installed?",
+    "options": [
+      "terraform version",
+      "terraform plan",
+      "terraform init",
+      "terraform fmt"
+    ],
+    "correctOption": 0,
+    "explanation": "terraform version prints the installed version. It is the first check after installation."
+  },
+  {
+    "id": "terraform-eq-011",
+    "moduleId": "terraform-02",
+    "difficulty": "easy",
+    "question": "What is a Terraform provider?",
+    "options": [
+      "A plugin that lets Terraform interact with a platform or service",
+      "A command that applies the planned changes",
+      "A reusable group of configuration files",
+      "A file that records the infrastructure Terraform manages"
+    ],
+    "correctOption": 0,
+    "explanation": "Providers such as AWS, Azure or Kubernetes let Terraform manage those platforms' resources."
+  },
+  {
+    "id": "terraform-eq-012",
+    "moduleId": "terraform-02",
+    "difficulty": "easy",
+    "question": "Which command downloads the required providers and initializes the working directory?",
+    "options": [
+      "terraform plan",
+      "terraform apply",
+      "terraform validate",
+      "terraform init"
+    ],
+    "correctOption": 3,
+    "explanation": "init prepares a project by downloading providers. It is normally the first command run in a new configuration."
+  },
+  {
+    "id": "terraform-eq-013",
+    "moduleId": "terraform-02",
+    "difficulty": "medium",
+    "question": "Which command formats Terraform configuration files?",
+    "options": [
+      "terraform init",
+      "terraform fmt",
+      "terraform validate",
+      "terraform plan"
+    ],
+    "correctOption": 1,
+    "explanation": "fmt rewrites files into the standard style. It keeps configuration tidy and consistent."
+  },
+  {
+    "id": "terraform-eq-014",
+    "moduleId": "terraform-02",
+    "difficulty": "medium",
+    "question": "What does terraform validate check?",
+    "options": [
+      "Whether the AWS credentials are correct and active",
+      "Whether the infrastructure already exists in the account",
+      "Which changes Terraform intends to make next",
+      "Whether the configuration is valid and internally consistent"
+    ],
+    "correctOption": 3,
+    "explanation": "Validation catches syntax and consistency problems early. The plan comes afterwards."
+  },
+  {
+    "id": "terraform-eq-015",
+    "moduleId": "terraform-02",
+    "difficulty": "medium",
+    "question": "What does terraform plan show?",
+    "options": [
+      "The files that were formatted",
+      "The providers that were downloaded",
+      "The result after the changes have been applied",
+      "The changes Terraform intends to make"
+    ],
+    "correctOption": 3,
+    "explanation": "Reviewing the plan before applying helps avoid surprises. Nothing is changed by plan itself."
+  },
+  {
+    "id": "terraform-eq-016",
+    "moduleId": "terraform-02",
+    "difficulty": "medium",
+    "question": "What does terraform apply do?",
+    "options": [
+      "Only formats the configuration files in the folder",
+      "Only verifies the AWS credentials that are set",
+      "Applies the planned changes after you confirm",
+      "Only checks the syntax of the files for errors"
+    ],
+    "correctOption": 2,
+    "explanation": "apply carries out the plan and asks for confirmation first. It then creates or updates resources."
+  },
+  {
+    "id": "terraform-eq-017",
+    "moduleId": "terraform-02",
+    "difficulty": "medium",
+    "question": "Which file usually holds the provider configuration in the example project?",
+    "options": [
+      "provider.tf",
+      "outputs.tf",
+      "terraform.tfvars",
+      "variables.tf"
+    ],
+    "correctOption": 0,
+    "explanation": "The example organizes the provider in provider.tf. Terraform loads every .tf file in the working directory."
+  },
+  {
+    "id": "terraform-eq-018",
+    "moduleId": "terraform-02",
+    "difficulty": "hard",
+    "question": "Why should AWS access keys not be hardcoded in Terraform files?",
+    "options": [
+      "They could be exposed in files and version control",
+      "They make every plan run slowly",
+      "Terraform cannot read access keys at all",
+      "AWS rejects keys written in configuration files"
+    ],
+    "correctOption": 0,
+    "explanation": "Credentials in code can leak through Git. Use configured credentials such as aws configure instead."
+  },
+  {
+    "id": "terraform-eq-019",
+    "moduleId": "terraform-02",
+    "difficulty": "hard",
+    "question": "What does version = \"~> 5.0\" in required_providers do?",
+    "options": [
+      "Limits the AWS provider to compatible 5.x versions",
+      "Installs version 5.0 of Terraform itself on the machine",
+      "Disables all updates to the AWS provider plugin",
+      "Downloads every available provider version at once"
+    ],
+    "correctOption": 0,
+    "explanation": "Version constraints keep behavior predictable. This pins the provider within a compatible range."
+  },
+  {
+    "id": "terraform-eq-020",
+    "moduleId": "terraform-02",
+    "difficulty": "hard",
+    "question": "Which order of commands matches the workflow in the lesson?",
+    "options": [
+      "apply, plan, validate, fmt, init, destroy",
+      "init, fmt, validate, plan, apply, destroy",
+      "plan, init, fmt, apply, validate, destroy",
+      "destroy, init, plan, fmt, validate, apply"
+    ],
+    "correctOption": 1,
+    "explanation": "The workflow initializes first, then formats and validates, reviews the plan and applies. Destroy removes the infrastructure."
+  },
+  {
+    "id": "terraform-eq-021",
+    "moduleId": "terraform-03",
+    "difficulty": "easy",
+    "question": "What does the resource keyword define?",
+    "options": [
+      "A data source",
+      "An input variable",
+      "An infrastructure resource",
+      "An output value for the project"
+    ],
+    "correctOption": 2,
+    "explanation": "Resource blocks declare infrastructure objects that Terraform manages, such as S3 buckets or EC2 instances."
+  },
+  {
+    "id": "terraform-eq-022",
+    "moduleId": "terraform-03",
+    "difficulty": "easy",
+    "question": "What are Terraform resources?",
+    "options": [
+      "Read-only copies of existing infrastructure",
+      "Infrastructure objects that Terraform manages",
+      "Files that store the infrastructure state",
+      "Input values supplied by the user"
+    ],
+    "correctOption": 1,
+    "explanation": "Examples include EC2 instances, S3 buckets, VPCs, security groups and IAM roles."
+  },
+  {
+    "id": "terraform-eq-023",
+    "moduleId": "terraform-03",
+    "difficulty": "easy",
+    "question": "What does a data source allow Terraform to do?",
+    "options": [
+      "Retrieve information about existing infrastructure",
+      "Format the configuration files in the folder",
+      "Create new infrastructure objects in the cloud",
+      "Manage the full lifecycle of existing objects"
+    ],
+    "correctOption": 0,
+    "explanation": "Data sources read information, such as the current AWS account ID. They do not create or manage what they read."
+  },
+  {
+    "id": "terraform-eq-024",
+    "moduleId": "terraform-03",
+    "difficulty": "medium",
+    "question": "In resource \"aws_s3_bucket\" \"example\", what is aws_s3_bucket?",
+    "options": [
+      "The local resource name",
+      "The AWS region",
+      "The resource type",
+      "A configuration argument"
+    ],
+    "correctOption": 2,
+    "explanation": "The first label is the type and the second is the local name. Arguments such as bucket go inside the block."
+  },
+  {
+    "id": "terraform-eq-025",
+    "moduleId": "terraform-03",
+    "difficulty": "medium",
+    "question": "How does Terraform know a security group must exist before an EC2 instance uses it?",
+    "options": [
+      "Because the state file lists the order",
+      "Because it creates resources in alphabetical order",
+      "It detects the reference between the two resources",
+      "Only because depends_on is always required"
+    ],
+    "correctOption": 2,
+    "explanation": "Referencing aws_security_group.web.id creates an implicit dependency. Terraform orders the work accordingly."
+  },
+  {
+    "id": "terraform-eq-026",
+    "moduleId": "terraform-03",
+    "difficulty": "medium",
+    "question": "When can depends_on be used?",
+    "options": [
+      "To create resources in a different region",
+      "To declare an explicit dependency when it is required",
+      "To read data from an existing resource",
+      "To replace every reference between resources"
+    ],
+    "correctOption": 1,
+    "explanation": "Most dependencies are detected automatically. depends_on covers cases that Terraform cannot infer."
+  },
+  {
+    "id": "terraform-eq-027",
+    "moduleId": "terraform-03",
+    "difficulty": "medium",
+    "question": "Which command lists the resources tracked in Terraform state?",
+    "options": [
+      "terraform state list",
+      "terraform show",
+      "terraform plan",
+      "terraform output"
+    ],
+    "correctOption": 0,
+    "explanation": "state list shows the addresses of tracked resources. state show inspects one of them."
+  },
+  {
+    "id": "terraform-eq-028",
+    "moduleId": "terraform-03",
+    "difficulty": "hard",
+    "question": "Which statement about data sources is correct?",
+    "options": [
+      "They destroy the objects that they read after planning",
+      "They create the objects that they read when applied",
+      "They do not create or manage the objects they read",
+      "They replace the provider configuration of a project"
+    ],
+    "correctOption": 2,
+    "explanation": "Data sources only retrieve information. That is the key difference from resources."
+  },
+  {
+    "id": "terraform-eq-029",
+    "moduleId": "terraform-03",
+    "difficulty": "hard",
+    "question": "The EC2 example uses an AMI ID. What must be true about it?",
+    "options": [
+      "It is created by Terraform automatically",
+      "It is valid in every region",
+      "It can be any text value",
+      "It must be valid for the selected AWS region"
+    ],
+    "correctOption": 3,
+    "explanation": "AMI IDs are specific to a region. An ID from another region causes an error."
+  },
+  {
+    "id": "terraform-eq-030",
+    "moduleId": "terraform-03",
+    "difficulty": "hard",
+    "question": "Which command inspects the resource aws_s3_bucket.example in state?",
+    "options": [
+      "terraform fmt aws_s3_bucket.example",
+      "terraform output aws_s3_bucket.example",
+      "terraform state show aws_s3_bucket.example",
+      "terraform state list aws_s3_bucket.example"
+    ],
+    "correctOption": 2,
+    "explanation": "state show prints the recorded values of one resource address. state list only lists addresses."
+  },
+  {
+    "id": "terraform-eq-031",
+    "moduleId": "terraform-04",
+    "difficulty": "easy",
+    "question": "What do Terraform variables allow?",
+    "options": [
+      "Destroying resources after a plan is approved",
+      "Storing the state of the whole infrastructure",
+      "Grouping configuration files into a reusable module",
+      "Accepting different values without editing the code"
+    ],
+    "correctOption": 3,
+    "explanation": "Variables make configurations flexible. For example, the region can be set without editing the provider block."
+  },
+  {
+    "id": "terraform-eq-032",
+    "moduleId": "terraform-04",
+    "difficulty": "easy",
+    "question": "Which variable type represents true or false?",
+    "options": [
+      "string",
+      "bool",
+      "map",
+      "number"
+    ],
+    "correctOption": 1,
+    "explanation": "bool holds true or false. string is text, number is numeric and map is a key-value collection."
+  },
+  {
+    "id": "terraform-eq-033",
+    "moduleId": "terraform-04",
+    "difficulty": "easy",
+    "question": "Which command displays output values?",
+    "options": [
+      "terraform state list",
+      "terraform show",
+      "terraform output",
+      "terraform validate"
+    ],
+    "correctOption": 2,
+    "explanation": "Outputs display useful information after creation, such as an instance's public IP."
+  },
+  {
+    "id": "terraform-eq-034",
+    "moduleId": "terraform-04",
+    "difficulty": "medium",
+    "question": "How is a variable referenced in the provider block?",
+    "options": [
+      "local.aws_region",
+      "variable.aws_region",
+      "aws_region.var",
+      "var.aws_region"
+    ],
+    "correctOption": 3,
+    "explanation": "Variables are referenced with the var prefix. Local values use local instead."
+  },
+  {
+    "id": "terraform-eq-035",
+    "moduleId": "terraform-04",
+    "difficulty": "medium",
+    "question": "Which file does Terraform automatically load for variable values?",
+    "options": [
+      "provider.tf",
+      "outputs.tf",
+      ".gitignore",
+      "terraform.tfvars"
+    ],
+    "correctOption": 3,
+    "explanation": "The standard terraform.tfvars file is loaded automatically. It keeps values separate from the configuration."
+  },
+  {
+    "id": "terraform-eq-036",
+    "moduleId": "terraform-04",
+    "difficulty": "medium",
+    "question": "What do local values provide?",
+    "options": [
+      "Reusable expressions assigned to named values in a configuration",
+      "Plugins that talk to a cloud platform",
+      "Information that is displayed after apply finishes",
+      "Inputs that users supply from outside the configuration"
+    ],
+    "correctOption": 0,
+    "explanation": "Locals avoid repeating expressions such as common tags. They are referenced as local.name."
+  },
+  {
+    "id": "terraform-eq-037",
+    "moduleId": "terraform-04",
+    "difficulty": "medium",
+    "question": "How is a local value such as project_name referenced?",
+    "options": [
+      "var.project_name",
+      "data.project_name",
+      "output.project_name",
+      "local.project_name"
+    ],
+    "correctOption": 3,
+    "explanation": "The singular local prefix is used to read values defined in a locals block."
+  },
+  {
+    "id": "terraform-eq-038",
+    "moduleId": "terraform-04",
+    "difficulty": "medium",
+    "question": "What does var.environment == \"production\" ? \"t3.small\" : \"t3.micro\" do?",
+    "options": [
+      "Creates two instances at the same time",
+      "Always selects t3.small for every environment",
+      "Checks the syntax of the configuration",
+      "Selects t3.small for production and t3.micro otherwise"
+    ],
+    "correctOption": 3,
+    "explanation": "A conditional expression chooses a value based on a condition. Here it picks the instance type."
+  },
+  {
+    "id": "terraform-eq-039",
+    "moduleId": "terraform-04",
+    "difficulty": "hard",
+    "question": "Which variable type holds key-value pairs such as {env = \"dev\"}?",
+    "options": [
+      "bool",
+      "string",
+      "list",
+      "map"
+    ],
+    "correctOption": 3,
+    "explanation": "A map stores key-value pairs. A list is an ordered collection such as [\"dev\", \"prod\"]."
+  },
+  {
+    "id": "terraform-eq-040",
+    "moduleId": "terraform-04",
+    "difficulty": "hard",
+    "question": "Which command displays only the instance_public_ip output?",
+    "options": [
+      "terraform show instance_public_ip",
+      "terraform state show instance_public_ip",
+      "terraform plan instance_public_ip",
+      "terraform output instance_public_ip"
+    ],
+    "correctOption": 3,
+    "explanation": "Naming an output prints just that value. Without a name, terraform output shows all outputs."
+  },
+  {
+    "id": "terraform-eq-041",
+    "moduleId": "terraform-04",
+    "difficulty": "hard",
+    "question": "Why give the aws_region variable a default value?",
+    "options": [
+      "It provides a value when none is supplied",
+      "It creates the AWS resource automatically",
+      "It removes the need for a provider block",
+      "It forces every user to use that region"
+    ],
+    "correctOption": 0,
+    "explanation": "A default makes the variable optional. Values from terraform.tfvars can still override it."
+  },
+  {
+    "id": "terraform-eq-042",
+    "moduleId": "terraform-05",
+    "difficulty": "easy",
+    "question": "What is Terraform state?",
+    "options": [
+      "A set of the variables that are used by a module",
+      "A list of the providers that are installed locally",
+      "A group of reusable configuration files and folders",
+      "A record of the infrastructure Terraform manages"
+    ],
+    "correctOption": 3,
+    "explanation": "State links configuration to real resources. Terraform uses it when planning changes."
+  },
+  {
+    "id": "terraform-eq-043",
+    "moduleId": "terraform-05",
+    "difficulty": "easy",
+    "question": "What is the default name of the state file?",
+    "options": [
+      "terraform.tfstate",
+      "state.tf",
+      "terraform.tfvars",
+      "main.tf"
+    ],
+    "correctOption": 0,
+    "explanation": "By default Terraform stores state locally in terraform.tfstate. Remote backends can store it elsewhere."
+  },
+  {
+    "id": "terraform-eq-044",
+    "moduleId": "terraform-05",
+    "difficulty": "easy",
+    "question": "Which command lists the resources in the state?",
+    "options": [
+      "terraform apply",
+      "terraform plan",
+      "terraform state list",
+      "terraform init"
+    ],
+    "correctOption": 2,
+    "explanation": "state list shows the addresses of resources that Terraform tracks. It is a quick inspection command."
+  },
+  {
+    "id": "terraform-eq-045",
+    "moduleId": "terraform-05",
+    "difficulty": "medium",
+    "question": "What does remote state allow?",
+    "options": [
+      "Team members to work with shared infrastructure state",
+      "Removing the need for any locking",
+      "Hiding the state from every team member",
+      "Individual experiments on a single laptop only"
+    ],
+    "correctOption": 0,
+    "explanation": "Remote backends store state in a shared location. That suits collaborative environments."
+  },
+  {
+    "id": "terraform-eq-046",
+    "moduleId": "terraform-05",
+    "difficulty": "medium",
+    "question": "What does state locking do?",
+    "options": [
+      "Formats the state file for readability",
+      "Deletes unused resources automatically",
+      "Helps prevent conflicting operations on the same state",
+      "Encrypts every variable in the configuration"
+    ],
+    "correctOption": 2,
+    "explanation": "When several people manage the same infrastructure, locking avoids simultaneous modifications, where the backend supports it."
+  },
+  {
+    "id": "terraform-eq-047",
+    "moduleId": "terraform-05",
+    "difficulty": "medium",
+    "question": "What is infrastructure drift?",
+    "options": [
+      "A module being moved to a new folder",
+      "The real infrastructure changing outside of Terraform",
+      "A variable changing its default value",
+      "Terraform changing its own provider versions"
+    ],
+    "correctOption": 1,
+    "explanation": "For example, an administrator edits an EC2 instance in the Console. Terraform can detect this during planning."
+  },
+  {
+    "id": "terraform-eq-048",
+    "moduleId": "terraform-05",
+    "difficulty": "medium",
+    "question": "Which command imports the existing bucket my-existing-bucket?",
+    "options": [
+      "terraform plan import aws_s3_bucket.example my-existing-bucket",
+      "terraform state import aws_s3_bucket.example my-existing-bucket",
+      "terraform apply import aws_s3_bucket.example my-existing-bucket",
+      "terraform import aws_s3_bucket.example my-existing-bucket"
+    ],
+    "correctOption": 3,
+    "explanation": "Import links an existing resource with a Terraform address and state. You must also write the matching configuration."
+  },
+  {
+    "id": "terraform-eq-049",
+    "moduleId": "terraform-05",
+    "difficulty": "medium",
+    "question": "Which backend does the lesson mention for storing remote state in AWS?",
+    "options": [
+      "Amazon S3",
+      "Amazon EC2",
+      "AWS Lambda",
+      "Amazon Route 53"
+    ],
+    "correctOption": 0,
+    "explanation": "An S3 backend can store Terraform state centrally. It should be protected with permissions, encryption and backups."
+  },
+  {
+    "id": "terraform-eq-050",
+    "moduleId": "terraform-05",
+    "difficulty": "medium",
+    "question": "What does terraform plan -refresh-only do?",
+    "options": [
+      "Formats the configuration files",
+      "Destroys the infrastructure in the state",
+      "Refreshes the state and shows the proposed changes",
+      "Applies the changes to the infrastructure"
+    ],
+    "correctOption": 2,
+    "explanation": "It compares the recorded state with real infrastructure without changing configuration."
+  },
+  {
+    "id": "terraform-eq-051",
+    "moduleId": "terraform-05",
+    "difficulty": "medium",
+    "question": "For what is local state best suited?",
+    "options": [
+      "Shared team environments",
+      "Individual experiments",
+      "Large production teams",
+      "Locked remote workflows"
+    ],
+    "correctOption": 1,
+    "explanation": "Local state is stored on one machine and is hard to share safely. Remote state suits teams."
+  },
+  {
+    "id": "terraform-eq-052",
+    "moduleId": "terraform-05",
+    "difficulty": "hard",
+    "question": "An administrator changes an EC2 instance in the AWS Console. How can Terraform notice?",
+    "options": [
+      "Planning compares configuration, state and infrastructure",
+      "It never notices any changes made outside of Terraform",
+      "Only terraform destroy is able to notice the change",
+      "Only terraform init is able to notice the change"
+    ],
+    "correctOption": 0,
+    "explanation": "Terraform compares the three sources during planning. A difference reveals drift."
+  },
+  {
+    "id": "terraform-eq-053",
+    "moduleId": "terraform-05",
+    "difficulty": "hard",
+    "question": "After terraform import, what else must be done?",
+    "options": [
+      "Create a brand new resource with the same name",
+      "Write and review the matching resource configuration",
+      "Nothing, because import writes everything",
+      "Delete the state so it can be rebuilt"
+    ],
+    "correctOption": 1,
+    "explanation": "Import only records the resource in state. The configuration must also exist so Terraform manages it correctly."
+  },
+  {
+    "id": "terraform-eq-054",
+    "moduleId": "terraform-05",
+    "difficulty": "hard",
+    "question": "How should remote state be protected?",
+    "options": [
+      "By deleting it after each run",
+      "With access permissions, encryption and backups",
+      "By committing it to the Git repository",
+      "By sharing it publicly with all contributors"
+    ],
+    "correctOption": 1,
+    "explanation": "State may contain sensitive information. Protecting access and keeping backups reduces risk."
+  },
+  {
+    "id": "terraform-eq-055",
+    "moduleId": "terraform-05",
+    "difficulty": "hard",
+    "question": "Why does Terraform need state for three EC2 instances it created?",
+    "options": [
+      "Only to display them in a readable table on screen",
+      "To replace their AMI at random on each run",
+      "To identify those instances and manage them in later updates",
+      "To calculate the monthly bill for those instances"
+    ],
+    "correctOption": 2,
+    "explanation": "State tells Terraform which real resources belong to the configuration. Without it, changes are hard to track."
+  },
+  {
+    "id": "terraform-eq-056",
+    "moduleId": "terraform-06",
+    "difficulty": "easy",
+    "question": "What is a Terraform module?",
+    "options": [
+      "A type of input variable for a module",
+      "A file that stores the infrastructure state",
+      "A set of configuration files grouped together",
+      "A single provider plugin for one cloud platform"
+    ],
+    "correctOption": 2,
+    "explanation": "Modules organize and reuse infrastructure code, such as a reusable VPC configuration."
+  },
+  {
+    "id": "terraform-eq-057",
+    "moduleId": "terraform-06",
+    "difficulty": "easy",
+    "question": "What is the root module?",
+    "options": [
+      "A module called by another module",
+      "The main directory where Terraform commands are run",
+      "A provider plugin that talks to AWS",
+      "A workspace that is used for a single environment"
+    ],
+    "correctOption": 1,
+    "explanation": "The root module is the entry point. It can call child modules."
+  },
+  {
+    "id": "terraform-eq-058",
+    "moduleId": "terraform-06",
+    "difficulty": "easy",
+    "question": "Which command creates a workspace named development?",
+    "options": [
+      "terraform workspace select development",
+      "terraform workspace new development",
+      "terraform workspace list",
+      "terraform workspace show"
+    ],
+    "correctOption": 1,
+    "explanation": "new creates the workspace. select switches to it and show displays the current one."
+  },
+  {
+    "id": "terraform-eq-059",
+    "moduleId": "terraform-06",
+    "difficulty": "medium",
+    "question": "What is a child module?",
+    "options": [
+      "A remote state backend",
+      "A data source for existing resources",
+      "The main configuration directory",
+      "A module called by another module"
+    ],
+    "correctOption": 3,
+    "explanation": "The root module calls child modules, such as ./modules/s3, to reuse code."
+  },
+  {
+    "id": "terraform-eq-060",
+    "moduleId": "terraform-06",
+    "difficulty": "medium",
+    "question": "What does source = \"./modules/s3\" specify in a module block?",
+    "options": [
+      "The location of the module being called",
+      "The name of the S3 bucket",
+      "The AWS region for the bucket",
+      "The backend that stores state"
+    ],
+    "correctOption": 0,
+    "explanation": "The source argument tells Terraform where to find the module's code."
+  },
+  {
+    "id": "terraform-eq-061",
+    "moduleId": "terraform-06",
+    "difficulty": "medium",
+    "question": "What do Terraform workspaces provide?",
+    "options": [
+      "Separate state instances for the same configuration",
+      "Separate Git branches for configuration",
+      "Complete isolation between production and development",
+      "Separate provider plugins for each user"
+    ],
+    "correctOption": 0,
+    "explanation": "Workspaces can help manage environments. They do not automatically give complete isolation."
+  },
+  {
+    "id": "terraform-eq-062",
+    "moduleId": "terraform-06",
+    "difficulty": "medium",
+    "question": "What does the prevent_destroy lifecycle rule do?",
+    "options": [
+      "Forces the resource to be destroyed on the next apply",
+      "Creates a replacement before destroying the resource first",
+      "Prevents Terraform from destroying the resource while it is set",
+      "Ignores changes to the specified attributes"
+    ],
+    "correctOption": 2,
+    "explanation": "It protects important resources from accidental destruction. Removing the rule allows destruction again."
+  },
+  {
+    "id": "terraform-eq-063",
+    "moduleId": "terraform-06",
+    "difficulty": "medium",
+    "question": "What does create_before_destroy do?",
+    "options": [
+      "Creates a replacement before destroying the old resource",
+      "Imports the resource into the state file",
+      "Ignores attribute changes while planning is running",
+      "Prevents the resource from ever being destroyed or replaced"
+    ],
+    "correctOption": 0,
+    "explanation": "This helps reduce downtime when a resource must be replaced."
+  },
+  {
+    "id": "terraform-eq-064",
+    "moduleId": "terraform-06",
+    "difficulty": "medium",
+    "question": "What does the ignore_changes lifecycle argument do?",
+    "options": [
+      "Creates the resource before all the others",
+      "Ignores chosen attribute changes during planning",
+      "Validates the resource syntax and arguments",
+      "Blocks any destruction of the resource at all"
+    ],
+    "correctOption": 1,
+    "explanation": "It is useful when an attribute is changed outside Terraform and should not cause an update."
+  },
+  {
+    "id": "terraform-eq-065",
+    "moduleId": "terraform-06",
+    "difficulty": "hard",
+    "question": "Which statement about workspaces is true?",
+    "options": [
+      "They provide complete isolation for every single environment",
+      "They replace the need for modules in a configuration",
+      "They replace the need for providers in a configuration",
+      "They give separate state, but not complete isolation by themselves"
+    ],
+    "correctOption": 3,
+    "explanation": "Complex production environments may need separate configurations or backends instead."
+  },
+  {
+    "id": "terraform-eq-066",
+    "moduleId": "terraform-06",
+    "difficulty": "hard",
+    "question": "Which best practice applies to credentials and sensitive variable files?",
+    "options": [
+      "Hardcode them in the provider block of main.tf",
+      "Never commit credentials or sensitive files",
+      "Commit them so that the whole team can find them",
+      "Place them in the README file for reference"
+    ],
+    "correctOption": 1,
+    "explanation": "Secrets in Git can leak. Keep them out of the repository and protect state files too."
+  },
+  {
+    "id": "terraform-eq-067",
+    "moduleId": "terraform-06",
+    "difficulty": "hard",
+    "question": "Why does the lesson recommend pinning provider versions?",
+    "options": [
+      "To remove the need for any state file",
+      "To skip the terraform init step entirely",
+      "To keep behavior predictable across runs",
+      "To force the newest provider version on every run"
+    ],
+    "correctOption": 2,
+    "explanation": "Pinned versions avoid surprises when a provider changes. It supports consistent runs."
+  },
+  {
+    "id": "terraform-eq-068",
+    "moduleId": "terraform-07",
+    "difficulty": "easy",
+    "question": "Which resource does the practical project create?",
+    "options": [
+      "A VPC",
+      "An EC2 instance",
+      "An AWS S3 bucket",
+      "An IAM role"
+    ],
+    "correctOption": 2,
+    "explanation": "The project provisions an S3 bucket with Terraform instead of creating it in the Console."
+  },
+  {
+    "id": "terraform-eq-069",
+    "moduleId": "terraform-07",
+    "difficulty": "easy",
+    "question": "Which command removes the resources created by Terraform?",
+    "options": [
+      "terraform apply",
+      "terraform plan",
+      "terraform fmt",
+      "terraform destroy"
+    ],
+    "correctOption": 3,
+    "explanation": "destroy removes managed resources after confirmation. It should be used carefully."
+  },
+  {
+    "id": "terraform-eq-070",
+    "moduleId": "terraform-07",
+    "difficulty": "medium",
+    "question": "Which file defines the project's variables?",
+    "options": [
+      "provider.tf",
+      "main.tf",
+      "variables.tf",
+      "outputs.tf"
+    ],
+    "correctOption": 2,
+    "explanation": "variables.tf holds aws_region and bucket_name. Values are supplied in terraform.tfvars."
+  },
+  {
+    "id": "terraform-eq-071",
+    "moduleId": "terraform-07",
+    "difficulty": "medium",
+    "question": "Which file holds the project's output values?",
+    "options": [
+      "main.tf",
+      "outputs.tf",
+      "terraform.tfvars",
+      "variables.tf"
+    ],
+    "correctOption": 1,
+    "explanation": "outputs.tf defines the bucket name and ARN. terraform output displays them."
+  },
+  {
+    "id": "terraform-eq-072",
+    "moduleId": "terraform-07",
+    "difficulty": "medium",
+    "question": "What must the S3 bucket name be?",
+    "options": [
+      "Identical to the AWS region",
+      "Globally unique",
+      "Shorter than five characters",
+      "Identical to the provider name"
+    ],
+    "correctOption": 1,
+    "explanation": "S3 bucket names are global across AWS. The example name must be replaced with a unique one."
+  },
+  {
+    "id": "terraform-eq-073",
+    "moduleId": "terraform-07",
+    "difficulty": "medium",
+    "question": "Which commands format and validate the configuration?",
+    "options": [
+      "terraform state list and terraform show",
+      "terraform plan and terraform apply",
+      "terraform fmt and terraform validate",
+      "terraform init and terraform destroy"
+    ],
+    "correctOption": 2,
+    "explanation": "fmt tidies the files and validate checks the configuration before planning."
+  },
+  {
+    "id": "terraform-eq-074",
+    "moduleId": "terraform-07",
+    "difficulty": "medium",
+    "question": "What should you do after running terraform plan in the project?",
+    "options": [
+      "Delete the state file",
+      "Review the proposed changes before proceeding",
+      "Destroy the infrastructure at once",
+      "Apply immediately without reading the output"
+    ],
+    "correctOption": 1,
+    "explanation": "Reviewing the plan avoids unwanted changes. Apply asks for confirmation as well."
+  },
+  {
+    "id": "terraform-eq-075",
+    "moduleId": "terraform-07",
+    "difficulty": "medium",
+    "question": "Which command displays the Terraform outputs?",
+    "options": [
+      "terraform output",
+      "terraform init",
+      "terraform plan",
+      "terraform state list"
+    ],
+    "correctOption": 0,
+    "explanation": "After apply, the output command prints the bucket name and ARN."
+  },
+  {
+    "id": "terraform-eq-076",
+    "moduleId": "terraform-07",
+    "difficulty": "medium",
+    "question": "Which AWS CLI command can verify that the bucket exists?",
+    "options": [
+      "aws configure",
+      "aws ec2 describe-instances",
+      "aws s3 ls",
+      "aws iam list-users"
+    ],
+    "correctOption": 2,
+    "explanation": "aws s3 ls lists buckets in the account. It is an independent check outside Terraform."
+  },
+  {
+    "id": "terraform-eq-077",
+    "moduleId": "terraform-07",
+    "difficulty": "medium",
+    "question": "Which command inspects the S3 bucket recorded in state?",
+    "options": [
+      "terraform validate aws_s3_bucket.demo",
+      "terraform output aws_s3_bucket.demo",
+      "terraform plan aws_s3_bucket.demo",
+      "terraform state show aws_s3_bucket.demo"
+    ],
+    "correctOption": 3,
+    "explanation": "state show prints the recorded attributes of the bucket resource."
+  },
+  {
+    "id": "terraform-eq-078",
+    "moduleId": "terraform-07",
+    "difficulty": "medium",
+    "question": "Which tag key in the bucket example marks it as created by Terraform?",
+    "options": [
+      "Tool = \"S3\"",
+      "ManagedBy = \"Terraform\"",
+      "State = \"Remote\"",
+      "Provider = \"AWS\""
+    ],
+    "correctOption": 1,
+    "explanation": "The example tags the bucket with Name, Environment and ManagedBy. ManagedBy shows that the bucket belongs to Terraform."
+  },
+  {
+    "id": "terraform-eq-079",
+    "moduleId": "terraform-07",
+    "difficulty": "hard",
+    "question": "Which prerequisites does the project list?",
+    "options": [
+      "Only Terraform installed on a laptop, with no AWS access",
+      "Only a Git repository for the project",
+      "Terraform, the AWS CLI, an AWS account, credentials and S3 access",
+      "Only the AWS CLI installed on a laptop, with no account"
+    ],
+    "correctOption": 2,
+    "explanation": "Terraform needs credentials and permission to create and manage buckets. The AWS CLI helps configure and verify them."
+  },
+  {
+    "id": "terraform-eq-080",
+    "moduleId": "terraform-07",
+    "difficulty": "hard",
+    "question": "Why does the lesson warn against running terraform destroy on shared infrastructure?",
+    "options": [
+      "It always takes several hours to complete",
+      "It removes resources, so know the impact first",
+      "It formats the configuration files unexpectedly",
+      "It creates duplicate resources in the account"
+    ],
+    "correctOption": 1,
+    "explanation": "Destroy deletes what Terraform manages. Use a dedicated learning bucket for the exercise."
+  }
+]

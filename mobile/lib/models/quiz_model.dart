@@ -60,6 +60,7 @@ class QuizReviewItem {
     final parsedIsAttempted = json['isAttempted'] is bool
         ? json['isAttempted'] as bool
         : parsedSelected != null;
+    final rawExplanation = json['explanation']?.toString().trim();
     return QuizReviewItem(
       id: (json['id'] ?? '').toString(),
       question: (json['question'] ?? '').toString(),
@@ -71,7 +72,9 @@ class QuizReviewItem {
       isCorrect: json['isCorrect'] == true,
       isAttempted: parsedIsAttempted,
       answerHidden: json['answerHidden'] == true,
-      explanation: json['explanation']?.toString(),
+      explanation: (rawExplanation != null && rawExplanation.isNotEmpty)
+          ? rawExplanation
+          : null,
     );
   }
 }

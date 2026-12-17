@@ -1,0 +1,1042 @@
+[
+  {
+    "id": "terraform-ft-001",
+    "moduleId": "terraform-01",
+    "difficulty": "easy",
+    "question": "Which of these is an Infrastructure as Code tool?",
+    "options": [
+      "Git",
+      "Terraform",
+      "Docker",
+      "Jenkins"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-002",
+    "moduleId": "terraform-01",
+    "difficulty": "easy",
+    "question": "What does Infrastructure as Code replace?",
+    "options": [
+      "The need to write any of the application code",
+      "Repetitive manual resource creation in dashboards",
+      "The need to test the applications",
+      "The need to use a cloud provider at all"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-003",
+    "moduleId": "terraform-01",
+    "difficulty": "medium",
+    "question": "Which of these follows a declarative approach?",
+    "options": [
+      "Terraform",
+      "Step-by-step runbooks",
+      "Shell scripts and Bash functions",
+      "Manual dashboard steps"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-004",
+    "moduleId": "terraform-01",
+    "difficulty": "medium",
+    "question": "Which IaC benefit is gained by tracking infrastructure changes in Git?",
+    "options": [
+      "Automation",
+      "Scalability",
+      "Version control",
+      "Reusability"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-005",
+    "moduleId": "terraform-01",
+    "difficulty": "medium",
+    "question": "What does Terraform do after you describe the desired infrastructure?",
+    "options": [
+      "Determines the actions needed to reach that state",
+      "Waits for you to list each step to execute",
+      "Deletes everything that already exists",
+      "Creates resources only in the Console"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-006",
+    "moduleId": "terraform-01",
+    "difficulty": "hard",
+    "question": "How does Terraform differ from a shell script for creating infrastructure?",
+    "options": [
+      "Terraform describes the steps; a script describes the desired state",
+      "They work in exactly the same way",
+      "Terraform describes the desired state; a script describes the steps",
+      "Neither can create infrastructure"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-007",
+    "moduleId": "terraform-01",
+    "difficulty": "hard",
+    "question": "Which workflow step produces a preview of what will change?",
+    "options": [
+      "Applying the configuration",
+      "Initializing the project",
+      "Generating an execution plan",
+      "Writing the configuration files"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-008",
+    "moduleId": "terraform-01",
+    "difficulty": "hard",
+    "question": "Which description matches Terraform in the manual versus Terraform comparison?",
+    "options": [
+      "Configuration is repetitive",
+      "Resources are created through code",
+      "Resources are created through dashboards",
+      "Changes are difficult to track"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-009",
+    "moduleId": "terraform-01",
+    "difficulty": "hard",
+    "question": "Why is managing hundreds of resources by hand difficult?",
+    "options": [
+      "Manual changes are always automatic",
+      "The work is repetitive and hard to keep consistent",
+      "Cloud providers forbid manual changes",
+      "Terraform is required for every resource"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-010",
+    "moduleId": "terraform-02",
+    "difficulty": "easy",
+    "question": "Which command checks that the configuration is valid?",
+    "options": [
+      "terraform validate",
+      "terraform init",
+      "terraform version",
+      "terraform plan"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-011",
+    "moduleId": "terraform-02",
+    "difficulty": "easy",
+    "question": "Which command destroys managed infrastructure after confirmation?",
+    "options": [
+      "terraform plan",
+      "terraform fmt",
+      "terraform apply",
+      "terraform destroy"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-012",
+    "moduleId": "terraform-02",
+    "difficulty": "medium",
+    "question": "Which command applies the planned changes after you confirm?",
+    "options": [
+      "terraform validate",
+      "terraform init",
+      "terraform plan",
+      "terraform apply"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-013",
+    "moduleId": "terraform-02",
+    "difficulty": "medium",
+    "question": "Which AWS CLI command verifies the identity that is configured?",
+    "options": [
+      "aws sts get-caller-identity",
+      "aws ec2 describe-instances",
+      "aws configure",
+      "aws s3 ls"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-014",
+    "moduleId": "terraform-02",
+    "difficulty": "medium",
+    "question": "Which region does the example provider block use?",
+    "options": [
+      "us-east-1",
+      "ap-south-1",
+      "ap-southeast-1",
+      "eu-west-1"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-015",
+    "moduleId": "terraform-02",
+    "difficulty": "medium",
+    "question": "Which file extension does Terraform automatically load from the working directory?",
+    "options": [
+      ".txt",
+      ".tf",
+      ".yaml",
+      ".json only"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-016",
+    "moduleId": "terraform-02",
+    "difficulty": "hard",
+    "question": "What is the purpose of the required_providers block?",
+    "options": [
+      "Storing the AWS credentials for Terraform runs",
+      "Defining the outputs of the whole project",
+      "Declaring the providers and versions Terraform needs",
+      "Calling a reusable module from the root"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-017",
+    "moduleId": "terraform-02",
+    "difficulty": "hard",
+    "question": "Which command is normally run first in a new Terraform project?",
+    "options": [
+      "terraform destroy",
+      "terraform plan",
+      "terraform init",
+      "terraform apply"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-018",
+    "moduleId": "terraform-02",
+    "difficulty": "hard",
+    "question": "Which files hold the variables and outputs in the example project structure?",
+    "options": [
+      "provider.tf and .gitignore",
+      ".gitignore and terraform.tfvars only",
+      "main.tf and provider.tf",
+      "variables.tf and outputs.tf"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-019",
+    "moduleId": "terraform-02",
+    "difficulty": "hard",
+    "question": "Why does the example project include a .gitignore file?",
+    "options": [
+      "To keep sensitive or generated files out of Git history",
+      "To configure the AWS provider settings",
+      "To make terraform plan run noticeably faster",
+      "To store the state of the whole project"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-020",
+    "moduleId": "terraform-02",
+    "difficulty": "hard",
+    "question": "Which inputs does aws configure ask for in the lesson?",
+    "options": [
+      "Only an account password and an email",
+      "Only the default region and a profile",
+      "Only the account ID and the user name",
+      "Access Key ID, Secret Access Key, region and format"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-021",
+    "moduleId": "terraform-03",
+    "difficulty": "easy",
+    "question": "In resource \"aws_s3_bucket\" \"example\", what is the local name?",
+    "options": [
+      "example",
+      "aws_s3_bucket",
+      "resource",
+      "bucket"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-022",
+    "moduleId": "terraform-03",
+    "difficulty": "easy",
+    "question": "Which resource examples does the lesson list?",
+    "options": [
+      "Only Route 53 records and hosted zones",
+      "Only Lambda functions and their layers",
+      "EC2 instances, S3 buckets, VPCs and security groups",
+      "Only S3 buckets and their objects"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-023",
+    "moduleId": "terraform-03",
+    "difficulty": "medium",
+    "question": "Which argument sets the instance type in the EC2 example?",
+    "options": [
+      "ami",
+      "bucket",
+      "instance_type",
+      "tags"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-024",
+    "moduleId": "terraform-03",
+    "difficulty": "medium",
+    "question": "What does the aws_caller_identity data source retrieve?",
+    "options": [
+      "The list of every bucket in the whole account",
+      "The AMI used by an instance",
+      "A new IAM user that Terraform creates",
+      "The AWS account ID linked to the credentials"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-025",
+    "moduleId": "terraform-03",
+    "difficulty": "medium",
+    "question": "Which command shows the current Terraform-managed values?",
+    "options": [
+      "terraform init",
+      "terraform output",
+      "terraform show",
+      "terraform state list"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-026",
+    "moduleId": "terraform-03",
+    "difficulty": "medium",
+    "question": "What does depends_on declare?",
+    "options": [
+      "A provider version constraint",
+      "A new input variable for the module",
+      "An output value for the project",
+      "An explicit dependency between two resources"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-027",
+    "moduleId": "terraform-03",
+    "difficulty": "hard",
+    "question": "How does referencing aws_security_group.web.id help Terraform?",
+    "options": [
+      "It creates a new variable automatically for the group",
+      "It is ignored completely during planning",
+      "It formats the configuration files",
+      "It infers the group must exist before the instance"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-028",
+    "moduleId": "terraform-03",
+    "difficulty": "hard",
+    "question": "Why do data sources not destroy the objects they read?",
+    "options": [
+      "They are cached in the state file",
+      "They are hidden from the plan",
+      "AWS blocks data sources from destroying",
+      "They do not manage the lifecycle of those objects"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-029",
+    "moduleId": "terraform-03",
+    "difficulty": "hard",
+    "question": "Which element is the configuration argument in the S3 bucket block?",
+    "options": [
+      "example",
+      "resource",
+      "bucket",
+      "aws_s3_bucket"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-030",
+    "moduleId": "terraform-03",
+    "difficulty": "hard",
+    "question": "Which Name tag does the EC2 example set?",
+    "options": [
+      "web-server-1",
+      "Terraform-Web-Server",
+      "EC2-Demo",
+      "Terraform-Instance"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-031",
+    "moduleId": "terraform-04",
+    "difficulty": "easy",
+    "question": "Which variable type holds text values?",
+    "options": [
+      "bool",
+      "map",
+      "number",
+      "string"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-032",
+    "moduleId": "terraform-04",
+    "difficulty": "medium",
+    "question": "Which variable type holds key-value pairs?",
+    "options": [
+      "list",
+      "bool",
+      "map",
+      "number"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-033",
+    "moduleId": "terraform-04",
+    "difficulty": "medium",
+    "question": "Which file stores variable values that Terraform loads automatically?",
+    "options": [
+      ".gitignore",
+      "provider.tf",
+      "outputs.tf",
+      "terraform.tfvars"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-034",
+    "moduleId": "terraform-04",
+    "difficulty": "medium",
+    "question": "Which block defines named reusable expressions inside a configuration?",
+    "options": [
+      "variable",
+      "locals",
+      "output",
+      "provider"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-035",
+    "moduleId": "terraform-04",
+    "difficulty": "medium",
+    "question": "Which keyword defines a value to display after apply?",
+    "options": [
+      "output",
+      "locals",
+      "variable",
+      "resource"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-036",
+    "moduleId": "terraform-04",
+    "difficulty": "hard",
+    "question": "What default does the instance_count variable have in the example?",
+    "options": [
+      "3",
+      "1",
+      "5",
+      "2"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-037",
+    "moduleId": "terraform-04",
+    "difficulty": "hard",
+    "question": "What does an output with value = aws_instance.web.public_ip show?",
+    "options": [
+      "The AMI that the instance uses",
+      "The state file of the whole project",
+      "The instance type that the instance uses",
+      "The public IP address of the instance"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-038",
+    "moduleId": "terraform-04",
+    "difficulty": "hard",
+    "question": "What does tags = local.common_tags do in the S3 example?",
+    "options": [
+      "Uses the tag map defined in locals",
+      "Creates a module for the tags",
+      "Displays an output value for tags",
+      "Defines a new input variable for tags"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-039",
+    "moduleId": "terraform-04",
+    "difficulty": "hard",
+    "question": "Which instance type does the conditional pick when environment is production?",
+    "options": [
+      "t3.small",
+      "t3.micro",
+      "t3.large",
+      "t2.nano"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-040",
+    "moduleId": "terraform-04",
+    "difficulty": "hard",
+    "question": "Why use a variable for the region instead of hardcoding it?",
+    "options": [
+      "The value can change without editing the main configuration",
+      "The region becomes hidden from the provider block",
+      "It removes the need for a provider block",
+      "It makes terraform plan run much faster"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-041",
+    "moduleId": "terraform-04",
+    "difficulty": "hard",
+    "question": "What does type = number mean for a variable?",
+    "options": [
+      "It holds numeric values such as 2",
+      "It holds key-value pairs",
+      "It holds true or false",
+      "It holds text values"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-042",
+    "moduleId": "terraform-05",
+    "difficulty": "easy",
+    "question": "Which command shows details of aws_s3_bucket.example in state?",
+    "options": [
+      "terraform state list",
+      "terraform output",
+      "terraform state show aws_s3_bucket.example",
+      "terraform init"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-043",
+    "moduleId": "terraform-05",
+    "difficulty": "easy",
+    "question": "Which kind of state is stored on the local machine?",
+    "options": [
+      "Locked state",
+      "Shared state",
+      "Remote state",
+      "Local state"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-044",
+    "moduleId": "terraform-05",
+    "difficulty": "medium",
+    "question": "Which feature helps prevent conflicting state operations?",
+    "options": [
+      "Outputs",
+      "State locking",
+      "Formatting",
+      "Validation"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-045",
+    "moduleId": "terraform-05",
+    "difficulty": "medium",
+    "question": "What does remote state improve for teams?",
+    "options": [
+      "Collaboration through shared state",
+      "The formatting of the files in a project",
+      "The types of variables in a project",
+      "The speed of the plan command"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-046",
+    "moduleId": "terraform-05",
+    "difficulty": "medium",
+    "question": "What can differences between configuration, state and infrastructure reveal during planning?",
+    "options": [
+      "Drift",
+      "Locals",
+      "Providers",
+      "Modules"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-047",
+    "moduleId": "terraform-05",
+    "difficulty": "medium",
+    "question": "What does terraform import associate?",
+    "options": [
+      "An output with a local value in a module",
+      "An existing resource with a Terraform address",
+      "A variable with a module in a project",
+      "A provider with a workspace in a project"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-048",
+    "moduleId": "terraform-05",
+    "difficulty": "hard",
+    "question": "Why is local state hard to use for teams?",
+    "options": [
+      "It is difficult to share safely",
+      "It is too large to open",
+      "It cannot be read by Terraform",
+      "It can only store one resource"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-049",
+    "moduleId": "terraform-05",
+    "difficulty": "hard",
+    "question": "Which information does state help Terraform understand?",
+    "options": [
+      "Only the outputs that a project defines",
+      "Which resources it manages and their identifiers",
+      "Only the providers that a project uses",
+      "Only the variables that a project declares"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-050",
+    "moduleId": "terraform-05",
+    "difficulty": "hard",
+    "question": "Why must state files be protected?",
+    "options": [
+      "They are very large files",
+      "They slow down every plan",
+      "They may contain sensitive information",
+      "They are formatted as images"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-051",
+    "moduleId": "terraform-05",
+    "difficulty": "hard",
+    "question": "Which kind of backend does the lesson give as an AWS example for central state?",
+    "options": [
+      "An IAM backend",
+      "An EC2 backend",
+      "An S3 backend",
+      "A VPC backend"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-052",
+    "moduleId": "terraform-05",
+    "difficulty": "hard",
+    "question": "An administrator manually resizes an EC2 instance in the Console. What is this called?",
+    "options": [
+      "Refreshing a provider",
+      "Importing a resource",
+      "Infrastructure drift",
+      "State locking"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-053",
+    "moduleId": "terraform-05",
+    "difficulty": "hard",
+    "question": "After importing a resource, what else is required?",
+    "options": [
+      "Removing the state file from the backend",
+      "Writing and reviewing the matching configuration",
+      "Creating a workspace for the resource",
+      "Nothing at all, since import does everything"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-054",
+    "moduleId": "terraform-05",
+    "difficulty": "hard",
+    "question": "What happens without reliable state management?",
+    "options": [
+      "Infrastructure changes become hard to track",
+      "Nothing changes at all in the project",
+      "Plans run faster than they did before",
+      "Configurations become much simpler to manage"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-055",
+    "moduleId": "terraform-05",
+    "difficulty": "hard",
+    "question": "What is the purpose of terraform plan -refresh-only?",
+    "options": [
+      "Applying the proposed changes to the cloud",
+      "Refreshing the state and showing proposed changes",
+      "Importing existing resources into the state",
+      "Destroying the managed resources in the state"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-056",
+    "moduleId": "terraform-06",
+    "difficulty": "easy",
+    "question": "Which command lists the available workspaces?",
+    "options": [
+      "terraform workspace list",
+      "terraform workspace new",
+      "terraform workspace show",
+      "terraform workspace select"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-057",
+    "moduleId": "terraform-06",
+    "difficulty": "medium",
+    "question": "Which command selects the development workspace?",
+    "options": [
+      "terraform workspace list development",
+      "terraform workspace show development",
+      "terraform workspace new development",
+      "terraform workspace select development"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-058",
+    "moduleId": "terraform-06",
+    "difficulty": "medium",
+    "question": "Which command shows the current workspace?",
+    "options": [
+      "terraform workspace list",
+      "terraform workspace select",
+      "terraform workspace show",
+      "terraform workspace new"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-059",
+    "moduleId": "terraform-06",
+    "difficulty": "medium",
+    "question": "What does bucket_name = \"my-terraform-demo-bucket\" do inside the module block?",
+    "options": [
+      "Selects a provider for the module",
+      "Defines an output of the module",
+      "Passes an input value to the module",
+      "Creates a new workspace"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-060",
+    "moduleId": "terraform-06",
+    "difficulty": "medium",
+    "question": "Which file in the s3 module defines its outputs?",
+    "options": [
+      "variables.tf",
+      "outputs.tf",
+      "provider.tf",
+      "main.tf"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-061",
+    "moduleId": "terraform-06",
+    "difficulty": "medium",
+    "question": "What does the prevent_destroy example protect?",
+    "options": [
+      "The bucket from being created twice by mistake",
+      "The bucket from ever changing its tags",
+      "The bucket from being imported into state",
+      "The bucket from being destroyed while the rule is set"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-062",
+    "moduleId": "terraform-06",
+    "difficulty": "hard",
+    "question": "Why create a reusable VPC module?",
+    "options": [
+      "To avoid repeating the same configuration",
+      "To replace the need for state in a project",
+      "To avoid having to use any variables",
+      "To make the VPC cost less money each month"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-063",
+    "moduleId": "terraform-06",
+    "difficulty": "hard",
+    "question": "Which structure matches the module example?",
+    "options": [
+      "a state folder that contains every module",
+      "a single main.tf file with no other files",
+      "modules/s3 with main.tf, variables.tf and outputs.tf",
+      "modules/ec2 containing only a single provider block"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-064",
+    "moduleId": "terraform-06",
+    "difficulty": "hard",
+    "question": "Which complex production setups may need more than workspaces?",
+    "options": [
+      "Fewer variables in the configuration",
+      "More workspaces with the same backend",
+      "A single main.tf file",
+      "Separate configurations or backends"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-065",
+    "moduleId": "terraform-06",
+    "difficulty": "hard",
+    "question": "Which best practice concerns the plan output?",
+    "options": [
+      "Applying automatically without review",
+      "Reviewing terraform plan before applying changes",
+      "Deleting plan output after each run",
+      "Skipping plan to save time"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-066",
+    "moduleId": "terraform-06",
+    "difficulty": "hard",
+    "question": "Which best practice reduces hardcoded values?",
+    "options": [
+      "Hardcoding values in one file",
+      "Using variables instead of hardcoded values",
+      "Using constants in every resource",
+      "Storing values in the state file"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-067",
+    "moduleId": "terraform-06",
+    "difficulty": "hard",
+    "question": "What does the ignore_changes argument help with?",
+    "options": [
+      "Locking the state file during apply",
+      "Forcing a resource to be recreated each run",
+      "Importing a resource automatically on apply",
+      "Ignoring chosen attribute changes during planning"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-068",
+    "moduleId": "terraform-07",
+    "difficulty": "easy",
+    "question": "Which command creates the project directory in the lesson?",
+    "options": [
+      "terraform plan",
+      "mkdir terraform-s3-project",
+      "aws s3 ls",
+      "terraform init"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-069",
+    "moduleId": "terraform-07",
+    "difficulty": "easy",
+    "question": "Which command downloads the AWS provider in the project?",
+    "options": [
+      "terraform fmt",
+      "terraform output",
+      "terraform init",
+      "terraform destroy"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-070",
+    "moduleId": "terraform-07",
+    "difficulty": "medium",
+    "question": "Which default region does variables.tf set in the project?",
+    "options": [
+      "ap-south-1",
+      "us-west-2",
+      "us-east-1",
+      "eu-west-1"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-071",
+    "moduleId": "terraform-07",
+    "difficulty": "medium",
+    "question": "Which file holds the bucket_name value in the project?",
+    "options": [
+      "provider.tf",
+      "main.tf",
+      "terraform.tfvars",
+      "outputs.tf"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-072",
+    "moduleId": "terraform-07",
+    "difficulty": "medium",
+    "question": "Which outputs does the project define?",
+    "options": [
+      "The access key and the region",
+      "The AMI and the instance type",
+      "The VPC and the subnet",
+      "The bucket name and the bucket ARN"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-073",
+    "moduleId": "terraform-07",
+    "difficulty": "medium",
+    "question": "Which tag keys appear on the bucket resource?",
+    "options": [
+      "Owner, Cost and Team",
+      "Name, Environment and ManagedBy",
+      "Region and Account",
+      "Name only"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-074",
+    "moduleId": "terraform-07",
+    "difficulty": "hard",
+    "question": "Which step comes right before terraform apply in the project?",
+    "options": [
+      "Destroying the infrastructure",
+      "Verifying the deployment",
+      "Cleaning up the resources",
+      "Reviewing the execution plan"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-075",
+    "moduleId": "terraform-07",
+    "difficulty": "hard",
+    "question": "Why must you replace the example bucket name?",
+    "options": [
+      "Terraform rejects names with dashes",
+      "Bucket names must match the region",
+      "Example names are always reserved",
+      "S3 bucket names must be globally unique"
+    ],
+    "correctOption": 3
+  },
+  {
+    "id": "terraform-ft-076",
+    "moduleId": "terraform-07",
+    "difficulty": "hard",
+    "question": "Which IAM permissions does the project require?",
+    "options": [
+      "No permissions at all",
+      "Permissions to create and manage S3 buckets",
+      "Only permissions to read IAM users",
+      "Only permissions to read EC2 instances"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-077",
+    "moduleId": "terraform-07",
+    "difficulty": "hard",
+    "question": "Which command checks the resources recorded after deployment?",
+    "options": [
+      "terraform fmt",
+      "terraform init",
+      "terraform state list",
+      "aws configure"
+    ],
+    "correctOption": 2
+  },
+  {
+    "id": "terraform-ft-078",
+    "moduleId": "terraform-07",
+    "difficulty": "hard",
+    "question": "Which step of the project handles cleanup?",
+    "options": [
+      "Running terraform apply again on the project",
+      "Running terraform destroy on the learning bucket",
+      "Running terraform plan again on the project",
+      "Running terraform fmt again on the files"
+    ],
+    "correctOption": 1
+  },
+  {
+    "id": "terraform-ft-079",
+    "moduleId": "terraform-07",
+    "difficulty": "hard",
+    "question": "How does provider.tf receive the region in the project?",
+    "options": [
+      "region = var.aws_region",
+      "region = local.aws_region",
+      "region = data.aws_region",
+      "region = output.aws_region"
+    ],
+    "correctOption": 0
+  },
+  {
+    "id": "terraform-ft-080",
+    "moduleId": "terraform-07",
+    "difficulty": "hard",
+    "question": "What does the project demonstrate overall?",
+    "options": [
+      "Provider setup, variables, a resource, outputs, deployment and cleanup",
+      "Only state management and locking of the state file",
+      "Only formatting and validation of the Terraform files",
+      "Only module creation and reuse across projects"
+    ],
+    "correctOption": 0
+  }
+]

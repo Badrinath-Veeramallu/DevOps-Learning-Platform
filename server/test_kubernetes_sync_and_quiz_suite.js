@@ -10,7 +10,7 @@ const QuizAttempt = require("./src/models/QuizAttempt");
 const progressController = require("./src/controllers/progressController");
 const activityController = require("./src/controllers/activityController");
 const quizController = require("./src/controllers/quizController");
-const { QUIZ_BANKS, evaluateQuiz } = require("./src/data/quizQuestions");
+const { QUIZ_BANKS, FAST_TRACK_BANKS, evaluateQuiz } = require("./src/data/quizQuestions");
 
 function createMockRes() {
   const res = {
@@ -141,8 +141,8 @@ async function runTests() {
   QuizAttempt.create = async (doc) => ({ _id: new mongoose.Types.ObjectId(), ...doc });
 
   try {
-    // 1. Kubernetes quiz bank has 20 questions covering kubernetes-01..kubernetes-07
-    assert.strictEqual(QUIZ_BANKS.kubernetes.length, 20);
+    // 1. Kubernetes quiz bank has 80 questions covering kubernetes-01..kubernetes-07
+    assert.strictEqual(QUIZ_BANKS.kubernetes.length, 80);
     const coveredModules = new Set(QUIZ_BANKS.kubernetes.map((q) => q.moduleId));
     for (let i = 1; i <= 7; i++) {
       assert.ok(coveredModules.has(`kubernetes-0${i}`), `Missing quiz coverage for kubernetes-0${i}`);
@@ -190,11 +190,15 @@ async function runTests() {
     assert.ok(k8sStatus.lastActivityAt, "pathways.kubernetes.lastActivityAt must be populated");
 
     // 5. Fast-track Kubernetes quiz pass unlocks and marks all 7 modules complete
+    const k8sSample20 = FAST_TRACK_BANKS.kubernetes.slice(0, 20);
     const allCorrectAnswers = {};
-    for (const q of QUIZ_BANKS.kubernetes) {
+    for (const q of k8sSample20) {
       allCorrectAnswers[q.id] = q.correctOption;
     }
-    const evalRes = evaluateQuiz("kubernetes", allCorrectAnswers);
+    const evalRes = evaluateQuiz("kubernetes", allCorrectAnswers, {
+      isFastTrack: true,
+      questionIds: k8sSample20.map((q) => q.id),
+    });
     assert.strictEqual(evalRes.score, 20);
     assert.strictEqual(evalRes.passed, true);
 
@@ -204,11 +208,12 @@ async function runTests() {
       ftGetRes
     );
     assert.strictEqual(ftGetRes.statusCode, 200);
+    assert.strictEqual(ftGetRes.body.questions.length, 20);
     assert.ok(ftGetRes.body.attemptToken, "getFastTrackQuiz must issue signed attemptToken");
 
     const shuffledCorrectAnswers = {};
     for (const sq of ftGetRes.body.questions) {
-      const origQ = QUIZ_BANKS.kubernetes.find((q) => q.id === sq.id);
+      const origQ = FAST_TRACK_BANKS.kubernetes.find((q) => q.id === sq.id);
       const correctText = origQ.options[origQ.correctOption];
       shuffledCorrectAnswers[sq.id] = sq.options.indexOf(correctText);
     }

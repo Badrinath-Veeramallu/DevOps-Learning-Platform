@@ -6,9 +6,11 @@
 const assert = require("assert");
 const {
   PATHWAY_PREREQUISITES,
-  PASSING_SCORE,
+  FAST_TRACK_PASSING_SCORE,
   TOTAL_QUESTIONS_PER_QUIZ,
+  BANK_QUESTION_COUNT,
   QUIZ_BANKS,
+  FAST_TRACK_BANKS,
   getSanitizedQuestions,
   evaluateQuiz,
 } = require("./src/data/quizQuestions");
@@ -29,10 +31,16 @@ function runFastTrackTests() {
   assert.strictEqual(typeof submitQuiz, "function", "submitQuiz must remain exported");
   console.log("✓ Controller exports verified");
 
-  // 2. Server-side evaluation & scoring integrity
-  for (const pathway of ["git", "linux", "docker", "cicd"]) {
-    const rawBank = QUIZ_BANKS[pathway];
-    const sanitized = getSanitizedQuestions(pathway);
+  // 2. Server-side evaluation & scoring integrity (14/20 passing threshold on FastTrack)
+  for (const pathway of Object.keys(PATHWAY_PREREQUISITES)) {
+    const rawBank = FAST_TRACK_BANKS[pathway];
+    assert.strictEqual(rawBank.length, BANK_QUESTION_COUNT);
+    const sample20 = rawBank.slice(0, TOTAL_QUESTIONS_PER_QUIZ);
+    const sampleIds = sample20.map((q) => q.id);
+    const sanitized = getSanitizedQuestions(pathway, {
+      isFastTrack: true,
+      questionIds: sampleIds,
+    });
 
     // Sanitization check: no answers or explanations exposed
     assert.strictEqual(sanitized.length, TOTAL_QUESTIONS_PER_QUIZ);
@@ -43,45 +51,57 @@ function runFastTrackTests() {
 
     // Full score submission (20/20)
     const fullAnswers = {};
-    rawBank.forEach((q) => {
+    sample20.forEach((q) => {
       fullAnswers[q.id] = q.correctOption;
     });
-    const fullResult = evaluateQuiz(pathway, fullAnswers);
+    const fullResult = evaluateQuiz(pathway, fullAnswers, {
+      isFastTrack: true,
+      questionIds: sampleIds,
+    });
     assert.strictEqual(fullResult.score, TOTAL_QUESTIONS_PER_QUIZ);
     assert.strictEqual(fullResult.passed, true);
     assert.strictEqual(fullResult.percentage, 100);
 
-    // Minimum passing score submission (10/20)
+    // Minimum passing score submission (14/20)
     const thresholdAnswers = {};
-    rawBank.forEach((q, idx) => {
-      thresholdAnswers[q.id] = idx < PASSING_SCORE ? q.correctOption : (q.correctOption + 1) % 4;
+    sample20.forEach((q, idx) => {
+      thresholdAnswers[q.id] = idx < FAST_TRACK_PASSING_SCORE ? q.correctOption : (q.correctOption + 1) % 4;
     });
-    const thresholdResult = evaluateQuiz(pathway, thresholdAnswers);
-    assert.strictEqual(thresholdResult.score, PASSING_SCORE);
+    const thresholdResult = evaluateQuiz(pathway, thresholdAnswers, {
+      isFastTrack: true,
+      questionIds: sampleIds,
+    });
+    assert.strictEqual(thresholdResult.score, FAST_TRACK_PASSING_SCORE);
     assert.strictEqual(thresholdResult.passed, true);
-    assert.strictEqual(thresholdResult.percentage, 50);
+    assert.strictEqual(thresholdResult.percentage, 70);
 
-    // Failing score submission (9/20 - one below threshold)
+    // Failing score submission (13/20 - one below threshold)
     const failingAnswers = {};
-    rawBank.forEach((q, idx) => {
-      failingAnswers[q.id] = idx < (PASSING_SCORE - 1) ? q.correctOption : (q.correctOption + 1) % 4;
+    sample20.forEach((q, idx) => {
+      failingAnswers[q.id] = idx < (FAST_TRACK_PASSING_SCORE - 1) ? q.correctOption : (q.correctOption + 1) % 4;
     });
-    const failingResult = evaluateQuiz(pathway, failingAnswers);
-    assert.strictEqual(failingResult.score, PASSING_SCORE - 1);
+    const failingResult = evaluateQuiz(pathway, failingAnswers, {
+      isFastTrack: true,
+      questionIds: sampleIds,
+    });
+    assert.strictEqual(failingResult.score, FAST_TRACK_PASSING_SCORE - 1);
     assert.strictEqual(failingResult.passed, false);
-    assert.strictEqual(failingResult.percentage, 45);
+    assert.strictEqual(failingResult.percentage, 65);
 
     // Zero score submission (0/20)
     const zeroAnswers = {};
-    rawBank.forEach((q) => {
+    sample20.forEach((q) => {
       zeroAnswers[q.id] = (q.correctOption + 1) % 4;
     });
-    const zeroResult = evaluateQuiz(pathway, zeroAnswers);
+    const zeroResult = evaluateQuiz(pathway, zeroAnswers, {
+      isFastTrack: true,
+      questionIds: sampleIds,
+    });
     assert.strictEqual(zeroResult.score, 0);
     assert.strictEqual(zeroResult.passed, false);
     assert.strictEqual(zeroResult.percentage, 0);
 
-    console.log(`✓ ${pathway} evaluation thresholds: 20/20 PASS, 10/20 PASS, 9/20 FAIL, 0/20 FAIL`);
+    console.log(`✓ ${pathway} evaluation thresholds: 20/20 PASS, 14/20 PASS, 13/20 FAIL, 0/20 FAIL`);
   }
 
   // 3. Module curriculum completeness for fast-track pass
@@ -132,7 +152,8 @@ function runFastTrackTests() {
 
   // 5. Answer Review Three-State Discrimination (Correct, Incorrect, Not Attempted)
   for (const pathway of ["git", "linux", "docker", "cicd"]) {
-    const rawBank = QUIZ_BANKS[pathway];
+    const rawBank = QUIZ_BANKS[pathway].slice(0, TOTAL_QUESTIONS_PER_QUIZ);
+    const sampleIds = rawBank.map((q) => q.id);
     const mixedAnswers = {};
 
     // Q0: Option A (index 0) selected, check correct/incorrect and attempted
@@ -149,7 +170,7 @@ function runFastTrackTests() {
 
     // Q3 through Q19: Skipped / unattempted (do not set in mixedAnswers)
 
-    const evalResult = evaluateQuiz(pathway, mixedAnswers);
+    const evalResult = evaluateQuiz(pathway, mixedAnswers, { questionIds: sampleIds });
     assert.strictEqual(evalResult.review.length, TOTAL_QUESTIONS_PER_QUIZ);
 
     // Review Q0: index 0 must be recognized as attempted

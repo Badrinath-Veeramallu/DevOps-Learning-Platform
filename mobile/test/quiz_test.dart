@@ -1424,6 +1424,77 @@ void main() {
         );
       },
     );
+
+    test(
+      '29. QuizReviewItem omits empty explanations cleanly for FastTrack while preserving End Quiz review keys',
+      () {
+        final ftItem = QuizReviewItem.fromJson({
+          'id': 'git-ft-001',
+          'question': 'Sample FastTrack Q?',
+          'options': ['A', 'B', 'C', 'D'],
+          'selectedOption': 0,
+          'correctOption': null,
+          'isCorrect': false,
+          'isAttempted': true,
+          'answerHidden': true,
+        });
+        expect(ftItem.explanation, isNull);
+        expect(ftItem.answerHidden, isTrue);
+
+        final eqFailedSkipped = QuizReviewItem.fromJson({
+          'id': 'git-eq-001',
+          'question': 'Sample End Quiz Skipped Q?',
+          'options': ['A', 'B', 'C', 'D'],
+          'selectedOption': null,
+          'correctOption': 2,
+          'isCorrect': false,
+          'isAttempted': false,
+          'answerHidden': false,
+          'explanation': 'Option C is right because Git tracks snapshots.',
+        });
+        expect(eqFailedSkipped.isAttempted, isFalse);
+        expect(eqFailedSkipped.answerHidden, isFalse);
+        expect(eqFailedSkipped.correctOption, 2);
+        expect(
+          eqFailedSkipped.explanation,
+          'Option C is right because Git tracks snapshots.',
+        );
+      },
+    );
+
+    test('29. QuizReviewItem omits empty explanations cleanly for FastTrack while preserving End Quiz review keys', () {
+      final ftItem = QuizReviewItem.fromJson({
+        'id': 'git-ft-001',
+        'question': 'Sample FastTrack Q?',
+        'options': ['A', 'B', 'C', 'D'],
+        'selectedOption': 0,
+        'correctOption': null,
+        'isCorrect': false,
+        'isAttempted': true,
+        'answerHidden': true,
+      });
+      expect(ftItem.explanation, isNull);
+      expect(ftItem.answerHidden, isTrue);
+
+      final eqFailedSkipped = QuizReviewItem.fromJson({
+        'id': 'git-eq-001',
+        'question': 'Sample End Quiz Skipped Q?',
+        'options': ['A', 'B', 'C', 'D'],
+        'selectedOption': null,
+        'correctOption': 2,
+        'isCorrect': false,
+        'isAttempted': false,
+        'answerHidden': false,
+        'explanation': 'Option C is right because Git tracks snapshots.',
+      });
+      expect(eqFailedSkipped.isAttempted, isFalse);
+      expect(eqFailedSkipped.answerHidden, isFalse);
+      expect(eqFailedSkipped.correctOption, 2);
+      expect(
+        eqFailedSkipped.explanation,
+        'Option C is right because Git tracks snapshots.',
+      );
+    });
   });
 }
 

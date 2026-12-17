@@ -1,0 +1,1122 @@
+[
+  {
+    "id": "git-eq-001",
+    "moduleId": "git-01",
+    "difficulty": "easy",
+    "question": "Which statement best describes Git?",
+    "options": [
+      "An online platform for hosting code, reviewing changes and managing tasks with a team",
+      "A distributed version control system that tracks changes and stores project history",
+      "A code editor used to write and run applications",
+      "A tool that automatically deploys applications to servers"
+    ],
+    "correctOption": 1,
+    "explanation": "Git records how a project changes over time in a repository. Hosting and sharing code is what GitHub adds on top, not Git itself. Think of Git as the history keeper, and of hosting as an extra layer built around it."
+  },
+  {
+    "id": "git-eq-002",
+    "moduleId": "git-01",
+    "difficulty": "easy",
+    "question": "Where does Git run and keep your repository's history by default?",
+    "options": [
+      "Inside your web browser",
+      "Only on GitHub's servers",
+      "On a shared drive that Git creates for you",
+      "On your own computer"
+    ],
+    "correctOption": 3,
+    "explanation": "Git works locally, so your history lives on your machine. You can use Git without GitHub and share the history later. This is why you can commit, branch and review history even when you are offline."
+  },
+  {
+    "id": "git-eq-003",
+    "moduleId": "git-01",
+    "difficulty": "easy",
+    "question": "Which command checks that Git was installed successfully?",
+    "options": [
+      "git verify",
+      "git start",
+      "git --version",
+      "git list"
+    ],
+    "correctOption": 2,
+    "explanation": "Running git --version prints the installed version number. If the command is not recognized, the installation or PATH needs checking. If you see an error instead, check the installation and restart the terminal."
+  },
+  {
+    "id": "git-eq-004",
+    "moduleId": "git-01",
+    "difficulty": "medium",
+    "question": "Why are folder names like final-project, final-project-new and final-project-fixed a problem?",
+    "options": [
+      "Long folder names make Git commands run more slowly",
+      "They stop the project from ever being uploaded to GitHub",
+      "Copies pile up, so it is hard to tell which version is correct or what changed",
+      "Git refuses to track any folder whose name contains the word final or copy in it"
+    ],
+    "correctOption": 2,
+    "explanation": "Copying folders is a weak substitute for version control because history becomes confusing as copies multiply. Git keeps one project with a full change history instead. A repository keeps every version in one place, so you never have to guess which folder is current."
+  },
+  {
+    "id": "git-eq-005",
+    "moduleId": "git-01",
+    "difficulty": "medium",
+    "question": "What is the main difference between Git and GitHub?",
+    "options": [
+      "Git tracks history on your computer; GitHub hosts repositories online for sharing and teamwork",
+      "Git only works once it is connected to a GitHub account",
+      "Git is meant for frontend projects only, while GitHub is meant for backend projects only",
+      "GitHub is a paid edition of Git with extra commands"
+    ],
+    "correctOption": 0,
+    "explanation": "Git manages the history of your code locally. GitHub is a hosting platform that adds collaboration features such as reviews and issues. A simple way to remember it: Git is the tool, and GitHub is where teams share and review work."
+  },
+  {
+    "id": "git-eq-006",
+    "moduleId": "git-01",
+    "difficulty": "medium",
+    "question": "What does the --global option do when you run git config --global user.name?",
+    "options": [
+      "Publishes your name and email to every public repository that exists on GitHub",
+      "Sets a default identity for your repositories, which one repository can still override",
+      "Sends your identity to all of your teammates",
+      "Locks the identity so it can never be changed"
+    ],
+    "correctOption": 1,
+    "explanation": "Global settings apply to your repositories by default. A particular repository can override them if needed. Use a repository-level setting when one project needs a different name or email, such as a work project."
+  },
+  {
+    "id": "git-eq-007",
+    "moduleId": "git-01",
+    "difficulty": "medium",
+    "question": "After installing Git, the terminal says the command is not recognized. What should you check?",
+    "options": [
+      "Whether Git's executable is available through your PATH, and restart the terminal",
+      "Whether you have created a GitHub account",
+      "Whether you have already run git init inside your home folder before installing",
+      "Whether Node.js is installed on the machine"
+    ],
+    "correctOption": 0,
+    "explanation": "An unrecognized command usually means the executable is not on the PATH or the terminal needs restarting. A GitHub account is not required to run Git. Restarting matters because an open terminal may not see a newly installed program."
+  },
+  {
+    "id": "git-eq-008",
+    "moduleId": "git-01",
+    "difficulty": "hard",
+    "question": "You want your commits to be linked to your GitHub account. Which email should you configure in Git?",
+    "options": [
+      "An email set up on your GitHub account, or a GitHub-provided private email",
+      "The email address of your operating system login",
+      "Any email address you like, because GitHub links commits to accounts by name only",
+      "No email at all, because only user.name is stored in commits"
+    ],
+    "correctOption": 0,
+    "explanation": "Each commit stores an author name and email. To associate commits with your GitHub profile, use an email configured for that account or GitHub's private email option. If the email does not match an address on your account, your commits will not be linked to your profile."
+  },
+  {
+    "id": "git-eq-009",
+    "moduleId": "git-01",
+    "difficulty": "hard",
+    "question": "You ran several Git commands but were in the wrong directory. Which habit from the lesson prevents this?",
+    "options": [
+      "Add --global to every command",
+      "Reinstall Git for each new project",
+      "Confirm the terminal is inside the correct project folder using cd and ls before running Git commands",
+      "Run git init twice in the project so Git can detect which folder is the right one"
+    ],
+    "correctOption": 2,
+    "explanation": "Running commands in the wrong location can initialize or modify a repository where you did not intend to. Checking your working directory first avoids that. Starting in the wrong folder is a common beginner mistake and can create a repository in an unexpected place."
+  },
+  {
+    "id": "git-eq-010",
+    "moduleId": "git-01",
+    "difficulty": "hard",
+    "question": "A classmate says: \"I installed Git, so my code is already on GitHub.\" Which reply is accurate?",
+    "options": [
+      "Correct: installing Git syncs every project to GitHub automatically",
+      "Not quite: Git keeps history locally, and code reaches GitHub only after you push it to a remote",
+      "Correct: every commit is uploaded to GitHub as soon as it is made",
+      "Not quite: Git cannot be used at all unless a GitHub repository exists for the project first"
+    ],
+    "correctOption": 1,
+    "explanation": "Git and GitHub are separate. Commits stay on your computer until you push them to a remote repository such as one on GitHub. Remember the chain: commit locally, add a remote, then push. Only pushed commits appear on GitHub."
+  },
+  {
+    "id": "git-eq-011",
+    "moduleId": "git-02",
+    "difficulty": "easy",
+    "question": "Which command starts a Git repository in the current project folder?",
+    "options": [
+      "git init",
+      "git create",
+      "git start",
+      "git new"
+    ],
+    "correctOption": 0,
+    "explanation": "git init creates the internal repository structure Git needs to track history in that directory. Initializing does not record any files yet, so you still need to stage and commit them."
+  },
+  {
+    "id": "git-eq-012",
+    "moduleId": "git-02",
+    "difficulty": "easy",
+    "question": "Which command shows the state of your working directory and staging area?",
+    "options": [
+      "git status",
+      "git show",
+      "git remote",
+      "git log"
+    ],
+    "correctOption": 0,
+    "explanation": "git status tells you which files are untracked, modified or staged, so you know what a commit would include. Make it a habit to run it often, because it shows exactly what a commit would include."
+  },
+  {
+    "id": "git-eq-013",
+    "moduleId": "git-02",
+    "difficulty": "easy",
+    "question": "What does git add README.md do?",
+    "options": [
+      "Deletes the file from your working directory and then removes it from Git",
+      "Uploads the file to GitHub",
+      "Commits the file to the repository history",
+      "Stages the file so it can be included in the next commit"
+    ],
+    "correctOption": 3,
+    "explanation": "Staging selects changes for the next commit. Committing and pushing are separate steps. Only staged changes go into the next commit, so staging lets you build each commit deliberately."
+  },
+  {
+    "id": "git-eq-014",
+    "moduleId": "git-02",
+    "difficulty": "medium",
+    "question": "A tracked file has edits that differ from the recorded version, and you have not staged it. What is its state?",
+    "options": [
+      "Modified",
+      "Committed",
+      "Untracked",
+      "Staged"
+    ],
+    "correctOption": 0,
+    "explanation": "Modified means a tracked file changed. Untracked files are ones Git sees but has not started tracking. Untracked and modified are different: untracked files are new to Git, while modified files are already tracked."
+  },
+  {
+    "id": "git-eq-015",
+    "moduleId": "git-02",
+    "difficulty": "medium",
+    "question": "Which command shows the changes you have staged for the next commit?",
+    "options": [
+      "git diff --staged",
+      "git diff",
+      "git log -1",
+      "git remote -v"
+    ],
+    "correctOption": 0,
+    "explanation": "git diff --staged compares the staging area with the last commit. Plain git diff shows unstaged changes. Run it right before committing to catch accidental edits, debugging lines or unrelated changes."
+  },
+  {
+    "id": "git-eq-016",
+    "moduleId": "git-02",
+    "difficulty": "medium",
+    "question": "What does git diff with no options display?",
+    "options": [
+      "Unstaged changes to tracked files",
+      "Changes that are already staged",
+      "The full list of past commits",
+      "Changes waiting on the remote repository"
+    ],
+    "correctOption": 0,
+    "explanation": "Without options, git diff compares your working files with the staging area. Use --staged to see what is selected for the next commit. It shows nothing for changes you have already staged, which is why git diff --staged exists."
+  },
+  {
+    "id": "git-eq-017",
+    "moduleId": "git-02",
+    "difficulty": "medium",
+    "question": "Which commit message best follows the lesson's advice?",
+    "options": [
+      "Work in progress stuff",
+      "Made some changes to the code",
+      "Fix dashboard loading state",
+      "Updated some files again"
+    ],
+    "correctOption": 2,
+    "explanation": "A message should describe the purpose of the change. Vague words like changes or update tell teammates nothing later. Clear messages save time later when you scan git log to find where a problem started."
+  },
+  {
+    "id": "git-eq-018",
+    "moduleId": "git-02",
+    "difficulty": "medium",
+    "question": "What does a commit record?",
+    "options": [
+      "Only the commit message text",
+      "A copy of your project stored on GitHub",
+      "A snapshot of the staged changes with the author, a timestamp and a message",
+      "Every file in the folder, including files that were never staged"
+    ],
+    "correctOption": 2,
+    "explanation": "A commit captures what was staged, along with who made it and when. It lives in your local history until you push. Because commits are snapshots, small and focused commits make the history easier to read."
+  },
+  {
+    "id": "git-eq-019",
+    "moduleId": "git-02",
+    "difficulty": "medium",
+    "question": "After running git init on an existing project, which statement is true?",
+    "options": [
+      "Git deletes files that it does not recognize",
+      "Your existing files are not recorded until you stage and commit them",
+      "Your files are uploaded to GitHub",
+      "All of your existing files are automatically committed to the new repository"
+    ],
+    "correctOption": 1,
+    "explanation": "Initializing only creates the repository structure. You must choose changes with git add and then record them with git commit. Initialization only prepares Git to start tracking. Your first commit is a separate step."
+  },
+  {
+    "id": "git-eq-020",
+    "moduleId": "git-02",
+    "difficulty": "hard",
+    "question": "You edited login.js and dashboard.js but want to commit only the login feature. What is the best approach?",
+    "options": [
+      "Stage login.js on its own, then commit",
+      "Commit without staging so Git picks the right file",
+      "Run git add . and commit everything together",
+      "Run git init again to separate the work"
+    ],
+    "correctOption": 0,
+    "explanation": "Staging individual files gives you control over what each commit contains. git add . can pull in unrelated work. This habit keeps each commit about one idea, which makes reviews and later fixes much easier."
+  },
+  {
+    "id": "git-eq-021",
+    "moduleId": "git-02",
+    "difficulty": "hard",
+    "question": "git status lists a new file as untracked. What does that mean?",
+    "options": [
+      "Git sees the file but has not started tracking it, so it will not be in a commit until you add it",
+      "The file is modified, and Git is waiting for you to push it to the remote repository",
+      "Git has ignored and deleted the file",
+      "The file is staged and ready to be included in the next commit you create"
+    ],
+    "correctOption": 0,
+    "explanation": "Untracked files are not part of the repository's history until they are staged and committed. Use git add when you want Git to start tracking a new file."
+  },
+  {
+    "id": "git-eq-022",
+    "moduleId": "git-02",
+    "difficulty": "hard",
+    "question": "You ran git add and git commit. Where is the commit stored, and what is needed to share it?",
+    "options": [
+      "On GitHub immediately, with no further steps",
+      "On both your computer and GitHub automatically",
+      "In the staging area, until the next commit",
+      "Locally; you need git push to publish it to a remote"
+    ],
+    "correctOption": 3,
+    "explanation": "A commit is stored in your local repository. git push is the command that publishes commits to a remote such as GitHub. Remember the three steps: add stages, commit records locally, and push publishes."
+  },
+  {
+    "id": "git-eq-023",
+    "moduleId": "git-03",
+    "difficulty": "easy",
+    "question": "What is a remote repository?",
+    "options": [
+      "A message attached to a commit",
+      "A backup folder that Git keeps inside your project directory",
+      "A repository stored outside your local environment that teammates can share",
+      "A branch used only for testing"
+    ],
+    "correctOption": 2,
+    "explanation": "A remote repository lets developers exchange commits, for example by hosting the project on GitHub. Without a remote, your history exists on one computer only and teammates cannot reach it."
+  },
+  {
+    "id": "git-eq-024",
+    "moduleId": "git-03",
+    "difficulty": "easy",
+    "question": "Which command downloads an existing repository and creates a local copy?",
+    "options": [
+      "git clone",
+      "git init",
+      "git remote",
+      "git status"
+    ],
+    "correctOption": 0,
+    "explanation": "git clone retrieves the repository with its history and sets up a working directory on your machine. Cloning is the usual first step when you join an existing project instead of starting a new one."
+  },
+  {
+    "id": "git-eq-025",
+    "moduleId": "git-03",
+    "difficulty": "easy",
+    "question": "What is origin in git remote add origin?",
+    "options": [
+      "A conventional alias for the remote repository",
+      "The name of the main branch",
+      "A special keyword that Git requires for every remote repository",
+      "The GitHub username of the owner"
+    ],
+    "correctOption": 0,
+    "explanation": "origin is just a common name for the remote. Another name could be used if needed. You will see origin in many commands, but the remote could have been given another name."
+  },
+  {
+    "id": "git-eq-026",
+    "moduleId": "git-03",
+    "difficulty": "medium",
+    "question": "Which command connects your local repository to a GitHub URL?",
+    "options": [
+      "git push add origin <url>",
+      "git remote add origin <url>",
+      "git clone origin <url>",
+      "git connect <url>"
+    ],
+    "correctOption": 1,
+    "explanation": "git remote add registers a named remote for the URL. You can confirm it with git remote -v. You only add the remote once per repository, and git remote -v lets you confirm it."
+  },
+  {
+    "id": "git-eq-027",
+    "moduleId": "git-03",
+    "difficulty": "medium",
+    "question": "Which command lists the configured remote URLs?",
+    "options": [
+      "git config url",
+      "git origin -v",
+      "git remotes",
+      "git remote -v"
+    ],
+    "correctOption": 3,
+    "explanation": "git remote -v prints each remote with its fetch and push URLs so you can check the setup. Checking the URL helps when a push fails, because the remote may point at the wrong repository."
+  },
+  {
+    "id": "git-eq-028",
+    "moduleId": "git-03",
+    "difficulty": "medium",
+    "question": "What does -u do in git push -u origin main?",
+    "options": [
+      "Uploads untracked files too",
+      "Updates the URL of the remote repository so it points somewhere new",
+      "Forces the push even when it would overwrite work on the remote",
+      "Links your local branch to a remote branch so later pushes and pulls are simpler"
+    ],
+    "correctOption": 3,
+    "explanation": "The upstream relationship means later git push and git pull know which remote branch to use. After the first push with -u, a plain git push or git pull usually works for that branch."
+  },
+  {
+    "id": "git-eq-029",
+    "moduleId": "git-03",
+    "difficulty": "medium",
+    "question": "What is the difference between git init and git clone?",
+    "options": [
+      "They do the same thing with different names",
+      "clone creates a brand new empty repository that contains no files at all",
+      "init is used for repositories on GitHub, while clone is used for local folders",
+      "init starts a new repository here; clone copies an existing one and sets up a local version"
+    ],
+    "correctOption": 3,
+    "explanation": "Use git init for a new project and git clone to get an existing one from a remote. Do not run git init inside a cloned project, because the repository already exists there."
+  },
+  {
+    "id": "git-eq-030",
+    "moduleId": "git-03",
+    "difficulty": "medium",
+    "question": "Why create an empty GitHub repository when pushing an existing local history?",
+    "options": [
+      "Because the -u option needs an empty repository",
+      "To avoid having to reconcile two separate histories",
+      "Because existing commits are deleted when you push",
+      "Because GitHub rejects repositories that include a README"
+    ],
+    "correctOption": 1,
+    "explanation": "If GitHub starts with its own README commit, the two histories differ and must be reconciled. An empty remote is the simplest option. If the histories differ you would have to reconcile them, which is extra work for beginners."
+  },
+  {
+    "id": "git-eq-031",
+    "moduleId": "git-03",
+    "difficulty": "medium",
+    "question": "What does git pull do?",
+    "options": [
+      "Fetches remote changes and integrates them into your current branch",
+      "Only uploads your local commits to the remote repository without changing anything",
+      "Deletes your local branch",
+      "Creates a brand new repository in the current folder"
+    ],
+    "correctOption": 0,
+    "explanation": "git pull brings in teammates' commits. If changes cannot be combined automatically, you may need to resolve conflicts. Pull is how you stay current with teammates, and conflicts are possible if you both changed the same lines."
+  },
+  {
+    "id": "git-eq-032",
+    "moduleId": "git-03",
+    "difficulty": "hard",
+    "question": "git remote add origin fails because origin already exists. What does the lesson suggest?",
+    "options": [
+      "Delete the whole repository on GitHub and start the project over",
+      "Rename your branch to origin",
+      "Keep running the same command again and again until it finally works",
+      "Inspect the existing origin URL instead of adding it again"
+    ],
+    "correctOption": 3,
+    "explanation": "An existing remote may already point where you want. Checking its URL avoids creating a duplicate or wrong connection. Running git remote -v first shows what origin currently points to."
+  },
+  {
+    "id": "git-eq-033",
+    "moduleId": "git-03",
+    "difficulty": "hard",
+    "question": "Your current branch is named develop, not main. How should you publish it?",
+    "options": [
+      "Run git push -u origin main anyway and let Git pick the branch",
+      "Use the real branch name, such as git push -u origin develop",
+      "Rename develop to main on your computer before every single push",
+      "Push without naming any branch"
+    ],
+    "correctOption": 1,
+    "explanation": "The lesson says to substitute the correct branch name. Check it first with git branch --show-current. Check your current branch with git branch --show-current before pushing, so you do not publish the wrong one."
+  },
+  {
+    "id": "git-eq-034",
+    "moduleId": "git-03",
+    "difficulty": "hard",
+    "question": "A teammate pushed a backend change to remote main. How do you update your local main?",
+    "options": [
+      "Run git init in the project",
+      "Run git remote add origin once more with a different name for it",
+      "Switch to main and run git pull, resolving conflicts if Git reports any",
+      "Run git clone again from inside the same project folder to refresh it"
+    ],
+    "correctOption": 2,
+    "explanation": "Pulling fetches and integrates the new commits. This assumes your local main tracks the correct remote branch. This assumes your local main tracks the correct remote branch, which the -u option set up earlier."
+  },
+  {
+    "id": "git-eq-035",
+    "moduleId": "git-04",
+    "difficulty": "easy",
+    "question": "Why do developers use branches?",
+    "options": [
+      "Because Git cannot create any commit unless a branch other than main exists",
+      "To work on separate lines of development without disturbing main",
+      "To delete old commits",
+      "To make network connections to the remote repository faster"
+    ],
+    "correctOption": 1,
+    "explanation": "Branches let several features progress at once. Changes stay separate until the team chooses to integrate them. This keeps main stable while feature work is still in progress."
+  },
+  {
+    "id": "git-eq-036",
+    "moduleId": "git-04",
+    "difficulty": "easy",
+    "question": "Which command creates a branch named feature/google-login and switches to it?",
+    "options": [
+      "git push -c feature/google-login",
+      "git merge feature/google-login",
+      "git branch --delete feature/google-login",
+      "git switch -c feature/google-login"
+    ],
+    "correctOption": 3,
+    "explanation": "git switch -c creates the branch and moves your working directory onto it in one step. Use clear names such as feature/google-login so teammates know what the branch is for."
+  },
+  {
+    "id": "git-eq-037",
+    "moduleId": "git-04",
+    "difficulty": "easy",
+    "question": "You are on main and the feature is ready. Which command merges it?",
+    "options": [
+      "git switch feature/google-login",
+      "git merge feature/google-login",
+      "git init feature/google-login",
+      "git push feature/google-login"
+    ],
+    "correctOption": 1,
+    "explanation": "git merge integrates the named branch into the branch you are currently on. Merge from the destination branch, so the feature's changes are brought into it."
+  },
+  {
+    "id": "git-eq-038",
+    "moduleId": "git-04",
+    "difficulty": "medium",
+    "question": "Which command shows the branch you are currently on?",
+    "options": [
+      "git current",
+      "git show-branch --now",
+      "git branch --show-current",
+      "git log --here"
+    ],
+    "correctOption": 2,
+    "explanation": "git branch --show-current prints just the current branch name, which helps before merging or pushing. It is a quick check that prevents committing or merging on the wrong branch."
+  },
+  {
+    "id": "git-eq-039",
+    "moduleId": "git-04",
+    "difficulty": "medium",
+    "question": "Before running git merge feature/google-login, which branch should you be on?",
+    "options": [
+      "A remote branch",
+      "Any branch, because merge ignores the current branch",
+      "The feature branch itself",
+      "The destination branch, such as main"
+    ],
+    "correctOption": 3,
+    "explanation": "You merge into the branch you are on, so switch to main first if that is where the feature should go. A common beginner mistake is merging while still on the feature branch, which does the reverse of what you intended."
+  },
+  {
+    "id": "git-eq-040",
+    "moduleId": "git-04",
+    "difficulty": "medium",
+    "question": "In a conflicted file, what does the section between <<<<<<< HEAD and ======= represent?",
+    "options": [
+      "Git's automatic suggestion",
+      "The current branch's version",
+      "The incoming branch's version",
+      "Lines Git deleted"
+    ],
+    "correctOption": 1,
+    "explanation": "The part above ======= is the current branch's version. The part below is the incoming change. The labels can vary, but the part above ======= is the current branch and the part below is incoming."
+  },
+  {
+    "id": "git-eq-041",
+    "moduleId": "git-04",
+    "difficulty": "medium",
+    "question": "After you edit and fix a conflicted file, which command marks it as resolved?",
+    "options": [
+      "git init",
+      "git add <file>",
+      "git push --resolved",
+      "git merge --finish"
+    ],
+    "correctOption": 1,
+    "explanation": "Staging the resolved file tells Git you fixed it. If Git is waiting for a merge commit, finish with git commit. Staging tells Git the conflict is resolved, and a merge commit may still be needed to finish."
+  },
+  {
+    "id": "git-eq-042",
+    "moduleId": "git-04",
+    "difficulty": "medium",
+    "question": "What can happen when you run git merge?",
+    "options": [
+      "Git always stops with a conflict",
+      "Git always rewrites the commit history of both branches during every merge",
+      "Git always deletes the feature branch as soon as the merge finishes",
+      "Git may create a merge commit or simply move the branch pointer forward"
+    ],
+    "correctOption": 3,
+    "explanation": "Depending on the history, a merge can create a merge commit or fast-forward. Conflicts occur only when edits compete. A fast-forward is possible when the destination has no new commits, and conflicts appear only when edits overlap."
+  },
+  {
+    "id": "git-eq-043",
+    "moduleId": "git-04",
+    "difficulty": "medium",
+    "question": "Why do many teams use a GitHub pull request instead of merging directly?",
+    "options": [
+      "It means you no longer need a feature branch for the work",
+      "Git does not allow direct merges",
+      "It lets the team review and test changes before integration",
+      "Pull requests automatically split large commits into much smaller ones"
+    ],
+    "correctOption": 2,
+    "explanation": "A pull request is a checkpoint for review and checks before code reaches the shared branch. Reviews and automated checks happen there, which is why many teams avoid merging straight into main."
+  },
+  {
+    "id": "git-eq-044",
+    "moduleId": "git-04",
+    "difficulty": "hard",
+    "question": "Two developers changed the same lines in an auth file. Why does Git report a conflict?",
+    "options": [
+      "The remote is missing",
+      "Both developers committed to branches that happen to have the same name",
+      "It cannot safely choose between the competing edits",
+      "The repository has become corrupted and must be cloned again from scratch"
+    ],
+    "correctOption": 2,
+    "explanation": "Git merges non-overlapping edits automatically. When both sides change the same lines, a human must decide the result. Git can combine edits to different lines on its own, so conflicts appear only for competing changes."
+  },
+  {
+    "id": "git-eq-045",
+    "moduleId": "git-04",
+    "difficulty": "hard",
+    "question": "You removed the conflict markers and saved the file but never ran the app. What is the risk?",
+    "options": [
+      "Git will re-add the markers later",
+      "The merge will be undone automatically the next time Git runs",
+      "Resolving a conflict means preserving the intended behavior, so untested code may be wrong",
+      "None, because Git verifies that the logic of the code is still correct"
+    ],
+    "correctOption": 2,
+    "explanation": "Deleting markers is not enough. You must decide what the final code should do and test it. After resolving, run the application or its tests to confirm the behavior still works."
+  },
+  {
+    "id": "git-eq-046",
+    "moduleId": "git-04",
+    "difficulty": "hard",
+    "question": "You committed a feature on feature/login but have not merged it. What is true of main?",
+    "options": [
+      "It has been deleted",
+      "It was moved onto the feature branch together with all of its history",
+      "It does not contain the new commits until you integrate them",
+      "It already contains those commits because Git copies them to main automatically"
+    ],
+    "correctOption": 2,
+    "explanation": "Commits on a feature branch stay separate from main until a merge or pull request integrates them. This isolation is the main benefit of a branch, because main stays unchanged until you merge."
+  },
+  {
+    "id": "git-eq-047",
+    "moduleId": "git-05",
+    "difficulty": "easy",
+    "question": "Which command shows a shorter view of the commit history?",
+    "options": [
+      "git show --brief",
+      "git log --oneline",
+      "git status --short",
+      "git history"
+    ],
+    "correctOption": 1,
+    "explanation": "git log --oneline lists each commit on one line with its identifier and message. Use it to scan history quickly and find the commit you want to inspect."
+  },
+  {
+    "id": "git-eq-048",
+    "moduleId": "git-05",
+    "difficulty": "easy",
+    "question": "Which command shows the details and changes of one specific commit?",
+    "options": [
+      "git show COMMIT_HASH",
+      "git restore COMMIT_HASH",
+      "git status COMMIT_HASH",
+      "git add COMMIT_HASH"
+    ],
+    "correctOption": 0,
+    "explanation": "git show displays the commit's metadata and the changes it introduced. Use the hash from git log --oneline to look at one particular change in detail."
+  },
+  {
+    "id": "git-eq-049",
+    "moduleId": "git-05",
+    "difficulty": "easy",
+    "question": "What does git restore src/App.jsx do?",
+    "options": [
+      "Deletes the file permanently from your working directory and the history",
+      "Commits the file together with every other changed file in the folder",
+      "Discards unstaged changes to the file",
+      "Stages the file"
+    ],
+    "correctOption": 2,
+    "explanation": "It restores the recorded version of the file. Be careful because unsaved work can be hard to recover. Check that you do not need the edits first, because discarded changes may not be recoverable."
+  },
+  {
+    "id": "git-eq-050",
+    "moduleId": "git-05",
+    "difficulty": "medium",
+    "question": "Which command unstages .env without deleting it or discarding its content?",
+    "options": [
+      "git restore --staged .env",
+      "git add .env",
+      "git restore .env",
+      "git revert .env"
+    ],
+    "correctOption": 0,
+    "explanation": "restore --staged removes the file from the staging area only. Your edits stay in the working directory. Your edits remain in the working directory, so you can stage the right files again."
+  },
+  {
+    "id": "git-eq-051",
+    "moduleId": "git-05",
+    "difficulty": "medium",
+    "question": "What does git commit --amend do?",
+    "options": [
+      "Replaces the previous commit with a new one that includes the staged changes",
+      "Creates a new commit that reverses the changes made in the last one",
+      "Deletes the last commit along with the changes you made in your files",
+      "Pushes the last commit to GitHub"
+    ],
+    "correctOption": 0,
+    "explanation": "Amend is useful when you forgot a file in a local commit. It produces a new commit identifier. Because amend creates a new commit, it changes the commit identifier."
+  },
+  {
+    "id": "git-eq-052",
+    "moduleId": "git-05",
+    "difficulty": "medium",
+    "question": "Why should you avoid amending commits that teammates already rely on?",
+    "options": [
+      "Amend deletes the remote repository whenever it is used on a branch",
+      "Amending changes the commit identifier, which rewrites shared history",
+      "Amended commits can never be pushed to a remote repository again",
+      "Git forbids amending any commit"
+    ],
+    "correctOption": 1,
+    "explanation": "Rewriting commits others use causes confusion. Only amend local, unshared commits unless your team agrees otherwise. For commits that are already shared, prefer a revert instead of rewriting history."
+  },
+  {
+    "id": "git-eq-053",
+    "moduleId": "git-05",
+    "difficulty": "medium",
+    "question": "What does git revert COMMIT_HASH do?",
+    "options": [
+      "Removes the commit from the history entirely, as if it never happened",
+      "Force-pushes the branch",
+      "Creates a new commit that reverses the selected commit's changes",
+      "Resets every file in the project back to its very first version"
+    ],
+    "correctOption": 2,
+    "explanation": "Revert adds a new commit that undoes an earlier one, leaving the original history intact. The original commit stays in the history, which makes revert safe for shared branches."
+  },
+  {
+    "id": "git-eq-054",
+    "moduleId": "git-05",
+    "difficulty": "medium",
+    "question": "Which pair of commands shows unstaged changes first and then staged changes?",
+    "options": [
+      "git restore, then git revert",
+      "git show, then git add",
+      "git diff, then git diff --staged",
+      "git status, then git log"
+    ],
+    "correctOption": 2,
+    "explanation": "Plain git diff compares working files to the index. git diff --staged compares the index to the last commit. Reviewing both views separates your current work from what is already selected for the commit."
+  },
+  {
+    "id": "git-eq-055",
+    "moduleId": "git-05",
+    "difficulty": "medium",
+    "question": "Why does the lesson warn you to be careful with git restore on a file?",
+    "options": [
+      "Discarded unstaged changes may be difficult or impossible to recover",
+      "It deletes the whole repository from your computer and from GitHub",
+      "It uploads the file to GitHub",
+      "It changes your global Git identity for all of your projects"
+    ],
+    "correctOption": 0,
+    "explanation": "Restore overwrites your working copy with the recorded version. Anything not saved elsewhere can be lost. Make sure nothing in the file is still needed before you run it."
+  },
+  {
+    "id": "git-eq-056",
+    "moduleId": "git-05",
+    "difficulty": "hard",
+    "question": "A faulty commit is already on a shared branch. What is generally the safest fix?",
+    "options": [
+      "Run git restore on every file in the project and push again",
+      "Delete the local repository",
+      "Amend the commit and force-push it so the history looks clean again",
+      "git revert to add a new commit that undoes it"
+    ],
+    "correctOption": 3,
+    "explanation": "Reverting avoids rewriting shared history, so teammates are not disrupted. Rewriting shared history with a force-push can break teammates' copies of the branch."
+  },
+  {
+    "id": "git-eq-057",
+    "moduleId": "git-05",
+    "difficulty": "hard",
+    "question": "You unstaged .env, but it was committed and pushed earlier. Is the secret now safe?",
+    "options": [
+      "Yes, once you amend the latest commit",
+      "Yes, because unstaging removes the file from every earlier commit in the history",
+      "Yes, because Git ignores .env files automatically, even ones that were committed before",
+      "No, it remains in earlier history, so revoke or rotate it and follow the cleanup procedure"
+    ],
+    "correctOption": 3,
+    "explanation": "Unstaging only affects the next commit. A secret already exposed should be rotated and cleaned from the repository. Treat any exposed secret as compromised and rotate it, even after the history is cleaned."
+  },
+  {
+    "id": "git-eq-058",
+    "moduleId": "git-05",
+    "difficulty": "hard",
+    "question": "Before choosing a recovery command, what should you identify first?",
+    "options": [
+      "The name of the branch you are currently working on",
+      "Whether the change is unstaged, staged, committed locally or already shared",
+      "The length of the commit hash and the age of the repository",
+      "Which GitHub plan and pricing tier your team happens to use"
+    ],
+    "correctOption": 1,
+    "explanation": "The correct tool depends on the state: restore for unstaged, restore --staged for staged, amend for local commits and revert for shared ones. Different states need different tools, so identify the state before you pick a command."
+  },
+  {
+    "id": "git-eq-059",
+    "moduleId": "git-06",
+    "difficulty": "easy",
+    "question": "What is a pull request?",
+    "options": [
+      "A command that downloads a repository and creates a local copy of it",
+      "A copy of a repository that lives under a different GitHub account",
+      "A list of bugs reported by users",
+      "A place to propose a change, discuss it and have it reviewed before merging"
+    ],
+    "correctOption": 3,
+    "explanation": "A pull request shows the diff, allows comments and approvals, and is the usual route into the main branch. Good descriptions explain what changed, why it changed and how it was tested."
+  },
+  {
+    "id": "git-eq-060",
+    "moduleId": "git-06",
+    "difficulty": "easy",
+    "question": "What is a fork?",
+    "options": [
+      "A temporary branch that git merge creates while it combines changes",
+      "A file that lists the patterns of files Git should ignore completely",
+      "A copy of a repository under another GitHub account",
+      "A message attached to a commit"
+    ],
+    "correctOption": 2,
+    "explanation": "Forks let contributors change their own copy and send a pull request back without write access to the original. Forks are common in open source, where contributors usually cannot write to the original repository."
+  },
+  {
+    "id": "git-eq-061",
+    "moduleId": "git-06",
+    "difficulty": "easy",
+    "question": "Which file helps a new developer understand and run a project?",
+    "options": [
+      ".gitignore",
+      "The commit log",
+      "README",
+      "package.json lock file"
+    ],
+    "correctOption": 2,
+    "explanation": "A README explains what the project does, how to install and configure it, and how to start it. A good README saves new teammates from needing a long explanation."
+  },
+  {
+    "id": "git-eq-062",
+    "moduleId": "git-06",
+    "difficulty": "medium",
+    "question": "Which command publishes the new feature branch and sets its upstream for the first time?",
+    "options": [
+      "git clone feature/password-reset",
+      "git pull -u feature/password-reset",
+      "git push main",
+      "git push -u origin feature/password-reset"
+    ],
+    "correctOption": 3,
+    "explanation": "This publishes the branch to GitHub so teammates can review it, and links your local branch to the remote one. The branch is then available on GitHub, so teammates can review it."
+  },
+  {
+    "id": "git-eq-063",
+    "moduleId": "git-06",
+    "difficulty": "medium",
+    "question": "What makes a good pull request description?",
+    "options": [
+      "Only the name of the author",
+      "A complete copy of the entire source code changed in the pull request",
+      "A list of every file that exists in the repository and its size",
+      "What changed, why it was needed and how it was tested"
+    ],
+    "correctOption": 3,
+    "explanation": "Reviewers need context. Explaining purpose and testing helps them judge the change faster. Clear context helps reviewers give useful feedback quickly."
+  },
+  {
+    "id": "git-eq-064",
+    "moduleId": "git-06",
+    "difficulty": "medium",
+    "question": "Why would a contributor use a fork instead of a branch?",
+    "options": [
+      "Forks remove the need for pull requests because changes merge on their own",
+      "Branches cannot be merged",
+      "They may not have permission to create branches in the original repository",
+      "Forks make the code run faster on the contributor's machine"
+    ],
+    "correctOption": 2,
+    "explanation": "Forking is common in open source. You change your copy and then submit a pull request to the original project. You change your own copy and then open a pull request back to the original project."
+  },
+  {
+    "id": "git-eq-065",
+    "moduleId": "git-06",
+    "difficulty": "medium",
+    "question": "How does a GitHub Issue connect to the fix for it?",
+    "options": [
+      "Issues replace pull requests",
+      "Issues automatically edit your code to fix the reported problem",
+      "Issues are stored only on your own computer and are never shown on GitHub",
+      "The pull request that fixes it can be linked to the issue"
+    ],
+    "correctOption": 3,
+    "explanation": "Linking creates a record from the reported problem to its implementation and resolution. This creates a clear trail from the problem report to the fix."
+  },
+  {
+    "id": "git-eq-066",
+    "moduleId": "git-06",
+    "difficulty": "medium",
+    "question": "A file is already committed and you now add it to .gitignore. What happens?",
+    "options": [
+      "Git hides the file from your editor",
+      "Git keeps tracking it until you remove it from the index and commit that change",
+      "Git stops tracking the file automatically as soon as you save .gitignore",
+      "Git deletes the file from the repository immediately"
+    ],
+    "correctOption": 1,
+    "explanation": ".gitignore does not untrack files that are already tracked. They must be removed from the index. To stop tracking it, remove the file from the index and commit that change."
+  },
+  {
+    "id": "git-eq-067",
+    "moduleId": "git-06",
+    "difficulty": "medium",
+    "question": "What does !.env.example in a .gitignore do?",
+    "options": [
+      "Deletes the example file",
+      "Encrypts the example file so nobody can read its contents",
+      "Lets a prepared example template stay tracked even though other .env files are ignored",
+      "Ignores the example file along with every other .env file"
+    ],
+    "correctOption": 2,
+    "explanation": "The exclamation mark negates a rule. It lets a safe template be committed while real environment files stay out. The template shows teammates which settings are needed without exposing real values."
+  },
+  {
+    "id": "git-eq-068",
+    "moduleId": "git-06",
+    "difficulty": "hard",
+    "question": "A teammate says .gitignore fully protects secrets. What is the best response?",
+    "options": [
+      "Correct, nothing listed in .gitignore can ever leak out of your project",
+      "It helps, but it is not a replacement for proper secrets management",
+      "It makes secrets safe only on GitHub",
+      "Correct, but only for files whose name is exactly .env"
+    ],
+    "correctOption": 1,
+    "explanation": "Ignoring files prevents accidental commits, but secrets still need to be managed safely and never put in code. Never commit passwords, keys or tokens, even if you plan to ignore the file later."
+  },
+  {
+    "id": "git-eq-069",
+    "moduleId": "git-06",
+    "difficulty": "hard",
+    "question": "A README contains setup commands that no longer work. Why is that a problem?",
+    "options": [
+      "It blocks all pull requests",
+      "Incorrect instructions can be more frustrating than having none",
+      "It stops the project from compiling until every setup command is fixed",
+      "README files are ignored by Git, so the commands are never checked"
+    ],
+    "correctOption": 1,
+    "explanation": "Documentation should match the project. Wrong steps mislead new developers and waste their time. Keep setup steps accurate and update them when the project changes."
+  },
+  {
+    "id": "git-eq-070",
+    "moduleId": "git-06",
+    "difficulty": "hard",
+    "question": "Which team workflow matches the lesson?",
+    "options": [
+      "Each developer keeps a private fork of the main branch forever and never shares it",
+      "Everyone commits directly to main",
+      "Developers email each other the changed files and merge them by hand",
+      "Each developer uses a feature branch, pushes it and opens a pull request for review"
+    ],
+    "correctOption": 3,
+    "explanation": "Feature branches and pull requests keep main organized and give the team a chance to review changes before they merge. This gives the team a chance to discuss and verify each change before it merges."
+  },
+  {
+    "id": "git-eq-071",
+    "moduleId": "git-07",
+    "difficulty": "easy",
+    "question": "What is Continuous Integration (CI)?",
+    "options": [
+      "Giving every developer direct access to production and deploying by hand",
+      "Writing documentation after every release",
+      "Manually copying code to a server once a month after the team finishes testing",
+      "Regularly integrating changes and automatically checking the software still works"
+    ],
+    "correctOption": 3,
+    "explanation": "CI runs automated checks on changes so problems are found early. Running checks automatically means problems appear before they reach the shared branch."
+  },
+  {
+    "id": "git-eq-072",
+    "moduleId": "git-07",
+    "difficulty": "easy",
+    "question": "What might a GitHub Actions workflow do when a pull request is opened?",
+    "options": [
+      "Delete the branch",
+      "Install dependencies, run tests and build the application",
+      "Create a new GitHub account for every pull request that is opened",
+      "Rewrite the commit history so that it looks clean for the reviewers"
+    ],
+    "correctOption": 1,
+    "explanation": "Workflows automate validation steps so teammates can trust the pull request. The exact steps depend on the application, such as a React frontend or a Node.js API."
+  },
+  {
+    "id": "git-eq-073",
+    "moduleId": "git-07",
+    "difficulty": "medium",
+    "question": "What is the difference between Continuous Delivery and Continuous Deployment?",
+    "options": [
+      "Deployment only applies to mobile apps, while Delivery applies to web apps",
+      "They mean exactly the same thing",
+      "Delivery keeps the app releasable and may need approval; Deployment releases it automatically",
+      "Delivery releases automatically with no approval; Deployment always needs manual approval"
+    ],
+    "correctOption": 2,
+    "explanation": "Both aim for consistent releases. Deployment removes the manual approval step when checks succeed. The key difference is whether the final release to production needs a person to approve it."
+  },
+  {
+    "id": "git-eq-074",
+    "moduleId": "git-07",
+    "difficulty": "medium",
+    "question": "Why is CI especially useful when several developers work on a project?",
+    "options": [
+      "It makes every commit smaller, so merges are easier for the team",
+      "It prevents anyone on the team from using branches for their work",
+      "It replaces code review",
+      "A change that works on one machine may still break a feature, and CI catches it"
+    ],
+    "correctOption": 3,
+    "explanation": "Automated checks run in a shared environment, so integration problems show up before the merge. Shared automated checks reduce the surprises that come from differences between machines."
+  },
+  {
+    "id": "git-eq-075",
+    "moduleId": "git-07",
+    "difficulty": "medium",
+    "question": "Which sequence best reflects the typical workflow in the lesson?",
+    "options": [
+      "Develop, commit, push, review, automated tests, build, deploy",
+      "Commit, deploy, review, develop, then test, build and push",
+      "Deploy, then build, test, commit, push and finally review",
+      "Review, push, develop, build"
+    ],
+    "correctOption": 0,
+    "explanation": "Code is developed and committed, pushed for review, validated by automation and then built and released. Each stage depends on the one before it, from writing the code to releasing it."
+  },
+  {
+    "id": "git-eq-076",
+    "moduleId": "git-07",
+    "difficulty": "medium",
+    "question": "In a DevOps workflow, what is the role of Git compared with automation tools?",
+    "options": [
+      "Git runs the tests and builds the app by itself, with no other tools",
+      "Git replaces GitHub Actions",
+      "Git deploys the app to production every time a commit is made",
+      "Git records code changes; automation tools validate, build and help release them"
+    ],
+    "correctOption": 3,
+    "explanation": "Git and GitHub manage history and collaboration. Automation takes over testing, building and releasing. Git and GitHub manage history and collaboration, while automation handles the repeated steps."
+  },
+  {
+    "id": "git-eq-077",
+    "moduleId": "git-07",
+    "difficulty": "medium",
+    "question": "Why review staged files before committing?",
+    "options": [
+      "Because Git rejects any commit that contains more than one changed file",
+      "To catch unrelated changes, generated files or sensitive configuration",
+      "To speed up the push",
+      "Because staging a file deletes it from the working directory"
+    ],
+    "correctOption": 1,
+    "explanation": "Checking what is staged prevents accidental commits of debugging code, build output or secrets. A quick check of staged files prevents most accidental commits."
+  },
+  {
+    "id": "git-eq-078",
+    "moduleId": "git-07",
+    "difficulty": "medium",
+    "question": "A test fails during CI on a pull request. What should the team do?",
+    "options": [
+      "Close the pull request and ignore the failure from then on",
+      "Investigate and fix the problem before merging",
+      "Delete the test",
+      "Merge it anyway and fix the failing tests later in production"
+    ],
+    "correctOption": 1,
+    "explanation": "CI exists to catch problems early. A failing check is a signal to investigate first. Fixing the problem first keeps broken code out of the shared branch."
+  },
+  {
+    "id": "git-eq-079",
+    "moduleId": "git-07",
+    "difficulty": "hard",
+    "question": "What should decide whether a team uses Continuous Delivery or Continuous Deployment?",
+    "options": [
+      "Test coverage, operational requirements and tolerance for risk",
+      "How many GitHub stars and forks the repository has received",
+      "The length of the commit messages",
+      "Which programming language the application is mostly written in"
+    ],
+    "correctOption": 0,
+    "explanation": "Automatic production releases are only safe when testing and operations can support them. A team with weak test coverage may prefer delivery with a manual approval step."
+  },
+  {
+    "id": "git-eq-080",
+    "moduleId": "git-07",
+    "difficulty": "hard",
+    "question": "A teammate wants to merge although required checks have failed. What does the workflow suggest?",
+    "options": [
+      "Wait until the repository's review and status-check requirements are satisfied",
+      "Delete the checks",
+      "Push directly to main so the failing checks can be bypassed",
+      "Merge now anyway, because reviewers can fix any problems after the merge"
+    ],
+    "correctOption": 0,
+    "explanation": "The review stage exists so issues are found before the code becomes part of the shared application. Checks exist to protect the shared branch, so they should pass before merging."
+  }
+]

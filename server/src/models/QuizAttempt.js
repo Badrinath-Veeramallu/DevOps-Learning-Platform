@@ -35,6 +35,15 @@ const quizAttemptSchema = new mongoose.Schema(
       of: Number, // questionId -> selectedOptionIndex (0..3)
       default: {},
     },
+    quizType: {
+      type: String,
+      enum: ["end-quiz", "fast-track"],
+      default: undefined,
+    },
+    questionIds: {
+      type: [String],
+      default: undefined,
+    },
     tokenJti: {
       type: String,
       default: undefined,
