@@ -493,10 +493,9 @@ class _KubernetesModuleScreenState extends State<KubernetesModuleScreen> {
                               context.push('/pathways/kubernetes/quiz'),
                           practiceCard: ModulePracticeCard(
                             pathwayId: 'kubernetes',
-                            module: module,
-                            isUnlocked: true,
+                            module: _currentModule!,
                             onOpenAssignment: () => context.push(
-                              '/pathways/kubernetes/assignments/kubernetes-assignment-${module.number}',
+                              '/pathways/kubernetes/assignments/kubernetes-assignment-${_currentModule!.number}',
                             ),
                           ),
                         );

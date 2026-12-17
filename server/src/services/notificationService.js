@@ -295,13 +295,28 @@ async function dispatchOrDeferNotification({
 async function handleQualifyingActivity(
   userId,
   now = new Date(),
-  { sender = fcmService.sendToUserDevices } = {}
+  { sender = fcmService.sendToUserDevices, activityDate = null } = {}
 ) {
   try {
     const pref = await getOrCreatePreferences(userId);
     const tz = normalizeTimeZone(pref.timezone);
     const settings = mergeSettings(pref.notifications);
     const lp = getLocalParts(now, tz);
+
+    if (activityDate) {
+      const parsedActivityDate = new Date(activityDate);
+      if (!isNaN(parsedActivityDate.getTime())) {
+        const actLp = getLocalParts(parsedActivityDate, tz);
+        if (actLp.dateStr !== lp.dateStr) {
+          return {
+            skippedReason: "backdated_activity",
+            activityDate: actLp.dateStr,
+            currentDate: lp.dateStr,
+            milestones: [],
+          };
+        }
+      }
+    }
 
     // 1. Suppress any pending/deferred streak warnings for today & pending inactivity notices
     await NotificationRecord.updateMany(
@@ -330,7 +345,11 @@ async function handleQualifyingActivity(
     const streak = await getUserStreakState(userId, tz, now);
     const results = [];
 
-    if (streak.currentStreak === 3 && settings.threeDayMilestone.enabled) {
+    if (
+      streak.isActiveToday &&
+      streak.currentStreak === 3 &&
+      settings.threeDayMilestone.enabled
+    ) {
       const res3 = await dispatchOrDeferNotification({
         userId,
         type: "three_day_milestone",
@@ -345,7 +364,11 @@ async function handleQualifyingActivity(
       results.push(res3);
     }
 
-    if (streak.currentStreak === 7 && settings.sevenDayMilestone.enabled) {
+    if (
+      streak.isActiveToday &&
+      streak.currentStreak === 7 &&
+      settings.sevenDayMilestone.enabled
+    ) {
       const res7 = await dispatchOrDeferNotification({
         userId,
         type: "seven_day_milestone",
@@ -366,7 +389,7 @@ async function handleQualifyingActivity(
       milestones: results,
     };
   } catch (err) {
-    console.error("[Notifications] handleQualifyingActivity error:", err);
+    console.error("[Notifications] handleQualifyingActivity error:", err?.message || err);
     return null;
   }
 }

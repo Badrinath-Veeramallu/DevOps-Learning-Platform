@@ -1,7 +1,10 @@
 const Progress = require("../models/Progress");
 const QuizProgress = require("../models/QuizProgress");
 const QuizAttempt = require("../models/QuizAttempt");
-const { logActivity } = require("../utils/activityLogger");
+const {
+  logActivity,
+  triggerQualifyingActivityNotifications,
+} = require("../utils/activityLogger");
 const {
   PATHWAY_PREREQUISITES,
   PASSING_SCORE,
@@ -743,6 +746,8 @@ async function submitFastTrackQuiz(req, res) {
       const existingSet = new Set(progress.completedModules || []);
       const newModules = requiredModules.filter((m) => !existingSet.has(m));
 
+      let loggedBatchActivity = false;
+
       if (newModules.length > 0) {
         progress.completedModules = [
           ...new Set([...existingSet, ...requiredModules]),
@@ -750,20 +755,29 @@ async function submitFastTrackQuiz(req, res) {
         progress.lastUpdated = new Date();
         await progress.save();
 
-        // Log stop_completed activity for each newly completed module
+        // Log stop_completed activity for each newly completed module without repeating notification triggers
         for (const moduleId of newModules) {
-          await logActivity(userId, "stop_completed", {
+          const stopActivity = await logActivity(userId, "stop_completed", {
             pathwayId,
             stopSlug: moduleId,
+            skipNotifications: true,
           });
+          if (stopActivity) {
+            loggedBatchActivity = true;
+          }
         }
       }
 
       // Log quiz_passed activity reliably with stopSlug (deduplicated per user+pathway quiz)
-      await logActivity(userId, "quiz_passed", {
+      const quizActivity = await logActivity(userId, "quiz_passed", {
         pathwayId,
         stopSlug: `${pathwayId}-quiz`,
+        skipNotifications: true,
       });
+
+      if (quizActivity || loggedBatchActivity) {
+        triggerQualifyingActivityNotifications(userId);
+      }
     }
 
     // Hide exact answer keys on EVERY failed attempt (even for previously passed learners)

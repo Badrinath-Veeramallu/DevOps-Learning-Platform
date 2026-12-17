@@ -445,6 +445,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               // 52-Week Learning Activity Heatmap
               ActivityHeatmap(apiClient: authProvider.apiClient),
 
+              const SizedBox(height: 20),
+
+              // Settings Section
+              _buildSettingsSection(context),
+
               const SizedBox(height: 24),
 
               // Logout Button
@@ -492,6 +497,82 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ],
         ),
         ?trailing,
+      ],
+    );
+  }
+
+  Widget _buildSettingsSection(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Settings',
+          style: AppTypography.titleMedium.copyWith(
+            color: AppColors.textMain,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Material(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            key: const Key('profile_notification_preferences_tile'),
+            onTap: () => context.push(RouteNames.notificationSettings),
+            borderRadius: BorderRadius.circular(16),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.primaryBorder, width: 1),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.primarySubtle,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.notifications_outlined,
+                      color: AppColors.primary,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Notification Preferences',
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.textMain,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Streak warnings, milestones, quiet hours',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.textMuted,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }

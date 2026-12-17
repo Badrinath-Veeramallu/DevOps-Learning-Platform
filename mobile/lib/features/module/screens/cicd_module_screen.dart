@@ -492,10 +492,9 @@ class _CicdModuleScreenState extends State<CicdModuleScreen> {
                           onTakeQuiz: () => context.push('/pathways/cicd/quiz'),
                           practiceCard: ModulePracticeCard(
                             pathwayId: 'cicd',
-                            module: module,
-                            isUnlocked: true,
+                            module: _currentModule!,
                             onOpenAssignment: () => context.push(
-                              '/pathways/cicd/assignments/cicd-assignment-${module.number}',
+                              '/pathways/cicd/assignments/cicd-assignment-${_currentModule!.number}',
                             ),
                           ),
                         );

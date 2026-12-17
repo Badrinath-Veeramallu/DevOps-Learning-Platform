@@ -50,8 +50,16 @@ class PushNotificationService {
 
   bool _initialized = false;
   bool _firebaseReady = false;
+  bool _pendingAuthSync = false;
   String? _fcmToken;
+  String? _lastRegisteredToken;
+  int? _lastRegisteredTokenVersion;
   String? _pendingNavigationRoute;
+  Future<void>? _initFuture;
+  Future<void>? _syncFuture;
+  Future<void>? _registerFuture;
+  String? _inFlightRegisterToken;
+  int? _inFlightRegisterVersion;
   StreamSubscription<RemoteMessage>? _onMessageSub;
   StreamSubscription<RemoteMessage>? _onMessageOpenedSub;
   StreamSubscription<String>? _onTokenRefreshSub;
@@ -88,16 +96,38 @@ class PushNotificationService {
     _storageService = storageService;
     _router = router;
 
+    if (_initFuture != null) {
+      return _initFuture!;
+    }
     if (_initialized) return;
     _initialized = true;
 
+    _initFuture = _performInitialization();
+    return _initFuture!;
+  }
+
+  Future<void> _performInitialization() async {
     await _initLocalNotifications();
     await _initFirebaseMessaging();
+
+    if (_firebaseReady) {
+      bool hasAuth = false;
+      try {
+        hasAuth = await _storageService?.hasToken() ?? false;
+      } catch (_) {}
+
+      if (_pendingAuthSync || hasAuth) {
+        _pendingAuthSync = false;
+        await syncOnAuthenticatedSession();
+      }
+    }
   }
 
   Future<void> _initLocalNotifications() async {
     try {
-      const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+      const androidSettings = AndroidInitializationSettings(
+        '@mipmap/ic_launcher',
+      );
       const darwinSettings = DarwinInitializationSettings(
         requestAlertPermission: false,
         requestBadgePermission: false,
@@ -125,7 +155,8 @@ class PushNotificationService {
 
       final androidPlugin = _localNotifications
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       if (androidPlugin != null) {
         await androidPlugin.createNotificationChannel(
           const AndroidNotificationChannel(
@@ -160,32 +191,37 @@ class PushNotificationService {
 
       await FirebaseMessaging.instance
           .setForegroundNotificationPresentationOptions(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
+            alert: true,
+            badge: true,
+            sound: true,
+          );
 
       // Foreground messages -> present using local notifications channel
+      await _onMessageSub?.cancel();
       _onMessageSub = FirebaseMessaging.onMessage.listen((RemoteMessage msg) {
         _presentForegroundNotification(msg);
       });
 
       // Background tap -> navigate
-      _onMessageOpenedSub =
-          FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage msg) {
+      await _onMessageOpenedSub?.cancel();
+      _onMessageOpenedSub = FirebaseMessaging.onMessageOpenedApp.listen((
+        RemoteMessage msg,
+      ) {
         handleNotificationTapData(msg.data);
       });
 
       // Terminated cold-start tap -> queue navigation until auth completes
-      final initialMessage =
-          await FirebaseMessaging.instance.getInitialMessage();
+      final initialMessage = await FirebaseMessaging.instance
+          .getInitialMessage();
       if (initialMessage != null) {
         handleNotificationTapData(initialMessage.data);
       }
 
       // Token registration & refresh -> update backend registration
-      _onTokenRefreshSub =
-          FirebaseMessaging.instance.onTokenRefresh.listen((String newToken) {
+      await _onTokenRefreshSub?.cancel();
+      _onTokenRefreshSub = FirebaseMessaging.instance.onTokenRefresh.listen((
+        String newToken,
+      ) {
         _fcmToken = newToken;
         _registerTokenWithBackend(newToken);
       });
@@ -196,7 +232,8 @@ class PushNotificationService {
 
   Future<void> _presentForegroundNotification(RemoteMessage message) async {
     final notification = message.notification;
-    final title = notification?.title ??
+    final title =
+        notification?.title ??
         (message.data['title'] as String?) ??
         'DevOps Learning Platform';
     final body = notification?.body ?? (message.data['body'] as String?) ?? '';
@@ -224,7 +261,9 @@ class PushNotificationService {
         payload: jsonEncode(message.data),
       );
     } catch (e) {
-      debugPrint('[PushNotifications] Foreground notification display error: $e');
+      debugPrint(
+        '[PushNotifications] Foreground notification display error: $e',
+      );
     }
   }
 
@@ -234,7 +273,9 @@ class PushNotificationService {
     final recordId = (data['recordId'] ?? '').toString().trim();
 
     if (recordId.isNotEmpty && _apiClient != null) {
-      _apiClient!.markNotificationRead(recordId).catchError((_) => <String, dynamic>{});
+      _apiClient!
+          .markNotificationRead(recordId)
+          .catchError((_) => <String, dynamic>{});
     }
 
     if (_router == null) {
@@ -263,8 +304,8 @@ class PushNotificationService {
   Future<AuthorizationStatus> getPermissionStatus() async {
     if (!_firebaseReady) return AuthorizationStatus.notDetermined;
     try {
-      final settings =
-          await FirebaseMessaging.instance.getNotificationSettings();
+      final settings = await FirebaseMessaging.instance
+          .getNotificationSettings();
       return settings.authorizationStatus;
     } catch (_) {
       return AuthorizationStatus.notDetermined;
@@ -295,11 +336,40 @@ class PushNotificationService {
   /// Called after login / session restoration: requests permission only if not yet decided,
   /// retrieves the FCM token, and registers device + timezone with the Node.js backend.
   Future<void> syncOnAuthenticatedSession() async {
+    if (!_firebaseReady) {
+      if (_initFuture != null) {
+        _pendingAuthSync = true;
+        await _initFuture!;
+      }
+      if (!_firebaseReady) return;
+    }
+
+    if (_syncFuture != null) {
+      return _syncFuture!;
+    }
+
+    final future = _doSyncOnAuthenticatedSession();
+    _syncFuture = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_syncFuture, future)) {
+        _syncFuture = null;
+      }
+    }
+  }
+
+  Future<void> _doSyncOnAuthenticatedSession() async {
     if (!_firebaseReady) return;
     try {
-      final current = await FirebaseMessaging.instance.getNotificationSettings();
-      final alreadyPrompted =
-          await _storageService?.read(_kPermissionPromptedKey);
+      final hasAuth = await _storageService?.hasToken() ?? false;
+      if (!hasAuth) return;
+
+      final current = await FirebaseMessaging.instance
+          .getNotificationSettings();
+      final alreadyPrompted = await _storageService?.read(
+        _kPermissionPromptedKey,
+      );
 
       if (current.authorizationStatus == AuthorizationStatus.notDetermined &&
           alreadyPrompted != 'true') {
@@ -362,26 +432,58 @@ class PushNotificationService {
     final hasAuth = await _storageService!.hasToken();
     if (!hasAuth) return;
 
-    try {
-      final tz = await getLocalTimeZoneIdentifier();
-      final deviceId = await _getOrCreateDeviceId();
-      final platform = defaultTargetPlatform == TargetPlatform.iOS
-          ? 'ios'
-          : 'android';
+    final tokenVersion = _storageService!.tokenVersion;
+    if (_lastRegisteredToken == token &&
+        _lastRegisteredTokenVersion == tokenVersion) {
+      return;
+    }
 
-      await _apiClient!.registerDeviceToken(
-        token: token,
-        platform: platform,
-        deviceId: deviceId,
-        timezone: tz,
-      );
-    } catch (e) {
-      debugPrint('[PushNotifications] Token registration failed: $e');
+    if (_registerFuture != null &&
+        _inFlightRegisterToken == token &&
+        _inFlightRegisterVersion == tokenVersion) {
+      return _registerFuture!;
+    }
+
+    final future = () async {
+      try {
+        final tz = await getLocalTimeZoneIdentifier();
+        final deviceId = await _getOrCreateDeviceId();
+        final platform = defaultTargetPlatform == TargetPlatform.iOS
+            ? 'ios'
+            : 'android';
+
+        await _apiClient!.registerDeviceToken(
+          token: token,
+          platform: platform,
+          deviceId: deviceId,
+          timezone: tz,
+        );
+        _lastRegisteredToken = token;
+        _lastRegisteredTokenVersion = tokenVersion;
+      } catch (e) {
+        debugPrint('[PushNotifications] Token registration failed: $e');
+      }
+    }();
+
+    _inFlightRegisterToken = token;
+    _inFlightRegisterVersion = tokenVersion;
+    _registerFuture = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_registerFuture, future)) {
+        _registerFuture = null;
+        _inFlightRegisterToken = null;
+        _inFlightRegisterVersion = null;
+      }
     }
   }
 
   /// Unregisters the current device token before clearing the JWT on logout.
   Future<void> unregisterOnLogout() async {
+    _pendingAuthSync = false;
+    _lastRegisteredToken = null;
+    _lastRegisteredTokenVersion = null;
     if (_apiClient == null || _storageService == null) return;
     try {
       final hasAuth = await _storageService!.hasToken();
@@ -403,5 +505,16 @@ class PushNotificationService {
     _onMessageSub?.cancel();
     _onMessageOpenedSub?.cancel();
     _onTokenRefreshSub?.cancel();
+    _onMessageSub = null;
+    _onMessageOpenedSub = null;
+    _onTokenRefreshSub = null;
+    _initialized = false;
+    _firebaseReady = false;
+    _pendingAuthSync = false;
+    _initFuture = null;
+    _syncFuture = null;
+    _registerFuture = null;
+    _lastRegisteredToken = null;
+    _lastRegisteredTokenVersion = null;
   }
 }
