@@ -8,6 +8,8 @@ const {
   getMe,
   googleLogin,
   updateProfile,
+  checkUsernameAvailability,
+  setUsername,
 } = require("../controllers/authController");
 const { protect } = require("../middleware/authMiddleware");
 const { createRateLimiter } = require("../middleware/rateLimiter");
@@ -43,7 +45,14 @@ const googleLimiter = createRateLimiter({
   message: "Too many Google authentication attempts. Please try again in 15 minutes.",
 });
 
+const usernameCheckLimiter = createRateLimiter({
+  windowMs: 1 * 60 * 1000,
+  max: 45,
+  message: "Too many username availability checks. Please slow down.",
+});
+
 // Public routes
+router.get("/username-available", usernameCheckLimiter, checkUsernameAvailability);
 router.post("/register", registerLimiter, register);
 router.post("/verify-email", verifyLimiter, verifyEmail);
 router.post("/resend-otp", resendLimiter, resendOtp);
@@ -53,5 +62,6 @@ router.post("/google", googleLimiter, googleLogin);
 // Protected routes
 router.get("/me", protect, getMe);
 router.put("/profile", protect, updateProfile);
+router.post("/username", protect, setUsername);
 
 module.exports = router;

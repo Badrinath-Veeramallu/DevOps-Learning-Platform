@@ -8,6 +8,13 @@ import { Register } from "./pages/Register";
 import { VerifyEmail } from "./pages/VerifyEmail";
 import { Dashboard } from "./pages/Dashboard";
 import { Profile } from "./pages/Profile";
+import { FriendsPage } from "./pages/FriendsPage";
+import { FriendProfilePage } from "./pages/FriendProfilePage";
+import { ArenaPage } from "./pages/ArenaPage";
+import { ArenaPlayerProfilePage } from "./pages/ArenaPlayerProfilePage";
+import { QuickBattlePage } from "./pages/QuickBattlePage";
+import { TerminalBattlePage } from "./pages/TerminalBattlePage";
+import { BattleInvitationToast } from "./components/battle/BattleInvitationToast";
 import { GitPathwayPage } from "./pages/GitPathwayPage";
 import { GitModulePage } from "./pages/GitModulePage";
 import { GitAssignmentPage } from "./pages/GitAssignmentPage";
@@ -60,6 +67,7 @@ function AppLayout() {
   return (
     <div className={isKageLanding ? "app-layout-kage" : "app-layout"}>
       {!isKageLanding && <Navbar />}
+      {!isKageLanding && <BattleInvitationToast />}
       <main className={isKageLanding ? "kage-main" : "main-content"}>
         <Routes>
           {/* Public Routes */}
@@ -82,6 +90,70 @@ function AppLayout() {
             element={
               <ProtectedRoute>
                 <Profile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/friends"
+            element={
+              <ProtectedRoute>
+                <FriendsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/friends/:identifier"
+            element={
+              <ProtectedRoute>
+                <FriendProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/arena"
+            element={
+              <ProtectedRoute>
+                <ArenaPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/arena/player/:userId"
+            element={
+              <ProtectedRoute>
+                <ArenaPlayerProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/arena/quick-battle"
+            element={
+              <ProtectedRoute>
+                <QuickBattlePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/arena/quick-battle/:battleId"
+            element={
+              <ProtectedRoute>
+                <QuickBattlePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/arena/terminal-battle"
+            element={
+              <ProtectedRoute>
+                <TerminalBattlePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/arena/terminal-battle/:battleId"
+            element={
+              <ProtectedRoute>
+                <TerminalBattlePage />
               </ProtectedRoute>
             }
           />

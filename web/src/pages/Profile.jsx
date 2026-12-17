@@ -7,12 +7,16 @@ export const Profile = () => {
   const { user, updateProfile } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [nameInput, setNameInput] = useState(user?.name || "");
+  const [bioInput, setBioInput] = useState(user?.bio || "");
+  const [copiedFriendId, setCopiedFriendId] = useState(false);
+  const [isSavingPrivacy, setIsSavingPrivacy] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
   const handleStartEdit = () => {
     setNameInput(user?.name || "");
+    setBioInput(user?.bio || "");
     setErrorMessage("");
     setSuccessMessage("");
     setIsEditing(true);
@@ -21,7 +25,39 @@ export const Profile = () => {
   const handleCancelEdit = () => {
     setIsEditing(false);
     setNameInput(user?.name || "");
+    setBioInput(user?.bio || "");
     setErrorMessage("");
+  };
+
+  const handleCopyFriendId = () => {
+    if (!user?.friendId || !navigator?.clipboard) return;
+    navigator.clipboard.writeText(user.friendId).then(() => {
+      setCopiedFriendId(true);
+      setTimeout(() => setCopiedFriendId(false), 2000);
+    });
+  };
+
+  const handleTogglePrivacy = async (key) => {
+    const currentPrivacy = user?.privacy || {
+      showLearningProgress: true,
+      showStreaksAndAchievements: true,
+      showArenaActivity: true,
+    };
+    const nextPrivacy = {
+      ...currentPrivacy,
+      [key]: !currentPrivacy[key],
+    };
+    setIsSavingPrivacy(true);
+    setErrorMessage("");
+    setSuccessMessage("");
+    try {
+      await updateProfile({ privacy: nextPrivacy });
+      setSuccessMessage("Privacy settings updated.");
+    } catch (err) {
+      setErrorMessage(err.message || "Failed to update privacy settings.");
+    } finally {
+      setIsSavingPrivacy(false);
+    }
   };
 
   const handleSaveProfile = async (e) => {
@@ -43,11 +79,11 @@ export const Profile = () => {
     setSuccessMessage("");
 
     try {
-      await updateProfile(trimmed);
-      setSuccessMessage("Profile name updated successfully.");
+      await updateProfile({ name: trimmed, bio: bioInput.trim() });
+      setSuccessMessage("Profile updated successfully.");
       setIsEditing(false);
     } catch (err) {
-      setErrorMessage(err.message || "Failed to update profile name.");
+      setErrorMessage(err.message || "Failed to update profile.");
     } finally {
       setIsSaving(false);
     }
@@ -135,6 +171,27 @@ export const Profile = () => {
             <div className="profile-header-meta">
               <h2>{user?.name}</h2>
               <span className="profile-email-badge">{user?.email}</span>
+              <div className="profile-social-badges">
+                {user?.username && (
+                  <span className="profile-username-badge">@{user.username}</span>
+                )}
+                {user?.friendId && (
+                  <button
+                    type="button"
+                    className="friend-id-copy-btn"
+                    onClick={handleCopyFriendId}
+                    title="Copy Friend ID"
+                  >
+                    <span>{user.friendId}</span>
+                    <span className="copy-badge-tag">
+                      {copiedFriendId ? "Copied!" : "Copy"}
+                    </span>
+                  </button>
+                )}
+                <Link to="/friends" className="profile-friends-link">
+                  Friends &rarr;
+                </Link>
+              </div>
             </div>
 
             {!isEditing && (
@@ -171,8 +228,22 @@ export const Profile = () => {
                   required
                 />
                 <span className="form-hint">
-                  Email address cannot be changed through this form.
+                  Email address and Friend ID cannot be changed.
                 </span>
+              </div>
+
+              <div className="edit-form-group" style={{ marginTop: "0.75rem" }}>
+                <label htmlFor="profileBio">Bio</label>
+                <textarea
+                  id="profileBio"
+                  value={bioInput}
+                  onChange={(e) => setBioInput(e.target.value)}
+                  disabled={isSaving}
+                  className="profile-input"
+                  placeholder="Share a short bio about your DevOps journey (max 200 characters)"
+                  maxLength={200}
+                  rows={2}
+                />
               </div>
 
               <div className="edit-form-buttons">
@@ -202,6 +273,24 @@ export const Profile = () => {
               <div className="info-row">
                 <span className="info-label">Full Name</span>
                 <span className="info-value">{user?.name}</span>
+              </div>
+              <div className="info-row">
+                <span className="info-label">Username</span>
+                <span className="info-value">
+                  {user?.username ? `@${user.username}` : "Not set"}
+                </span>
+              </div>
+              <div className="info-row">
+                <span className="info-label">Friend ID</span>
+                <span className="info-value">
+                  <code>{user?.friendId || "Pending"}</code>
+                </span>
+              </div>
+              <div className="info-row">
+                <span className="info-label">Bio</span>
+                <span className="info-value">
+                  {user?.bio ? user.bio : "No bio added yet."}
+                </span>
               </div>
               <div className="info-row">
                 <span className="info-label">Email Address</span>
@@ -241,6 +330,51 @@ export const Profile = () => {
                   <span className="info-value">{formattedDate}</span>
                 </div>
               )}
+            </div>
+          </div>
+
+          {/* Privacy Settings Section */}
+          <div className="profile-section">
+            <h3 className="profile-section-title">Public Profile &amp; Privacy</h3>
+            <div className="privacy-toggles-list">
+              <label className="privacy-toggle-row">
+                <div>
+                  <strong>Show Learning Progress</strong>
+                  <p>Allow other users to view your pathway completion percentages on your public profile.</p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={user?.privacy?.showLearningProgress !== false}
+                  disabled={isSavingPrivacy}
+                  onChange={() => handleTogglePrivacy("showLearningProgress")}
+                />
+              </label>
+
+              <label className="privacy-toggle-row">
+                <div>
+                  <strong>Show Streaks &amp; XP</strong>
+                  <p>Allow other users to see your learning streaks, XP, and completed pathways.</p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={user?.privacy?.showStreaksAndAchievements !== false}
+                  disabled={isSavingPrivacy}
+                  onChange={() => handleTogglePrivacy("showStreaksAndAchievements")}
+                />
+              </label>
+
+              <label className="privacy-toggle-row">
+                <div>
+                  <strong>Show Arena Activity Feed</strong>
+                  <p>Share your completions, level-ups, and achievements in friends&apos; Arena feeds.</p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={user?.privacy?.showArenaActivity !== false}
+                  disabled={isSavingPrivacy}
+                  onChange={() => handleTogglePrivacy("showArenaActivity")}
+                />
+              </label>
             </div>
           </div>
         </div>

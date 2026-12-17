@@ -1,5 +1,6 @@
 import { Navigate, useLocation, Outlet } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
+import { UsernameOnboardingGate } from "./UsernameOnboardingGate";
 
 
 /**
@@ -30,6 +31,10 @@ export const ProtectedRoute = ({ children }) => {
         replace
       />
     );
+  }
+
+  if (user && !user.username) {
+    return <UsernameOnboardingGate />;
   }
 
   return children ? children : <Outlet />;

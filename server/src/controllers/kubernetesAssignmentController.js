@@ -1,5 +1,6 @@
 const AssignmentProgress = require("../models/AssignmentProgress");
 const { logActivity } = require("../utils/activityLogger");
+const { handleAssignmentCompleted } = require("../services/arenaService");
 const {
   KUBERNETES_ASSIGNMENTS,
   getKubernetesAssignmentById,
@@ -68,6 +69,11 @@ async function persistKubernetesEvaluation(userId, assignment, doc, nextState, h
       pathwayId: "kubernetes",
       stopSlug: assignment.id,
     });
+    try {
+      await handleAssignmentCompleted(userId, "kubernetes", assignment.id);
+    } catch (arenaErr) {
+      console.error("[Arena] kubernetes assignment hook error:", arenaErr.message);
+    }
   }
   return doc;
 }

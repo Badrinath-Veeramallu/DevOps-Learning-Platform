@@ -1,7 +1,8 @@
 const Activity = require("../models/Activity");
 const { logActivity } = require("../utils/activityLogger");
 const { getPathwayLockStatus } = require("./progressController");
-const { calculateStreaks, getDateFormatter } = require("../utils/streakUtils");
+const { getDateFormatter } = require("../utils/streakUtils");
+const { getUserLearningStreak } = require("../services/streakService");
 
 /**
  * GET /api/activity
@@ -45,15 +46,7 @@ async function getActivity(req, res) {
 
     const total = days.reduce((sum, d) => sum + d.count, 0);
 
-    const allUserActivities = await Activity.find({ userId })
-      .select("createdAt")
-      .lean();
-
-    const streak = calculateStreaks(
-      allUserActivities.map((a) => a.createdAt),
-      requestedTz,
-      now
-    );
+    const streak = await getUserLearningStreak(userId, requestedTz, now);
 
     return res.status(200).json({
       total,
@@ -77,14 +70,7 @@ async function getStreak(req, res) {
     const userId = req.user._id;
     const requestedTz = (req.query.tz || "").trim();
 
-    const allUserActivities = await Activity.find({ userId })
-      .select("createdAt")
-      .lean();
-
-    const streak = calculateStreaks(
-      allUserActivities.map((a) => a.createdAt),
-      requestedTz
-    );
+    const streak = await getUserLearningStreak(userId, requestedTz);
 
     return res.status(200).json({
       success: true,

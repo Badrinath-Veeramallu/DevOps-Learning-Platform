@@ -11,6 +11,35 @@ const {
   MAX_ATTEMPTS,
 } = require("../utils/otpUtils");
 const { sendOtpEmail } = require("../utils/emailService");
+const {
+  ensureUserHasFriendId,
+  validateUsername,
+} = require("../utils/friendIdGenerator");
+
+const buildSafeAuthUser = (user) => ({
+  id: user._id,
+  _id: user._id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+  avatar: user.avatar,
+  username: user.username || null,
+  friendId: user.friendId || null,
+  bio: user.bio || "",
+  privacy: {
+    showLearningProgress: user.privacy?.showLearningProgress !== false,
+    showStreaksAndAchievements: user.privacy?.showStreaksAndAchievements !== false,
+    showArenaActivity: user.privacy?.showArenaActivity !== false,
+  },
+  arena: {
+    totalXp: user.arena?.totalXp || 0,
+    level: user.arena?.level || 1,
+    league: user.arena?.league || "Bronze",
+  },
+  isEmailVerified: user.isEmailVerified,
+  authProvider: user.authProvider,
+  createdAt: user.createdAt,
+});
 
 // Helper function to issue platform JWT
 const generateToken = (id) => {
@@ -35,7 +64,7 @@ const getGoogleOAuthClient = (clientId) => {
  */
 const register = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, username: rawUsername } = req.body;
 
     // 1. Validate mandatory fields
     if (!name || !email || !password) {
@@ -43,6 +72,19 @@ const register = async (req, res) => {
         success: false,
         message: "Please provide name, email, and password",
       });
+    }
+
+    // Optional username validation during registration
+    let cleanUsername;
+    if (rawUsername !== undefined && rawUsername !== null && String(rawUsername).trim() !== "") {
+      const check = validateUsername(String(rawUsername));
+      if (!check.valid) {
+        return res.status(400).json({
+          success: false,
+          message: check.message,
+        });
+      }
+      cleanUsername = check.username;
     }
 
     // 2. Validate password strength (min 8 chars, upper, lower, digit, special)
@@ -68,17 +110,31 @@ const register = async (req, res) => {
       });
     }
 
+    if (cleanUsername) {
+      const usernameOwner = await User.findOne({ username: cleanUsername }).select("_id");
+      if (usernameOwner && (!existingUser || String(usernameOwner._id) !== String(existingUser._id))) {
+        return res.status(409).json({
+          success: false,
+          message: "This username is already taken",
+        });
+      }
+    }
+
     // Step 2: Create or prepare the pending, unverified account safely
     let user;
     if (existingUser && !existingUser.isEmailVerified) {
       existingUser.name = name.trim();
       existingUser.password = password; // Will be re-hashed by pre-save hook
+      if (cleanUsername) {
+        existingUser.username = cleanUsername;
+      }
       user = await existingUser.save();
     } else {
       user = await User.create({
         name: name.trim(),
         email: normalizedEmail,
         password,
+        ...(cleanUsername ? { username: cleanUsername } : {}),
         isEmailVerified: false,
         authProvider: "local",
       });
@@ -144,9 +200,12 @@ const register = async (req, res) => {
     }
 
     if (error.code === 11000) {
+      const isUsernameDup = error.keyPattern && error.keyPattern.username;
       return res.status(409).json({
         success: false,
-        message: "An account with this email address already exists",
+        message: isUsernameDup
+          ? "This username is already taken"
+          : "An account with this email address already exists",
       });
     }
 
@@ -270,9 +329,10 @@ const verifyEmail = async (req, res) => {
       });
     }
 
-    // 7. Mark user account as verified
+    // 7. Mark user account as verified & ensure Friend ID exists
     user.isEmailVerified = true;
     await user.save();
+    await ensureUserHasFriendId(User, user);
 
     // 8. Invalidate any remaining OTP records for this email
     await OtpVerification.updateMany(
@@ -287,13 +347,7 @@ const verifyEmail = async (req, res) => {
       success: true,
       message: "Email verified successfully",
       token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        avatar: user.avatar,
-      },
+      user: buildSafeAuthUser(user),
     });
   } catch (error) {
     console.error("Email verification error:", error);
@@ -461,7 +515,8 @@ const login = async (req, res) => {
       });
     }
 
-    // 8. Issue signed JWT
+    // 8. Ensure permanent Friend ID exists & issue signed JWT
+    await ensureUserHasFriendId(User, user);
     const token = generateToken(user._id);
 
     // 9. Return safe user data and token
@@ -469,13 +524,7 @@ const login = async (req, res) => {
       success: true,
       message: "Login successful",
       token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        avatar: user.avatar,
-      },
+      user: buildSafeAuthUser(user),
     });
   } catch (error) {
     console.error("Login error:", error);
@@ -493,9 +542,10 @@ const login = async (req, res) => {
  */
 const getMe = async (req, res) => {
   try {
+    await ensureUserHasFriendId(User, req.user);
     return res.status(200).json({
       success: true,
-      user: req.user,
+      user: buildSafeAuthUser(req.user),
     });
   } catch (error) {
     console.error("Get profile error:", error);
@@ -595,20 +645,15 @@ const googleLogin = async (req, res) => {
       });
     }
 
-    // Issue platform JWT
+    // Ensure permanent Friend ID & issue platform JWT
+    await ensureUserHasFriendId(User, user);
     const token = generateToken(user._id);
 
     return res.status(200).json({
       success: true,
       message: "Google sign-in successful",
       token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        avatar: user.avatar,
-      },
+      user: buildSafeAuthUser(user),
     });
   } catch (error) {
     console.error("Google login error:", error);
@@ -626,19 +671,132 @@ const googleLogin = async (req, res) => {
  */
 const updateProfile = async (req, res) => {
   try {
-    const { name } = req.body;
+    const { name, bio, privacy } = req.body || {};
 
-    if (!name || typeof name !== "string" || name.trim().length < 2) {
+    if (name !== undefined) {
+      if (typeof name !== "string" || name.trim().length < 2) {
+        return res.status(400).json({
+          success: false,
+          message: "Full name must be at least 2 characters long",
+        });
+      }
+      if (name.trim().length > 50) {
+        return res.status(400).json({
+          success: false,
+          message: "Full name cannot exceed 50 characters",
+        });
+      }
+    } else if (bio === undefined && privacy === undefined) {
       return res.status(400).json({
         success: false,
         message: "Full name must be at least 2 characters long",
       });
     }
 
-    if (name.trim().length > 50) {
+    if (bio !== undefined) {
+      if (typeof bio !== "string" || bio.trim().length > 200) {
+        return res.status(400).json({
+          success: false,
+          message: "Bio must be a string up to 200 characters",
+        });
+      }
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    if (name !== undefined) {
+      user.name = name.trim();
+    }
+    if (bio !== undefined) {
+      user.bio = bio.trim();
+    }
+    if (privacy && typeof privacy === "object") {
+      user.privacy = {
+        showLearningProgress:
+          typeof privacy.showLearningProgress === "boolean"
+            ? privacy.showLearningProgress
+            : user.privacy?.showLearningProgress !== false,
+        showStreaksAndAchievements:
+          typeof privacy.showStreaksAndAchievements === "boolean"
+            ? privacy.showStreaksAndAchievements
+            : user.privacy?.showStreaksAndAchievements !== false,
+        showArenaActivity:
+          typeof privacy.showArenaActivity === "boolean"
+            ? privacy.showArenaActivity
+            : user.privacy?.showArenaActivity !== false,
+      };
+    }
+
+    await user.save();
+    await ensureUserHasFriendId(User, user);
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      user: buildSafeAuthUser(user),
+    });
+  } catch (error) {
+    console.error("Update profile error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error updating user profile",
+    });
+  }
+};
+
+/**
+ * @desc    Check if a username is valid and available
+ * @route   GET /api/auth/username-available?username=...
+ * @access  Public
+ */
+const checkUsernameAvailability = async (req, res) => {
+  try {
+    const raw = req.query.username || "";
+    const check = validateUsername(String(raw));
+    if (!check.valid) {
+      return res.status(200).json({
+        success: true,
+        available: false,
+        username: check.username,
+        message: check.message,
+      });
+    }
+
+    const existing = await User.exists({ username: check.username });
+    return res.status(200).json({
+      success: true,
+      available: !existing,
+      username: check.username,
+      message: existing ? "This username is already taken." : "Username is available.",
+    });
+  } catch (error) {
+    console.error("Username availability error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to check username availability",
+    });
+  }
+};
+
+/**
+ * @desc    Complete one-time username setup for existing users without a username
+ * @route   POST /api/auth/username
+ * @access  Private (Requires Bearer token)
+ */
+const setUsername = async (req, res) => {
+  try {
+    const { username: rawUsername } = req.body || {};
+    const check = validateUsername(String(rawUsername || ""));
+    if (!check.valid) {
       return res.status(400).json({
         success: false,
-        message: "Full name cannot exceed 50 characters",
+        message: check.message,
       });
     }
 
@@ -650,28 +808,41 @@ const updateProfile = async (req, res) => {
       });
     }
 
-    user.name = name.trim();
+    if (user.username && user.username !== check.username) {
+      return res.status(409).json({
+        success: false,
+        message: "Username is already set for this account.",
+      });
+    }
+
+    const taken = await User.findOne({ username: check.username }).select("_id");
+    if (taken && String(taken._id) !== String(user._id)) {
+      return res.status(409).json({
+        success: false,
+        message: "This username is already taken.",
+      });
+    }
+
+    user.username = check.username;
     await user.save();
+    await ensureUserHasFriendId(User, user);
 
     return res.status(200).json({
       success: true,
-      message: "Profile updated successfully",
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        avatar: user.avatar,
-        isEmailVerified: user.isEmailVerified,
-        authProvider: user.authProvider,
-        createdAt: user.createdAt,
-      },
+      message: "Username saved successfully",
+      user: buildSafeAuthUser(user),
     });
   } catch (error) {
-    console.error("Update profile error:", error);
+    if (error && error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "This username is already taken.",
+      });
+    }
+    console.error("Set username error:", error);
     return res.status(500).json({
       success: false,
-      message: "Internal server error updating user profile",
+      message: "Internal server error setting username",
     });
   }
 };
@@ -684,4 +855,6 @@ module.exports = {
   getMe,
   googleLogin,
   updateProfile,
+  checkUsernameAvailability,
+  setUsername,
 };

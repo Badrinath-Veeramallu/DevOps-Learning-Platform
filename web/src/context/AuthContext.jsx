@@ -88,10 +88,14 @@ export const AuthProvider = ({ children }) => {
   };
 
   // Register action (creates unverified account & triggers OTP dispatch)
-  const register = async (name, email, password) => {
+  const register = async (name, email, password, username) => {
     setAuthError(null);
     try {
-      const response = await authAPI.register({ name, email, password });
+      const payload = { name, email, password };
+      if (username && username.trim()) {
+        payload.username = username.trim().toLowerCase();
+      }
+      const response = await authAPI.register(payload);
       return {
         success: true,
         requireOtp: response.requireOtp ?? true,
@@ -161,11 +165,13 @@ export const AuthProvider = ({ children }) => {
     setAuthError(null);
   };
 
-  // Update Profile action (updates user name)
-  const updateProfile = async (name) => {
+  // Update Profile action (supports string name or { name, bio, privacy })
+  const updateProfile = async (payloadOrName) => {
     setAuthError(null);
     try {
-      const response = await authAPI.updateProfile({ name });
+      const payload =
+        typeof payloadOrName === "string" ? { name: payloadOrName } : payloadOrName;
+      const response = await authAPI.updateProfile(payload);
       if (response.user) {
         setUser((prev) => ({ ...prev, ...response.user }));
         return response.user;
@@ -173,6 +179,23 @@ export const AuthProvider = ({ children }) => {
       throw new Error("Invalid response from server");
     } catch (err) {
       const message = err.message || "Failed to update profile";
+      setAuthError(message);
+      throw err;
+    }
+  };
+
+  // Complete one-time username setup
+  const setUsername = async (username) => {
+    setAuthError(null);
+    try {
+      const response = await authAPI.setUsername(username);
+      if (response.user) {
+        setUser((prev) => ({ ...prev, ...response.user }));
+        return response.user;
+      }
+      throw new Error("Invalid response from server");
+    } catch (err) {
+      const message = err.message || "Failed to save username";
       setAuthError(message);
       throw err;
     }
@@ -190,6 +213,7 @@ export const AuthProvider = ({ children }) => {
     googleLogin,
     logout,
     updateProfile,
+    setUsername,
     checkAuthStatus,
   };
 

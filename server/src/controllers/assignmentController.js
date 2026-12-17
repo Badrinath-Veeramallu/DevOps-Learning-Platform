@@ -1,5 +1,6 @@
 const AssignmentProgress = require("../models/AssignmentProgress");
 const { logActivity } = require("../utils/activityLogger");
+const { handleAssignmentCompleted } = require("../services/arenaService");
 const {
   GIT_ASSIGNMENTS,
   getAssignmentById,
@@ -175,6 +176,11 @@ async function persistEvaluation(userId, assignment, doc, nextState, historyEntr
       pathwayId: "git",
       stopSlug: assignment.id,
     });
+    try {
+      await handleAssignmentCompleted(userId, "git", assignment.id);
+    } catch (arenaErr) {
+      console.error("[Arena] git assignment hook error:", arenaErr.message);
+    }
   }
 
   return doc;

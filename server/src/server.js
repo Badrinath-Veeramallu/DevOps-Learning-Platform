@@ -1,4 +1,5 @@
 const express = require("express");
+const http = require("http");
 const cors = require("cors");
 require("dotenv").config();
 
@@ -9,6 +10,10 @@ const activityRoutes = require("./routes/activityRoutes");
 const quizRoutes = require("./routes/quizRoutes");
 const assignmentRoutes = require("./routes/assignmentRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
+const friendsRoutes = require("./routes/friendsRoutes");
+const arenaRoutes = require("./routes/arenaRoutes");
+const battleRoutes = require("./routes/battleRoutes");
+const { initSocketServer } = require("./socket/socketServer");
 const { startNotificationScheduler } = require("./services/notificationScheduler");
 
 const app = express();
@@ -28,6 +33,9 @@ app.use("/api/activity", activityRoutes);
 app.use("/api/quiz", quizRoutes);
 app.use("/api/assignments", assignmentRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/friends", friendsRoutes);
+app.use("/api/arena", arenaRoutes);
+app.use("/api/battles", battleRoutes);
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({
@@ -48,25 +56,34 @@ async function startServer() {
 
   await connectDB();
 
-  // Ensure legacy accounts created before OTP was introduced are preserved as verified
-  try {
-    const User = require("./models/User");
-    await User.updateMany(
-      { isEmailVerified: { $exists: false } },
-      { $set: { isEmailVerified: true } }
-    );
-  } catch (migErr) {
-    console.error("Migration error preserving legacy users:", migErr);
-  }
-
   // Ensure additive indexes exist in deployment
   try {
+    const User = require("./models/User");
+    const Friendship = require("./models/Friendship");
+    const Block = require("./models/Block");
+    const Achievement = require("./models/Achievement");
+    const UserAchievement = require("./models/UserAchievement");
+    const { XPTransaction } = require("./models/XPTransaction");
+    const { ArenaActivity } = require("./models/ArenaActivity");
+    const { Battle } = require("./models/Battle");
+    const BattleSubmission = require("./models/BattleSubmission");
+    const BattleRating = require("./models/BattleRating");
     const QuizAttempt = require("./models/QuizAttempt");
     const { NotificationPreference } = require("./models/NotificationPreference");
     const DeviceToken = require("./models/DeviceToken");
     const { NotificationRecord } = require("./models/NotificationRecord");
     const SchedulerLock = require("./models/SchedulerLock");
     await Promise.all([
+      User.createIndexes(),
+      Friendship.createIndexes(),
+      Block.createIndexes(),
+      Achievement.createIndexes(),
+      UserAchievement.createIndexes(),
+      XPTransaction.createIndexes(),
+      ArenaActivity.createIndexes(),
+      Battle.createIndexes(),
+      BattleSubmission.createIndexes(),
+      BattleRating.createIndexes(),
       QuizAttempt.createIndexes(),
       NotificationPreference.createIndexes(),
       DeviceToken.createIndexes(),
@@ -79,8 +96,28 @@ async function startServer() {
 
   startNotificationScheduler();
 
-  app.listen(PORT, "0.0.0.0", () => {
+  const httpServer = http.createServer(app);
+  initSocketServer(httpServer);
+
+  httpServer.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on port ${PORT}`);
+  });
+
+  // Run legacy user migrations & Arena XP backfill in background so HTTP binds immediately
+  setImmediate(async () => {
+    try {
+      const User = require("./models/User");
+      const { backfillMissingFriendIds } = require("./utils/friendIdGenerator");
+      const { backfillAllUsersArenaProgress } = require("./services/arenaService");
+      await User.updateMany(
+        { isEmailVerified: { $exists: false } },
+        { $set: { isEmailVerified: true } }
+      );
+      await backfillMissingFriendIds(User);
+      await backfillAllUsersArenaProgress();
+    } catch (migErr) {
+      console.error("Background migration/backfill error:", migErr);
+    }
   });
 }
 

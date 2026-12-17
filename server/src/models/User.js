@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
+const { generateUniqueFriendId } = require("../utils/friendIdGenerator");
 
 const userSchema = new mongoose.Schema(
   {
@@ -55,6 +56,61 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    username: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      minlength: [3, "Username must be at least 3 characters long"],
+      maxlength: [24, "Username cannot exceed 24 characters"],
+      match: [
+        /^[a-z0-9_]{3,24}$/,
+        "Username may only contain lowercase letters, numbers, and underscores",
+      ],
+      default: undefined,
+    },
+    friendId: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      default: undefined,
+    },
+    bio: {
+      type: String,
+      trim: true,
+      maxlength: [200, "Bio cannot exceed 200 characters"],
+      default: "",
+    },
+    privacy: {
+      showLearningProgress: {
+        type: Boolean,
+        default: true,
+      },
+      showStreaksAndAchievements: {
+        type: Boolean,
+        default: true,
+      },
+      showArenaActivity: {
+        type: Boolean,
+        default: true,
+      },
+    },
+    arena: {
+      totalXp: {
+        type: Number,
+        default: 0,
+        min: 0,
+      },
+      level: {
+        type: Number,
+        default: 1,
+        min: 1,
+      },
+      league: {
+        type: String,
+        enum: ["Bronze", "Silver", "Gold", "Diamond", "Legend"],
+        default: "Bronze",
+      },
+    },
   },
   {
     timestamps: true,
@@ -68,8 +124,17 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-// Hash password before saving to the database
+// Sparse unique indexes for Friends System identity lookup
+userSchema.index({ username: 1 }, { unique: true, sparse: true });
+userSchema.index({ friendId: 1 }, { unique: true, sparse: true });
+userSchema.index({ "arena.totalXp": -1 });
+
+// Ensure new users always receive a permanent unique Friend ID, and never regenerate on profile updates
 userSchema.pre("save", async function () {
+  if (!this.friendId) {
+    this.friendId = await generateUniqueFriendId(this.constructor);
+  }
+
   // Only hash the password if it has been modified or is new
   if (!this.isModified("password") || !this.password) {
     return;

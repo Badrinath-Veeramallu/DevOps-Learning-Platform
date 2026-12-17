@@ -6,16 +6,25 @@ import { Button } from "../components/Button";
 import { BackgroundGrid } from "../components/BackgroundGrid";
 import { PasswordStrength } from "../components/PasswordStrength";
 import { getPasswordError, getPasswordStrength } from "../utils/passwordValidation";
+import { authAPI } from "../services/api";
+
+const USERNAME_REGEX = /^[a-z0-9_]{3,24}$/;
 
 export const Register = () => {
   const [formData, setFormData] = useState({
     name: "",
+    username: "",
     email: "",
     password: "",
     confirmPassword: "",
   });
 
   const [formErrors, setFormErrors] = useState({});
+  const [usernameStatus, setUsernameStatus] = useState({
+    checking: false,
+    available: null,
+    message: "",
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -31,12 +40,54 @@ export const Register = () => {
     }
   }, [isAuthenticated, navigate]);
 
+  // Debounced username availability check
+  useEffect(() => {
+    const clean = formData.username.trim().toLowerCase();
+    if (!clean) {
+      setUsernameStatus({ checking: false, available: null, message: "" });
+      return;
+    }
+    if (!USERNAME_REGEX.test(clean)) {
+      setUsernameStatus({ checking: false, available: false, message: "" });
+      return;
+    }
+    let active = true;
+    setUsernameStatus({ checking: true, available: null, message: "Checking availability..." });
+    const timer = setTimeout(async () => {
+      try {
+        const res = await authAPI.checkUsername(clean);
+        if (!active) return;
+        setUsernameStatus({
+          checking: false,
+          available: Boolean(res.available),
+          message: res.message || "",
+        });
+      } catch {
+        if (!active) return;
+        setUsernameStatus({ checking: false, available: null, message: "" });
+      }
+    }, 350);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [formData.username]);
+
   const validateField = (name, value) => {
     switch (name) {
       case "name":
         if (!value.trim()) return "Full name is required";
         if (value.trim().length < 2) return "Name must be at least 2 characters";
         return "";
+      case "username": {
+        const clean = value.trim().toLowerCase();
+        if (!clean) return "Username is required";
+        if (!USERNAME_REGEX.test(clean)) {
+          return "Use 3–24 lowercase letters, numbers, or underscores";
+        }
+        return "";
+      }
       case "email":
         if (!value.trim()) return "Email address is required";
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) {
@@ -76,10 +127,15 @@ export const Register = () => {
 
     const errors = {
       name: validateField("name", formData.name),
+      username: validateField("username", formData.username),
       email: validateField("email", formData.email),
       password: validateField("password", formData.password),
       confirmPassword: validateField("confirmPassword", formData.confirmPassword),
     };
+
+    if (!errors.username && usernameStatus.available === false) {
+      errors.username = usernameStatus.message || "This username is already taken";
+    }
 
     setFormErrors(errors);
 
@@ -93,7 +149,8 @@ export const Register = () => {
       const result = await register(
         formData.name.trim(),
         formData.email.trim(),
-        formData.password
+        formData.password,
+        formData.username.trim().toLowerCase()
       );
 
       // Navigate to OTP verification page
@@ -157,6 +214,44 @@ export const Register = () => {
 
         {/* Form */}
         <form onSubmit={handleSubmit} noValidate className="auth-form">
+          <div className="form-group">
+            <label htmlFor="username">Username</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              value={formData.username}
+              onChange={(e) =>
+                handleChange({
+                  target: { name: "username", value: e.target.value.toLowerCase() },
+                })
+              }
+              placeholder="e.g. devops_alex"
+              autoComplete="username"
+              maxLength={24}
+              className={
+                formErrors.username || usernameStatus.available === false ? "input-error" : ""
+              }
+            />
+            {formErrors.username ? (
+              <span className="field-error">{formErrors.username}</span>
+            ) : (
+              usernameStatus.message && (
+                <span
+                  className={
+                    usernameStatus.checking
+                      ? "username-hint-neutral"
+                      : usernameStatus.available
+                      ? "username-hint-ok"
+                      : "username-hint-err"
+                  }
+                >
+                  {usernameStatus.message}
+                </span>
+              )
+            )}
+          </div>
+
           <div className="form-group">
             <label htmlFor="name">Full Name</label>
             <input
