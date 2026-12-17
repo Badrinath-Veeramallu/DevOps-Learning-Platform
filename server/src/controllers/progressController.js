@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const Progress = require("../models/Progress");
 const Activity = require("../models/Activity");
 const { logActivity } = require("../utils/activityLogger");
+const { handleModuleCompleted } = require("../services/arenaService");
 
 /**
  * Authoritative module sequences for DevOps pathways.
@@ -506,6 +507,13 @@ async function toggleProgress(req, res) {
         pathwayId,
         stopSlug: moduleId,
       });
+
+      // Award authoritative Arena XP (non-fatal if Arena fails)
+      try {
+        await handleModuleCompleted(userId, pathwayId, moduleId, progress.completedModules);
+      } catch (arenaErr) {
+        console.error("[Arena] module completion hook error:", arenaErr.message);
+      }
     }
 
     progress.lastUpdated = new Date();

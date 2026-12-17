@@ -1,5 +1,6 @@
 const AssignmentProgress = require("../models/AssignmentProgress");
 const { logActivity } = require("../utils/activityLogger");
+const { handleAssignmentCompleted } = require("../services/arenaService");
 const {
   LINUX_ASSIGNMENTS,
   getLinuxAssignmentById,
@@ -71,6 +72,11 @@ async function persistLinuxEvaluation(userId, assignment, doc, nextState, histor
       pathwayId: "linux",
       stopSlug: assignment.id,
     });
+    try {
+      await handleAssignmentCompleted(userId, "linux", assignment.id);
+    } catch (arenaErr) {
+      console.error("[Arena] linux assignment hook error:", arenaErr.message);
+    }
   }
   return doc;
 }

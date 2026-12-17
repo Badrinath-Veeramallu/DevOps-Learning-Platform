@@ -54,6 +54,24 @@ export const Navbar = () => {
                 Dashboard
               </Link>
 
+              <Link
+                to="/friends"
+                className={`nav-item ${
+                  location.pathname.startsWith("/friends") ? "nav-item-active" : ""
+                }`}
+              >
+                Friends
+              </Link>
+
+              <Link
+                to="/arena"
+                className={`nav-item ${
+                  location.pathname.startsWith("/arena") ? "nav-item-active" : ""
+                }`}
+              >
+                Arena
+              </Link>
+
               {/* User Profile Control with Dropdown (My Profile & Sign Out) */}
               <UserProfileMenu />
             </>

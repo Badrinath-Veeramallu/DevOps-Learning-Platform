@@ -1,5 +1,6 @@
 const AssignmentProgress = require("../models/AssignmentProgress");
 const { logActivity } = require("../utils/activityLogger");
+const { handleAssignmentCompleted } = require("../services/arenaService");
 const { resolveModuleAndAssignment } = require("../data/assignmentRegistry");
 
 const MAX_HISTORY_ENTRIES = 120;
@@ -62,6 +63,11 @@ async function persistEvaluation(userId, mod, assignment, doc, nextState, histor
       pathwayId: mod.pathwayId,
       stopSlug: assignment.id,
     });
+    try {
+      await handleAssignmentCompleted(userId, mod.pathwayId, assignment.id);
+    } catch (arenaErr) {
+      console.error("[Arena] assignment hook error:", arenaErr.message);
+    }
   }
   return doc;
 }

@@ -1,5 +1,6 @@
 const AssignmentProgress = require("../models/AssignmentProgress");
 const { logActivity } = require("../utils/activityLogger");
+const { handleAssignmentCompleted } = require("../services/arenaService");
 const {
   DOCKER_ASSIGNMENTS,
   getDockerAssignmentById,
@@ -71,6 +72,11 @@ async function persistDockerEvaluation(userId, assignment, doc, nextState, histo
       pathwayId: "docker",
       stopSlug: assignment.id,
     });
+    try {
+      await handleAssignmentCompleted(userId, "docker", assignment.id);
+    } catch (arenaErr) {
+      console.error("[Arena] docker assignment hook error:", arenaErr.message);
+    }
   }
   return doc;
 }

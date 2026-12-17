@@ -7,7 +7,11 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "test": "node test_otp_auth_suite.js",
-    "test:assignments": "node tests/assignmentArchitecture.test.js"
+    "test:assignments": "node tests/assignmentArchitecture.test.js",
+    "test:friends": "node tests/friendsSystem.test.js",
+    "test:arena": "node tests/arenaSystem.test.js",
+    "test:battle": "node tests/quickBattle.test.js",
+    "test:terminal-battle": "node tests/terminalBattle.test.js"
   },
   "keywords": [],
   "author": "",
@@ -23,7 +27,8 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.11.4",
     "nodemailer": "^10.2.1",
-    "resend": "^6.35.0"
+    "resend": "^6.35.0",
+    "socket.io": "^4.8.4"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

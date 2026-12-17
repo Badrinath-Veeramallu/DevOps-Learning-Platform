@@ -1,0 +1,433 @@
+const { Battle } = require("../models/Battle");
+const { listFriendOpponents } = require("../services/battle/matchmakingService");
+const { getOrCreateRating } = require("../services/battle/ratingService");
+const {
+  createInvitation,
+  listPendingInvitations,
+  respondToInvitation,
+  cancelInvitation,
+  submitAnswer,
+  executeTerminalBattleCommand,
+  resetTerminalBattleSession,
+  getBattleStateForUser,
+  getBattleHistory,
+} = require("../services/battle/battleEngineService");
+const {
+  emitToUser,
+  emitToBattle,
+  broadcastBattleFinalized,
+} = require("../socket/socketServer");
+
+/**
+ * GET /api/battles/opponents?q=...
+ */
+async function getOpponents(req, res) {
+  try {
+    const userId = req.user._id;
+    const q = typeof req.query.q === "string" ? req.query.q : "";
+    const [opponents, myRating] = await Promise.all([
+      listFriendOpponents(userId, q),
+      getOrCreateRating(userId),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      myRating: {
+        currentRating: myRating.currentRating,
+        wins: myRating.wins,
+        losses: myRating.losses,
+        draws: myRating.draws,
+        matchesPlayed: myRating.matchesPlayed,
+      },
+      opponents,
+    });
+  } catch (err) {
+    console.error("[Battle] getOpponents error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to load battle opponents.",
+    });
+  }
+}
+
+/**
+ * POST /api/battles/invitations
+ */
+async function sendBattleInvitation(req, res) {
+  try {
+    const challengerId = req.user._id;
+    const { opponentId, battleMode = "quick_battle" } = req.body || {};
+
+    const invitation = await createInvitation(challengerId, opponentId, battleMode);
+
+    emitToUser(opponentId, "battle:invitation", invitation);
+
+    return res.status(201).json({
+      success: true,
+      message: "Battle invitation sent.",
+      invitation,
+    });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({
+      success: false,
+      message: err.message || "Failed to send battle invitation.",
+    });
+  }
+}
+
+/**
+ * GET /api/battles/invitations
+ */
+async function getInvitations(req, res) {
+  try {
+    const userId = req.user._id;
+    const data = await listPendingInvitations(userId);
+    return res.status(200).json({
+      success: true,
+      ...data,
+    });
+  } catch (err) {
+    console.error("[Battle] getInvitations error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to load battle invitations.",
+    });
+  }
+}
+
+/**
+ * PATCH /api/battles/invitations/:battleId/accept
+ */
+async function acceptBattleInvitation(req, res) {
+  try {
+    const userId = req.user._id;
+    const { battleId } = req.params;
+    const outcome = await respondToInvitation(battleId, userId, "accept");
+
+    const [challengerState, opponentState] = await Promise.all([
+      getBattleStateForUser(battleId, outcome.challengerId),
+      getBattleStateForUser(battleId, outcome.opponentId),
+    ]);
+
+    emitToUser(outcome.challengerId, "battle:invitation-accepted", {
+      battleId,
+      battleMode: outcome.battleMode || "quick_battle",
+      startTime: outcome.startTime,
+      deadline: outcome.deadline,
+    });
+    emitToUser(outcome.challengerId, "battle:ready", challengerState);
+    emitToUser(outcome.opponentId, "battle:ready", opponentState);
+    emitToUser(outcome.challengerId, "battle:started", challengerState);
+    emitToUser(outcome.opponentId, "battle:started", opponentState);
+
+    return res.status(200).json({
+      success: true,
+      message: "Battle invitation accepted! Battle started.",
+      battle: opponentState,
+    });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({
+      success: false,
+      message: err.message || "Failed to accept battle invitation.",
+    });
+  }
+}
+
+/**
+ * PATCH /api/battles/invitations/:battleId/decline
+ */
+async function declineBattleInvitation(req, res) {
+  try {
+    const userId = req.user._id;
+    const { battleId } = req.params;
+    const outcome = await respondToInvitation(battleId, userId, "decline");
+
+    emitToUser(outcome.challengerId, "battle:invitation-declined", {
+      battleId,
+      opponentId: outcome.opponentId,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Battle invitation declined.",
+      battleId,
+    });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({
+      success: false,
+      message: err.message || "Failed to decline battle invitation.",
+    });
+  }
+}
+
+/**
+ * DELETE /api/battles/invitations/:battleId
+ */
+async function cancelBattleInvitation(req, res) {
+  try {
+    const userId = req.user._id;
+    const { battleId } = req.params;
+    const outcome = await cancelInvitation(battleId, userId);
+
+    emitToUser(outcome.opponentId, "battle:invitation-declined", {
+      battleId: outcome.battleId,
+      cancelled: true,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Battle invitation cancelled.",
+    });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({
+      success: false,
+      message: err.message || "Failed to cancel battle invitation.",
+    });
+  }
+}
+
+/**
+ * GET /api/battles/history?filter=all|wins|losses|draws&page=1&limit=15
+ */
+async function listBattleHistory(req, res) {
+  try {
+    const userId = req.user._id;
+    const { filter = "all", page = 1, limit = 15 } = req.query;
+    const [history, myRating] = await Promise.all([
+      getBattleHistory(userId, { filter, page, limit }),
+      getOrCreateRating(userId),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      myRating: {
+        currentRating: myRating.currentRating,
+        wins: myRating.wins,
+        losses: myRating.losses,
+        draws: myRating.draws,
+        matchesPlayed: myRating.matchesPlayed,
+      },
+      ...history,
+    });
+  } catch (err) {
+    console.error("[Battle] listBattleHistory error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to load battle history.",
+    });
+  }
+}
+
+/**
+ * GET /api/battles/active
+ */
+async function getMyActiveBattle(req, res) {
+  try {
+    const userId = req.user._id;
+    const now = new Date();
+    const active = await Battle.findOne({
+      battleStatus: "active",
+      $or: [{ challenger: userId }, { opponent: userId }],
+      deadline: { $gt: now },
+    })
+      .select("_id")
+      .lean();
+
+    if (!active) {
+      return res.status(200).json({ success: true, activeBattle: null });
+    }
+
+    const state = await getBattleStateForUser(active._id, userId);
+    return res.status(200).json({ success: true, activeBattle: state });
+  } catch (err) {
+    console.error("[Battle] getMyActiveBattle error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to check active battle.",
+    });
+  }
+}
+
+/**
+ * GET /api/battles/:battleId
+ */
+async function getBattle(req, res) {
+  try {
+    const userId = req.user._id;
+    const state = await getBattleStateForUser(req.params.battleId, userId);
+    return res.status(200).json({
+      success: true,
+      battle: state,
+    });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({
+      success: false,
+      message: err.message || "Failed to load battle.",
+    });
+  }
+}
+
+/**
+ * POST /api/battles/:battleId/answer
+ */
+async function submitBattleAnswer(req, res) {
+  const reqStartMs = Date.now();
+  try {
+    const userId = req.user._id;
+    const { battleId } = req.params;
+    const { questionId, selectedOption = null } = req.body || {};
+
+    if (!questionId || typeof questionId !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "questionId is required.",
+      });
+    }
+
+    const submissionResult = await submitAnswer(
+      battleId,
+      userId,
+      questionId,
+      selectedOption
+    );
+
+    emitToBattle(battleId, "battle:answer-submitted", {
+      battleId,
+      userId: String(userId),
+      answeredCount: submissionResult.answeredCount,
+      totalQuestions: submissionResult.totalQuestions,
+      challengerState: submissionResult.challengerState,
+      opponentState: submissionResult.opponentState,
+    });
+
+    if (submissionResult.playerCompleted) {
+      emitToBattle(battleId, "battle:player-completed", {
+        battleId,
+        userId: String(userId),
+        challengerState: submissionResult.challengerState,
+        opponentState: submissionResult.opponentState,
+      });
+    }
+
+    const responseTimeMs = Date.now() - reqStartMs;
+
+    // Broadcast finalized battle results asynchronously so the HTTP response is never blocked
+    if (submissionResult.battleCompleted) {
+      Battle.findById(battleId)
+        .lean()
+        .then((finalizedDoc) => (finalizedDoc ? broadcastBattleFinalized(finalizedDoc) : null))
+        .catch((err) => console.error("[Battle] Async broadcastBattleFinalized error:", err.message));
+    }
+
+    return res.status(200).json({
+      success: true,
+      submission: submissionResult,
+      serverDurationMs: responseTimeMs,
+    });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({
+      success: false,
+      message: err.message || "Failed to submit answer.",
+      ...(err.battle ? { battleExpired: true } : {}),
+    });
+  }
+}
+
+/**
+ * POST /api/battles/:battleId/terminal/exec
+ */
+async function executeTerminalCommand(req, res) {
+  try {
+    const userId = req.user._id;
+    const { battleId } = req.params;
+    const { command } = req.body || {};
+
+    if (typeof command !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "command string is required.",
+      });
+    }
+
+    const result = await executeTerminalBattleCommand(battleId, userId, command);
+
+    // Broadcast ONLY safe progress summaries (never command text or terminal output)
+    emitToBattle(battleId, "battle:terminal-progress", {
+      battleId,
+      userId: String(userId),
+      challengerState: result.challengerState,
+      opponentState: result.opponentState,
+    });
+
+    if (result.playerCompleted) {
+      emitToBattle(battleId, "battle:player-completed", {
+        battleId,
+        userId: String(userId),
+        challengerState: result.challengerState,
+        opponentState: result.opponentState,
+      });
+    }
+
+    if (result.battleCompleted) {
+      Battle.findById(battleId)
+        .lean()
+        .then((finalizedDoc) => (finalizedDoc ? broadcastBattleFinalized(finalizedDoc) : null))
+        .catch((err) => console.error("[Battle] Async broadcastBattleFinalized error:", err.message));
+    }
+
+    return res.status(200).json({
+      success: true,
+      terminal: result,
+    });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({
+      success: false,
+      message: err.message || "Failed to execute terminal command.",
+      ...(err.battle ? { battleExpired: true } : {}),
+    });
+  }
+}
+
+/**
+ * POST /api/battles/:battleId/terminal/reset
+ */
+async function resetTerminalSession(req, res) {
+  try {
+    const userId = req.user._id;
+    const { battleId } = req.params;
+
+    const result = await resetTerminalBattleSession(battleId, userId);
+
+    emitToBattle(battleId, "battle:terminal-progress", {
+      battleId,
+      userId: String(userId),
+      challengerState: result.challengerState,
+      opponentState: result.opponentState,
+    });
+
+    return res.status(200).json({
+      success: true,
+      terminal: result,
+    });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({
+      success: false,
+      message: err.message || "Failed to reset terminal environment.",
+    });
+  }
+}
+
+module.exports = {
+  getOpponents,
+  sendBattleInvitation,
+  getInvitations,
+  acceptBattleInvitation,
+  declineBattleInvitation,
+  cancelBattleInvitation,
+  listBattleHistory,
+  getMyActiveBattle,
+  getBattle,
+  submitBattleAnswer,
+  executeTerminalCommand,
+  resetTerminalSession,
+};

@@ -118,6 +118,17 @@ export const authAPI = {
       method: "PUT",
       body: JSON.stringify(data),
     }),
+
+  checkUsername: (username) =>
+    request(`/auth/username-available?username=${encodeURIComponent(username)}`, {
+      method: "GET",
+    }),
+
+  setUsername: (username) =>
+    request("/auth/username", {
+      method: "POST",
+      body: JSON.stringify({ username }),
+    }),
 };
 
 export const activityAPI = {
@@ -359,6 +370,174 @@ export const assignmentsAPI = {
     assignmentsAPI.resetAssignmentByPathway("kubernetes", assignmentId),
   revealKubernetesSolution: (assignmentId, taskId) =>
     assignmentsAPI.revealAssignmentSolution("kubernetes", assignmentId, taskId),
+};
+
+export const friendsAPI = {
+  searchUsers: (q, page = 1, limit = 12) =>
+    request(`/friends/search?q=${encodeURIComponent(q)}&page=${page}&limit=${limit}`, {
+      method: "GET",
+    }),
+
+  getMyFriends: (q = "", page = 1, limit = 12) =>
+    request(
+      `/friends/me?page=${page}&limit=${limit}${q ? `&q=${encodeURIComponent(q)}` : ""}`,
+      { method: "GET" }
+    ),
+
+  sendRequest: (payload) =>
+    request("/friends/requests", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  getReceivedRequests: (page = 1, limit = 12) =>
+    request(`/friends/requests/received?page=${page}&limit=${limit}`, {
+      method: "GET",
+    }),
+
+  getSentRequests: (page = 1, limit = 12) =>
+    request(`/friends/requests/sent?page=${page}&limit=${limit}`, {
+      method: "GET",
+    }),
+
+  acceptRequest: (requestId) =>
+    request(`/friends/requests/${encodeURIComponent(requestId)}/accept`, {
+      method: "PATCH",
+    }),
+
+  rejectRequest: (requestId) =>
+    request(`/friends/requests/${encodeURIComponent(requestId)}/reject`, {
+      method: "PATCH",
+    }),
+
+  cancelRequest: (requestId) =>
+    request(`/friends/requests/${encodeURIComponent(requestId)}`, {
+      method: "DELETE",
+    }),
+
+  removeFriend: (userId) =>
+    request(`/friends/${encodeURIComponent(userId)}`, {
+      method: "DELETE",
+    }),
+
+  blockUser: (userId) =>
+    request(`/friends/block/${encodeURIComponent(userId)}`, {
+      method: "POST",
+    }),
+
+  unblockUser: (userId) =>
+    request(`/friends/block/${encodeURIComponent(userId)}`, {
+      method: "DELETE",
+    }),
+
+  getBlockedUsers: (page = 1, limit = 12) =>
+    request(`/friends/blocked?page=${page}&limit=${limit}`, {
+      method: "GET",
+    }),
+
+  getPublicProfile: (identifier) =>
+    request(`/friends/users/${encodeURIComponent(identifier)}`, {
+      method: "GET",
+    }),
+};
+
+export const arenaAPI = {
+  getDashboard: (tz = "UTC") =>
+    request(`/arena/dashboard?tz=${encodeURIComponent(tz)}`, {
+      method: "GET",
+    }),
+
+  getLeaderboard: (period = "all", page = 1, limit = 20) =>
+    request(
+      `/arena/leaderboard?period=${encodeURIComponent(period)}&page=${page}&limit=${limit}`,
+      { method: "GET" }
+    ),
+
+  getActivity: (page = 1, limit = 15) =>
+    request(`/arena/activity?page=${page}&limit=${limit}`, {
+      method: "GET",
+    }),
+
+  getProfile: (userId, tz = "UTC") =>
+    request(`/arena/profile/${encodeURIComponent(userId)}?tz=${encodeURIComponent(tz)}`, {
+      method: "GET",
+    }),
+
+  getAchievements: () =>
+    request("/arena/achievements", {
+      method: "GET",
+    }),
+
+  getXpHistory: (page = 1, limit = 20) =>
+    request(`/arena/xp-history?page=${page}&limit=${limit}`, {
+      method: "GET",
+    }),
+};
+
+export const battleAPI = {
+  getOpponents: (q = "") =>
+    request(`/battles/opponents${q ? `?q=${encodeURIComponent(q)}` : ""}`, {
+      method: "GET",
+    }),
+
+  sendInvitation: (opponentId, battleMode = "quick_battle") =>
+    request("/battles/invitations", {
+      method: "POST",
+      body: JSON.stringify({ opponentId, battleMode }),
+    }),
+
+  getInvitations: () =>
+    request("/battles/invitations", {
+      method: "GET",
+    }),
+
+  acceptInvitation: (battleId) =>
+    request(`/battles/invitations/${encodeURIComponent(battleId)}/accept`, {
+      method: "PATCH",
+    }),
+
+  declineInvitation: (battleId) =>
+    request(`/battles/invitations/${encodeURIComponent(battleId)}/decline`, {
+      method: "PATCH",
+    }),
+
+  cancelInvitation: (battleId) =>
+    request(`/battles/invitations/${encodeURIComponent(battleId)}`, {
+      method: "DELETE",
+    }),
+
+  getActiveBattle: () =>
+    request("/battles/active", {
+      method: "GET",
+    }),
+
+  getBattle: (battleId) =>
+    request(`/battles/${encodeURIComponent(battleId)}`, {
+      method: "GET",
+    }),
+
+  submitAnswer: (battleId, questionId, selectedOption = null) =>
+    request(`/battles/${encodeURIComponent(battleId)}/answer`, {
+      method: "POST",
+      body: JSON.stringify({ questionId, selectedOption }),
+    }),
+
+  executeTerminalCommand: (battleId, command) =>
+    request(`/battles/${encodeURIComponent(battleId)}/terminal/exec`, {
+      method: "POST",
+      body: JSON.stringify({ command }),
+    }),
+
+  resetTerminalSession: (battleId) =>
+    request(`/battles/${encodeURIComponent(battleId)}/terminal/reset`, {
+      method: "POST",
+    }),
+
+  getHistory: (filter = "all", page = 1, limit = 15) =>
+    request(
+      `/battles/history?filter=${encodeURIComponent(filter)}&page=${page}&limit=${limit}`,
+      { method: "GET" }
+    ),
 };
 
 export const systemAPI = {
