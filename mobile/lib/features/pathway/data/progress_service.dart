@@ -87,9 +87,9 @@ class ProgressService extends ChangeNotifier {
     'git',
     'linux',
     'docker',
+    'kubernetes',
     'cicd',
     'aws',
-    'kubernetes',
     'terraform',
   ];
 
@@ -120,6 +120,15 @@ class ProgressService extends ChangeNotifier {
       'linux-05',
       'linux-06',
     ],
+    'kubernetes': [
+      'kubernetes-01',
+      'kubernetes-02',
+      'kubernetes-03',
+      'kubernetes-04',
+      'kubernetes-05',
+      'kubernetes-06',
+      'kubernetes-07',
+    ],
     'cicd': [
       'cicd-01',
       'cicd-02',
@@ -137,15 +146,8 @@ class ProgressService extends ChangeNotifier {
       'aws-05',
       'aws-06',
       'aws-07',
-    ],
-    'kubernetes': [
-      'kubernetes-01',
-      'kubernetes-02',
-      'kubernetes-03',
-      'kubernetes-04',
-      'kubernetes-05',
-      'kubernetes-06',
-      'kubernetes-07',
+      'aws-08',
+      'aws-09',
     ],
     'terraform': [
       'terraform-01',
@@ -718,13 +720,14 @@ class ProgressService extends ChangeNotifier {
   }
 
   /// Checks whether a pathway is unlocked based on prerequisite pathways:
-  /// Progression: Git -> Linux -> Docker -> CI/CD -> AWS -> Kubernetes
+  /// Display order: Git -> Linux -> Docker -> Kubernetes -> CI/CD -> AWS -> Terraform
   /// - Git: always unlocked.
   /// - Linux: unlocked if Git is fully completed.
   /// - Docker: unlocked if Linux is fully completed (which requires Git to be completed).
+  /// - Kubernetes: unlocked immediately for all users (matches Web).
   /// - CI/CD: unlocked if Docker is fully completed.
   /// - AWS: unlocked if CI/CD is fully completed.
-  /// - Kubernetes: unlocked if AWS is fully completed.
+  /// - Terraform: unlocked if Kubernetes is fully completed.
   bool isPathwayUnlocked({required String pathway, required String userId}) {
     final cleanPathway = pathway.toLowerCase();
     if (cleanPathway == 'git') return true;
@@ -741,7 +744,7 @@ class ProgressService extends ChangeNotifier {
       return isPathwayCompleted(pathway: 'cicd', userId: userId);
     }
     if (cleanPathway == 'kubernetes') {
-      return isPathwayCompleted(pathway: 'aws', userId: userId);
+      return true;
     }
     if (cleanPathway == 'terraform') {
       return isPathwayCompleted(pathway: 'kubernetes', userId: userId);
@@ -799,21 +802,6 @@ class ProgressService extends ChangeNotifier {
       return null;
     }
     if (cleanPathway == 'kubernetes') {
-      if (!isPathwayCompleted(pathway: 'git', userId: userId)) {
-        return 'Kubernetes pathway is locked. Complete all Git modules first.';
-      }
-      if (!isPathwayCompleted(pathway: 'linux', userId: userId)) {
-        return 'Kubernetes pathway is locked. Complete all Linux lessons first.';
-      }
-      if (!isPathwayCompleted(pathway: 'docker', userId: userId)) {
-        return 'Kubernetes pathway is locked. Complete all Docker modules first.';
-      }
-      if (!isPathwayCompleted(pathway: 'cicd', userId: userId)) {
-        return 'Kubernetes pathway is locked. Complete all CI/CD modules first.';
-      }
-      if (!isPathwayCompleted(pathway: 'aws', userId: userId)) {
-        return 'Complete all 7 AWS modules to unlock the Kubernetes pathway.';
-      }
       return null;
     }
     if (cleanPathway == 'terraform') {
@@ -830,7 +818,7 @@ class ProgressService extends ChangeNotifier {
         return 'Terraform pathway is locked. Complete all CI/CD modules first.';
       }
       if (!isPathwayCompleted(pathway: 'aws', userId: userId)) {
-        return 'Terraform pathway is locked. Complete all AWS modules first.';
+        return 'Complete all 9 AWS modules first.';
       }
       if (!isPathwayCompleted(pathway: 'kubernetes', userId: userId)) {
         return 'Complete all 7 Kubernetes modules to unlock the Terraform pathway.';

@@ -552,10 +552,23 @@ class ApiClient {
     required String assignmentId,
     required String taskId,
     required int selectedOption,
+  }) => submitAssignmentKnowledge(
+    pathwayId: 'docker',
+    assignmentId: assignmentId,
+    taskId: taskId,
+    selectedOption: selectedOption,
+  );
+
+  /// Submit a knowledge selection task for any assignment pathway.
+  Future<Map<String, dynamic>> submitAssignmentKnowledge({
+    required String pathwayId,
+    required String assignmentId,
+    required String taskId,
+    required int selectedOption,
   }) async {
     try {
       final response = await _dio.post(
-        '/assignments/docker/${Uri.encodeComponent(assignmentId)}/knowledge',
+        '/assignments/${Uri.encodeComponent(pathwayId)}/${Uri.encodeComponent(assignmentId)}/knowledge',
         data: {'taskId': taskId, 'selectedOption': selectedOption},
       );
       return response.data as Map<String, dynamic>;
@@ -649,10 +662,7 @@ class ApiClient {
     try {
       final response = await _dio.post(
         '/notifications/devices/unregister',
-        data: {
-          'token': ?token,
-          'deviceId': ?deviceId,
-        },
+        data: {'token': ?token, 'deviceId': ?deviceId},
       );
       return response.data as Map<String, dynamic>;
     } on DioException catch (e) {
@@ -685,10 +695,7 @@ class ApiClient {
     try {
       final response = await _dio.put(
         '/notifications/preferences',
-        data: {
-          'timezone': ?timezone,
-          'notifications': notifications,
-        },
+        data: {'timezone': ?timezone, 'notifications': notifications},
       );
       return response.data as Map<String, dynamic>;
     } on DioException catch (e) {

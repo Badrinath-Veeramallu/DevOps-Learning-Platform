@@ -565,7 +565,7 @@ void main() {
       },
     );
 
-    test('13. Full CI/CD completion (with Git, Linux, Docker complete) unlocks AWS; full AWS unlocks Kubernetes', () {
+    test('13. Full CI/CD completion (with Git, Linux, Docker complete) unlocks AWS; full 9 AWS modules complete AWS and unlock Kubernetes per Web parity', () {
       progressService.setCompletedModulesCache(testUserId, {
         'git-01',
         'git-02',
@@ -618,12 +618,13 @@ void main() {
         ),
         isNull,
       );
+      // Web parity: Kubernetes is unlocked immediately for all users.
       expect(
         progressService.isPathwayUnlocked(
           pathway: 'kubernetes',
           userId: testUserId,
         ),
-        isFalse,
+        isTrue,
       );
 
       progressService.setCompletedModulesCache(testUserId, {
@@ -634,7 +635,13 @@ void main() {
         'aws-05',
         'aws-06',
         'aws-07',
+        'aws-08',
+        'aws-09',
       }, pathway: 'aws');
+      expect(
+        progressService.isPathwayCompleted(pathway: 'aws', userId: testUserId),
+        isTrue,
+      );
       expect(
         progressService.isPathwayUnlocked(
           pathway: 'kubernetes',

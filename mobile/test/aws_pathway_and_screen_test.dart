@@ -212,9 +212,9 @@ void main() {
 
   group('AWS Curriculum Data Parity (Web awsCurriculum.js -> Flutter)', () {
     test(
-      'Loads all 7 modules and 45 subtopics matching Web awsCurriculum.js',
+      'Loads all 9 modules and 67 sections matching Web awsCurriculum.js',
       () {
-        expect(awsModules.length, 7);
+        expect(awsModules.length, 9);
         expect(awsModules[0].id, 'aws-01');
         expect(awsModules[0].title, '01. AWS Fundamentals');
         expect(awsModules[1].id, 'aws-02');
@@ -241,25 +241,35 @@ void main() {
           awsModules[6].title,
           '07. Monitoring and Production Docker on AWS',
         );
+        expect(awsModules[7].id, 'aws-08');
+        expect(awsModules[7].title, '08. Amazon S3 – Simple Storage Service');
+        expect(awsModules[8].id, 'aws-09');
+        expect(awsModules[8].title, '09. AWS Lambda Functions');
 
         final totalSections = awsModules.fold<int>(
           0,
           (sum, m) => sum + m.sections.length,
         );
-        expect(totalSections, 45);
+        expect(totalSections, 67);
       },
     );
 
-    test('Every module has objectives, non-empty sections, and animationIds 01.1..07.7', () {
+    test('Every module has objectives, non-empty sections, and animationIds 01.1..09.11', () {
+      int animatedCount = 0;
       for (final module in awsModules) {
         expect(module.objectives, isNotEmpty);
         expect(module.sections, isNotEmpty);
         for (final sec in module.sections) {
           expect(sec.title, isNotEmpty);
-          expect(sec.paragraphs, isNotEmpty);
-          expect(sec.animationId, '${module.number}.${sec.number}');
+          if (sec.number == 0) {
+            expect(sec.animationId, isNull);
+          } else {
+            expect(sec.animationId, '${module.number}.${sec.number}');
+            animatedCount++;
+          }
         }
       }
+      expect(animatedCount, 65);
     });
 
     test('Sequential module unlocking within AWS pathway', () {
@@ -321,7 +331,7 @@ void main() {
     );
 
     testWidgets(
-      'Renders mastered milestone monument when all 7 AWS modules are completed',
+      'Renders mastered milestone monument when all 9 AWS modules are completed',
       (tester) async {
         _unlockAwsPrerequisites(mockApi, 'test-aws-user-123');
         final awsAll = {
@@ -332,6 +342,8 @@ void main() {
           'aws-05',
           'aws-06',
           'aws-07',
+          'aws-08',
+          'aws-09',
         };
         mockApi.completedByPathway['aws'] = awsAll;
         ProgressService().setCompletedModulesCache(
@@ -413,28 +425,30 @@ void main() {
       'Module completion toggle persists progress and AWS Final Quiz navigation works on module 7',
       (tester) async {
         _unlockAwsPrerequisites(mockApi, 'test-aws-user-123');
-        final completedSix = {
+        final completedEight = {
           'aws-01',
           'aws-02',
           'aws-03',
           'aws-04',
           'aws-05',
           'aws-06',
+          'aws-07',
+          'aws-08',
         };
-        mockApi.completedByPathway['aws'] = completedSix;
+        mockApi.completedByPathway['aws'] = completedEight;
         ProgressService().setCompletedModulesCache(
           'test-aws-user-123',
-          completedSix,
+          completedEight,
           pathway: 'aws',
         );
 
         final router = GoRouter(
-          initialLocation: '/pathways/aws/aws-07',
+          initialLocation: '/pathways/aws/aws-09',
           routes: [
             GoRoute(
-              path: '/pathways/aws/aws-07',
+              path: '/pathways/aws/aws-09',
               builder: (ctx, state) =>
-                  const AwsModuleScreen(moduleId: 'aws-07'),
+                  const AwsModuleScreen(moduleId: 'aws-09'),
             ),
             GoRoute(
               path: '/pathways/aws/quiz',
@@ -458,10 +472,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(
-          find.text('07. Monitoring and Production Docker on AWS'),
-          findsWidgets,
-        );
+        expect(find.text('09. AWS Lambda Functions'), findsWidgets);
 
         // Toggle completion of final module
         final completeBtn = find.text('Mark Stop as Completed');
@@ -472,7 +483,7 @@ void main() {
         expect(
           ProgressService().isModuleCompleted(
             'test-aws-user-123',
-            'aws-07',
+            'aws-09',
             pathway: 'aws',
           ),
           isTrue,

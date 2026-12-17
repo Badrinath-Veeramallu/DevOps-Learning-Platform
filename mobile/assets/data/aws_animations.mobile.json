@@ -4946,6 +4946,2216 @@
      ]
     }
    ]
+  },
+  {
+   "id": "08",
+   "title": "Amazon S3: Simple Storage Service",
+   "subtopics": [
+    {
+     "id": "08.1",
+     "title": "Why Do We Need Amazon S3?",
+     "stage": {
+      "w": 360,
+      "h": 600
+     },
+     "steps": [
+      {
+       "say": "An application lets users upload profile pictures, documents and videos.",
+       "actors": {
+        "us": {
+         "k": "box",
+         "text": "Users",
+         "tone": "plain",
+         "sub": "upload files",
+         "x": 50,
+         "y": 8,
+         "w": 44
+        },
+        "app": {
+         "k": "box",
+         "text": "App server",
+         "tone": "soft",
+         "sub": "stores files locally",
+         "x": 50,
+         "y": 26,
+         "w": 54
+        }
+       },
+       "edges": [
+        [
+         "us",
+         "app",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Keeping every file on the application server gets harder as the app grows.",
+       "actors": {
+        "p1": {
+         "k": "pill",
+         "text": "Limited storage",
+         "tone": "warn",
+         "x": 50,
+         "y": 46
+        },
+        "p2": {
+         "k": "pill",
+         "text": "Hard to back up",
+         "tone": "warn",
+         "x": 50,
+         "y": 54
+        },
+        "p3": {
+         "k": "pill",
+         "text": "Scaling needs work",
+         "tone": "warn",
+         "x": 50,
+         "y": 62
+        },
+        "p4": {
+         "k": "pill",
+         "text": "Lost if it fails",
+         "tone": "warn",
+         "x": 50,
+         "y": 70
+        }
+       },
+       "edges": [
+        [
+         "us",
+         "app",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Amazon S3 provides durable, scalable object storage. You store and retrieve files without managing storage infrastructure.",
+       "actors": {
+        "p1": null,
+        "p2": null,
+        "p3": null,
+        "p4": null,
+        "app": {
+         "sub": "files go to S3"
+        },
+        "s3": {
+         "k": "box",
+         "text": "Amazon S3",
+         "tone": "brand",
+         "sub": "object storage",
+         "x": 50,
+         "y": 52,
+         "w": 54
+        },
+        "ok": {
+         "k": "pill",
+         "text": "durable · scalable",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 82
+        }
+       },
+       "edges": [
+        [
+         "us",
+         "app",
+         "",
+         "ok"
+        ],
+        [
+         "app",
+         "s3",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "08.2",
+     "title": "Buckets and Objects",
+     "stage": {
+      "w": 360,
+      "h": 680
+     },
+     "steps": [
+      {
+       "say": "Amazon S3 stores data as objects inside containers called buckets.",
+       "actors": {
+        "bk": {
+         "k": "zone",
+         "text": "Bucket: my-app-storage",
+         "x": 50,
+         "y": 21,
+         "w": 92,
+         "h": 38
+        },
+        "o1": {
+         "k": "file",
+         "text": "profile1.jpg",
+         "tone": "soft",
+         "sub": "image",
+         "x": 50,
+         "y": 14,
+         "w": 46
+        },
+        "o2": {
+         "k": "file",
+         "text": "invoice.pdf",
+         "tone": "soft",
+         "sub": "document",
+         "x": 50,
+         "y": 23,
+         "w": 46
+        },
+        "o3": {
+         "k": "file",
+         "text": "tutorial.mp4",
+         "tone": "soft",
+         "sub": "video",
+         "x": 50,
+         "y": 32,
+         "w": 46
+        }
+       }
+      },
+      {
+       "say": "Each object has the data (the file), a key (its unique name in the bucket) and metadata such as type and size.",
+       "actors": {
+        "ob": {
+         "k": "box",
+         "text": "Object",
+         "tone": "brand",
+         "sub": "profile1.jpg",
+         "x": 50,
+         "y": 50,
+         "w": 52
+        },
+        "d": {
+         "k": "pill",
+         "text": "Data: the file",
+         "tone": "soft",
+         "x": 50,
+         "y": 62
+        },
+        "k": {
+         "k": "pill",
+         "text": "Key: unique name",
+         "tone": "soft",
+         "x": 50,
+         "y": 70
+        },
+        "md": {
+         "k": "pill",
+         "text": "Metadata: type, size",
+         "tone": "soft",
+         "x": 50,
+         "y": 78
+        }
+       }
+      },
+      {
+       "say": "Bucket names must be globally unique, and every bucket is created in one AWS Region.",
+       "actors": {
+        "ob": null,
+        "d": null,
+        "k": null,
+        "md": null,
+        "n": {
+         "k": "pill",
+         "text": "Globally unique name",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 60
+        },
+        "r": {
+         "k": "pill",
+         "text": "One Region per bucket",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 70
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "08.3",
+     "title": "Creating an S3 Bucket",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Open the AWS Management Console and go to Amazon S3.",
+       "actors": {
+        "con": {
+         "k": "box",
+         "text": "AWS Console",
+         "tone": "plain",
+         "sub": "Management Console",
+         "x": 50,
+         "y": 8,
+         "w": 56
+        },
+        "s3": {
+         "k": "box",
+         "text": "Amazon S3",
+         "tone": "brand",
+         "x": 50,
+         "y": 26,
+         "w": 46
+        }
+       },
+       "edges": [
+        [
+         "con",
+         "s3",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Choose Create bucket, enter a globally unique name and choose an AWS Region.",
+       "actors": {
+        "p": {
+         "k": "code",
+         "title": "Create bucket",
+         "lines": [
+          "Name: my-app-storage",
+          "Region: ap-south-1",
+          "Public access: blocked"
+         ],
+         "x": 50,
+         "y": 50,
+         "w": 94
+        }
+       },
+       "edges": [
+        [
+         "con",
+         "s3",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Configure the security settings and create the bucket. It is now ready to store objects.",
+       "actors": {
+        "bk": {
+         "k": "box",
+         "text": "my-app-storage",
+         "tone": "ok",
+         "sub": "bucket ready",
+         "x": 50,
+         "y": 80,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "con",
+         "s3",
+         "",
+         "ok"
+        ],
+        [
+         "p",
+         "bk",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "08.4",
+     "title": "Uploading and Downloading Objects",
+     "stage": {
+      "w": 360,
+      "h": 600
+     },
+     "steps": [
+      {
+       "say": "Objects can be managed through the AWS Console, the AWS CLI, SDKs and APIs.",
+       "actors": {
+        "a1": {
+         "k": "pill",
+         "text": "AWS Console",
+         "tone": "soft",
+         "x": 50,
+         "y": 8,
+         "w": 44
+        },
+        "a2": {
+         "k": "pill",
+         "text": "AWS CLI",
+         "tone": "soft",
+         "x": 50,
+         "y": 16,
+         "w": 44
+        },
+        "a3": {
+         "k": "pill",
+         "text": "SDKs",
+         "tone": "soft",
+         "x": 50,
+         "y": 24,
+         "w": 44
+        },
+        "a4": {
+         "k": "pill",
+         "text": "APIs",
+         "tone": "soft",
+         "x": 50,
+         "y": 32,
+         "w": 44
+        },
+        "s3": {
+         "k": "box",
+         "text": "S3 bucket",
+         "tone": "brand",
+         "sub": "my-app-storage",
+         "x": 50,
+         "y": 52,
+         "w": 56
+        }
+       },
+       "edges": []
+      },
+      {
+       "say": "Upload with aws s3 cp: the file goes from your machine into the bucket.",
+       "actors": {
+        "a1": null,
+        "a2": null,
+        "a3": null,
+        "a4": null,
+        "f": {
+         "k": "file",
+         "text": "profile.jpg",
+         "tone": "soft",
+         "sub": "local file",
+         "x": 50,
+         "y": 10,
+         "w": 46
+        }
+       },
+       "edges": [
+        [
+         "f",
+         "s3",
+         "upload",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ aws s3 cp profile.jpg s3://my-app-storage/profile.jpg"
+       ]
+      },
+      {
+       "say": "Download copies the object back, and aws s3 ls lists what is in the bucket.",
+       "actors": {
+        "f": {
+         "sub": "downloaded copy"
+        },
+        "s3": {
+         "sub": "profile.jpg stored"
+        }
+       },
+       "edges": [
+        [
+         "s3",
+         "f",
+         "download",
+         "ok"
+        ]
+       ],
+       "term": [
+        "$ aws s3 cp s3://my-app-storage/profile.jpg ./profile.jpg",
+        "$ aws s3 ls s3://my-app-storage/",
+        "+2026-12-16 10:02:11     48213 profile.jpg"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "08.5",
+     "title": "S3 Storage Classes",
+     "stage": {
+      "w": 360,
+      "h": 680
+     },
+     "steps": [
+      {
+       "say": "Different files have different access needs, so S3 offers storage classes that optimize cost.",
+       "actors": {
+        "c1": {
+         "k": "box",
+         "text": "S3 Standard",
+         "tone": "brand",
+         "sub": "frequent access",
+         "x": 50,
+         "y": 7,
+         "w": 56
+        },
+        "c2": {
+         "k": "box",
+         "text": "Intelligent-Tiering",
+         "tone": "soft",
+         "sub": "changing patterns",
+         "x": 50,
+         "y": 20,
+         "w": 56
+        },
+        "c3": {
+         "k": "box",
+         "text": "Standard-IA",
+         "tone": "soft",
+         "sub": "infrequent access",
+         "x": 50,
+         "y": 33,
+         "w": 56
+        }
+       }
+      },
+      {
+       "say": "Other classes keep infrequent data in one Availability Zone, or archive data with different retrieval times.",
+       "actors": {
+        "c4": {
+         "k": "box",
+         "text": "One Zone-IA",
+         "tone": "soft",
+         "sub": "one AZ",
+         "x": 50,
+         "y": 46,
+         "w": 56
+        },
+        "c5": {
+         "k": "box",
+         "text": "Glacier Instant",
+         "tone": "soft",
+         "sub": "archive · rapid",
+         "x": 50,
+         "y": 59,
+         "w": 56
+        },
+        "c6": {
+         "k": "box",
+         "text": "Glacier Flexible",
+         "tone": "soft",
+         "sub": "archive · flexible",
+         "x": 50,
+         "y": 72,
+         "w": 56
+        }
+       }
+      },
+      {
+       "say": "Glacier Deep Archive is for long-term archival. For example: active images in S3 Standard, historical backups in Deep Archive.",
+       "actors": {
+        "c7": {
+         "k": "box",
+         "text": "Glacier Deep Archive",
+         "tone": "ok",
+         "sub": "long-term archive",
+         "x": 50,
+         "y": 85,
+         "w": 60
+        },
+        "c1": {
+         "tone": "ok",
+         "sub": "active images"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "08.6",
+     "title": "Security and Access Management",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "A bucket policy is a JSON document that defines who can access the bucket and its objects.",
+       "actors": {
+        "bk": {
+         "k": "box",
+         "text": "S3 bucket",
+         "tone": "brand",
+         "sub": "my-app-storage",
+         "x": 50,
+         "y": 8,
+         "w": 54
+        },
+        "pol": {
+         "k": "code",
+         "title": "Bucket policy",
+         "lines": [
+          "Effect: Allow",
+          "Action: s3:GetObject",
+          "Resource: my-app-storage/*"
+         ],
+         "x": 50,
+         "y": 30,
+         "w": 94
+        }
+       },
+       "edges": [
+        [
+         "pol",
+         "bk",
+         "controls",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "IAM permissions control which users and roles can perform operations. Block Public Access helps prevent accidental public exposure.",
+       "actors": {
+        "pol": null,
+        "iam": {
+         "k": "box",
+         "text": "IAM permissions",
+         "tone": "soft",
+         "sub": "users and roles",
+         "x": 50,
+         "y": 30,
+         "w": 56
+        },
+        "bpa": {
+         "k": "box",
+         "text": "Block Public Access",
+         "tone": "ok",
+         "sub": "prevents exposure",
+         "x": 50,
+         "y": 50,
+         "w": 56
+        }
+       },
+       "edges": []
+      },
+      {
+       "say": "Always follow the principle of least privilege: grant only the access that is needed.",
+       "actors": {
+        "lp": {
+         "k": "pill",
+         "text": "Least privilege",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 70
+        }
+       },
+       "edges": []
+      }
+     ]
+    },
+    {
+     "id": "08.7",
+     "title": "Versioning and Lifecycle Management",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Versioning keeps several versions of an object, so you can recover after an accidental overwrite or delete.",
+       "actors": {
+        "v1": {
+         "k": "file",
+         "text": "report.pdf",
+         "tone": "soft",
+         "sub": "version 1",
+         "x": 50,
+         "y": 8,
+         "w": 50
+        },
+        "v2": {
+         "k": "file",
+         "text": "report.pdf",
+         "tone": "soft",
+         "sub": "version 2",
+         "x": 50,
+         "y": 26,
+         "w": 50
+        },
+        "v3": {
+         "k": "file",
+         "text": "report.pdf",
+         "tone": "brand",
+         "sub": "version 3 · latest",
+         "x": 50,
+         "y": 44,
+         "w": 58
+        },
+        "rs": {
+         "k": "pill",
+         "text": "Restore an older version",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 66
+        }
+       },
+       "edges": [
+        [
+         "v1",
+         "v2"
+        ],
+        [
+         "v2",
+         "v3"
+        ]
+       ]
+      },
+      {
+       "say": "Lifecycle management automatically moves objects between storage classes, or expires them, based on rules.",
+       "actors": {
+        "v1": null,
+        "v2": null,
+        "v3": null,
+        "rs": null,
+        "n": {
+         "k": "box",
+         "text": "New files",
+         "tone": "brand",
+         "sub": "S3 Standard",
+         "x": 50,
+         "y": 8,
+         "w": 50
+        },
+        "o": {
+         "k": "box",
+         "text": "Older files",
+         "tone": "soft",
+         "sub": "S3 Standard-IA",
+         "x": 50,
+         "y": 28,
+         "w": 52
+        },
+        "b": {
+         "k": "box",
+         "text": "Long-term backups",
+         "tone": "soft",
+         "sub": "S3 Glacier",
+         "x": 50,
+         "y": 48,
+         "w": 58
+        }
+       },
+       "edges": [
+        [
+         "n",
+         "o",
+         "",
+         "ok"
+        ],
+        [
+         "o",
+         "b",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Rules transition or expire objects automatically as they age, which lowers storage cost.",
+       "actors": {
+        "o": {
+         "tone": "ok"
+        },
+        "b": {
+         "tone": "ok"
+        },
+        "lo": {
+         "k": "pill",
+         "text": "Lower cost over time",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 70
+        }
+       },
+       "edges": [
+        [
+         "n",
+         "o",
+         "",
+         "ok"
+        ],
+        [
+         "o",
+         "b",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "08.8",
+     "title": "Static Website Hosting",
+     "stage": {
+      "w": 360,
+      "h": 700
+     },
+     "steps": [
+      {
+       "say": "Amazon S3 can host a static website made of HTML, CSS, JavaScript and images.",
+       "actors": {
+        "z": {
+         "k": "zone",
+         "text": "Bucket: portfolio",
+         "x": 50,
+         "y": 21,
+         "w": 92,
+         "h": 38
+        },
+        "f1": {
+         "k": "file",
+         "text": "index.html",
+         "tone": "soft",
+         "sub": "page",
+         "x": 50,
+         "y": 13,
+         "w": 46
+        },
+        "f2": {
+         "k": "file",
+         "text": "style.css",
+         "tone": "soft",
+         "sub": "styles",
+         "x": 50,
+         "y": 22,
+         "w": 46
+        },
+        "f3": {
+         "k": "file",
+         "text": "script.js",
+         "tone": "soft",
+         "sub": "behavior",
+         "x": 50,
+         "y": 31,
+         "w": 46
+        }
+       }
+      },
+      {
+       "say": "After static website hosting is enabled, S3 serves the content to visitors.",
+       "actors": {
+        "vis": {
+         "k": "box",
+         "text": "Visitors",
+         "tone": "plain",
+         "sub": "browser",
+         "x": 50,
+         "y": 50,
+         "w": 44
+        },
+        "sh": {
+         "k": "box",
+         "text": "S3 website",
+         "tone": "brand",
+         "sub": "serves the files",
+         "x": 50,
+         "y": 86,
+         "w": 52
+        }
+       },
+       "edges": [
+        [
+         "vis",
+         "sh",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "For production, CloudFront can deliver the site to visitors over HTTPS.",
+       "actors": {
+        "cf": {
+         "k": "box",
+         "text": "CloudFront",
+         "tone": "ok",
+         "sub": "HTTPS delivery",
+         "x": 50,
+         "y": 68,
+         "w": 48
+        }
+       },
+       "edges": [
+        [
+         "vis",
+         "cf",
+         "",
+         "ok"
+        ],
+        [
+         "cf",
+         "sh",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "08.9",
+     "title": "Real-World Use Cases for S3",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "S3 is used for application file storage, backups and static websites.",
+       "actors": {
+        "s3": {
+         "k": "box",
+         "text": "Amazon S3",
+         "tone": "brand",
+         "sub": "object storage",
+         "x": 50,
+         "y": 8,
+         "w": 56
+        },
+        "u1": {
+         "k": "pill",
+         "text": "Application files",
+         "tone": "soft",
+         "x": 50,
+         "y": 26
+        },
+        "u2": {
+         "k": "pill",
+         "text": "Backups",
+         "tone": "soft",
+         "x": 50,
+         "y": 34
+        },
+        "u3": {
+         "k": "pill",
+         "text": "Static websites",
+         "tone": "soft",
+         "x": 50,
+         "y": 42
+        }
+       },
+       "edges": []
+      },
+      {
+       "say": "It also stores media, data lakes and application logs.",
+       "actors": {
+        "u4": {
+         "k": "pill",
+         "text": "Media storage",
+         "tone": "soft",
+         "x": 50,
+         "y": 50
+        },
+        "u5": {
+         "k": "pill",
+         "text": "Data lakes",
+         "tone": "soft",
+         "x": 50,
+         "y": 58
+        },
+        "u6": {
+         "k": "pill",
+         "text": "Log storage",
+         "tone": "soft",
+         "x": 50,
+         "y": 66
+        }
+       },
+       "edges": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "09",
+   "title": "AWS Lambda Functions",
+   "subtopics": [
+    {
+     "id": "09.1",
+     "title": "Why Do We Need AWS Lambda?",
+     "stage": {
+      "w": 360,
+      "h": 600
+     },
+     "steps": [
+      {
+       "say": "Users upload profile pictures, and each image should be resized automatically.",
+       "actors": {
+        "us": {
+         "k": "box",
+         "text": "User",
+         "tone": "plain",
+         "sub": "uploads an image",
+         "x": 50,
+         "y": 8,
+         "w": 52
+        },
+        "s3": {
+         "k": "box",
+         "text": "S3 bucket",
+         "tone": "soft",
+         "sub": "images",
+         "x": 50,
+         "y": 28,
+         "w": 46
+        }
+       },
+       "edges": [
+        [
+         "us",
+         "s3",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Running a server all day for this is wasteful: you would provision, patch, scale and monitor it.",
+       "actors": {
+        "sv": {
+         "k": "box",
+         "text": "Always-on server",
+         "tone": "warn",
+         "sub": "provision · patch · scale",
+         "x": 50,
+         "y": 52,
+         "w": 58
+        }
+       },
+       "edges": [
+        [
+         "us",
+         "s3",
+         "",
+         "ok"
+        ],
+        [
+         "s3",
+         "sv"
+        ]
+       ]
+      },
+      {
+       "say": "AWS Lambda runs your code when an event happens, with no servers for you to manage.",
+       "actors": {
+        "sv": null,
+        "la": {
+         "k": "box",
+         "text": "AWS Lambda",
+         "tone": "brand",
+         "sub": "runs on events",
+         "x": 50,
+         "y": 52,
+         "w": 52
+        },
+        "ok": {
+         "k": "pill",
+         "text": "pay for requests and time",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 78
+        }
+       },
+       "edges": [
+        [
+         "us",
+         "s3",
+         "",
+         "ok"
+        ],
+        [
+         "s3",
+         "la",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "09.2",
+     "title": "Understanding Serverless Computing",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Serverless does not mean there are no servers. It means you do not manage them.",
+       "actors": {
+        "you": {
+         "k": "box",
+         "text": "You",
+         "tone": "brand",
+         "sub": "write your code",
+         "x": 50,
+         "y": 8,
+         "w": 40
+        },
+        "z": {
+         "k": "zone",
+         "text": "Managed by AWS",
+         "x": 50,
+         "y": 46,
+         "w": 90,
+         "h": 62
+        },
+        "s1": {
+         "k": "pill",
+         "text": "servers",
+         "tone": "soft",
+         "x": 50,
+         "y": 34
+        },
+        "s2": {
+         "k": "pill",
+         "text": "scaling",
+         "tone": "soft",
+         "x": 50,
+         "y": 46
+        },
+        "s3": {
+         "k": "pill",
+         "text": "execution environments",
+         "tone": "soft",
+         "x": 50,
+         "y": 58
+        }
+       }
+      },
+      {
+       "say": "Example: a customer places an order, an event triggers a function, and the function processes it.",
+       "actors": {
+        "you": null,
+        "z": null,
+        "s1": null,
+        "s2": null,
+        "s3": null,
+        "n1": {
+         "k": "box",
+         "text": "Customer order",
+         "tone": "plain",
+         "sub": "order placed",
+         "x": 50,
+         "y": 8,
+         "w": 52
+        },
+        "n2": {
+         "k": "box",
+         "text": "Event",
+         "tone": "soft",
+         "sub": "triggers Lambda",
+         "x": 50,
+         "y": 26,
+         "w": 52
+        },
+        "n3": {
+         "k": "box",
+         "text": "Lambda",
+         "tone": "brand",
+         "sub": "processes order",
+         "x": 50,
+         "y": 44,
+         "w": 52
+        }
+       },
+       "edges": [
+        [
+         "n1",
+         "n2",
+         "",
+         "ok"
+        ],
+        [
+         "n2",
+         "n3",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "The result is stored in a database and a confirmation notification is sent.",
+       "actors": {
+        "n4": {
+         "k": "box",
+         "text": "Database",
+         "tone": "ok",
+         "sub": "result stored",
+         "x": 50,
+         "y": 62,
+         "w": 52
+        },
+        "n5": {
+         "k": "box",
+         "text": "Notification",
+         "tone": "ok",
+         "sub": "confirmation sent",
+         "x": 50,
+         "y": 80,
+         "w": 52
+        }
+       },
+       "edges": [
+        [
+         "n1",
+         "n2",
+         "",
+         "ok"
+        ],
+        [
+         "n2",
+         "n3",
+         "",
+         "ok"
+        ],
+        [
+         "n3",
+         "n4",
+         "",
+         "ok"
+        ],
+        [
+         "n4",
+         "n5",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "09.3",
+     "title": "Understanding Lambda Functions",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "A Lambda function is code that runs when an event or a direct invocation occurs.",
+       "actors": {
+        "ev": {
+         "k": "box",
+         "text": "Event",
+         "tone": "plain",
+         "sub": "or direct call",
+         "x": 50,
+         "y": 8,
+         "w": 40
+        },
+        "fn": {
+         "k": "box",
+         "text": "Lambda function",
+         "tone": "brand",
+         "sub": "your code",
+         "x": 50,
+         "y": 26,
+         "w": 54
+        }
+       },
+       "edges": [
+        [
+         "ev",
+         "fn",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "A function has a name, a runtime, a handler, the code and an execution role.",
+       "actors": {
+        "p1": {
+         "k": "pill",
+         "text": "Function name",
+         "tone": "soft",
+         "x": 50,
+         "y": 44
+        },
+        "p2": {
+         "k": "pill",
+         "text": "Runtime",
+         "tone": "soft",
+         "x": 50,
+         "y": 52
+        },
+        "p3": {
+         "k": "pill",
+         "text": "Handler",
+         "tone": "soft",
+         "x": 50,
+         "y": 60
+        },
+        "p4": {
+         "k": "pill",
+         "text": "Code",
+         "tone": "soft",
+         "x": 50,
+         "y": 68
+        },
+        "p5": {
+         "k": "pill",
+         "text": "Execution role",
+         "tone": "soft",
+         "x": 50,
+         "y": 76
+        }
+       },
+       "edges": [
+        [
+         "ev",
+         "fn"
+        ]
+       ]
+      },
+      {
+       "say": "Configuration covers memory, timeout and environment variables. Runtimes include Python, Node.js and Java.",
+       "actors": {
+        "p1": null,
+        "p2": null,
+        "p3": null,
+        "p4": null,
+        "p5": null,
+        "c1": {
+         "k": "pill",
+         "text": "Memory",
+         "tone": "soft",
+         "x": 50,
+         "y": 46
+        },
+        "c2": {
+         "k": "pill",
+         "text": "Timeout",
+         "tone": "soft",
+         "x": 50,
+         "y": 54
+        },
+        "c3": {
+         "k": "pill",
+         "text": "Env variables",
+         "tone": "soft",
+         "x": 50,
+         "y": 62
+        },
+        "r": {
+         "k": "pill",
+         "text": "Python · Node · Java",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 80
+        }
+       },
+       "edges": [
+        [
+         "ev",
+         "fn"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "09.4",
+     "title": "Creating a Lambda Function",
+     "stage": {
+      "w": 360,
+      "h": 680
+     },
+     "steps": [
+      {
+       "say": "In the Console, open AWS Lambda, choose Create function and then Author from scratch.",
+       "actors": {
+        "con": {
+         "k": "box",
+         "text": "Lambda console",
+         "tone": "plain",
+         "sub": "Create function",
+         "x": 50,
+         "y": 8,
+         "w": 56
+        },
+        "au": {
+         "k": "box",
+         "text": "Author from scratch",
+         "tone": "brand",
+         "x": 50,
+         "y": 24,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "con",
+         "au",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Enter a function name, pick a runtime such as Python and configure the execution role.",
+       "actors": {
+        "k": {
+         "k": "code",
+         "title": "Function settings",
+         "lines": [
+          "Name: resize-image",
+          "Runtime: Python",
+          "Role: lambda-exec-role"
+         ],
+         "x": 50,
+         "y": 52,
+         "w": 94
+        }
+       },
+       "edges": [
+        [
+         "con",
+         "au",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "The handler is the entry point. It receives event data and a context, and returns a response.",
+       "actors": {
+        "k": {
+         "title": "lambda_function.py",
+         "lines": [
+          "def lambda_handler(event, context):",
+          "    return {\"statusCode\": 200,",
+          "      \"body\": \"Hello from Lambda!\"}"
+         ]
+        }
+       },
+       "edges": [
+        [
+         "con",
+         "au",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Deploy and test the function to see the response.",
+       "actors": {
+        "t": {
+         "k": "pill",
+         "text": "Test: 200 OK",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 86
+        }
+       },
+       "edges": [
+        [
+         "con",
+         "au",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "09.5",
+     "title": "Lambda Triggers and Event Sources",
+     "stage": {
+      "w": 360,
+      "h": 700
+     },
+     "steps": [
+      {
+       "say": "Lambda functions can be triggered by events from other AWS services.",
+       "actors": {
+        "la": {
+         "k": "box",
+         "text": "Lambda",
+         "tone": "brand",
+         "x": 50,
+         "y": 66,
+         "w": 50
+        },
+        "t1": {
+         "k": "pill",
+         "text": "S3: file uploaded",
+         "tone": "soft",
+         "x": 50,
+         "y": 8
+        },
+        "t2": {
+         "k": "pill",
+         "text": "API Gateway: request",
+         "tone": "soft",
+         "x": 50,
+         "y": 16
+        },
+        "t3": {
+         "k": "pill",
+         "text": "EventBridge: schedule",
+         "tone": "soft",
+         "x": 50,
+         "y": 24
+        }
+       },
+       "edges": []
+      },
+      {
+       "say": "More sources include SQS messages, SNS notifications and DynamoDB stream changes.",
+       "actors": {
+        "t4": {
+         "k": "pill",
+         "text": "SQS: message",
+         "tone": "soft",
+         "x": 50,
+         "y": 32
+        },
+        "t5": {
+         "k": "pill",
+         "text": "SNS: notification",
+         "tone": "soft",
+         "x": 50,
+         "y": 40
+        },
+        "t6": {
+         "k": "pill",
+         "text": "DynamoDB: change",
+         "tone": "soft",
+         "x": 50,
+         "y": 48
+        }
+       },
+       "edges": []
+      },
+      {
+       "say": "Example: a user uploads an image, S3 emits an event, Lambda resizes it and stores the result in S3.",
+       "actors": {
+        "t1": null,
+        "t2": null,
+        "t3": null,
+        "t4": null,
+        "t5": null,
+        "t6": null,
+        "u": {
+         "k": "box",
+         "text": "User",
+         "tone": "plain",
+         "sub": "upload",
+         "x": 50,
+         "y": 8,
+         "w": 44
+        },
+        "ev": {
+         "k": "box",
+         "text": "S3 event",
+         "tone": "soft",
+         "sub": "object created",
+         "x": 50,
+         "y": 28,
+         "w": 52
+        },
+        "out": {
+         "k": "box",
+         "text": "Resized image",
+         "tone": "ok",
+         "sub": "stored in S3",
+         "x": 50,
+         "y": 86,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "u",
+         "ev",
+         "",
+         "ok"
+        ],
+        [
+         "ev",
+         "la",
+         "",
+         "ok"
+        ],
+        [
+         "la",
+         "out",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "09.6",
+     "title": "IAM Execution Roles",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "A Lambda function needs permissions to use other AWS services. An IAM execution role provides them.",
+       "actors": {
+        "la": {
+         "k": "box",
+         "text": "Lambda function",
+         "tone": "brand",
+         "x": 50,
+         "y": 8,
+         "w": 54
+        },
+        "role": {
+         "k": "box",
+         "text": "IAM execution role",
+         "tone": "soft",
+         "sub": "permissions",
+         "x": 50,
+         "y": 26,
+         "w": 56
+        }
+       },
+       "edges": [
+        [
+         "la",
+         "role",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "For example, a function that processes S3 files may need to read objects, upload results and write logs.",
+       "actors": {
+        "p1": {
+         "k": "pill",
+         "text": "s3:GetObject (read)",
+         "tone": "soft",
+         "x": 50,
+         "y": 46
+        },
+        "p2": {
+         "k": "pill",
+         "text": "s3:PutObject (write)",
+         "tone": "soft",
+         "x": 50,
+         "y": 54
+        },
+        "p3": {
+         "k": "pill",
+         "text": "CloudWatch Logs",
+         "tone": "soft",
+         "x": 50,
+         "y": 62
+        }
+       },
+       "edges": [
+        [
+         "la",
+         "role"
+        ]
+       ]
+      },
+      {
+       "say": "Follow least privilege: give the function only the permissions it requires.",
+       "actors": {
+        "p1": {
+         "tone": "ok"
+        },
+        "p2": {
+         "tone": "ok"
+        },
+        "p3": {
+         "tone": "ok"
+        },
+        "lp": {
+         "k": "pill",
+         "text": "Least privilege",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 78
+        }
+       },
+       "edges": [
+        [
+         "la",
+         "role"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "09.7",
+     "title": "Environment Variables",
+     "stage": {
+      "w": 360,
+      "h": 680
+     },
+     "steps": [
+      {
+       "say": "Environment variables keep configuration values separate from your code.",
+       "actors": {
+        "fn": {
+         "k": "box",
+         "text": "Lambda function",
+         "tone": "brand",
+         "sub": "code",
+         "x": 50,
+         "y": 8,
+         "w": 54
+        },
+        "env": {
+         "k": "code",
+         "title": "Environment variables",
+         "lines": [
+          "ENVIRONMENT = production",
+          "BUCKET_NAME = my-app-storage"
+         ],
+         "x": 50,
+         "y": 28,
+         "w": 94
+        }
+       },
+       "edges": [
+        [
+         "env",
+         "fn",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Read them in code, for example with os.environ.get in Python.",
+       "actors": {
+        "cd": {
+         "k": "code",
+         "title": "Python",
+         "lines": [
+          "import os",
+          "name = os.environ.get(\"BUCKET_NAME\")"
+         ],
+         "x": 50,
+         "y": 56,
+         "w": 94
+        }
+       },
+       "edges": [
+        [
+         "env",
+         "fn",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Do not store sensitive credentials as plain text. Use AWS Secrets Manager or Systems Manager Parameter Store.",
+       "actors": {
+        "cd": null,
+        "w": {
+         "k": "pill",
+         "text": "No secrets in plain text",
+         "tone": "warn",
+         "ic": "!",
+         "x": 50,
+         "y": 58
+        },
+        "sm": {
+         "k": "pill",
+         "text": "Use Secrets Manager",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 50,
+         "y": 74
+        }
+       },
+       "edges": [
+        [
+         "env",
+         "fn",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "09.8",
+     "title": "Monitoring with CloudWatch",
+     "stage": {
+      "w": 360,
+      "h": 700
+     },
+     "steps": [
+      {
+       "say": "Amazon CloudWatch collects logs and metrics from your Lambda functions.",
+       "actors": {
+        "fn": {
+         "k": "box",
+         "text": "Lambda function",
+         "tone": "brand",
+         "x": 50,
+         "y": 8,
+         "w": 56
+        },
+        "cw": {
+         "k": "box",
+         "text": "Amazon CloudWatch",
+         "tone": "soft",
+         "sub": "logs · metrics",
+         "x": 50,
+         "y": 24,
+         "w": 58
+        }
+       },
+       "edges": [
+        [
+         "fn",
+         "cw",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "You can see execution logs, errors, invocation counts, duration, memory use and throttling.",
+       "actors": {
+        "m": {
+         "k": "code",
+         "title": "Metrics",
+         "lines": [
+          "Invocations: 1,240",
+          "Errors: 3",
+          "Duration: 182 ms",
+          "Throttles: 0"
+         ],
+         "x": 50,
+         "y": 48,
+         "w": 94
+        },
+        "l": {
+         "k": "code",
+         "title": "Logs",
+         "lines": [
+          "START RequestId ...",
+          "Lambda function started",
+          "END RequestId ..."
+         ],
+         "x": 50,
+         "y": 72,
+         "w": 94
+        }
+       },
+       "edges": [
+        [
+         "fn",
+         "cw",
+         "",
+         "ok"
+        ]
+       ]
+      },
+      {
+       "say": "Calling logger.info in your code writes messages to CloudWatch Logs, as long as the role allows it.",
+       "actors": {
+        "m": null,
+        "l": {
+         "lines": [
+          [
+           "START RequestId ...",
+           ""
+          ],
+          [
+           "INFO Lambda function started",
+           "hl"
+          ],
+          [
+           "END RequestId ...",
+           ""
+          ]
+         ],
+         "y": 52
+        },
+        "r": {
+         "k": "pill",
+         "text": "Role needs Logs access",
+         "tone": "warn",
+         "ic": "!",
+         "x": 50,
+         "y": 92
+        }
+       },
+       "edges": [
+        [
+         "fn",
+         "cw",
+         "",
+         "ok"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "09.9",
+     "title": "Lambda Scaling and Limitations",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Lambda scales automatically: more incoming requests create more concurrent executions.",
+       "actors": {
+        "rq": {
+         "k": "box",
+         "text": "Requests",
+         "tone": "plain",
+         "sub": "rising",
+         "x": 50,
+         "y": 8,
+         "w": 40
+        },
+        "l1": {
+         "k": "box",
+         "text": "Lambda",
+         "tone": "ok",
+         "sub": "execution 1",
+         "x": 20,
+         "y": 32,
+         "w": 30
+        },
+        "l2": {
+         "k": "box",
+         "text": "Lambda",
+         "tone": "ok",
+         "sub": "execution 2",
+         "x": 50,
+         "y": 32,
+         "w": 30
+        },
+        "l3": {
+         "k": "box",
+         "text": "Lambda",
+         "tone": "ok",
+         "sub": "execution 3",
+         "x": 80,
+         "y": 32,
+         "w": 30
+        }
+       },
+       "edges": [
+        [
+         "rq",
+         "l1"
+        ],
+        [
+         "rq",
+         "l2"
+        ],
+        [
+         "rq",
+         "l3"
+        ]
+       ]
+      },
+      {
+       "say": "Scaling is subject to AWS concurrency limits.",
+       "actors": {
+        "lim": {
+         "k": "pill",
+         "text": "Concurrency limit",
+         "tone": "warn",
+         "ic": "!",
+         "x": 50,
+         "y": 54
+        }
+       },
+       "edges": [
+        [
+         "rq",
+         "l1"
+        ],
+        [
+         "rq",
+         "l2"
+        ],
+        [
+         "rq",
+         "l3"
+        ]
+       ]
+      },
+      {
+       "say": "Choose memory, timeout, ephemeral storage, concurrency and package size to fit your workload.",
+       "actors": {
+        "lim": null,
+        "l1": null,
+        "l2": null,
+        "l3": null,
+        "rq": null,
+        "c1": {
+         "k": "pill",
+         "text": "Memory",
+         "tone": "soft",
+         "x": 50,
+         "y": 14
+        },
+        "c2": {
+         "k": "pill",
+         "text": "Execution timeout",
+         "tone": "soft",
+         "x": 50,
+         "y": 26
+        },
+        "c3": {
+         "k": "pill",
+         "text": "Ephemeral storage",
+         "tone": "soft",
+         "x": 50,
+         "y": 38
+        },
+        "c4": {
+         "k": "pill",
+         "text": "Concurrency settings",
+         "tone": "soft",
+         "x": 50,
+         "y": 50
+        },
+        "c5": {
+         "k": "pill",
+         "text": "Package size",
+         "tone": "soft",
+         "x": 50,
+         "y": 62
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "09.10",
+     "title": "EC2 vs AWS Lambda",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "EC2 gives you virtual servers that you manage and that can run continuously. Lambda runs functions that AWS manages, when they are invoked.",
+       "actors": {
+        "zl": {
+         "k": "zone",
+         "text": "Amazon EC2",
+         "x": 26,
+         "y": 50,
+         "w": 46,
+         "h": 92
+        },
+        "zr": {
+         "k": "zone",
+         "text": "AWS Lambda",
+         "x": 74,
+         "y": 50,
+         "w": 46,
+         "h": 92
+        },
+        "e1": {
+         "k": "box",
+         "text": "Servers",
+         "tone": "warn",
+         "sub": "you manage",
+         "x": 26,
+         "y": 20,
+         "w": 38
+        },
+        "l1": {
+         "k": "box",
+         "text": "Functions",
+         "tone": "ok",
+         "sub": "AWS manages",
+         "x": 74,
+         "y": 20,
+         "w": 38
+        }
+       }
+      },
+      {
+       "say": "Billing and scaling differ: EC2 is billed for instance usage and you configure scaling. Lambda is billed per request and duration and scales automatically, within limits.",
+       "actors": {
+        "e2": {
+         "k": "pill",
+         "text": "per instance",
+         "tone": "soft",
+         "x": 26,
+         "y": 40
+        },
+        "e3": {
+         "k": "pill",
+         "text": "you scale",
+         "tone": "soft",
+         "x": 26,
+         "y": 52
+        },
+        "l2": {
+         "k": "pill",
+         "text": "per request",
+         "tone": "soft",
+         "x": 74,
+         "y": 40
+        },
+        "l3": {
+         "k": "pill",
+         "text": "auto scales",
+         "tone": "soft",
+         "x": 74,
+         "y": 52
+        }
+       }
+      },
+      {
+       "say": "Use EC2 for a continuously running backend and Lambda for event-driven tasks such as processing uploaded images.",
+       "actors": {
+        "e4": {
+         "k": "pill",
+         "text": "long-running",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 26,
+         "y": 70
+        },
+        "l4": {
+         "k": "pill",
+         "text": "event-driven",
+         "tone": "ok",
+         "ic": "✓",
+         "x": 74,
+         "y": 70
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "09.11",
+     "title": "Real-World Use Cases for Lambda",
+     "stage": {
+      "w": 360,
+      "h": 640
+     },
+     "steps": [
+      {
+       "say": "Lambda is used for image processing, API backends, order processing and notification systems.",
+       "actors": {
+        "la": {
+         "k": "box",
+         "text": "AWS Lambda",
+         "tone": "brand",
+         "sub": "event-driven code",
+         "x": 50,
+         "y": 8,
+         "w": 56
+        },
+        "u1": {
+         "k": "pill",
+         "text": "Image processing",
+         "tone": "soft",
+         "x": 50,
+         "y": 26
+        },
+        "u2": {
+         "k": "pill",
+         "text": "API backends",
+         "tone": "soft",
+         "x": 50,
+         "y": 34
+        },
+        "u3": {
+         "k": "pill",
+         "text": "Order processing",
+         "tone": "soft",
+         "x": 50,
+         "y": 42
+        },
+        "u4": {
+         "k": "pill",
+         "text": "Notification systems",
+         "tone": "soft",
+         "x": 50,
+         "y": 50
+        }
+       },
+       "edges": []
+      },
+      {
+       "say": "It also runs scheduled tasks, data processing and application automation.",
+       "actors": {
+        "u5": {
+         "k": "pill",
+         "text": "Scheduled tasks",
+         "tone": "soft",
+         "x": 50,
+         "y": 58
+        },
+        "u6": {
+         "k": "pill",
+         "text": "Data processing",
+         "tone": "soft",
+         "x": 50,
+         "y": 66
+        },
+        "u7": {
+         "k": "pill",
+         "text": "App automation",
+         "tone": "soft",
+         "x": 50,
+         "y": 74
+        }
+       },
+       "edges": []
+      }
+     ]
+    }
+   ]
   }
  ]
 }

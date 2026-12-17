@@ -99,6 +99,8 @@ class AssignmentSessionController extends ChangeNotifier {
         return 'Kubernetes';
       case 'cicd':
         return 'CI/CD';
+      case 'aws':
+        return 'AWS';
       case 'git':
       default:
         return 'Git';
@@ -117,6 +119,8 @@ class AssignmentSessionController extends ChangeNotifier {
         return 'novacart';
       case 'cicd':
         return 'shopsphere';
+      case 'aws':
+        return 'cloudnova';
       case 'git':
       default:
         return 'taskflow';
@@ -130,6 +134,7 @@ class AssignmentSessionController extends ChangeNotifier {
       case 'docker':
       case 'kubernetes':
       case 'cicd':
+      case 'aws':
       case 'git':
       default:
         return '$cwdDisplay \$';
@@ -149,6 +154,8 @@ class AssignmentSessionController extends ChangeNotifier {
         return 'Working directory: $cwdDisplay. All cells share the same virtual Kubernetes cluster.';
       case 'cicd':
         return 'Working directory: $cwdDisplay. All cells share the same virtual ShopSphere CI/CD environment.';
+      case 'aws':
+        return 'Working directory: $cwdDisplay. All cells share the same virtual CloudNova AWS environment.';
       case 'git':
       default:
         return 'Working directory: $cwdDisplay. All cells share the same virtual Git repository.';
@@ -318,8 +325,7 @@ class AssignmentSessionController extends ChangeNotifier {
             conflict['server/routes/auth.js'] != null) {
           content = conflict['server/routes/auth.js'].toString();
         }
-        content ??=
-            '<<<<<<< HEAD\nreturn res.status(401).json({\n  message: "Invalid credentials"\n});\n=======\nreturn res.status(400).json({\n  message: "Check your login details"\n});\n>>>>>>> feature/google-login';
+        content ??= '<<<<<<< HEAD\nreturn res.status(401).json({\n  message: "Invalid credentials"\n});\n=======\nreturn res.status(400).json({\n  message: "Check your login details"\n});\n>>>>>>> feature/google-login';
         _editorBuffers['server/routes/auth.js'] = content;
       } else if (asgn?.id == 'git-assignment-06') {
         _editorBuffers['README.md'] =
@@ -681,11 +687,18 @@ class AssignmentSessionController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final res = await apiClient.submitDockerKnowledge(
-        assignmentId: assignmentId,
-        taskId: taskId,
-        selectedOption: selected,
-      );
+      final res = pathwayId == 'docker'
+          ? await apiClient.submitDockerKnowledge(
+              assignmentId: assignmentId,
+              taskId: taskId,
+              selectedOption: selected,
+            )
+          : await apiClient.submitAssignmentKnowledge(
+              pathwayId: pathwayId,
+              assignmentId: assignmentId,
+              taskId: taskId,
+              selectedOption: selected,
+            );
       if (res['progress'] is Map) {
         _progress = AssignmentProgressModel.fromJson(
           Map<String, dynamic>.from(res['progress'] as Map),

@@ -35,6 +35,7 @@ class RouteNames {
       '/pathways/kubernetes/assignments/:assignmentId';
   static const String cicdAssignment =
       '/pathways/cicd/assignments/:assignmentId';
+  static const String awsAssignment = '/pathways/aws/assignments/:assignmentId';
   static const String cicdQuiz = '/pathways/cicd/quiz';
   static const String awsQuiz = '/pathways/aws/quiz';
   static const String kubernetesQuiz = '/pathways/kubernetes/quiz';

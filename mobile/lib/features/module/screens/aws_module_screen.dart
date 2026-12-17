@@ -16,6 +16,7 @@ import '../../pathway/data/progress_service.dart';
 import '../widgets/learning_content_renderer.dart';
 import '../widgets/module_header_card.dart';
 import '../widgets/module_objectives_card.dart';
+import '../widgets/module_practice_card.dart';
 import '../widgets/subtopic_nav_bar.dart';
 import '../widgets/subtopic_nav_footer.dart';
 
@@ -422,6 +423,7 @@ class _AwsModuleScreenState extends State<AwsModuleScreen> {
                     ModuleHeaderCard(
                       module: _currentModule!,
                       isCompleted: _isCompleted,
+                      totalStops: _modules.isNotEmpty ? _modules.length : 9,
                       onBackToPathway: _handleBackToPathway,
                     ),
                     const SizedBox(height: 16),
@@ -477,6 +479,13 @@ class _AwsModuleScreenState extends State<AwsModuleScreen> {
                           onNavigateModule: _handleNavigateModule,
                           onReturnToPathway: _handleBackToPathway,
                           onTakeQuiz: () => context.push('/pathways/aws/quiz'),
+                          practiceCard: ModulePracticeCard(
+                            pathwayId: 'aws',
+                            module: _currentModule!,
+                            onOpenAssignment: () => context.push(
+                              '/pathways/aws/assignments/aws-assignment-${_currentModule!.number}',
+                            ),
+                          ),
                         );
                       },
                     ),

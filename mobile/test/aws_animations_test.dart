@@ -94,15 +94,15 @@ void main() {
   });
 
   group('AWS Animation Data Package Integrity', () {
-    test('1. Mobile animations package contains 7 modules, 45 subtopics, 148 steps with portrait stages', () {
-      expect(awsMobileModules.length, 7);
-      expect(mobileSubtopics.length, 45);
+    test('1. Mobile animations package contains 9 modules, 65 subtopics, 207 steps with portrait stages', () {
+      expect(awsMobileModules.length, 9);
+      expect(mobileSubtopics.length, 65);
 
       final totalSteps = mobileSubtopics.fold<int>(
         0,
         (sum, s) => sum + s.steps.length,
       );
-      expect(totalSteps, 148);
+      expect(totalSteps, 207);
 
       for (final s in mobileSubtopics) {
         expect(s.stageWidth, 360);
@@ -129,26 +129,30 @@ void main() {
       }
     });
 
-    test('2. Desktop animations package contains 7 modules, 45 subtopics, 148 steps with exact ID parity', () {
-      expect(awsDesktopModules.length, 7);
-      expect(desktopSubtopics.length, 45);
+    test('2. Desktop animations package contains 9 modules, 65 subtopics, 207 steps with exact ID parity', () {
+      expect(awsDesktopModules.length, 9);
+      expect(desktopSubtopics.length, 65);
 
       final totalSteps = desktopSubtopics.fold<int>(
         0,
         (sum, s) => sum + s.steps.length,
       );
-      expect(totalSteps, 148);
+      expect(totalSteps, 207);
 
       final mobileIds = mobileSubtopics.map((s) => s.id).toList();
       final desktopIds = desktopSubtopics.map((s) => s.id).toList();
       expect(mobileIds, equals(desktopIds));
     });
 
-    test('3. All 45 AWS curriculum subtopics (01.1 through 07.7) map to valid animations without gaps', () {
+    test('3. All 65 AWS animated curriculum subtopics (01.1 through 09.11) map to valid animations without gaps', () {
       int mappedCount = 0;
       for (final mod in awsCurriculum) {
         for (final sec in mod.sections) {
-          final expectedKey = sec.animationId ?? '${mod.number}.${sec.number}';
+          if (sec.animationId == null) {
+            expect(sec.number, 0);
+            continue;
+          }
+          final expectedKey = sec.animationId!;
           final mobileMatch = AnimationLoader.findAnimation(
             expectedKey,
             pathway: 'aws',
@@ -176,7 +180,7 @@ void main() {
           mappedCount++;
         }
       }
-      expect(mappedCount, 45);
+      expect(mappedCount, 65);
     });
 
     test('4. AnimationLoader loads real bundled AWS assets from rootBundle when cache cleared', () async {
@@ -190,7 +194,7 @@ void main() {
         pathway: 'aws',
         isMobile: true,
       );
-      expect(loadedMobile.length, 7);
+      expect(loadedMobile.length, 9);
       final firstMobile = AnimationLoader.findAnimation(
         '01.1',
         pathway: 'aws',
@@ -199,11 +203,27 @@ void main() {
       expect(firstMobile, isNotNull);
       expect(firstMobile!.stageWidth, 360);
 
+      final s3Mobile = AnimationLoader.findAnimation(
+        '08.5',
+        pathway: 'aws',
+        isMobile: true,
+      );
+      expect(s3Mobile, isNotNull);
+      expect(s3Mobile!.stageWidth, 360);
+
+      final lambdaMobile = AnimationLoader.findAnimation(
+        '09.11',
+        pathway: 'aws',
+        isMobile: true,
+      );
+      expect(lambdaMobile, isNotNull);
+      expect(lambdaMobile!.stageWidth, 360);
+
       final loadedDesktop = await AnimationLoader.loadAnimations(
         pathway: 'aws',
         isMobile: false,
       );
-      expect(loadedDesktop.length, 7);
+      expect(loadedDesktop.length, 9);
       final firstDesktop = AnimationLoader.findAnimation(
         '01.1',
         pathway: 'aws',
@@ -350,7 +370,7 @@ void main() {
     );
 
     testWidgets(
-      '7. Renders all 45 AWS portrait animations across all 148 steps on 360px phone screens with zero overflow',
+      '7. Renders all 65 AWS portrait animations across all 207 steps on 360px phone screens with zero overflow',
       (tester) async {
         for (final sub in mobileSubtopics) {
           await tester.pumpWidget(

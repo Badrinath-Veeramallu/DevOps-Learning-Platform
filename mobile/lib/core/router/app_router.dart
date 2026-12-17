@@ -319,6 +319,17 @@ class AppRouter {
             );
           },
         ),
+        GoRoute(
+          path: RouteNames.awsAssignment,
+          name: 'awsAssignment',
+          builder: (BuildContext context, GoRouterState state) {
+            final assignmentId = state.pathParameters['assignmentId'] ?? '';
+            return AssignmentOverviewScreen(
+              pathwayId: 'aws',
+              assignmentId: assignmentId,
+            );
+          },
+        ),
 
         // =====================================================================
         // PATHWAY & MODULE ROUTES

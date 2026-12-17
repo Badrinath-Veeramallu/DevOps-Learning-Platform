@@ -901,6 +901,7 @@ export const awsCurriculum = [
       {
         number: 1,
         title: "1. Why Do We Need Amazon S3?",
+        animationId: "08.1",
         paragraphs: ["Traditional server storage creates challenges:"],
         listItems: [
           "Limited storage capacity.",
@@ -915,6 +916,7 @@ export const awsCurriculum = [
       {
         number: 2,
         title: "2. Understanding Buckets and Objects",
+        animationId: "08.2",
         paragraphs: [
           "Amazon S3 stores data as objects inside containers called buckets.",
           "An object consists of:",
@@ -935,6 +937,7 @@ export const awsCurriculum = [
       {
         number: 3,
         title: "3. Creating an S3 Bucket",
+        animationId: "08.3",
         paragraphs: ["To create a bucket:"],
         listItems: [
           "1. Open AWS Management Console.",
@@ -950,6 +953,7 @@ export const awsCurriculum = [
       {
         number: 4,
         title: "4. Uploading and Downloading Objects",
+        animationId: "08.4",
         paragraphs: [
           "Files can be managed through the AWS Console, AWS CLI, SDKs and APIs.",
           "AWS CLI examples — Upload:",
@@ -972,6 +976,7 @@ export const awsCurriculum = [
       {
         number: 5,
         title: "5. S3 Storage Classes",
+        animationId: "08.5",
         paragraphs: [
           "Different files have different access requirements. S3 provides storage classes to optimize storage costs.",
         ],
@@ -994,6 +999,7 @@ export const awsCurriculum = [
       {
         number: 6,
         title: "6. Security and Access Management",
+        animationId: "08.6",
         paragraphs: [
           "Amazon S3 provides multiple ways to control access.",
         ],
@@ -1014,6 +1020,7 @@ export const awsCurriculum = [
       {
         number: 7,
         title: "7. Versioning and Lifecycle Management",
+        animationId: "08.7",
         paragraphs: [
           "Versioning: Maintains multiple versions of objects, helping recover files after accidental overwrites or deletions.",
           "Lifecycle Management: Automatically transitions objects between storage classes or expires them based on defined rules.",
@@ -1028,6 +1035,7 @@ export const awsCurriculum = [
       {
         number: 8,
         title: "8. Static Website Hosting",
+        animationId: "08.8",
         paragraphs: [
           "Amazon S3 can host static websites containing HTML, CSS, JavaScript and images.",
           "Example:",
@@ -1043,6 +1051,7 @@ export const awsCurriculum = [
       {
         number: 9,
         title: "9. Real-World Use Cases",
+        animationId: "08.9",
         listItems: [
           "Application file storage.",
           "Database and application backups.",
@@ -1086,6 +1095,7 @@ export const awsCurriculum = [
       {
         number: 1,
         title: "1. Why Do We Need AWS Lambda?",
+        animationId: "09.1",
         paragraphs: ["Traditional server management involves:"],
         listItems: [
           "Provisioning servers.",
@@ -1102,6 +1112,7 @@ export const awsCurriculum = [
       {
         number: 2,
         title: "2. Understanding Serverless Computing",
+        animationId: "09.2",
         paragraphs: [
           "Serverless does not mean servers don't exist. It means developers do not manage the underlying servers.",
           "AWS manages infrastructure, scaling and execution environments.",
@@ -1118,6 +1129,7 @@ export const awsCurriculum = [
       {
         number: 3,
         title: "3. Understanding Lambda Functions",
+        animationId: "09.3",
         paragraphs: [
           "A Lambda function is a piece of code executed when an event or direct invocation occurs.",
           "A Lambda function includes:",
@@ -1137,6 +1149,7 @@ export const awsCurriculum = [
       {
         number: 4,
         title: "4. Creating a Lambda Function",
+        animationId: "09.4",
         paragraphs: ["Steps:"],
         listItems: [
           "1. Open AWS Management Console.",
@@ -1161,6 +1174,7 @@ export const awsCurriculum = [
       {
         number: 5,
         title: "5. Lambda Triggers and Event Sources",
+        animationId: "09.5",
         paragraphs: [
           "Lambda functions can be triggered by events from other AWS services.",
         ],
@@ -1187,6 +1201,7 @@ export const awsCurriculum = [
       {
         number: 6,
         title: "6. IAM Execution Roles",
+        animationId: "09.6",
         paragraphs: [
           "Lambda needs permissions to access other AWS services.",
           "An IAM execution role provides these permissions.",
@@ -1204,6 +1219,7 @@ export const awsCurriculum = [
       {
         number: 7,
         title: "7. Environment Variables",
+        animationId: "09.7",
         paragraphs: [
           "Environment variables store configuration values separately from application code.",
           "Example:",
@@ -1224,6 +1240,7 @@ export const awsCurriculum = [
       {
         number: 8,
         title: "8. Monitoring with CloudWatch",
+        animationId: "09.8",
         paragraphs: [
           "Amazon CloudWatch helps monitor Lambda functions.",
           "It provides:",
@@ -1247,6 +1264,7 @@ export const awsCurriculum = [
       {
         number: 9,
         title: "9. Lambda Scaling and Limitations",
+        animationId: "09.9",
         paragraphs: [
           "Lambda automatically scales concurrent executions based on incoming requests, subject to AWS concurrency limits.",
           "Important configuration options include:",
@@ -1265,6 +1283,7 @@ export const awsCurriculum = [
       {
         number: 10,
         title: "10. EC2 vs AWS Lambda",
+        animationId: "09.10",
         table: {
           headers: ["Feature", "Amazon EC2", "AWS Lambda"],
           rows: [
@@ -1283,6 +1302,7 @@ export const awsCurriculum = [
       {
         number: 11,
         title: "11. Real-World Use Cases",
+        animationId: "09.11",
         listItems: [
           "Image processing.",
           "API backends.",

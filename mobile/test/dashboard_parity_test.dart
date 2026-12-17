@@ -76,9 +76,35 @@ void main() {
         expect(find.text('Start Learning · 0% completed'), findsOneWidget);
         expect(find.text('Start Learning'), findsWidgets);
 
-        // Verify all 7 tracks exist (including AWS Essentials for Docker)
+        // Verify all 7 tracks exist in authoritative Web order
         final tracks = LearningPathTrack.defaultTracks;
         expect(tracks.length, 7);
+        expect(
+          tracks.map((t) => t.id).toList(),
+          equals([
+            'git',
+            'linux',
+            'docker',
+            'kubernetes',
+            'cicd',
+            'aws',
+            'terraform',
+          ]),
+        );
+        expect(
+          ProgressService.supportedPathways,
+          equals([
+            'git',
+            'linux',
+            'docker',
+            'kubernetes',
+            'cicd',
+            'aws',
+            'terraform',
+          ]),
+        );
+        final awsTrack = tracks.firstWhere((t) => t.id == 'aws');
+        expect(awsTrack.modules, '9 Modules · Interactive Pathway');
         for (final track in tracks) {
           expect(find.text(track.title), findsWidgets);
         }
@@ -187,9 +213,9 @@ void main() {
 
         expect(find.text('Continue Learning'), findsOneWidget);
         expect(find.text('Interactive Pathway Active'), findsOneWidget);
-        expect(find.text('3 of 7 Modules Completed'), findsOneWidget);
-        expect(find.text('43%'), findsOneWidget);
-        expect(find.text('Next: Stop 4 of 7'), findsOneWidget);
+        expect(find.text('3 of 9 Modules Completed'), findsOneWidget);
+        expect(find.text('33%'), findsOneWidget);
+        expect(find.text('Next: Stop 4 of 9'), findsOneWidget);
         expect(find.text('Open Pathway'), findsOneWidget);
 
         // AWS card appears both in Continue Learning and in Available Paths

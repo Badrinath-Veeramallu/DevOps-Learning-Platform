@@ -29,6 +29,8 @@ class ModulePracticeCard extends StatelessWidget {
         return 'Kubernetes';
       case 'cicd':
         return 'CI/CD';
+      case 'aws':
+        return 'AWS';
       case 'git':
       default:
         return 'Git';
@@ -42,10 +44,7 @@ class ModulePracticeCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.primaryBorder,
-          width: 1.2,
-        ),
+        border: Border.all(color: AppColors.primaryBorder, width: 1.2),
         boxShadow: const [
           BoxShadow(
             color: AppColors.cardShadow,
@@ -90,10 +89,7 @@ class ModulePracticeCard extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 13,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),

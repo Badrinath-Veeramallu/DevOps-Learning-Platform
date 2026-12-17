@@ -844,5 +844,537 @@
         ]
       }
     ]
+  },
+  {
+    "id": "aws-08",
+    "order": 8,
+    "number": "08",
+    "title": "08. Amazon S3 – Simple Storage Service",
+    "shortTitle": "Amazon S3",
+    "summary": "Learn scalable object storage with Amazon S3: buckets and objects, CLI operations, storage classes, security and bucket policies, versioning, lifecycle management, and static website hosting.",
+    "objectives": [
+      "Understand why scalable object storage like Amazon S3 is needed.",
+      "Learn how buckets, objects, keys, and metadata are structured.",
+      "Create buckets and upload, download, and list objects with the AWS CLI.",
+      "Compare S3 storage classes and access management controls.",
+      "Understand versioning, lifecycle management, static website hosting, and real-world use cases."
+    ],
+    "sections": [
+      {
+        "number": 0,
+        "title": "Introduction",
+        "paragraphs": [
+          "Imagine building an application where users upload profile pictures, documents and videos. Storing all these files on your application server can become difficult as the application grows.",
+          "Amazon S3 (Simple Storage Service) solves this problem by providing scalable object storage. It allows you to store and retrieve files without managing physical storage infrastructure."
+        ]
+      },
+      {
+        "number": 1,
+        "title": "1. Why Do We Need Amazon S3?",
+        "animationId": "08.1",
+        "paragraphs": [
+          "Traditional server storage creates challenges:"
+        ],
+        "listItems": [
+          "Limited storage capacity.",
+          "Difficult backup management.",
+          "Infrastructure scaling requirements.",
+          "Risk of data unavailability during server failures."
+        ],
+        "closingParagraphs": [
+          "Amazon S3 provides durable, scalable and highly available storage for application data."
+        ]
+      },
+      {
+        "number": 2,
+        "title": "2. Understanding Buckets and Objects",
+        "animationId": "08.2",
+        "paragraphs": [
+          "Amazon S3 stores data as objects inside containers called buckets.",
+          "An object consists of:"
+        ],
+        "listItems": [
+          "Data: The actual file.",
+          "Key: The object's unique name within the bucket.",
+          "Metadata: Information such as file type and size."
+        ],
+        "codeSnippet": {
+          "code": "my-app-storage/\n├── images/\n│   ├── profile1.jpg\n│   └── profile2.jpg\n├── documents/\n│   └── invoice.pdf\n└── videos/\n    └── tutorial.mp4",
+          "language": "text"
+        },
+        "closingParagraphs": [
+          "Bucket names must be globally unique within the AWS partition, and each bucket is created in a specific AWS Region."
+        ]
+      },
+      {
+        "number": 3,
+        "title": "3. Creating an S3 Bucket",
+        "animationId": "08.3",
+        "paragraphs": [
+          "To create a bucket:"
+        ],
+        "listItems": [
+          "1. Open AWS Management Console.",
+          "2. Navigate to Amazon S3.",
+          "3. Select Create bucket.",
+          "4. Enter a globally unique bucket name.",
+          "5. Choose an AWS Region.",
+          "6. Configure security settings.",
+          "7. Create the bucket."
+        ],
+        "closingParagraphs": [
+          "The bucket is now ready to store objects."
+        ]
+      },
+      {
+        "number": 4,
+        "title": "4. Uploading and Downloading Objects",
+        "animationId": "08.4",
+        "paragraphs": [
+          "Files can be managed through the AWS Console, AWS CLI, SDKs and APIs.",
+          "AWS CLI examples — Upload:"
+        ],
+        "codeSnippet": {
+          "code": "aws s3 cp profile.jpg s3://my-app-storage/profile.jpg",
+          "language": "bash"
+        },
+        "middleParagraphs": [
+          "Download:"
+        ],
+        "secondSnippet": {
+          "code": "aws s3 cp s3://my-app-storage/profile.jpg ./profile.jpg",
+          "language": "bash"
+        },
+        "afterThirdParagraphs": [
+          "List objects:"
+        ],
+        "thirdSnippet": {
+          "code": "aws s3 ls s3://my-app-storage/",
+          "language": "bash"
+        }
+      },
+      {
+        "number": 5,
+        "title": "5. S3 Storage Classes",
+        "animationId": "08.5",
+        "paragraphs": [
+          "Different files have different access requirements. S3 provides storage classes to optimize storage costs."
+        ],
+        "table": {
+          "headers": [
+            "Storage Class",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "S3 Standard",
+              "Frequently accessed data"
+            ],
+            [
+              "S3 Intelligent-Tiering",
+              "Changing access patterns"
+            ],
+            [
+              "S3 Standard-IA",
+              "Infrequently accessed data"
+            ],
+            [
+              "S3 One Zone-IA",
+              "Infrequently accessed data in one Availability Zone"
+            ],
+            [
+              "S3 Glacier Instant Retrieval",
+              "Archive data requiring rapid retrieval"
+            ],
+            [
+              "S3 Glacier Flexible Retrieval",
+              "Archive data with flexible retrieval times"
+            ],
+            [
+              "S3 Glacier Deep Archive",
+              "Long-term archival storage"
+            ]
+          ]
+        },
+        "closingParagraphs": [
+          "Example: Store active images in S3 Standard and historical backups in S3 Glacier Deep Archive."
+        ]
+      },
+      {
+        "number": 6,
+        "title": "6. Security and Access Management",
+        "animationId": "08.6",
+        "paragraphs": [
+          "Amazon S3 provides multiple ways to control access."
+        ],
+        "listItems": [
+          "Bucket Policies: JSON-based policies that define who can access bucket resources.",
+          "IAM Permissions: Control which AWS users and roles can perform operations.",
+          "Block Public Access: Helps prevent accidental public exposure of data."
+        ],
+        "postSnippetParagraphs": [
+          "Example bucket policy:"
+        ],
+        "codeSnippet": {
+          "code": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": {\n        \"AWS\": \"arn:aws:iam::123456789012:root\"\n      },\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::my-app-storage/*\"\n    }\n  ]\n}",
+          "language": "json"
+        },
+        "closingParagraphs": [
+          "Always follow the principle of least privilege when granting access."
+        ]
+      },
+      {
+        "number": 7,
+        "title": "7. Versioning and Lifecycle Management",
+        "animationId": "08.7",
+        "paragraphs": [
+          "Versioning: Maintains multiple versions of objects, helping recover files after accidental overwrites or deletions.",
+          "Lifecycle Management: Automatically transitions objects between storage classes or expires them based on defined rules.",
+          "Example:"
+        ],
+        "listItems": [
+          "Recently uploaded files remain in S3 Standard.",
+          "Older files move to S3 Standard-IA.",
+          "Long-term backups move to S3 Glacier."
+        ]
+      },
+      {
+        "number": 8,
+        "title": "8. Static Website Hosting",
+        "animationId": "08.8",
+        "paragraphs": [
+          "Amazon S3 can host static websites containing HTML, CSS, JavaScript and images.",
+          "Example:"
+        ],
+        "codeSnippet": {
+          "code": "portfolio/\n├── index.html\n├── style.css\n├── script.js\n└── images/",
+          "language": "text"
+        },
+        "closingParagraphs": [
+          "After configuring static website hosting, S3 can serve the website's content. CloudFront can be used for production delivery with HTTPS."
+        ]
+      },
+      {
+        "number": 9,
+        "title": "9. Real-World Use Cases",
+        "animationId": "08.9",
+        "listItems": [
+          "Application file storage.",
+          "Database and application backups.",
+          "Static website hosting.",
+          "Media storage.",
+          "Data lakes.",
+          "Application log storage."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "aws-09",
+    "order": 9,
+    "number": "09",
+    "title": "09. AWS Lambda Functions",
+    "shortTitle": "AWS Lambda Functions",
+    "summary": "Learn serverless compute with AWS Lambda: functions, handlers, triggers and event sources, IAM execution roles, environment variables, CloudWatch monitoring, scaling, and EC2 comparison.",
+    "objectives": [
+      "Understand serverless computing and why AWS Lambda is useful.",
+      "Learn the components of a Lambda function and create a Python handler.",
+      "Explore event sources and triggers such as S3, API Gateway, EventBridge, SQS, SNS, and DynamoDB Streams.",
+      "Apply IAM execution roles, environment variables, and CloudWatch logging.",
+      "Compare Amazon EC2 and AWS Lambda for real-world workloads."
+    ],
+    "sections": [
+      {
+        "number": 0,
+        "title": "Introduction",
+        "paragraphs": [
+          "Imagine an application where users upload profile pictures. Whenever an image is uploaded, you want to automatically resize it.",
+          "Instead of maintaining a continuously running server for this task, you can use AWS Lambda.",
+          "AWS Lambda is a serverless compute service that executes code in response to events without requiring you to manage servers."
+        ]
+      },
+      {
+        "number": 1,
+        "title": "1. Why Do We Need AWS Lambda?",
+        "animationId": "09.1",
+        "paragraphs": [
+          "Traditional server management involves:"
+        ],
+        "listItems": [
+          "Provisioning servers.",
+          "Installing software and runtimes.",
+          "Managing availability.",
+          "Configuring scaling.",
+          "Monitoring infrastructure."
+        ],
+        "closingParagraphs": [
+          "AWS Lambda simplifies this by managing the underlying infrastructure while developers focus on application code.",
+          "You pay based on requests and execution duration, subject to AWS pricing."
+        ]
+      },
+      {
+        "number": 2,
+        "title": "2. Understanding Serverless Computing",
+        "animationId": "09.2",
+        "paragraphs": [
+          "Serverless does not mean servers don't exist. It means developers do not manage the underlying servers.",
+          "AWS manages infrastructure, scaling and execution environments.",
+          "Example workflow:"
+        ],
+        "listItems": [
+          "1. A customer places an order.",
+          "2. An event triggers a Lambda function.",
+          "3. Lambda processes the order.",
+          "4. The result is stored in a database.",
+          "5. A confirmation notification is sent."
+        ]
+      },
+      {
+        "number": 3,
+        "title": "3. Understanding Lambda Functions",
+        "animationId": "09.3",
+        "paragraphs": [
+          "A Lambda function is a piece of code executed when an event or direct invocation occurs.",
+          "A Lambda function includes:"
+        ],
+        "listItems": [
+          "Function Name: Identifies the function.",
+          "Runtime: Programming language environment.",
+          "Handler: Entry point of the function.",
+          "Code: Application logic.",
+          "Execution Role: IAM permissions.",
+          "Configuration: Memory, timeout and environment variables."
+        ],
+        "closingParagraphs": [
+          "Lambda supports runtimes such as Python, Node.js and Java."
+        ]
+      },
+      {
+        "number": 4,
+        "title": "4. Creating a Lambda Function",
+        "animationId": "09.4",
+        "paragraphs": [
+          "Steps:"
+        ],
+        "listItems": [
+          "1. Open AWS Management Console.",
+          "2. Navigate to AWS Lambda.",
+          "3. Select Create function.",
+          "4. Choose Author from scratch.",
+          "5. Enter a function name.",
+          "6. Select a runtime, such as Python.",
+          "7. Configure an execution role.",
+          "8. Create and deploy the function.",
+          "9. Test the function."
+        ],
+        "middleParagraphs": [
+          "Example Python function:"
+        ],
+        "codeSnippet": {
+          "code": "import json\n\ndef lambda_handler(event, context):\n    return {\n        \"statusCode\": 200,\n        \"body\": json.dumps({\n            \"message\": \"Hello from AWS Lambda!\"\n        })\n    }",
+          "language": "python"
+        },
+        "closingParagraphs": [
+          "Here: lambda_handler is the entry point, event contains invocation data, context provides execution information, and the function returns a response."
+        ]
+      },
+      {
+        "number": 5,
+        "title": "5. Lambda Triggers and Event Sources",
+        "animationId": "09.5",
+        "paragraphs": [
+          "Lambda functions can be triggered by events from other AWS services."
+        ],
+        "table": {
+          "headers": [
+            "AWS Service",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Amazon S3",
+              "File uploaded"
+            ],
+            [
+              "API Gateway",
+              "HTTP request received"
+            ],
+            [
+              "EventBridge",
+              "Scheduled event"
+            ],
+            [
+              "Amazon SQS",
+              "Message received"
+            ],
+            [
+              "Amazon SNS",
+              "Notification published"
+            ],
+            [
+              "DynamoDB Streams",
+              "Database record changed"
+            ]
+          ]
+        },
+        "middleParagraphs": [
+          "Example: S3 and Lambda Integration"
+        ],
+        "listItems": [
+          "1. A user uploads an image to S3.",
+          "2. S3 generates an object-created event.",
+          "3. The event invokes Lambda.",
+          "4. Lambda resizes the image.",
+          "5. The processed image is stored in S3."
+        ]
+      },
+      {
+        "number": 6,
+        "title": "6. IAM Execution Roles",
+        "animationId": "09.6",
+        "paragraphs": [
+          "Lambda needs permissions to access other AWS services.",
+          "An IAM execution role provides these permissions.",
+          "For example, a Lambda function processing S3 files may need:"
+        ],
+        "listItems": [
+          "s3:GetObject to read files.",
+          "s3:PutObject to upload processed files.",
+          "CloudWatch Logs permissions to write logs."
+        ],
+        "closingParagraphs": [
+          "Always follow the principle of least privilege. Give functions only the permissions they require."
+        ]
+      },
+      {
+        "number": 7,
+        "title": "7. Environment Variables",
+        "animationId": "09.7",
+        "paragraphs": [
+          "Environment variables store configuration values separately from application code.",
+          "Example:"
+        ],
+        "codeSnippet": {
+          "code": "ENVIRONMENT = production\nBUCKET_NAME = my-app-storage",
+          "language": "text"
+        },
+        "middleParagraphs": [
+          "Access them in Python:"
+        ],
+        "secondSnippet": {
+          "code": "import os\n\nbucket_name = os.environ.get(\"BUCKET_NAME\")",
+          "language": "python"
+        },
+        "closingParagraphs": [
+          "Do not store sensitive credentials as ordinary plaintext environment variables. Use AWS Secrets Manager or Systems Manager Parameter Store."
+        ]
+      },
+      {
+        "number": 8,
+        "title": "8. Monitoring with CloudWatch",
+        "animationId": "09.8",
+        "paragraphs": [
+          "Amazon CloudWatch helps monitor Lambda functions.",
+          "It provides:"
+        ],
+        "listItems": [
+          "Execution logs.",
+          "Error information.",
+          "Invocation counts.",
+          "Execution duration.",
+          "Memory and throttling metrics."
+        ],
+        "middleParagraphs": [
+          "Example:"
+        ],
+        "codeSnippet": {
+          "code": "import logging\n\nlogger = logging.getLogger()\nlogger.setLevel(logging.INFO)\n\ndef lambda_handler(event, context):\n    logger.info(\"Lambda function started\")\n\n    return {\n        \"statusCode\": 200,\n        \"body\": \"Function executed successfully\"\n    }",
+          "language": "python"
+        },
+        "closingParagraphs": [
+          "Logs can be viewed through CloudWatch Logs when the function has the required permissions."
+        ]
+      },
+      {
+        "number": 9,
+        "title": "9. Lambda Scaling and Limitations",
+        "animationId": "09.9",
+        "paragraphs": [
+          "Lambda automatically scales concurrent executions based on incoming requests, subject to AWS concurrency limits.",
+          "Important configuration options include:"
+        ],
+        "listItems": [
+          "Memory allocation.",
+          "Execution timeout.",
+          "Ephemeral storage.",
+          "Concurrency settings.",
+          "Deployment package size."
+        ],
+        "closingParagraphs": [
+          "Choose appropriate configurations based on workload requirements."
+        ]
+      },
+      {
+        "number": 10,
+        "title": "10. EC2 vs AWS Lambda",
+        "animationId": "09.10",
+        "table": {
+          "headers": [
+            "Feature",
+            "Amazon EC2",
+            "AWS Lambda"
+          ],
+          "rows": [
+            [
+              "Compute",
+              "Virtual servers",
+              "Serverless functions"
+            ],
+            [
+              "Management",
+              "Customer manages instances",
+              "AWS manages infrastructure"
+            ],
+            [
+              "Execution",
+              "Can run continuously",
+              "Runs when invoked"
+            ],
+            [
+              "Scaling",
+              "Customer-configured or automated",
+              "Automatic, subject to limits"
+            ],
+            [
+              "Billing",
+              "Instance usage",
+              "Requests and execution duration"
+            ],
+            [
+              "Best For",
+              "Long-running applications",
+              "Event-driven tasks"
+            ]
+          ]
+        },
+        "closingParagraphs": [
+          "Example: Use EC2 for a continuously running backend and Lambda for processing images whenever users upload them."
+        ]
+      },
+      {
+        "number": 11,
+        "title": "11. Real-World Use Cases",
+        "animationId": "09.11",
+        "listItems": [
+          "Image processing.",
+          "API backends.",
+          "Order processing.",
+          "Notification systems.",
+          "Scheduled tasks.",
+          "Data processing.",
+          "Application automation."
+        ]
+      }
+    ]
   }
 ]

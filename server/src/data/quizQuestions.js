@@ -9,7 +9,7 @@ const PATHWAY_PREREQUISITES = {
   docker: ["docker-01", "docker-02", "docker-03", "docker-04", "docker-05", "docker-06", "docker-07"],
   linux: ["linux-01", "linux-02", "linux-03", "linux-04", "linux-05", "linux-06"],
   cicd: ["cicd-01", "cicd-02", "cicd-03", "cicd-04", "cicd-05", "cicd-06", "cicd-07"],
-  aws: ["aws-01", "aws-02", "aws-03", "aws-04", "aws-05", "aws-06", "aws-07"],
+  aws: ["aws-01", "aws-02", "aws-03", "aws-04", "aws-05", "aws-06", "aws-07", "aws-08", "aws-09"],
   kubernetes: [
     "kubernetes-01",
     "kubernetes-02",

@@ -19,7 +19,7 @@ class LearningPathTrack {
     this.hasPathway = false,
   });
 
-  /// The core learning tracks in authoritative order (Git -> Linux -> Docker -> CI/CD -> AWS -> Kubernetes -> Terraform).
+  /// The core learning tracks in authoritative order (Git -> Linux -> Docker -> Kubernetes -> CI/CD -> AWS -> Terraform).
   static const List<LearningPathTrack> defaultTracks = [
     LearningPathTrack(
       id: 'git',
@@ -46,6 +46,14 @@ class LearningPathTrack {
       hasPathway: true,
     ),
     LearningPathTrack(
+      id: 'kubernetes',
+      title: 'Kubernetes',
+      level: 'Advanced',
+      modules: '7 Lessons · Interactive Pathway',
+      description: 'Learn Kubernetes from container orchestration fundamentals to deploying, managing, scaling and monitoring containerized applications.',
+      hasPathway: true,
+    ),
+    LearningPathTrack(
       id: 'cicd',
       title: 'CI/CD & GitOps Delivery',
       level: 'Intermediate',
@@ -57,16 +65,8 @@ class LearningPathTrack {
       id: 'aws',
       title: 'AWS Essentials for Docker',
       level: 'Advanced',
-      modules: '7 Modules · Interactive Pathway',
-      description: 'AWS cloud infrastructure, IAM security, EC2 container hosting, VPC networking, ECR image registry, ECS orchestration, and CloudWatch monitoring.',
-      hasPathway: true,
-    ),
-    LearningPathTrack(
-      id: 'kubernetes',
-      title: 'Kubernetes',
-      level: 'Advanced',
-      modules: '7 Lessons · Interactive Pathway',
-      description: 'Learn Kubernetes from container orchestration fundamentals to deploying, managing, scaling and monitoring containerized applications.',
+      modules: '9 Modules · Interactive Pathway',
+      description: 'AWS cloud infrastructure, IAM security, EC2 container hosting, VPC networking, ECR image registry, ECS orchestration, CloudWatch monitoring, Amazon S3, and AWS Lambda.',
       hasPathway: true,
     ),
     LearningPathTrack(
