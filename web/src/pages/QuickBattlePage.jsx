@@ -261,6 +261,10 @@ export const QuickBattlePage = () => {
       if (battleId && state?.id === battleId) {
         setBattle(state);
         syncRemainingFromBattle(state);
+        if (state?.questions?.length) {
+          const firstUnanswered = state.questions.findIndex((q) => !q.mySubmitted);
+          setCurrentIdx(firstUnanswered >= 0 ? firstUnanswered : state.questions.length - 1);
+        }
       }
     };
 
@@ -382,7 +386,11 @@ export const QuickBattlePage = () => {
         return;
       }
 
-      let nextQuestionIdx = currentIdx;
+      // Compute next unanswered question index synchronously (React defers functional updaters)
+      const nextUnansweredIdx = battle.questions.findIndex(
+        (item) => item.questionId !== q.questionId && !item.mySubmitted
+      );
+
       setBattle((prev) => {
         if (!prev) return prev;
         const updatedQuestions = prev.questions.map((item) =>
@@ -390,10 +398,6 @@ export const QuickBattlePage = () => {
             ? { ...item, mySubmitted: true, mySelectedOption: optionToSend }
             : item
         );
-        const foundNext = updatedQuestions.findIndex((item) => !item.mySubmitted);
-        if (foundNext >= 0) {
-          nextQuestionIdx = foundNext;
-        }
         return {
           ...prev,
           questions: updatedQuestions,
@@ -402,7 +406,9 @@ export const QuickBattlePage = () => {
         };
       });
 
-      setCurrentIdx(nextQuestionIdx);
+      if (nextUnansweredIdx >= 0) {
+        setCurrentIdx(nextUnansweredIdx);
+      }
       submittingRef.current = false;
       setLockedOption(null);
       setSubmitting(false);
@@ -411,7 +417,7 @@ export const QuickBattlePage = () => {
       setLockedOption(null);
       setSubmitting(false);
       // Safely sync if duplicate submission (409) or timer expired
-      if (err.status === 409 || err.battleExpired) {
+      if (err.status === 409 || err.battleExpired || err.data?.battleExpired) {
         await loadBattle(battle.id);
       } else {
         setError(err.message || "Network error submitting answer. Tap again to retry.");
