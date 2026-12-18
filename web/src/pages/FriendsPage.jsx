@@ -448,7 +448,7 @@ export const FriendsPage = () => {
               <input
                 type="search"
                 className="friends-search-input"
-                placeholder="Search by @username, Friend ID (e.g. DEV-8K29XQ), or name..."
+                placeholder="Search by username or Friend ID"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 aria-label="Search users by username or Friend ID"
@@ -466,7 +466,7 @@ export const FriendsPage = () => {
               <div className="friends-empty-state">Searching users...</div>
             ) : !searchSubmittedQuery ? (
               <div className="friends-empty-state">
-                Enter at least 2 characters of a username, Friend ID, or name to find learners.
+                Enter at least 2 characters of a username or permanent Friend ID (e.g. DEV-8K29XQ) to find learners.
               </div>
             ) : searchResults.length === 0 ? (
               <div className="friends-empty-state">

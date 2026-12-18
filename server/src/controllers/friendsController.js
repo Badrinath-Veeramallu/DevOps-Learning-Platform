@@ -126,7 +126,6 @@ async function searchUsers(req, res) {
       ...[...blockedSet].filter((id) => mongoose.Types.ObjectId.isValid(id)).map((id) => new mongoose.Types.ObjectId(id)),
     ];
 
-    const escaped = escapeRegex(rawQuery);
     const upperQuery = handleQuery.toUpperCase();
     const lowerQuery = handleQuery.toLowerCase();
 
@@ -137,8 +136,6 @@ async function searchUsers(req, res) {
     if (FRIEND_ID_REGEX.test(upperQuery)) {
       searchOr.unshift({ friendId: upperQuery });
     }
-    // Also allow exact/partial display name search when >= 2 chars
-    searchOr.push({ name: { $regex: escaped, $options: "i" } });
 
     const filter = {
       _id: { $nin: excludedIds },
