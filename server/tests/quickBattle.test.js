@@ -343,7 +343,21 @@ function request(port, method, urlPath, token, body) {
     });
     assert.strictEqual(dupSub.status, 409);
 
-    // p1 completes remaining 9 questions (7 more correct, 2 wrong -> 80 pts)
+    // Invalid option rejected safely without locking the question
+    const badOpt = await request(port, "POST", `/api/battles/${battleId}/answer`, p1.token, {
+      questionId: rawBattle.questions[1].questionId,
+      selectedOption: 9,
+    });
+    assert.strictEqual(badOpt.status, 400);
+
+    // Refresh restores submitted state (Q1 submitted, Q2 unanswered)
+    const refreshState = await request(port, "GET", `/api/battles/${battleId}`, p1.token);
+    assert.strictEqual(refreshState.status, 200);
+    assert.strictEqual(refreshState.body.battle.questions[0].mySubmitted, true);
+    assert.strictEqual(refreshState.body.battle.questions[1].mySubmitted, false);
+
+    // p1 completes remaining 9 questions (7 more correct, 2 wrong -> 8/10)
+    let lastP1Res = null;
     for (let i = 1; i < 10; i++) {
       const q = rawBattle.questions[i];
       const pick = i < 8 ? q.correctOption : (q.correctOption + 1) % 4;
@@ -352,7 +366,12 @@ function request(port, method, urlPath, token, body) {
         selectedOption: pick,
       });
       assert.strictEqual(r.status, 200);
+      assert.strictEqual(r.body.submission.answeredCount, i + 1);
+      lastP1Res = r.body.submission;
     }
+    assert.strictEqual(lastP1Res.playerCompleted, true);
+    assert.strictEqual(lastP1Res.battleCompleted, false);
+    assert.ok(lastP1Res.challengerState.completedAt);
 
     // p1 finished independently; battle still active until p2 finishes
     const midState = await request(port, "GET", `/api/battles/${battleId}`, p1.token);
