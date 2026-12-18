@@ -118,12 +118,14 @@ async function acceptBattleInvitation(req, res) {
       getBattleStateForUser(battleId, outcome.opponentId),
     ]);
 
-    emitToUser(outcome.challengerId, "battle:invitation-accepted", {
+    const acceptPayload = {
       battleId,
       battleMode: outcome.battleMode || "quick_battle",
       startTime: outcome.startTime,
       deadline: outcome.deadline,
-    });
+    };
+    emitToUser(outcome.challengerId, "battle:invitation-accepted", acceptPayload);
+    emitToUser(outcome.opponentId, "battle:invitation-accepted", acceptPayload);
     emitToUser(outcome.challengerId, "battle:ready", challengerState);
     emitToUser(outcome.opponentId, "battle:ready", opponentState);
     emitToUser(outcome.challengerId, "battle:started", challengerState);
@@ -226,9 +228,11 @@ async function getMyActiveBattle(req, res) {
     const userId = req.user._id;
     const now = new Date();
     const active = await Battle.findOne({
-      battleStatus: "active",
-      $or: [{ challenger: userId }, { opponent: userId }],
-      deadline: { $gt: now },
+      battleStatus: { $in: ["ready", "active"] },
+      $and: [
+        { $or: [{ challenger: userId }, { opponent: userId }] },
+        { $or: [{ deadline: null }, { deadline: { $gt: now } }] },
+      ],
     })
       .select("_id")
       .lean();

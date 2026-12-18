@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -8,6 +9,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_bottom_nav_bar.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_header_bar.dart';
+import '../../../models/user_model.dart';
 import '../../../providers/auth_provider.dart';
 import '../widgets/activity_heatmap.dart';
 
@@ -28,7 +30,9 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _isEditingName = false;
   late final TextEditingController _nameController;
+  late final TextEditingController _bioController;
   bool _isSavingName = false;
+  bool _isSavingPrivacy = false;
   String? _nameError;
   String? _successMessage;
 
@@ -39,17 +43,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _nameController = TextEditingController(
       text: authProvider.user?.name ?? '',
     );
+    _bioController = TextEditingController(text: authProvider.user?.bio ?? '');
   }
 
   @override
   void dispose() {
     _nameController.dispose();
+    _bioController.dispose();
     super.dispose();
   }
 
   void _handleStartEdit() {
     final authProvider = context.read<AuthProvider>();
     _nameController.text = authProvider.user?.name ?? '';
+    _bioController.text = authProvider.user?.bio ?? '';
     setState(() {
       _isEditingName = true;
       _nameError = null;
@@ -60,6 +67,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _handleCancelEdit() {
     final authProvider = context.read<AuthProvider>();
     _nameController.text = authProvider.user?.name ?? '';
+    _bioController.text = authProvider.user?.bio ?? '';
     setState(() {
       _isEditingName = false;
       _nameError = null;
@@ -85,21 +93,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     try {
       final authProvider = context.read<AuthProvider>();
-      await authProvider.updateProfile(name: trimmed);
+      final bioTrimmed = _bioController.text.trim();
+      if (bioTrimmed != (authProvider.user?.bio ?? '')) {
+        await authProvider.updateProfileDetails(name: trimmed, bio: bioTrimmed);
+      } else {
+        await authProvider.updateProfile(name: trimmed);
+      }
       if (mounted) {
         setState(() {
           _isEditingName = false;
           _isSavingName = false;
-          _successMessage = 'Profile name updated successfully.';
+          _successMessage = 'Profile updated successfully.';
         });
       }
     } catch (e) {
       if (mounted) {
         setState(() {
           _isSavingName = false;
-          _nameError = 'Failed to update profile name: $e';
+          _nameError = 'Failed to update profile: $e';
         });
       }
+    }
+  }
+
+  Future<void> _handlePrivacyChanged(UserPrivacyModel updated) async {
+    setState(() {
+      _isSavingPrivacy = true;
+      _nameError = null;
+    });
+    try {
+      await context.read<AuthProvider>().updateProfileDetails(privacy: updated);
+      if (mounted) {
+        setState(() => _successMessage = 'Privacy settings saved.');
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _nameError = 'Failed to update privacy settings: $e');
+      }
+    } finally {
+      if (mounted) setState(() => _isSavingPrivacy = false);
     }
   }
 
@@ -375,6 +407,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
+                      Text(
+                        'Bio',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textMuted,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: _bioController,
+                        maxLength: 240,
+                        maxLines: 2,
+                        style: const TextStyle(color: AppColors.textMain),
+                        decoration: InputDecoration(
+                          hintText:
+                              'Share what you are learning or building...',
+                          hintStyle: const TextStyle(
+                            color: AppColors.textSubtle,
+                          ),
+                          filled: true,
+                          fillColor: AppColors.inputBackground,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: const BorderSide(
+                              color: AppColors.borderDefault,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       Row(
                         children: [
                           ElevatedButton(
@@ -427,6 +489,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ],
 
+                    const SizedBox(height: 14),
+                    _buildInfoRow(
+                      label: 'Username',
+                      value: user?.hasUsername == true
+                          ? '@${user!.username}'
+                          : 'Not claimed',
+                      trailing: user?.hasUsername == true
+                          ? null
+                          : TextButton(
+                              onPressed: () =>
+                                  GoRouter.maybeOf(context)
+                                      ?.push(RouteNames.usernameSetup),
+                              child: const Text('Claim'),
+                            ),
+                    ),
+                    const SizedBox(height: 14),
+                    _buildInfoRow(
+                      label: 'Friend ID',
+                      value: user?.friendId ?? 'Assigned after verify',
+                      trailing: user?.friendId != null
+                          ? IconButton(
+                              icon: const Icon(Icons.copy_rounded, size: 18),
+                              tooltip: 'Copy Friend ID',
+                              onPressed: () {
+                                Clipboard.setData(
+                                  ClipboardData(text: user!.friendId!),
+                                );
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Friend ID copied!'),
+                                  ),
+                                );
+                              },
+                            )
+                          : null,
+                    ),
+                    if ((user?.bio ?? '').isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      _buildInfoRow(label: 'Bio', value: user!.bio),
+                    ],
                     const SizedBox(height: 14),
                     _buildInfoRow(
                       label: 'Email Address',
@@ -502,9 +604,89 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildSettingsSection(BuildContext context) {
+    final user = context.read<AuthProvider>().user;
+    final privacy = user?.privacy ?? const UserPrivacyModel();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text(
+          'Social & Arena',
+          style: AppTypography.titleMedium.copyWith(
+            color: AppColors.textMain,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 10),
+        _buildSettingsNavTile(
+          tileKey: const Key('profile_arena_tile'),
+          icon: Icons.emoji_events_outlined,
+          title: 'DevOps Arena',
+          subtitle:
+              'Level ${user?.arena.level ?? 1} · ${user?.arena.league ?? 'Bronze'} · 1v1 Battles',
+          onTap: () => context.push(RouteNames.arena),
+        ),
+        const SizedBox(height: 10),
+        _buildSettingsNavTile(
+          tileKey: const Key('profile_friends_tile'),
+          icon: Icons.group_outlined,
+          title: 'Friends & Requests',
+          subtitle: 'Search @username or Friend ID to duel',
+          onTap: () => context.push(RouteNames.friends),
+        ),
+        const SizedBox(height: 18),
+        Text(
+          'Privacy Controls',
+          style: AppTypography.titleMedium.copyWith(
+            color: AppColors.textMain,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.primaryBorder, width: 1),
+          ),
+          child: Column(
+            children: [
+              SwitchListTile(
+                title: const Text('Show Learning Progress'),
+                subtitle: const Text('Visible to friends on your profile'),
+                value: privacy.showLearningProgress,
+                onChanged: _isSavingPrivacy
+                    ? null
+                    : (v) => _handlePrivacyChanged(
+                        privacy.copyWith(showLearningProgress: v),
+                      ),
+              ),
+              const Divider(height: 1),
+              SwitchListTile(
+                title: const Text('Show Streaks & Achievements'),
+                subtitle: const Text('Display active streak on friend view'),
+                value: privacy.showStreaksAndAchievements,
+                onChanged: _isSavingPrivacy
+                    ? null
+                    : (v) => _handlePrivacyChanged(
+                        privacy.copyWith(showStreaksAndAchievements: v),
+                      ),
+              ),
+              const Divider(height: 1),
+              SwitchListTile(
+                title: const Text('Show Arena Activity'),
+                subtitle: const Text('Share milestones and match completions'),
+                value: privacy.showArenaActivity,
+                onChanged: _isSavingPrivacy
+                    ? null
+                    : (v) => _handlePrivacyChanged(
+                        privacy.copyWith(showArenaActivity: v),
+                      ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
         Text(
           'Settings',
           style: AppTypography.titleMedium.copyWith(
@@ -574,6 +756,71 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildSettingsNavTile({
+    Key? tileKey,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        key: tileKey,
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.primaryBorder, width: 1),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.primarySubtle,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: AppColors.primary, size: 22),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: AppColors.textMain,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textMuted,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

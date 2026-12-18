@@ -12,8 +12,8 @@ export function getBattleSocket() {
   if (!token) return null;
 
   if (socketInstance) {
+    socketInstance.auth = { token };
     if (!socketInstance.connected) {
-      socketInstance.auth = { token };
       socketInstance.connect();
     }
     return socketInstance;

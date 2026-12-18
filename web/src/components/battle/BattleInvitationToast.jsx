@@ -53,11 +53,13 @@ export const BattleInvitationToast = () => {
       }
     };
 
+    socket.on("connect", loadPending);
     socket.on("battle:invitation", onInvitation);
     socket.on("battle:invitation-declined", onDeclinedOrCancelled);
     socket.on("battle:invitation-accepted", onAccepted);
 
     return () => {
+      socket.off("connect", loadPending);
       socket.off("battle:invitation", onInvitation);
       socket.off("battle:invitation-declined", onDeclinedOrCancelled);
       socket.off("battle:invitation-accepted", onAccepted);

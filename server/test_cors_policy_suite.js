@@ -202,6 +202,7 @@ async function runTests() {
       },
     });
     assert.strictEqual(preflightOk.status, 204);
+    assert.strictEqual(preflightOk.headers["access-control-max-age"], "600");
     assert.strictEqual(
       preflightOk.headers["access-control-allow-origin"],
       "https://deployed-web.example.com"
@@ -311,6 +312,16 @@ async function runTests() {
       headers: { Origin: "http://localhost:9999" },
     });
     assert.strictEqual(devRejectOtherPort.status, 403);
+
+    // 5. Non-production preserves localhost dev origins even when CORS_ORIGINS is customized
+    const devMixed = resolveAllowedOrigins({
+      NODE_ENV: "development",
+      CORS_ORIGINS: "https://staging-web.example.com",
+    });
+    assert.ok(devMixed.includes("https://staging-web.example.com"));
+    for (const devOrigin of DEFAULT_DEV_CORS_ORIGINS) {
+      assert.ok(devMixed.includes(devOrigin), `Missing dev origin: ${devOrigin}`);
+    }
 
     console.log("  ✓ Approved origins, preflight OPTIONS, and Authorization headers verified");
     console.log("  ✓ Unapproved & malformed origins rejected cleanly with HTTP 403");

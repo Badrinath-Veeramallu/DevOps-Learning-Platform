@@ -7,6 +7,8 @@ import 'core/config/app_config.dart';
 import 'core/router/app_router.dart';
 import 'core/storage/secure_storage_service.dart';
 import 'core/theme/app_theme.dart';
+import 'features/arena/services/battle_socket_service.dart';
+import 'features/arena/widgets/battle_invitation_overlay.dart';
 import 'features/notifications/services/push_notification_service.dart';
 import 'features/pathway/data/activity_service.dart';
 import 'features/pathway/data/progress_service.dart';
@@ -80,10 +82,16 @@ class _DevOpsLearningAppState extends State<DevOpsLearningApp> {
       if (_lastSyncedUserId != user.id) {
         _lastSyncedUserId = user.id;
         PushNotificationService().syncOnAuthenticatedSession();
+        if (user.hasUsername) {
+          BattleSocketService().ensureConnected(
+            storageService: _storageService,
+          );
+        }
       }
       PushNotificationService().flushPendingNavigation();
     } else {
       _lastSyncedUserId = null;
+      BattleSocketService().disconnect();
     }
   }
 
@@ -102,6 +110,14 @@ class _DevOpsLearningAppState extends State<DevOpsLearningApp> {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         routerConfig: _router,
+        builder: (context, child) {
+          return BattleInvitationOverlay(
+            authProvider: _authProvider,
+            apiClient: _apiClient,
+            router: _router,
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
       ),
     );
   }

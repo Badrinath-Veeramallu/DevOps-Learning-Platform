@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { authAPI, tokenStorage } from "../services/api";
 import { disconnectBattleSocket } from "../services/socket";
 import { AuthContext } from "./authContextInstance";
@@ -71,7 +71,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   // Login action
-  const login = async (email, password) => {
+  const login = useCallback(async (email, password) => {
     setAuthError(null);
     try {
       const response = await authAPI.login({ email, password });
@@ -86,10 +86,10 @@ export const AuthProvider = ({ children }) => {
       setAuthError(message);
       throw err;
     }
-  };
+  }, []);
 
   // Register action (creates unverified account & triggers OTP dispatch)
-  const register = async (name, email, password, username) => {
+  const register = useCallback(async (name, email, password, username) => {
     setAuthError(null);
     try {
       const payload = { name, email, password };
@@ -108,10 +108,10 @@ export const AuthProvider = ({ children }) => {
       setAuthError(message);
       throw err;
     }
-  };
+  }, []);
 
   // Verify Email action (verifies OTP, saves token, authenticates session)
-  const verifyEmail = async (email, otp) => {
+  const verifyEmail = useCallback(async (email, otp) => {
     setAuthError(null);
     try {
       const response = await authAPI.verifyEmail({ email, otp });
@@ -126,10 +126,10 @@ export const AuthProvider = ({ children }) => {
       setAuthError(message);
       throw err;
     }
-  };
+  }, []);
 
   // Resend OTP action
-  const resendOtp = async (email) => {
+  const resendOtp = useCallback(async (email) => {
     setAuthError(null);
     try {
       const response = await authAPI.resendOtp({ email });
@@ -139,10 +139,10 @@ export const AuthProvider = ({ children }) => {
       setAuthError(message);
       throw err;
     }
-  };
+  }, []);
 
   // Google Login action
-  const googleLogin = async (idToken) => {
+  const googleLogin = useCallback(async (idToken) => {
     setAuthError(null);
     try {
       const response = await authAPI.googleLogin(idToken);
@@ -157,10 +157,10 @@ export const AuthProvider = ({ children }) => {
       setAuthError(message);
       throw err;
     }
-  };
+  }, []);
 
   // Logout action
-  const logout = () => {
+  const logout = useCallback(() => {
     if (tokenStorage.get()) {
       authAPI.logout().catch(() => {});
     }
@@ -168,10 +168,10 @@ export const AuthProvider = ({ children }) => {
     tokenStorage.remove();
     setUser(null);
     setAuthError(null);
-  };
+  }, []);
 
   // Update Profile action (supports string name or { name, bio, privacy })
-  const updateProfile = async (payloadOrName) => {
+  const updateProfile = useCallback(async (payloadOrName) => {
     setAuthError(null);
     try {
       const payload =
@@ -187,10 +187,10 @@ export const AuthProvider = ({ children }) => {
       setAuthError(message);
       throw err;
     }
-  };
+  }, []);
 
   // Complete one-time username setup
-  const setUsername = async (username) => {
+  const setUsername = useCallback(async (username) => {
     setAuthError(null);
     try {
       const response = await authAPI.setUsername(username);
@@ -204,23 +204,39 @@ export const AuthProvider = ({ children }) => {
       setAuthError(message);
       throw err;
     }
-  };
+  }, []);
 
-  const value = {
-    user,
-    loading,
-    authError,
-    isAuthenticated: !!user,
-    login,
-    register,
-    verifyEmail,
-    resendOtp,
-    googleLogin,
-    logout,
-    updateProfile,
-    setUsername,
-    checkAuthStatus,
-  };
+  const value = useMemo(
+    () => ({
+      user,
+      loading,
+      authError,
+      isAuthenticated: !!user,
+      login,
+      register,
+      verifyEmail,
+      resendOtp,
+      googleLogin,
+      logout,
+      updateProfile,
+      setUsername,
+      checkAuthStatus,
+    }),
+    [
+      user,
+      loading,
+      authError,
+      login,
+      register,
+      verifyEmail,
+      resendOtp,
+      googleLogin,
+      logout,
+      updateProfile,
+      setUsername,
+      checkAuthStatus,
+    ]
+  );
 
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

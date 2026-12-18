@@ -69,6 +69,16 @@ function resolveAllowedOrigins(env = process.env) {
       valid.push(normalized);
     }
   }
+
+  if (!isProduction) {
+    for (const devOrigin of DEFAULT_DEV_CORS_ORIGINS) {
+      if (!seen.has(devOrigin)) {
+        seen.add(devOrigin);
+        valid.push(devOrigin);
+      }
+    }
+  }
+
   return valid;
 }
 
@@ -108,6 +118,7 @@ function buildCorsOptions(env = process.env) {
     methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: false,
+    maxAge: 600,
     optionsSuccessStatus: 204,
   };
 }

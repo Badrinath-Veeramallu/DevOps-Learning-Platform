@@ -9,6 +9,7 @@ class ApiException implements Exception {
   final String? email;
   final int? retryAfter;
   final bool isLocked;
+  final bool battleExpired;
   final String? subtopicId;
 
   const ApiException({
@@ -19,6 +20,7 @@ class ApiException implements Exception {
     this.email,
     this.retryAfter,
     this.isLocked = false,
+    this.battleExpired = false,
     this.subtopicId,
   });
 
@@ -78,6 +80,7 @@ class ApiException implements Exception {
             email: email,
             retryAfter: retryAfter,
             isLocked: data['isLocked'] == true,
+            battleExpired: data['battleExpired'] == true,
             subtopicId: data['subtopicId']?.toString(),
           );
         }

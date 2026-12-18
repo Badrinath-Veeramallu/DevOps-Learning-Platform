@@ -53,6 +53,7 @@ export const TerminalBattlePage = () => {
   const [battleLoading, setBattleLoading] = useState(false);
   const [showIntro, setShowIntro] = useState(false);
   const [remainingMs, setRemainingMs] = useState(300000);
+  const [clientDeadlineMs, setClientDeadlineMs] = useState(null);
   const [commandInput, setCommandInput] = useState("");
   const [executing, setExecuting] = useState(false);
   const [historyCursor, setHistoryCursor] = useState(-1);
@@ -63,77 +64,114 @@ export const TerminalBattlePage = () => {
 
   const terminalEndRef = useRef(null);
   const inputRef = useRef(null);
+  const searchQueryRef = useRef(searchQuery);
 
-  const loadLobby = useCallback(
-    async (q = searchQuery) => {
-      setLobbyLoading(true);
-      setError("");
-      try {
-        const [oppRes, invRes, activeRes] = await Promise.all([
-          battleAPI.getOpponents(q),
-          battleAPI.getInvitations(),
-          battleAPI.getActiveBattle(),
-        ]);
-        setOpponents(oppRes.opponents || []);
-        setMyRating(oppRes.myRating || null);
-        setInvitations({
-          received: (invRes.received || []).filter((i) => i.battleMode === "terminal_battle"),
-          sent: (invRes.sent || []).filter((i) => i.battleMode === "terminal_battle"),
-        });
-        setActiveBattle(activeRes.activeBattle || null);
-      } catch (err) {
-        setError(err.message || "Failed to load Terminal Battle lobby.");
-      } finally {
-        setLobbyLoading(false);
-      }
-    },
-    [searchQuery]
-  );
+  useEffect(() => {
+    searchQueryRef.current = searchQuery;
+  }, [searchQuery]);
 
-  const loadBattle = useCallback(async (id) => {
-    if (!id) return;
-    setBattleLoading(true);
+  const syncRemainingFromBattle = useCallback((b) => {
+    if (!b) return;
+    const maxMs = (b.durationSeconds || 300) * 1000;
+    const serverLeft =
+      typeof b.remainingMs === "number"
+        ? Math.min(maxMs, Math.max(0, b.remainingMs))
+        : b.deadline
+        ? Math.min(maxMs, Math.max(0, new Date(b.deadline).getTime() - Date.now()))
+        : maxMs;
+    setRemainingMs(serverLeft);
+    setClientDeadlineMs(b.battleStatus === "active" && b.deadline ? Date.now() + serverLeft : null);
+  }, []);
+
+  const loadLobby = useCallback(async (q = searchQueryRef.current) => {
+    setLobbyLoading(true);
     setError("");
     try {
-      const res = await battleAPI.getBattle(id);
-      const b = res.battle;
-      setBattle(b);
-
-      if (b?.deadline) {
-        const maxMs = (b.durationSeconds || 300) * 1000;
-        setRemainingMs(Math.min(maxMs, Math.max(0, new Date(b.deadline).getTime() - Date.now())));
-      }
-
-      if (b?.battleStatus === "active" && b?.startTime) {
-        let alreadySeen = false;
-        try {
-          alreadySeen = sessionStorage.getItem(`battle_intro_seen_${b.id}`) === "1";
-        } catch {
-          alreadySeen = false;
-        }
-        const myStateObj = b.role === "challenger" ? b.challengerState : b.opponentState;
-        const hasProgress = (myStateObj?.commandsExecuted ?? 0) > 0;
-        const withinIntroWindow = Date.now() < new Date(b.startTime).getTime() + 6000;
-        if (!alreadySeen && !hasProgress && withinIntroWindow) {
-          setShowIntro(true);
-        }
-      }
+      const [oppRes, invRes, activeRes] = await Promise.all([
+        battleAPI.getOpponents(q),
+        battleAPI.getInvitations(),
+        battleAPI.getActiveBattle(),
+      ]);
+      setOpponents(oppRes.opponents || []);
+      setMyRating(oppRes.myRating || null);
+      setInvitations({
+        received: (invRes.received || []).filter((i) => i.battleMode === "terminal_battle"),
+        sent: (invRes.sent || []).filter((i) => i.battleMode === "terminal_battle"),
+      });
+      setActiveBattle(activeRes.activeBattle || null);
     } catch (err) {
-      setError(err.message || "Unable to load terminal battle.");
+      setError(err.message || "Failed to load Terminal Battle lobby.");
     } finally {
-      setBattleLoading(false);
+      setLobbyLoading(false);
     }
   }, []);
+
+  const loadBattle = useCallback(
+    async (id) => {
+      if (!id) return;
+      setBattleLoading(true);
+      setError("");
+      try {
+        const res = await battleAPI.getBattle(id);
+        const b = res.battle;
+        if (b?.battleMode === "quick_battle") {
+          navigate(`/arena/quick-battle/${b.id}`, { replace: true });
+          return;
+        }
+        setBattle(b);
+        syncRemainingFromBattle(b);
+
+        if (b?.battleStatus === "active" && b?.startTime) {
+          let alreadySeen = false;
+          try {
+            alreadySeen = sessionStorage.getItem(`battle_intro_seen_${b.id}`) === "1";
+          } catch {
+            alreadySeen = false;
+          }
+          const myStateObj = b.role === "challenger" ? b.challengerState : b.opponentState;
+          const hasProgress = (myStateObj?.commandsExecuted ?? 0) > 0;
+          const serverLeft =
+            typeof b.remainingMs === "number"
+              ? b.remainingMs
+              : Math.max(0, new Date(b.deadline).getTime() - Date.now());
+          const elapsedMs = (b.durationSeconds || 300) * 1000 - serverLeft;
+          if (!alreadySeen && !hasProgress && elapsedMs < 6000) {
+            setShowIntro(true);
+          }
+        }
+      } catch (err) {
+        setError(err.message || "Unable to load terminal battle.");
+      } finally {
+        setBattleLoading(false);
+      }
+    },
+    [navigate, syncRemainingFromBattle]
+  );
 
   useEffect(() => {
     if (!battleId) {
       setBattle(null);
+      setClientDeadlineMs(null);
       setShowIntro(false);
-      loadLobby(searchQuery);
-    } else {
-      loadBattle(battleId);
+      const timer = setTimeout(() => {
+        loadLobby(searchQuery);
+      }, searchQuery ? 250 : 0);
+      return () => clearTimeout(timer);
     }
+    loadBattle(battleId);
+    return undefined;
   }, [battleId, loadLobby, loadBattle, searchQuery]);
+
+  // Warn before accidental tab close / refresh during an active battle
+  useEffect(() => {
+    if (battle?.battleStatus !== "active") return undefined;
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [battle?.battleStatus]);
 
   // Auto-scroll terminal output to bottom when history updates
   useEffect(() => {
@@ -142,40 +180,53 @@ export const TerminalBattlePage = () => {
     }
   }, [battle?.terminalSession?.commandHistory?.length]);
 
-  // Server-authoritative 5-minute countdown ticker
+  // Server-authoritative 5-minute countdown ticker (offset against server remainingMs)
+  const activeBattleId = battle?.id;
+  const activeBattleStatus = battle?.battleStatus;
+  const activeDurationSec = battle?.durationSeconds;
   useEffect(() => {
-    if (!battle || battle.battleStatus !== "active" || !battle.deadline) return undefined;
-    const targetMs = new Date(battle.deadline).getTime();
-    const maxDurationMs = (battle.durationSeconds || 300) * 1000;
+    if (!activeBattleId || activeBattleStatus !== "active" || !clientDeadlineMs) return undefined;
+    const maxDurationMs = (activeDurationSec || 300) * 1000;
 
     const interval = setInterval(() => {
-      const left = Math.min(maxDurationMs, Math.max(0, targetMs - Date.now()));
+      const left = Math.min(maxDurationMs, Math.max(0, clientDeadlineMs - Date.now()));
       setRemainingMs(left);
       if (left <= 0) {
         clearInterval(interval);
-        loadBattle(battle.id);
+        loadBattle(activeBattleId);
       }
     }, 250);
     return () => clearInterval(interval);
-  }, [battle, loadBattle]);
+  }, [activeBattleId, activeBattleStatus, activeDurationSec, clientDeadlineMs, loadBattle]);
 
   // Socket.IO real-time synchronization
   useEffect(() => {
     const socket = getBattleSocket();
     if (!socket) return undefined;
 
-    if (battleId) {
-      socket.emit("battle:join", { battleId });
-    }
+    const joinRoom = () => {
+      if (battleId) {
+        socket.emit("battle:join", { battleId });
+      }
+    };
+    joinRoom();
 
     const onAccepted = ({ battleId: acceptedId, battleMode }) => {
-      if (!battleId && acceptedId && battleMode === "terminal_battle") {
-        navigate(`/arena/terminal-battle/${acceptedId}`);
+      if (acceptedId && acceptedId !== battleId) {
+        const path =
+          battleMode === "terminal_battle"
+            ? `/arena/terminal-battle/${acceptedId}`
+            : `/arena/quick-battle/${acceptedId}`;
+        navigate(path);
       }
     };
 
     const onInvitationEvent = () => {
-      if (!battleId) loadLobby(searchQuery);
+      if (!battleId) {
+        loadLobby(searchQueryRef.current);
+      } else {
+        loadBattle(battleId);
+      }
     };
 
     const onLiveProgress = (payload) => {
@@ -190,6 +241,8 @@ export const TerminalBattlePage = () => {
               }
             : prev
         );
+      } else {
+        loadBattle(battleId);
       }
     };
 
@@ -202,15 +255,18 @@ export const TerminalBattlePage = () => {
     const onBattleResult = (resultState) => {
       if (battleId && resultState?.id === battleId) {
         setBattle(resultState);
+        syncRemainingFromBattle(resultState);
       }
     };
 
     const onReconnected = (state) => {
       if (battleId && state?.id === battleId) {
         setBattle(state);
+        syncRemainingFromBattle(state);
       }
     };
 
+    socket.on("connect", joinRoom);
     socket.on("battle:invitation", onInvitationEvent);
     socket.on("battle:invitation-declined", onInvitationEvent);
     socket.on("battle:invitation-accepted", onAccepted);
@@ -223,6 +279,7 @@ export const TerminalBattlePage = () => {
 
     return () => {
       if (battleId) socket.emit("battle:leave", { battleId });
+      socket.off("connect", joinRoom);
       socket.off("battle:invitation", onInvitationEvent);
       socket.off("battle:invitation-declined", onInvitationEvent);
       socket.off("battle:invitation-accepted", onAccepted);
@@ -233,7 +290,7 @@ export const TerminalBattlePage = () => {
       socket.off("battle:result", onBattleResult);
       socket.off("battle:reconnected", onReconnected);
     };
-  }, [battleId, loadLobby, loadBattle, navigate, searchQuery]);
+  }, [battleId, loadLobby, loadBattle, navigate, syncRemainingFromBattle]);
 
   const handleIntroComplete = useCallback(() => {
     setShowIntro(false);
@@ -247,7 +304,9 @@ export const TerminalBattlePage = () => {
     try {
       await battleAPI.sendInvitation(opponentId, "terminal_battle");
       setStatusMsg("Terminal Battle invitation sent! Waiting for your friend to accept.");
-      await loadLobby(searchQuery);
+      if (!battleId) {
+        await loadLobby(searchQueryRef.current);
+      }
     } catch (err) {
       setError(err.message || "Could not send Terminal Battle challenge.");
     } finally {
@@ -580,7 +639,8 @@ export const TerminalBattlePage = () => {
                       <strong>{opp.name}</strong>{" "}
                       {opp.username && <span style={{ color: "#64748b" }}>(@{opp.username})</span>}
                       <div className="lb-sub">
-                        {opp.league} · Level {opp.level} · Rating {opp.rating}
+                        {opp.league} · Level {opp.level} · Rating {opp.rating} ·{" "}
+                        {opp.isOnline ? "Online" : "Offline"}
                       </div>
                     </div>
                     {opp.inActiveBattle ? (
@@ -813,6 +873,89 @@ export const TerminalBattlePage = () => {
               </ul>
             </section>
           )}
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // VIEW 3B: WAITING / CANCELLED INVITATION VIEW
+  // =========================================================================
+  if (battle.battleStatus === "waiting" || battle.battleStatus === "cancelled") {
+    const isWaiting = battle.battleStatus === "waiting";
+    const isChallenger = battle.role === "challenger";
+    return (
+      <div className="esports-arena-shell">
+        <div className="arena-page-container">
+          <Link to="/arena/terminal-battle" className="esports-back-link">
+            &larr; Back to Terminal Battle Lobby
+          </Link>
+          {error && (
+            <div className="alert-error" role="alert" style={{ marginTop: "1rem" }}>
+              <span>{error}</span>
+            </div>
+          )}
+          <section className="esports-question-card" style={{ marginTop: "1rem", textAlign: "center" }}>
+            <span className="esports-vs-pill">
+              {isWaiting ? "WAITING IN LOBBY" : "BATTLE CANCELLED"}
+            </span>
+            <h2 style={{ color: "#f8fafc", marginTop: "0.75rem" }}>
+              {isWaiting
+                ? isChallenger
+                  ? `Waiting for ${oppPlayer?.name || "opponent"} to accept...`
+                  : `${oppPlayer?.name || "Your friend"} challenged you to a Terminal Battle`
+                : "This battle invitation was declined, cancelled, or expired."}
+            </h2>
+            <p style={{ color: "#94a3b8", marginBottom: "1.25rem" }}>
+              {isWaiting
+                ? "Real DevOps command challenge · 5 minutes · Live 1v1"
+                : "Head back to the Terminal Battle lobby to start a new match."}
+            </p>
+            <div className="esports-result-actions" style={{ justifyContent: "center" }}>
+              {isWaiting && !isChallenger && (
+                <>
+                  <button
+                    type="button"
+                    className="btn-esports-primary"
+                    disabled={busyActionId === `accept:${battle.id}`}
+                    onClick={async () => {
+                      await handleAcceptInvite(battle.id);
+                      await loadBattle(battle.id);
+                    }}
+                  >
+                    {busyActionId === `accept:${battle.id}` ? "Starting..." : "Accept Battle"}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-esports-ghost"
+                    disabled={busyActionId === `decline:${battle.id}`}
+                    onClick={async () => {
+                      await handleDeclineInvite(battle.id);
+                      navigate("/arena/terminal-battle");
+                    }}
+                  >
+                    Decline
+                  </button>
+                </>
+              )}
+              {isWaiting && isChallenger && (
+                <button
+                  type="button"
+                  className="btn-esports-ghost"
+                  disabled={busyActionId === `cancel:${battle.id}`}
+                  onClick={async () => {
+                    await handleCancelInvite(battle.id);
+                    navigate("/arena/terminal-battle");
+                  }}
+                >
+                  {busyActionId === `cancel:${battle.id}` ? "Cancelling..." : "Cancel Invite"}
+                </button>
+              )}
+              <Link to="/arena/terminal-battle" className="btn-esports-secondary">
+                Back to Lobby
+              </Link>
+            </div>
+          </section>
         </div>
       </div>
     );

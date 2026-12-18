@@ -79,7 +79,7 @@ async function resolveTargetUser(identifier) {
     if (byFriendId) return byFriendId;
   }
 
-  const lower = normalizeUsername(trimmed);
+  const lower = normalizeUsername(trimmed.replace(/^@+/, ""));
   if (lower) {
     const byUsername = await User.findOne({ username: lower }).select(PUBLIC_PLAYER_FIELDS);
     if (byUsername) return byUsername;

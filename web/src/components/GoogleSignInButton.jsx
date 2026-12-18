@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../context/useAuth";
 import { useNavigate, useLocation } from "react-router-dom";
+import {
+  clearGoogleCredentialHandler,
+  ensureGoogleIdentityInitialized,
+  loadGoogleGsiScript,
+} from "../services/googleGsi";
 
 /**
  * Google Sign-In Component using Google Identity Services (GIS)
@@ -11,6 +16,7 @@ export const GoogleSignInButton = ({ text = "continue_with" }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const buttonRef = useRef(null);
+  const authActionsRef = useRef({ googleLogin, navigate, from: "/dashboard" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [isWakingUp, setIsWakingUp] = useState(false);
@@ -19,10 +25,16 @@ export const GoogleSignInButton = ({ text = "continue_with" }) => {
   const from = location.state?.from?.pathname || "/dashboard";
 
   useEffect(() => {
+    authActionsRef.current = { googleLogin, navigate, from };
+  }, [googleLogin, navigate, from]);
+
+  useEffect(() => {
     // If no client ID configured yet, don't attempt to load GIS
     if (!googleClientId || googleClientId.includes("your_google_client_id")) {
       return;
     }
+
+    let cancelled = false;
 
     const handleCredentialResponse = async (response) => {
       setError("");
@@ -32,11 +44,16 @@ export const GoogleSignInButton = ({ text = "continue_with" }) => {
       }, 1500);
 
       try {
-        if (!response.credential) {
+        if (!response?.credential) {
           throw new Error("No credential received from Google");
         }
-        await googleLogin(response.credential);
-        navigate(from, { replace: true });
+        const {
+          googleLogin: doGoogleLogin,
+          navigate: navigateTo,
+          from: redirectPath,
+        } = authActionsRef.current;
+        await doGoogleLogin(response.credential);
+        navigateTo(redirectPath, { replace: true });
       } catch (err) {
         setError(err.message || "Google sign-in failed");
       } finally {
@@ -46,16 +63,21 @@ export const GoogleSignInButton = ({ text = "continue_with" }) => {
       }
     };
 
-    const initializeGoogleSignIn = () => {
-      if (window.google?.accounts?.id && buttonRef.current) {
+    loadGoogleGsiScript()
+      .then(() => {
+        if (cancelled || !buttonRef.current || !window.google?.accounts?.id) {
+          return;
+        }
         try {
-          window.google.accounts.id.initialize({
-            client_id: googleClientId,
-            callback: handleCredentialResponse,
-            auto_select: false,
-            cancel_on_tap_outside: true,
-          });
+          const initialized = ensureGoogleIdentityInitialized(
+            googleClientId,
+            handleCredentialResponse
+          );
+          if (!initialized) {
+            return;
+          }
 
+          buttonRef.current.replaceChildren();
           window.google.accounts.id.renderButton(buttonRef.current, {
             theme: "filled_black",
             size: "large",
@@ -66,21 +88,18 @@ export const GoogleSignInButton = ({ text = "continue_with" }) => {
         } catch (e) {
           console.error("Failed to render Google Sign-In button", e);
         }
-      }
-    };
+      })
+      .catch((e) => {
+        if (!cancelled) {
+          console.error("Failed to load Google Sign-In SDK", e);
+        }
+      });
 
-    // Load GIS script if not present
-    if (!window.google?.accounts?.id) {
-      const script = document.createElement("script");
-      script.src = "https://accounts.google.com/gsi/client";
-      script.async = true;
-      script.defer = true;
-      script.onload = initializeGoogleSignIn;
-      document.body.appendChild(script);
-    } else {
-      initializeGoogleSignIn();
-    }
-  }, [googleClientId, googleLogin, navigate, from, text]);
+    return () => {
+      cancelled = true;
+      clearGoogleCredentialHandler(handleCredentialResponse);
+    };
+  }, [googleClientId, text]);
 
   // If Client ID is placeholder or missing, show informative banner for the developer
   if (!googleClientId || googleClientId.includes("your_google_client_id")) {

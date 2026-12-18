@@ -13,6 +13,12 @@ const {
   finalizeBattleIfReady,
   getBattleStateForUser,
 } = require("../services/battle/battleEngineService");
+const {
+  markSocketConnected,
+  markSocketDisconnected,
+  isUserOnline,
+  clearOnlinePresence,
+} = require("./presenceRegistry");
 
 let ioInstance = null;
 let deadlineSweepHandle = null;
@@ -150,6 +156,7 @@ function initSocketServer(httpServer) {
   ioInstance.on("connection", (socket) => {
     const userId = socket.user.id;
     socket.join(`user:${userId}`);
+    markSocketConnected(userId, socket.id);
 
     socket.on("battle:join", async ({ battleId } = {}, ack) => {
       try {
@@ -172,6 +179,10 @@ function initSocketServer(httpServer) {
       if (battleId) {
         socket.leave(`battle:${battleId}`);
       }
+    });
+
+    socket.on("disconnect", () => {
+      markSocketDisconnected(userId, socket.id);
     });
   });
 
@@ -204,6 +215,7 @@ function closeSocketServer() {
     clearInterval(deadlineSweepHandle);
     deadlineSweepHandle = null;
   }
+  clearOnlinePresence();
   if (ioInstance) {
     ioInstance.close();
     ioInstance = null;
@@ -214,6 +226,7 @@ module.exports = {
   initSocketServer,
   closeSocketServer,
   disconnectSocketsByTokenHash,
+  isUserOnline,
   getIO,
   emitToUser,
   emitToBattle,

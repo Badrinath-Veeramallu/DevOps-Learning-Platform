@@ -7,8 +7,17 @@ class RouteNames {
   static const String login = '/login';
   static const String register = '/register';
   static const String verifyOtp = '/verify-otp';
+  static const String usernameSetup = '/username-setup';
   static const String dashboard = '/dashboard';
   static const String learningPaths = '/learning-paths';
+  static const String arena = '/arena';
+  static const String arenaPlayerProfile = '/arena/player/:userId';
+  static const String quickBattleLobby = '/arena/quick-battle';
+  static const String quickBattleMatch = '/arena/quick-battle/:battleId';
+  static const String terminalBattleLobby = '/arena/terminal-battle';
+  static const String terminalBattleMatch = '/arena/terminal-battle/:battleId';
+  static const String friends = '/friends';
+  static const String friendProfile = '/friends/:identifier';
   static const String gitPathway = '/pathways/git';
   static const String gitModule = '/pathways/git/:moduleId';
   static const String linuxPathway = '/pathways/linux';

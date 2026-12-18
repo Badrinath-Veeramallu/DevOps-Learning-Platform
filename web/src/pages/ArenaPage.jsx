@@ -25,6 +25,10 @@ const SOURCE_LABELS = {
   quiz_passed: "Module Assessment Passed",
   pathway_completion: "Full Pathway Completed",
   achievement_bonus: "Achievement Bonus",
+  quick_battle_participation: "Quick Battle Played",
+  quick_battle_win: "Quick Battle Victory",
+  terminal_battle_participation: "Terminal Battle Played",
+  terminal_battle_win: "Terminal Battle Victory",
 };
 
 function getBrowserTimeZone() {
@@ -57,6 +61,12 @@ function formatActivityText(item) {
       return `reached Level ${meta.level || ""} (${meta.league || "Arena"})`;
     case "streak_milestone":
       return `hit a ${meta.days || ""}-day learning streak`;
+    case "battle_completed": {
+      const modeLabel = meta.battleMode === "terminal_battle" ? "Terminal Battle" : "Quick Battle";
+      if (meta.result === "win") return `won a 1v1 ${modeLabel}`;
+      if (meta.result === "draw") return `drew a 1v1 ${modeLabel}`;
+      return `completed a 1v1 ${modeLabel}`;
+    }
     default:
       return "earned Arena progress";
   }
@@ -257,6 +267,7 @@ export const ArenaPage = () => {
               onClick={() => {
                 loadDashboard();
                 if (activeTab === "leaderboard") loadLeaderboard(period, lbPage);
+                if (activeTab === "battles") loadBattleHistory(battleFilter, battlePage);
                 if (activeTab === "activity") loadActivity(actPage);
                 if (activeTab === "achievements") loadAchievements();
                 if (activeTab === "xp") loadXpHistory(xpPage);
