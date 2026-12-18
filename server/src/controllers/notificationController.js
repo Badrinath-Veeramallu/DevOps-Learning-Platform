@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const DeviceToken = require("../models/DeviceToken");
 const { NotificationPreference } = require("../models/NotificationPreference");
 const {
@@ -408,6 +409,12 @@ async function markNotificationRead(req, res) {
   try {
     const userId = req.user._id;
     const { recordId } = req.params;
+    if (!recordId || !mongoose.Types.ObjectId.isValid(recordId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid notification record ID.",
+      });
+    }
     const now = new Date();
 
     const updated = await NotificationRecord.findOneAndUpdate(
@@ -529,9 +536,12 @@ async function triggerDeveloperTestSend(req, res) {
     });
   } catch (err) {
     console.error("[Notifications] triggerDeveloperTestSend error:", err);
-    return res.status(err.statusCode || 500).json({
+    const status = err && err.statusCode && err.statusCode < 500 ? err.statusCode : 500;
+    return res.status(status).json({
       success: false,
-      message: err.message || "Failed to send developer test notification.",
+      message: status < 500 && err.message
+        ? err.message
+        : "Failed to send developer test notification.",
     });
   }
 }

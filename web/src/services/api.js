@@ -9,7 +9,40 @@
  * can be used to prevent script access to the token.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+const DEV_DEFAULT_API_URL = "http://localhost:5000/api";
+
+function isLocalhostUrl(rawUrl) {
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(
+    String(rawUrl || "").trim()
+  );
+}
+
+export function resolveApiBaseUrl() {
+  const configured = String(import.meta.env.VITE_API_URL || "")
+    .trim()
+    .replace(/\/+$/, "");
+
+  if (configured) {
+    if (import.meta.env.PROD && isLocalhostUrl(configured)) {
+      console.error(
+        "[Config] Production build cannot use a localhost VITE_API_URL; API requests are disabled."
+      );
+      return "";
+    }
+    return configured;
+  }
+
+  if (import.meta.env.PROD) {
+    console.error(
+      "[Config] VITE_API_URL is not configured for production build; API requests are disabled."
+    );
+    return "";
+  }
+
+  return DEV_DEFAULT_API_URL;
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 const TOKEN_KEY = "devops_auth_token";
 
 export const tokenStorage = {
@@ -40,6 +73,14 @@ export const tokenStorage = {
  * Universal request wrapper
  */
 async function request(endpoint, options = {}) {
+  if (!API_BASE_URL) {
+    const error = new Error(
+      "Production backend API URL (VITE_API_URL) is not configured."
+    );
+    error.status = 0;
+    error.data = { code: "API_URL_NOT_CONFIGURED" };
+    throw error;
+  }
   const url = `${API_BASE_URL}${endpoint}`;
   const token = tokenStorage.get();
 
@@ -99,6 +140,11 @@ export const authAPI = {
   getMe: () =>
     request("/auth/me", {
       method: "GET",
+    }),
+
+  logout: () =>
+    request("/auth/logout", {
+      method: "POST",
     }),
 
   verifyEmail: (data) =>
@@ -542,7 +588,9 @@ export const battleAPI = {
 
 export const systemAPI = {
   warmup: () =>
-    fetch(`${API_BASE_URL}/health`, { method: "GET" })
-      .then((r) => r.json())
-      .catch(() => null),
+    API_BASE_URL
+      ? fetch(`${API_BASE_URL}/health`, { method: "GET" })
+          .then((r) => r.json())
+          .catch(() => null)
+      : Promise.resolve(null),
 };

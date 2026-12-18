@@ -16,6 +16,7 @@ const {
 const User = require("./src/models/User");
 const Activity = require("./src/models/Activity");
 const Progress = require("./src/models/Progress");
+const AssignmentProgress = require("./src/models/AssignmentProgress");
 const QuizProgress = require("./src/models/QuizProgress");
 const QuizAttempt = require("./src/models/QuizAttempt");
 const { logActivity } = require("./src/utils/activityLogger");
@@ -638,6 +639,8 @@ async function runTests() {
     const origUserFindById = User.findById;
     const origUserFindOne = User.findOne;
     const origActFind = Activity.find;
+    const origAsgnFind = AssignmentProgress.find;
+    const origQuizProgFind = QuizProgress.find;
 
     User.findById = (id) => ({
       select: async () =>
@@ -653,6 +656,14 @@ async function runTests() {
       return this;
     };
     QuizProgress.findOne = async ({ userId, pathwayId }) => httpQuizProgressDocs[`${userId}_${pathwayId}`] || null;
+    QuizProgress.find = () => ({
+      select: () => ({
+        lean: async () => Object.values(httpQuizProgressDocs).filter((q) => q.hasPassed && q.firstPassedAt),
+      }),
+    });
+    AssignmentProgress.find = () => ({
+      select: () => ({ lean: async () => [] }),
+    });
     QuizProgress.prototype.save = async function () {
       httpQuizProgressDocs[`${this.userId}_${this.pathwayId}`] = this;
       return this;
@@ -832,6 +843,8 @@ async function runTests() {
       User.findById = origUserFindById;
       User.findOne = origUserFindOne;
       Activity.find = origActFind;
+      AssignmentProgress.find = origAsgnFind;
+      QuizProgress.find = origQuizProgFind;
       if (origJwt !== undefined) process.env.JWT_SECRET = origJwt;
       else delete process.env.JWT_SECRET;
     }

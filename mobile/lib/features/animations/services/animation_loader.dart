@@ -158,9 +158,17 @@ class AnimationLoader {
       if (titleMap.containsKey(norm)) {
         return titleMap[norm];
       }
-      final stripped = norm.replaceFirst(RegExp(r'^\d+\s+'), '');
-      if (stripped != norm && titleMap.containsKey(stripped)) {
-        return titleMap[stripped];
+      final strippedNumber = norm.replaceFirst(RegExp(r'^\d+\s+'), '');
+      if (strippedNumber != norm && titleMap.containsKey(strippedNumber)) {
+        return titleMap[strippedNumber];
+      }
+      final strippedUnderstand = strippedNumber.replaceFirst(
+        RegExp(r'^understand\s+'),
+        '',
+      );
+      if (strippedUnderstand != norm &&
+          titleMap.containsKey(strippedUnderstand)) {
+        return titleMap[strippedUnderstand];
       }
     }
     return null;

@@ -19,8 +19,8 @@ const PATHWAY_NAMES = {
   terraform: "Terraform — Infrastructure as Code",
 };
 
-const NEXT_PATHWAY = { git: "linux", linux: "docker", docker: "cicd", cicd: "aws", aws: "kubernetes", kubernetes: "terraform", terraform: null };
-const NEXT_PATHWAY_LABEL = { git: "Linux Essentials", linux: "Docker & Containers", docker: "CI/CD & GitOps Delivery", cicd: "AWS Essentials for Docker", aws: "Kubernetes Cluster Architecture", kubernetes: "Terraform — Infrastructure as Code", terraform: null };
+const NEXT_PATHWAY = { git: "linux", linux: "docker", docker: "kubernetes", kubernetes: "cicd", cicd: "aws", aws: "terraform", terraform: null };
+const NEXT_PATHWAY_LABEL = { git: "Linux Essentials", linux: "Docker & Containers", docker: "Kubernetes", kubernetes: "CI/CD & GitOps Delivery", cicd: "AWS Essentials for Docker", aws: "Terraform — Infrastructure as Code", terraform: null };
 
 export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
   const { pathwayId: paramPathwayId } = useParams();

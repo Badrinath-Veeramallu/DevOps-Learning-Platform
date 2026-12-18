@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { authAPI, tokenStorage } from "../services/api";
+import { disconnectBattleSocket } from "../services/socket";
 import { AuthContext } from "./authContextInstance";
 
 
@@ -160,6 +161,10 @@ export const AuthProvider = ({ children }) => {
 
   // Logout action
   const logout = () => {
+    if (tokenStorage.get()) {
+      authAPI.logout().catch(() => {});
+    }
+    disconnectBattleSocket();
     tokenStorage.remove();
     setUser(null);
     setAuthError(null);

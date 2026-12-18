@@ -330,6 +330,17 @@ class AppRouter {
             );
           },
         ),
+        GoRoute(
+          path: RouteNames.terraformAssignment,
+          name: 'terraformAssignment',
+          builder: (BuildContext context, GoRouterState state) {
+            final assignmentId = state.pathParameters['assignmentId'] ?? '';
+            return AssignmentOverviewScreen(
+              pathwayId: 'terraform',
+              assignmentId: assignmentId,
+            );
+          },
+        ),
 
         // =====================================================================
         // PATHWAY & MODULE ROUTES

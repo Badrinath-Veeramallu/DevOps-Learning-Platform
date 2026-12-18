@@ -26,6 +26,33 @@ class TerraformPathwayScreen extends StatefulWidget {
     this.initialCompletedIds,
   });
 
+  static String resolveLockMessage({
+    String? lockReason,
+    bool isGitDone = false,
+    bool isLinuxDone = false,
+    bool isDockerDone = false,
+    bool isCicdDone = false,
+    bool isAwsDone = false,
+    bool isKubernetesDone = false,
+  }) {
+    final earlierMissing =
+        !isGitDone || !isLinuxDone || !isDockerDone || !isCicdDone;
+    if (earlierMissing && lockReason != null) {
+      return lockReason;
+    }
+    if (!isAwsDone && !isKubernetesDone) {
+      return 'Complete all 9 AWS modules and all 7 Kubernetes modules to unlock the Terraform pathway.';
+    }
+    if (!isAwsDone) {
+      return 'Complete all 9 AWS modules to unlock the Terraform pathway.';
+    }
+    if (!isKubernetesDone) {
+      return 'Complete all 7 Kubernetes modules to unlock the Terraform pathway.';
+    }
+    return lockReason ??
+        'Complete all 9 AWS modules and all 7 Kubernetes modules to unlock the Terraform pathway.';
+  }
+
   @override
   State<TerraformPathwayScreen> createState() => _TerraformPathwayScreenState();
 }
@@ -220,6 +247,10 @@ class _TerraformPathwayScreenState extends State<TerraformPathwayScreen> {
         pathway: 'docker',
         userId: userId,
       );
+      final isKubernetesDone = ProgressService().isPathwayCompleted(
+        pathway: 'kubernetes',
+        userId: userId,
+      );
       final isCicdDone = ProgressService().isPathwayCompleted(
         pathway: 'cicd',
         userId: userId,
@@ -228,6 +259,15 @@ class _TerraformPathwayScreenState extends State<TerraformPathwayScreen> {
         pathway: 'aws',
         userId: userId,
       );
+      final lockMessage = TerraformPathwayScreen.resolveLockMessage(
+        lockReason: lockReason,
+        isGitDone: isGitDone,
+        isLinuxDone: isLinuxDone,
+        isDockerDone: isDockerDone,
+        isCicdDone: isCicdDone,
+        isAwsDone: isAwsDone,
+        isKubernetesDone: isKubernetesDone,
+      );
 
       final targetRoute = !isGitDone
           ? RouteNames.gitPathway
@@ -235,22 +275,22 @@ class _TerraformPathwayScreenState extends State<TerraformPathwayScreen> {
                 ? RouteNames.linuxPathway
                 : (!isDockerDone
                       ? RouteNames.dockerPathway
-                      : (!isCicdDone
-                            ? RouteNames.cicdPathway
-                            : (!isAwsDone
-                                  ? RouteNames.awsPathway
-                                  : RouteNames.kubernetesPathway))));
+                      : (!isKubernetesDone
+                            ? RouteNames.kubernetesPathway
+                            : (!isCicdDone
+                                  ? RouteNames.cicdPathway
+                                  : RouteNames.awsPathway))));
       final targetLabel = !isGitDone
           ? 'Go to Git Pathway'
           : (!isLinuxDone
                 ? 'Go to Linux Pathway'
                 : (!isDockerDone
                       ? 'Go to Docker Pathway'
-                      : (!isCicdDone
-                            ? 'Go to CI/CD Pathway'
-                            : (!isAwsDone
-                                  ? 'Go to AWS Pathway'
-                                  : 'Go to Kubernetes Pathway'))));
+                      : (!isKubernetesDone
+                            ? 'Go to Kubernetes Pathway'
+                            : (!isCicdDone
+                                  ? 'Go to CI/CD Pathway'
+                                  : 'Go to AWS Pathway'))));
 
       return Scaffold(
         backgroundColor: AppColors.background,
@@ -319,7 +359,7 @@ class _TerraformPathwayScreenState extends State<TerraformPathwayScreen> {
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 400),
                     child: Text(
-                      lockReason ?? 'Complete all 7 Kubernetes modules to unlock the Terraform pathway.',
+                      lockMessage,
                       textAlign: TextAlign.center,
                       style: AppTypography.bodyMedium.copyWith(
                         color: AppColors.textMuted,

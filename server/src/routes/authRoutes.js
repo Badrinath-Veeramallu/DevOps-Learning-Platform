@@ -7,6 +7,7 @@ const {
   login,
   getMe,
   googleLogin,
+  logout,
   updateProfile,
   checkUsernameAvailability,
   setUsername,
@@ -61,6 +62,7 @@ router.post("/google", googleLimiter, googleLogin);
 
 // Protected routes
 router.get("/me", protect, getMe);
+router.post("/logout", protect, logout);
 router.put("/profile", protect, updateProfile);
 router.post("/username", protect, setUsername);
 

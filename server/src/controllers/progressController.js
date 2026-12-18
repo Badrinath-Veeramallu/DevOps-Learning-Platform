@@ -81,8 +81,10 @@ const PATHWAY_CURRICULA = {
  * - Git: Always unlocked by default.
  * - Linux: Locked until ALL Git modules (7) are completed.
  * - Docker: Locked until ALL Linux lessons (6) are completed AND Git remains complete.
+ * - Kubernetes: Locked until ALL Docker modules (7) are completed (AWS/CI/CD not required).
  * - CI/CD: Locked until ALL Docker modules (7) are completed.
  * - AWS: Locked until ALL CI/CD modules (7) are completed.
+ * - Terraform: Locked until ALL preceding pathways (Git, Linux, Docker, Kubernetes, CI/CD, AWS) are completed.
  */
 async function getPathwayLockStatus(userId) {
   const gitModules = PATHWAY_CURRICULA.git;
@@ -192,11 +194,12 @@ async function getPathwayLockStatus(userId) {
     awsModules.every((id) => cleanAwsCompleted.includes(id));
 
   const isKubernetesComplete =
-    isAwsComplete &&
+    isDockerComplete &&
     kubernetesModules.length > 0 &&
     kubernetesModules.every((id) => cleanKubernetesCompleted.includes(id));
 
   const isTerraformComplete =
+    isAwsComplete &&
     isKubernetesComplete &&
     terraformModules.length > 0 &&
     terraformModules.every((id) => cleanTerraformCompleted.includes(id));
@@ -273,7 +276,7 @@ async function getPathwayLockStatus(userId) {
       ...resolveTimestamps("aws", awsDoc),
     },
     kubernetes: {
-      isLocked: !isAwsComplete,
+      isLocked: !isDockerComplete,
       isCompleted: isKubernetesComplete,
       totalModules: kubernetesModules.length,
       completedCount: cleanKubernetesCompleted.length,
@@ -286,16 +289,12 @@ async function getPathwayLockStatus(userId) {
         : !isLinuxComplete
           ? "Kubernetes pathway is locked. Complete all Linux lessons first."
           : !isDockerComplete
-            ? "Kubernetes pathway is locked. Complete all Docker modules first."
-            : !isCicdComplete
-              ? "Kubernetes pathway is locked. Complete all CI/CD modules first."
-              : !isAwsComplete
-                ? "Kubernetes pathway is locked. Complete all AWS modules to unlock."
-                : null,
+            ? "Complete all 7 Docker modules to unlock the Kubernetes pathway."
+            : null,
       ...resolveTimestamps("kubernetes", kubernetesDoc),
     },
     terraform: {
-      isLocked: !isKubernetesComplete,
+      isLocked: !(isAwsComplete && isKubernetesComplete),
       isCompleted: isTerraformComplete,
       totalModules: terraformModules.length,
       completedCount: cleanTerraformCompleted.length,
@@ -307,12 +306,12 @@ async function getPathwayLockStatus(userId) {
           ? "Terraform pathway is locked. Complete all Linux lessons first."
           : !isDockerComplete
             ? "Terraform pathway is locked. Complete all Docker modules first."
-            : !isCicdComplete
-              ? "Terraform pathway is locked. Complete all CI/CD modules first."
-              : !isAwsComplete
-                ? "Terraform pathway is locked. Complete all AWS modules first."
-                : !isKubernetesComplete
-                  ? "Complete all Kubernetes modules to unlock the Terraform pathway."
+            : !isKubernetesComplete
+              ? "Terraform pathway is locked. Complete all Kubernetes modules first."
+              : !isCicdComplete
+                ? "Terraform pathway is locked. Complete all CI/CD modules first."
+                : !isAwsComplete
+                  ? "Complete all AWS modules to unlock the Terraform pathway."
                   : null,
       ...resolveTimestamps("terraform", terraformDoc),
     },

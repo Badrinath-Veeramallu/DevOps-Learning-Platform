@@ -10,6 +10,7 @@ import {
   isPathwayCompleted,
   getPathwayLockReason,
 } from "../services/progressService";
+import { resolveCicdLockedTarget } from "../utils/pathwayUiHelpers";
 
 export const CicdPathwayPage = () => {
   const { user } = useAuth();
@@ -79,10 +80,14 @@ export const CicdPathwayPage = () => {
 
   // Pathway-level Route Guard
   if (!isUnlocked) {
+    const isGitDone = isPathwayCompleted(userId, "git");
     const isDockerDone = isPathwayCompleted(userId, "docker");
     const isLinuxDone = isPathwayCompleted(userId, "linux");
-    const targetLink = !isLinuxDone ? "/pathways/linux" : !isDockerDone ? "/pathways/docker" : "/pathways/git";
-    const targetLabel = !isLinuxDone ? "Go to Linux Pathway \u2192" : !isDockerDone ? "Go to Docker Pathway \u2192" : "Go to Git Pathway \u2192";
+    const { targetLink, targetLabel } = resolveCicdLockedTarget({
+      isGitDone,
+      isLinuxDone,
+      isDockerDone,
+    });
 
     return (
       <div className="pathway-page-wrapper">

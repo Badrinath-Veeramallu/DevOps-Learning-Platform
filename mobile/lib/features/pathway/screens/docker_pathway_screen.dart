@@ -33,6 +33,11 @@ class DockerPathwayScreen extends StatefulWidget {
     this.initialCompletedIds,
   });
 
+  static String resolveLockMessage(String? lockReason) {
+    return lockReason ??
+        'Complete all 6 Linux modules to unlock the Docker pathway.';
+  }
+
   @override
   State<DockerPathwayScreen> createState() => _DockerPathwayScreenState();
 }
@@ -255,7 +260,7 @@ class _DockerPathwayScreenState extends State<DockerPathwayScreen> {
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 400),
                     child: Text(
-                      lockReason ?? 'Complete all 7 Git modules to unlock the Docker pathway.',
+                      DockerPathwayScreen.resolveLockMessage(lockReason),
                       textAlign: TextAlign.center,
                       style: AppTypography.bodyMedium.copyWith(
                         color: AppColors.textMuted,

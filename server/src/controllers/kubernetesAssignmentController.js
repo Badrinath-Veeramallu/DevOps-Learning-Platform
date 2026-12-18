@@ -2,6 +2,10 @@ const AssignmentProgress = require("../models/AssignmentProgress");
 const { logActivity } = require("../utils/activityLogger");
 const { handleAssignmentCompleted } = require("../services/arenaService");
 const {
+  checkPathwayUnlocked,
+  sendAssignmentAuthError,
+} = require("../utils/assignmentAuthorization");
+const {
   KUBERNETES_ASSIGNMENTS,
   getKubernetesAssignmentById,
   sanitizeKubernetesAssignmentForLearner,
@@ -14,10 +18,14 @@ const {
 
 const MAX_HISTORY_ENTRIES = 120;
 
-function ensureKubernetesAssignment(assignmentId) {
+async function ensureUnlockedKubernetesAssignment(userId, assignmentId) {
   const assignment = getKubernetesAssignmentById(assignmentId);
   if (!assignment) {
-    return { errorStatus: 404, errorMessage: `Assignment "${assignmentId}" not found.` };
+    return { errorStatus: 404, errorCode: "UNKNOWN_ASSIGNMENT", errorMessage: `Assignment "${assignmentId}" not found.` };
+  }
+  const unlockCheck = await checkPathwayUnlocked(userId, "kubernetes");
+  if (!unlockCheck.allowed) {
+    return unlockCheck;
   }
   return { assignment };
 }
@@ -91,7 +99,11 @@ function serializeProgress(doc) {
 
 async function listKubernetesAssignments(req, res) {
   try {
-    const userId = req.user._id;
+    const userId = req.user?._id;
+    const unlockCheck = await checkPathwayUnlocked(userId, "kubernetes");
+    if (!unlockCheck.allowed) {
+      return sendAssignmentAuthError(res, unlockCheck);
+    }
     const docs = await AssignmentProgress.find({ userId, pathwayId: "kubernetes" });
     const docById = new Map(docs.map((d) => [d.assignmentId, d]));
     const assignments = KUBERNETES_ASSIGNMENTS.map((a) => {
@@ -124,9 +136,9 @@ async function listKubernetesAssignments(req, res) {
 
 async function getKubernetesAssignment(req, res) {
   try {
-    const check = ensureKubernetesAssignment(req.params.assignmentId);
+    const check = await ensureUnlockedKubernetesAssignment(req.user?._id, req.params.assignmentId);
     if (check.errorStatus) {
-      return res.status(check.errorStatus).json({ success: false, message: check.errorMessage });
+      return sendAssignmentAuthError(res, check);
     }
     const doc = await getOrCreateKubernetesProgress(req.user._id, check.assignment);
     return res.status(200).json({
@@ -144,9 +156,9 @@ async function runKubernetesCommand(req, res) {
   try {
     const { assignmentId } = req.params;
     const { command, taskId } = req.body || {};
-    const check = ensureKubernetesAssignment(assignmentId);
+    const check = await ensureUnlockedKubernetesAssignment(req.user?._id, assignmentId);
     if (check.errorStatus) {
-      return res.status(check.errorStatus).json({ success: false, message: check.errorMessage });
+      return sendAssignmentAuthError(res, check);
     }
     const doc = await getOrCreateKubernetesProgress(req.user._id, check.assignment);
     const result = executeVirtualKubernetesCommand(assignmentId, doc.repoState, command);
@@ -174,9 +186,9 @@ async function runKubernetesCommand(req, res) {
 async function resetKubernetesAssignment(req, res) {
   try {
     const { assignmentId } = req.params;
-    const check = ensureKubernetesAssignment(assignmentId);
+    const check = await ensureUnlockedKubernetesAssignment(req.user?._id, assignmentId);
     if (check.errorStatus) {
-      return res.status(check.errorStatus).json({ success: false, message: check.errorMessage });
+      return sendAssignmentAuthError(res, check);
     }
     const doc = await getOrCreateKubernetesProgress(req.user._id, check.assignment);
     doc.repoState = createInitialKubernetesEnvState(assignmentId);
@@ -197,9 +209,9 @@ async function resetKubernetesAssignment(req, res) {
 async function revealKubernetesTaskSolution(req, res) {
   try {
     const { assignmentId, taskId } = req.params;
-    const check = ensureKubernetesAssignment(assignmentId);
+    const check = await ensureUnlockedKubernetesAssignment(req.user?._id, assignmentId);
     if (check.errorStatus) {
-      return res.status(check.errorStatus).json({ success: false, message: check.errorMessage });
+      return sendAssignmentAuthError(res, check);
     }
     const task = check.assignment.tasks.find((t) => t.id === taskId);
     if (!task) return res.status(404).json({ success: false, message: "Task not found." });

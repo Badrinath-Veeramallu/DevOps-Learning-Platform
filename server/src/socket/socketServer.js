@@ -1,5 +1,12 @@
 const { Server } = require("socket.io");
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
+const { createCorsOriginValidator } = require("../config/corsConfig");
+const {
+  hashToken,
+  isTokenRevoked,
+  isTokenRevokedInMemory,
+} = require("../utils/tokenRevocation");
 const User = require("../models/User");
 const { Battle } = require("../models/Battle");
 const {
@@ -78,8 +85,10 @@ function initSocketServer(httpServer) {
 
   ioInstance = new Server(httpServer, {
     cors: {
-      origin: "*",
+      origin: createCorsOriginValidator(),
       methods: ["GET", "POST", "PATCH", "DELETE"],
+      allowedHeaders: ["Content-Type", "Authorization"],
+      credentials: false,
     },
   });
 
@@ -94,7 +103,20 @@ function initSocketServer(httpServer) {
         return next(new Error("Authentication token required"));
       }
 
-      const decoded = jwt.verify(rawToken, process.env.JWT_SECRET);
+      const decoded = jwt.verify(rawToken, process.env.JWT_SECRET, {
+        algorithms: ["HS256"],
+      });
+      if (
+        !decoded ||
+        typeof decoded !== "object" ||
+        typeof decoded.id !== "string" ||
+        !mongoose.Types.ObjectId.isValid(decoded.id)
+      ) {
+        return next(new Error("Invalid or expired authentication token"));
+      }
+      if (await isTokenRevoked(rawToken)) {
+        return next(new Error("Authentication token has been revoked"));
+      }
       const user = await User.findById(decoded.id)
         .select("_id name username isEmailVerified")
         .lean();
@@ -103,13 +125,24 @@ function initSocketServer(httpServer) {
         return next(new Error("Unauthorized user"));
       }
 
+      if (isTokenRevokedInMemory(rawToken)) {
+        return next(new Error("Authentication token has been revoked"));
+      }
+
       socket.user = {
         id: String(user._id),
         name: user.name,
         username: user.username || null,
       };
+      socket.data = {
+        ...(socket.data || {}),
+        tokenHash: hashToken(rawToken.trim()),
+      };
       return next();
-    } catch {
+    } catch (err) {
+      if (err && err.code === "REVOCATION_STORE_UNAVAILABLE") {
+        return next(new Error("Authentication service temporarily unavailable"));
+      }
       return next(new Error("Invalid or expired authentication token"));
     }
   });
@@ -154,6 +187,18 @@ function initSocketServer(httpServer) {
   return ioInstance;
 }
 
+function disconnectSocketsByTokenHash(tokenHash) {
+  if (!ioInstance || !tokenHash) return 0;
+  let disconnected = 0;
+  for (const sock of ioInstance.sockets.sockets.values()) {
+    if (sock?.data?.tokenHash === tokenHash) {
+      sock.disconnect(true);
+      disconnected += 1;
+    }
+  }
+  return disconnected;
+}
+
 function closeSocketServer() {
   if (deadlineSweepHandle) {
     clearInterval(deadlineSweepHandle);
@@ -168,6 +213,7 @@ function closeSocketServer() {
 module.exports = {
   initSocketServer,
   closeSocketServer,
+  disconnectSocketsByTokenHash,
   getIO,
   emitToUser,
   emitToBattle,

@@ -136,6 +136,24 @@ class ApiClient {
     }
   }
 
+  /// Revoke the active JWT token on the server during logout.
+  ///
+  /// Calls `POST /api/auth/logout`. Uses a short timeout so offline logouts
+  /// never block clearing local session credentials.
+  Future<void> logout() async {
+    try {
+      await _dio.post(
+        '/auth/logout',
+        options: Options(
+          sendTimeout: const Duration(seconds: 4),
+          receiveTimeout: const Duration(seconds: 4),
+        ),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
   /// Authenticate with a verified Google ID token.
   ///
   /// Calls existing `POST /api/auth/google`.

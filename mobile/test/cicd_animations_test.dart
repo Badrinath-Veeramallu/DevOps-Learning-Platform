@@ -8,8 +8,10 @@ import 'package:devops_learning_app/core/theme/app_theme.dart';
 import 'package:devops_learning_app/features/animations/services/animation_loader.dart';
 import 'package:devops_learning_app/features/animations/widgets/step_animation_player.dart';
 import 'package:devops_learning_app/features/dashboard/widgets/learning_streak_pill.dart';
+import 'package:devops_learning_app/features/module/widgets/learning_content_renderer.dart';
 import 'package:devops_learning_app/features/module/widgets/subtopic_animation_card.dart';
 import 'package:devops_learning_app/models/animation_model.dart';
+import 'package:devops_learning_app/models/curriculum_model.dart';
 import 'package:devops_learning_app/models/streak_model.dart';
 
 Widget _wrapWidget({
@@ -327,5 +329,88 @@ void main() {
       final textWidget = tester.widget<Text>(find.text('0'));
       expect(textWidget.style?.color, const Color(0xFF3B1F24));
     });
+  });
+
+  group('Web Parity: Key Priority & Understand Prefix Normalization', () {
+    test(
+      '11. AnimationLoader normalizes Understand prefix cleanly matching Web',
+      () {
+        final byNumberAndUnderstand = AnimationLoader.findAnimation(
+          '2. Understand Continuous Integration (CI)',
+          pathway: 'cicd',
+          isMobile: true,
+        );
+        expect(byNumberAndUnderstand, isNotNull);
+        expect(byNumberAndUnderstand!.id, '01.2');
+
+        final byUnderstandOnly = AnimationLoader.findAnimation(
+          'Understand Deployment Environments',
+          pathway: 'cicd',
+          isMobile: false,
+        );
+        expect(byUnderstandOnly, isNotNull);
+        expect(byUnderstandOnly!.id, '05.1');
+      },
+    );
+
+    testWidgets(
+      '12. LearningContentRenderer ignores legacy cicd-*-animation slugs and renders all 46 CI/CD animations',
+      (tester) async {
+        final currRaw = File('assets/data/cicd_curriculum.json')
+            .readAsStringSync();
+        final List<dynamic> decodedCurr = json.decode(currRaw) as List<dynamic>;
+        final cicdCurriculum = decodedCurr
+            .map((m) => CurriculumModule.fromJson(m as Map<String, dynamic>))
+            .toList();
+
+        expect(cicdCurriculum.length, 7);
+        int verifiedCount = 0;
+
+        for (final module in cicdCurriculum) {
+          for (final sec in module.sections) {
+            final expectedKey = '${module.number}.${sec.number}';
+            final anim = AnimationLoader.findAnimation(
+              expectedKey,
+              pathway: 'cicd',
+              isMobile: true,
+            );
+            expect(
+              anim,
+              isNotNull,
+              reason: 'Missing CI/CD mobile animation for $expectedKey',
+            );
+            verifiedCount++;
+          }
+        }
+        expect(verifiedCount, 46);
+
+        // Render a section carrying a legacy invalid `cicd-*-animation` slug and `"Understand "` prefix
+        final sec012 = cicdCurriculum[0].sections[1];
+        expect(
+          sec012.animationId,
+          'cicd-fundamentals-continuous-integration-animation',
+        );
+
+        await tester.pumpWidget(
+          _wrapWidget(
+            tester: tester,
+            screenSize: const Size(400, 1200),
+            child: LearningContentRenderer(
+              section: sec012,
+              moduleNumber: cicdCurriculum[0].number,
+              pathway: 'cicd',
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final card = tester.widget<SubtopicAnimationCard>(
+          find.byType(SubtopicAnimationCard),
+        );
+        expect(card.animationKey, '01.2');
+        expect(find.byType(StepAnimationPlayer), findsOneWidget);
+        expect(find.text('Continuous Integration (CI)'), findsOneWidget);
+      },
+    );
   });
 }

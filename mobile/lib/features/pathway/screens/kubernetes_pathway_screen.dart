@@ -28,6 +28,11 @@ class KubernetesPathwayScreen extends StatefulWidget {
     this.initialCompletedIds,
   });
 
+  static String resolveLockMessage(String? lockReason) {
+    return lockReason ??
+        'Complete all 7 Docker modules to unlock the Kubernetes pathway.';
+  }
+
   @override
   State<KubernetesPathwayScreen> createState() =>
       _KubernetesPathwayScreenState();
@@ -235,33 +240,13 @@ class _KubernetesPathwayScreenState extends State<KubernetesPathwayScreen> {
         pathway: 'linux',
         userId: userId,
       );
-      final isDockerDone = ProgressService().isPathwayCompleted(
-        pathway: 'docker',
-        userId: userId,
-      );
-      final isCicdDone = ProgressService().isPathwayCompleted(
-        pathway: 'cicd',
-        userId: userId,
-      );
 
       final targetRoute = !isGitDone
           ? RouteNames.gitPathway
-          : (!isLinuxDone
-                ? RouteNames.linuxPathway
-                : (!isDockerDone
-                      ? RouteNames.dockerPathway
-                      : (!isCicdDone
-                            ? RouteNames.cicdPathway
-                            : RouteNames.awsPathway)));
+          : (!isLinuxDone ? RouteNames.linuxPathway : RouteNames.dockerPathway);
       final targetLabel = !isGitDone
           ? 'Go to Git Pathway'
-          : (!isLinuxDone
-                ? 'Go to Linux Pathway'
-                : (!isDockerDone
-                      ? 'Go to Docker Pathway'
-                      : (!isCicdDone
-                            ? 'Go to CI/CD Pathway'
-                            : 'Go to AWS Pathway')));
+          : (!isLinuxDone ? 'Go to Linux Pathway' : 'Go to Docker Pathway');
 
       return Scaffold(
         backgroundColor: AppColors.background,
@@ -330,7 +315,7 @@ class _KubernetesPathwayScreenState extends State<KubernetesPathwayScreen> {
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 400),
                     child: Text(
-                      lockReason ?? 'Complete all 7 AWS modules to unlock the Kubernetes pathway.',
+                      KubernetesPathwayScreen.resolveLockMessage(lockReason),
                       textAlign: TextAlign.center,
                       style: AppTypography.bodyMedium.copyWith(
                         color: AppColors.textMuted,

@@ -257,6 +257,11 @@ class AuthProvider extends ChangeNotifier {
     try {
       await PushNotificationService().unregisterOnLogout();
     } catch (_) {}
+    try {
+      if (await storageService.hasToken()) {
+        await apiClient.logout();
+      }
+    } catch (_) {}
     await storageService.deleteToken();
     try {
       await googleAuthService.signOut();

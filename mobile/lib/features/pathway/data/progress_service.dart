@@ -701,14 +701,15 @@ class ProgressService extends ChangeNotifier {
           awsModules.every((id) => completed.contains(id));
     }
     if (cleanPathway == 'kubernetes') {
-      if (!isPathwayCompleted(pathway: 'aws', userId: userId)) return false;
+      if (!isPathwayCompleted(pathway: 'docker', userId: userId)) return false;
       final completed = getCompletedModulesSync(userId, pathway: 'kubernetes');
       final k8sModules = pathwayModules['kubernetes'] ?? [];
       return k8sModules.isNotEmpty &&
           k8sModules.every((id) => completed.contains(id));
     }
     if (cleanPathway == 'terraform') {
-      if (!isPathwayCompleted(pathway: 'kubernetes', userId: userId)) {
+      if (!isPathwayCompleted(pathway: 'aws', userId: userId) ||
+          !isPathwayCompleted(pathway: 'kubernetes', userId: userId)) {
         return false;
       }
       final completed = getCompletedModulesSync(userId, pathway: 'terraform');
@@ -724,10 +725,10 @@ class ProgressService extends ChangeNotifier {
   /// - Git: always unlocked.
   /// - Linux: unlocked if Git is fully completed.
   /// - Docker: unlocked if Linux is fully completed (which requires Git to be completed).
-  /// - Kubernetes: unlocked immediately for all users (matches Web).
+  /// - Kubernetes: unlocked immediately after Docker is fully completed (AWS/CI/CD not required).
   /// - CI/CD: unlocked if Docker is fully completed.
   /// - AWS: unlocked if CI/CD is fully completed.
-  /// - Terraform: unlocked if Kubernetes is fully completed.
+  /// - Terraform: unlocked only if all preceding pathways (Git..AWS + Kubernetes) are completed.
   bool isPathwayUnlocked({required String pathway, required String userId}) {
     final cleanPathway = pathway.toLowerCase();
     if (cleanPathway == 'git') return true;
@@ -737,17 +738,18 @@ class ProgressService extends ChangeNotifier {
     if (cleanPathway == 'docker') {
       return isPathwayCompleted(pathway: 'linux', userId: userId);
     }
+    if (cleanPathway == 'kubernetes') {
+      return isPathwayCompleted(pathway: 'docker', userId: userId);
+    }
     if (cleanPathway == 'cicd') {
       return isPathwayCompleted(pathway: 'docker', userId: userId);
     }
     if (cleanPathway == 'aws') {
       return isPathwayCompleted(pathway: 'cicd', userId: userId);
     }
-    if (cleanPathway == 'kubernetes') {
-      return true;
-    }
     if (cleanPathway == 'terraform') {
-      return isPathwayCompleted(pathway: 'kubernetes', userId: userId);
+      return isPathwayCompleted(pathway: 'aws', userId: userId) &&
+          isPathwayCompleted(pathway: 'kubernetes', userId: userId);
     }
     return false;
   }
@@ -802,6 +804,15 @@ class ProgressService extends ChangeNotifier {
       return null;
     }
     if (cleanPathway == 'kubernetes') {
+      if (!isPathwayCompleted(pathway: 'git', userId: userId)) {
+        return 'Kubernetes pathway is locked. Complete all Git modules first.';
+      }
+      if (!isPathwayCompleted(pathway: 'linux', userId: userId)) {
+        return 'Kubernetes pathway is locked. Complete all Linux lessons first.';
+      }
+      if (!isPathwayCompleted(pathway: 'docker', userId: userId)) {
+        return 'Complete all 7 Docker modules to unlock the Kubernetes pathway.';
+      }
       return null;
     }
     if (cleanPathway == 'terraform') {
@@ -814,14 +825,14 @@ class ProgressService extends ChangeNotifier {
       if (!isPathwayCompleted(pathway: 'docker', userId: userId)) {
         return 'Terraform pathway is locked. Complete all Docker modules first.';
       }
+      if (!isPathwayCompleted(pathway: 'kubernetes', userId: userId)) {
+        return 'Complete all 7 Kubernetes modules first.';
+      }
       if (!isPathwayCompleted(pathway: 'cicd', userId: userId)) {
         return 'Terraform pathway is locked. Complete all CI/CD modules first.';
       }
       if (!isPathwayCompleted(pathway: 'aws', userId: userId)) {
-        return 'Complete all 9 AWS modules first.';
-      }
-      if (!isPathwayCompleted(pathway: 'kubernetes', userId: userId)) {
-        return 'Complete all 7 Kubernetes modules to unlock the Terraform pathway.';
+        return 'Complete all 9 AWS modules to unlock the Terraform pathway.';
       }
       return null;
     }
@@ -884,19 +895,10 @@ class ProgressService extends ChangeNotifier {
                 );
                 if (generation != _currentSessionGeneration) return null;
 
-                final isServerLocked = pData['isLocked'] == true;
                 final pending = _pendingChanges[cacheKey] ?? {};
 
-                if (isServerLocked && pending.isNotEmpty) {
-                  pending.clear();
-                  await _savePendingToDisk(
-                    userId,
-                    pId,
-                    sessionGeneration: generation,
-                  );
-                }
-
-                // Prune already-matched pending entries and replay remaining local mutations
+                // Preserve any unsynced local pending changes across backend lock responses
+                // so transient lock mismatches or out-of-order syncs never discard offline edits.
                 final reconciledSet = Set<String>.from(serverSet);
                 final resolvedModules = <String>[];
                 for (final pEntry in pending.entries) {
@@ -1238,10 +1240,10 @@ class ProgressService extends ChangeNotifier {
     }
 
     if (isServerLocked) {
-      // Pathway is locked on server! Purge any pending changes and return local cached progress.
-      _pendingChanges[cacheKey]?.clear();
-      await _savePendingToDisk(userId, pathway, sessionGeneration: generation);
-      _status[cacheKey] = SyncStatus.synced;
+      // Backend reported pathway locked (HTTP 403). Preserve pending local mutations
+      // and return local cached progress so unsynced user edits are never dropped.
+      final hasPending = _pendingChanges[cacheKey]?.isNotEmpty ?? false;
+      _status[cacheKey] = hasPending ? SyncStatus.pending : SyncStatus.synced;
       notifyListeners();
       return getCompletedModules(
         userId,
@@ -1743,8 +1745,7 @@ class ProgressService extends ChangeNotifier {
       debugPrint(
         '[ProgressService] Toggle error ($err). Attempting safe GET reconciliation...',
       );
-      if (err is ApiException &&
-          (err.statusCode == 400 || err.statusCode == 403)) {
+      if (err is ApiException && err.statusCode == 400) {
         debugPrint(
           '[ProgressService] Server rejected toggle for $moduleId with 400 Bad Request. Reverting local state.',
         );
@@ -1774,6 +1775,16 @@ class ProgressService extends ChangeNotifier {
           }
         } catch (_) {}
         return false;
+      }
+      if (err is ApiException && err.statusCode == 403) {
+        debugPrint(
+          '[ProgressService] Server returned 403 pathway lock for $moduleId. Preserving pending local mutation.',
+        );
+        if (generation == _currentSessionGeneration) {
+          _status[cacheKey] = SyncStatus.pending;
+          notifyListeners();
+        }
+        return desiredState;
       }
     }
 

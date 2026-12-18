@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Configuration for backend API connectivity across mobile environments.
 ///
 /// Networking & Base URLs:
@@ -11,7 +13,7 @@ class AppConfig {
   static const String defaultProductionUrl =
       'https://devops-learning-platform-a4yy.onrender.com/api';
 
-  /// Legacy local development LAN URL fallback
+  /// Legacy local development LAN URL fallback (never used automatically in release builds)
   static const String defaultLanBaseUrl = 'http://172.16.4.29:5000/api';
 
   /// Compile-time environment override using `--dart-define=API_URL=http://.../api`
@@ -20,10 +22,24 @@ class AppConfig {
     defaultValue: defaultProductionUrl,
   );
 
+  static bool _isLocalOrInsecureReleaseUrl(String url) {
+    final lower = url.trim().toLowerCase();
+    return lower.startsWith('http://localhost') ||
+        lower.startsWith('http://127.0.0.1') ||
+        !lower.startsWith('https://');
+  }
+
   /// Resolves the active API base URL
   static String get defaultBaseUrl {
-    if (_envApiUrl.isNotEmpty) {
-      return _envApiUrl;
+    final trimmed = _envApiUrl.trim();
+    if (kReleaseMode) {
+      if (trimmed.isEmpty || _isLocalOrInsecureReleaseUrl(trimmed)) {
+        return defaultProductionUrl;
+      }
+      return trimmed;
+    }
+    if (trimmed.isNotEmpty) {
+      return trimmed;
     }
     return defaultProductionUrl;
   }

@@ -1,9 +1,16 @@
 const express = require("express");
 const http = require("http");
 const cors = require("cors");
+const mongoose = require("mongoose");
 require("dotenv").config();
 
 const connectDB = require("./config/db");
+const { getDatabaseHealth } = require("./config/db");
+const {
+  buildCorsOptions,
+  corsErrorHandler,
+  resolveAllowedOrigins,
+} = require("./config/corsConfig");
 const authRoutes = require("./routes/authRoutes");
 const progressRoutes = require("./routes/progressRoutes");
 const activityRoutes = require("./routes/activityRoutes");
@@ -22,9 +29,30 @@ const PORT = process.env.PORT || 5000;
 // Render terminates TLS at a single reverse proxy hop; trust 1 hop so req.ip
 // reflects the real client IP without blindly trusting spoofed X-Forwarded-For chains.
 app.set("trust proxy", 1);
+app.disable("x-powered-by");
 
-app.use(cors());
-app.use(express.json());
+// Baseline HTTP security headers without external dependencies
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  if (
+    process.env.NODE_ENV === "production" &&
+    (req.secure || req.headers["x-forwarded-proto"] === "https")
+  ) {
+    res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+  if (req.path.startsWith("/api/auth")) {
+    res.setHeader("Cache-Control", "no-store");
+  }
+  return next();
+});
+
+app.use(cors(buildCorsOptions()));
+app.use(corsErrorHandler);
+app.use(express.json({ limit: "256kb" }));
+app.use(express.urlencoded({ extended: false, limit: "64kb" }));
 
 // Routes
 app.use("/api/auth", authRoutes);
@@ -38,9 +66,46 @@ app.use("/api/arena", arenaRoutes);
 app.use("/api/battles", battleRoutes);
 
 app.get("/api/health", (req, res) => {
+  const dbHealth = getDatabaseHealth();
   res.status(200).json({
     success: true,
+    status: dbHealth.connected ? "ok" : "degraded",
+    db: dbHealth.status,
+    uptimeSeconds: Math.floor(process.uptime()),
     message: "DevOps Learning Platform API is running",
+  });
+});
+
+app.get("/api/health/ready", (req, res) => {
+  const dbHealth = getDatabaseHealth();
+  const statusCode = dbHealth.connected ? 200 : 503;
+  res.status(statusCode).json({
+    success: dbHealth.connected,
+    status: dbHealth.connected ? "ok" : "degraded",
+    db: dbHealth.status,
+    uptimeSeconds: Math.floor(process.uptime()),
+  });
+});
+
+// Safe global error handler (prevents leaking stack traces or malformed JSON parse internals)
+app.use((err, req, res, next) => {
+  if (!err) return next();
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({
+      success: false,
+      message: "Request payload too large.",
+    });
+  }
+  if (err.type === "entity.parse.failed" || err instanceof SyntaxError) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid JSON request body.",
+    });
+  }
+  console.error("[Server] Unhandled error:", err);
+  return res.status(500).json({
+    success: false,
+    message: "Internal server error.",
   });
 });
 
@@ -53,12 +118,21 @@ async function startServer() {
       "FATAL: JWT_SECRET environment variable must be configured in production."
     );
   }
+  if (
+    process.env.NODE_ENV === "production" &&
+    resolveAllowedOrigins().length === 0
+  ) {
+    console.warn(
+      "[CORS] CORS_ORIGINS is unset or empty in production; browser cross-origin requests will be rejected."
+    );
+  }
 
   await connectDB();
 
   // Ensure additive indexes exist in deployment
   try {
     const User = require("./models/User");
+    const RevokedToken = require("./models/RevokedToken");
     const Friendship = require("./models/Friendship");
     const Block = require("./models/Block");
     const Achievement = require("./models/Achievement");
@@ -75,6 +149,7 @@ async function startServer() {
     const SchedulerLock = require("./models/SchedulerLock");
     await Promise.all([
       User.createIndexes(),
+      RevokedToken.createIndexes(),
       Friendship.createIndexes(),
       Block.createIndexes(),
       Achievement.createIndexes(),
@@ -101,6 +176,28 @@ async function startServer() {
 
   httpServer.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on port ${PORT}`);
+  });
+
+  let shuttingDown = false;
+  const gracefulShutdown = (signal) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`[Server] Received ${signal}; closing HTTP and database connections.`);
+    httpServer.close(async () => {
+      try {
+        await mongoose.connection.close(false);
+      } catch (closeErr) {
+        console.error("[Server] Error closing MongoDB connection:", closeErr.message);
+      }
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 10000).unref();
+  };
+
+  process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
+  process.on("SIGINT", () => gracefulShutdown("SIGINT"));
+  process.on("unhandledRejection", (reason) => {
+    console.error("[Server] Unhandled promise rejection:", reason);
   });
 
   // Run legacy user migrations & Arena XP backfill in background so HTTP binds immediately

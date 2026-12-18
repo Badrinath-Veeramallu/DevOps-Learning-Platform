@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { UserProfileMenu } from "../components/UserProfileMenu";
+import { KAGE_LEARNING_PATHS } from "../utils/pathwayUiHelpers";
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -33,56 +34,7 @@ export const KagePage = () => {
   };
 
   // 6 Core Structured Learning Paths from actual application data
-  const learningPaths = [
-    {
-      id: "git",
-      title: "Git & Collaborative Workflows",
-      level: "Foundational",
-      modules: "6 Modules",
-      description:
-        "Version control strategies, GitOps branch patterns, interactive rebasing, merge conflict resolution, and commit workflows.",
-    },
-    {
-      id: "linux",
-      title: "Linux Essentials",
-      level: "Foundational",
-      modules: "6 Lessons",
-      description:
-        "File system navigation, permissions, process management, networking, package management, and shell scripting automation.",
-    },
-    {
-      id: "docker",
-      title: "Docker & Container Engineering",
-      level: "Intermediate",
-      modules: "8 Modules",
-      description:
-        "Container isolation, multi-stage Dockerfile architecture, layer caching, container networking, and security best practices.",
-    },
-    {
-      id: "kubernetes",
-      title: "Kubernetes Cluster Architecture",
-      level: "Advanced",
-      modules: "12 Modules",
-      description:
-        "Workload orchestration: Deployments, StatefulSets, Services, Ingress controllers, ConfigMaps, and Helm charts.",
-    },
-    {
-      id: "cicd",
-      title: "CI/CD & GitOps Delivery",
-      level: "Intermediate",
-      modules: "10 Modules",
-      description:
-        "Automated deployment pipelines using GitHub Actions, container registries, test automation, and GitOps synchronization.",
-    },
-    {
-      id: "iac",
-      title: "Cloud Infrastructure & Terraform",
-      level: "Advanced",
-      modules: "9 Modules",
-      description:
-        "Infrastructure as Code: declarative cloud provisioning, modular configurations, remote state management, and cloud networking.",
-    },
-  ];
+  const learningPaths = KAGE_LEARNING_PATHS;
 
   // 3 Core Features representing actual platform capabilities
   const features = [

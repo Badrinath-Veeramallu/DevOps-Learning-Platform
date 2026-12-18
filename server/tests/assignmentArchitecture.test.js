@@ -15,8 +15,10 @@ const express = require("express");
 const jwt = require("jsonwebtoken");
 
 const User = require("../src/models/User");
+const Progress = require("../src/models/Progress");
 const AssignmentProgress = require("../src/models/AssignmentProgress");
 const assignmentRoutes = require("../src/routes/assignmentRoutes");
+const { PATHWAY_CURRICULA } = require("../src/controllers/progressController");
 const { ASSIGNMENT_REGISTRY } = require("../src/data/assignmentRegistry");
 
 function request(port, method, urlPath, token, body) {
@@ -97,6 +99,25 @@ function request(port, method, urlPath, token, body) {
     assert.strictEqual(unkAsgn.status, 404);
     assert.strictEqual(unkAsgn.json.errorCode, "UNKNOWN_ASSIGNMENT");
 
+    // 3b. Locked pathways return 403 before prerequisites are completed
+    for (const lockedPathway of ["linux", "docker", "kubernetes", "cicd", "aws", "terraform"]) {
+      const firstId = ASSIGNMENT_REGISTRY[lockedPathway].assignments[0].id;
+      const lockedRes = await request(port, "GET", `/api/assignments/${lockedPathway}/${firstId}`, tokenA);
+      assert.strictEqual(lockedRes.status, 403, `Expected 403 locked for ${lockedPathway}/${firstId}, got ${lockedRes.status}`);
+      assert.strictEqual(lockedRes.json.isLocked, true);
+    }
+
+    // Unlock prerequisite pathways for userA & userB to exercise full assignment architecture
+    for (const uid of [userA._id, userB._id]) {
+      for (const [pId, modules] of Object.entries(PATHWAY_CURRICULA)) {
+        await Progress.create({
+          userId: uid,
+          pathwayId: pId,
+          completedModules: [...modules],
+        });
+      }
+    }
+
     // 4. Every registered module & every assignment loads with 200 OK on empty progress + refresh
     const seenIds = new Set();
     for (const [pathwayId, mod] of Object.entries(ASSIGNMENT_REGISTRY)) {
@@ -159,6 +180,7 @@ function request(port, method, urlPath, token, body) {
     );
   } finally {
     await AssignmentProgress.deleteMany({ userId: { $in: [userA._id, userB._id] } });
+    await Progress.deleteMany({ userId: { $in: [userA._id, userB._id] } });
     await User.deleteMany({ _id: { $in: [userA._id, userB._id] } });
     server.close();
     await mongoose.disconnect();

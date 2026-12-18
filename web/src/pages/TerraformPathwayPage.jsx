@@ -10,6 +10,7 @@ import {
   isPathwayCompleted,
   getPathwayLockReason,
 } from "../services/progressService";
+import { resolveTerraformLockMessage } from "../utils/pathwayUiHelpers";
 
 export const TerraformPathwayPage = () => {
   const { user } = useAuth();
@@ -48,8 +49,18 @@ export const TerraformPathwayPage = () => {
     const isGitDone = isPathwayCompleted(userId, "git");
     const isLinuxDone = isPathwayCompleted(userId, "linux");
     const isDockerDone = isPathwayCompleted(userId, "docker");
+    const isKubernetesDone = isPathwayCompleted(userId, "kubernetes");
     const isCicdDone = isPathwayCompleted(userId, "cicd");
     const isAwsDone = isPathwayCompleted(userId, "aws");
+    const lockMessage = resolveTerraformLockMessage({
+      lockReason,
+      isGitDone,
+      isLinuxDone,
+      isDockerDone,
+      isCicdDone,
+      isAwsDone,
+      isKubernetesDone,
+    });
 
     const targetLink = !isGitDone
       ? "/pathways/git"
@@ -57,11 +68,11 @@ export const TerraformPathwayPage = () => {
       ? "/pathways/linux"
       : !isDockerDone
       ? "/pathways/docker"
+      : !isKubernetesDone
+      ? "/pathways/kubernetes"
       : !isCicdDone
       ? "/pathways/cicd"
-      : !isAwsDone
-      ? "/pathways/aws"
-      : "/pathways/kubernetes";
+      : "/pathways/aws";
 
     const targetLabel = !isGitDone
       ? "Go to Git Pathway \u2192"
@@ -69,11 +80,11 @@ export const TerraformPathwayPage = () => {
       ? "Go to Linux Pathway \u2192"
       : !isDockerDone
       ? "Go to Docker Pathway \u2192"
+      : !isKubernetesDone
+      ? "Go to Kubernetes Pathway \u2192"
       : !isCicdDone
       ? "Go to CI/CD Pathway \u2192"
-      : !isAwsDone
-      ? "Go to AWS Pathway \u2192"
-      : "Go to Kubernetes Pathway \u2192";
+      : "Go to AWS Pathway \u2192";
 
     return (
       <div className="pathway-page-wrapper">
@@ -116,8 +127,7 @@ export const TerraformPathwayPage = () => {
               <span className="badge-pill badge-locked">Pathway Locked</span>
               <h1 className="locked-card-title">Terraform — Infrastructure as Code Pathway</h1>
               <p className="locked-card-desc">
-                {lockReason ||
-                  "Complete all Kubernetes modules to unlock the Terraform pathway."}
+                {lockMessage}
               </p>
               <div className="locked-card-actions">
                 <Link to={targetLink} className="btn-locked-action-primary">
