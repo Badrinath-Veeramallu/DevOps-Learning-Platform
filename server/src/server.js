@@ -13,6 +13,7 @@ const notificationRoutes = require("./routes/notificationRoutes");
 const friendsRoutes = require("./routes/friendsRoutes");
 const arenaRoutes = require("./routes/arenaRoutes");
 const battleRoutes = require("./routes/battleRoutes");
+const learningPointsRoutes = require("./routes/learningPointsRoutes");
 const { initSocketServer } = require("./socket/socketServer");
 const { startNotificationScheduler } = require("./services/notificationScheduler");
 
@@ -36,6 +37,7 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/friends", friendsRoutes);
 app.use("/api/arena", arenaRoutes);
 app.use("/api/battles", battleRoutes);
+app.use("/api/learning-points", learningPointsRoutes);
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({
@@ -63,7 +65,8 @@ async function startServer() {
     const Block = require("./models/Block");
     const Achievement = require("./models/Achievement");
     const UserAchievement = require("./models/UserAchievement");
-    const { XPTransaction } = require("./models/XPTransaction");
+    const { LearningPointTransaction } = require("./models/LearningPointTransaction");
+    const { AssignmentAssistanceUnlock } = require("./models/AssignmentAssistanceUnlock");
     const { ArenaActivity } = require("./models/ArenaActivity");
     const { Battle } = require("./models/Battle");
     const BattleSubmission = require("./models/BattleSubmission");
@@ -79,7 +82,8 @@ async function startServer() {
       Block.createIndexes(),
       Achievement.createIndexes(),
       UserAchievement.createIndexes(),
-      XPTransaction.createIndexes(),
+      LearningPointTransaction.createIndexes(),
+      AssignmentAssistanceUnlock.createIndexes(),
       ArenaActivity.createIndexes(),
       Battle.createIndexes(),
       BattleSubmission.createIndexes(),
@@ -103,20 +107,20 @@ async function startServer() {
     console.log(`Server running on port ${PORT}`);
   });
 
-  // Run legacy user migrations & Arena XP backfill in background so HTTP binds immediately
+  // Run legacy user migrations in background so HTTP binds immediately
   setImmediate(async () => {
     try {
       const User = require("./models/User");
       const { backfillMissingFriendIds } = require("./utils/friendIdGenerator");
-      const { backfillAllUsersArenaProgress } = require("./services/arenaService");
+      const { ensureDefaultAchievements } = require("./services/arenaService");
       await User.updateMany(
         { isEmailVerified: { $exists: false } },
         { $set: { isEmailVerified: true } }
       );
       await backfillMissingFriendIds(User);
-      await backfillAllUsersArenaProgress();
+      await ensureDefaultAchievements();
     } catch (migErr) {
-      console.error("Background migration/backfill error:", migErr);
+      console.error("Background migration error:", migErr);
     }
   });
 }

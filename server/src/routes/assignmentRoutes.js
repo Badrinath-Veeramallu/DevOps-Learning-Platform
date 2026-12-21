@@ -13,13 +13,17 @@ const {
   submitKnowledge,
   submitConfirm,
   resetAssignment,
+  getAssignmentAssistance,
+  unlockAssignmentAssistance,
   revealTaskSolution,
 } = require("../controllers/centralAssignmentController");
 
 // Unified parameterized assignment routes for ALL registered modules
-// (git, linux, docker, kubernetes, and any future module in assignmentRegistry.js)
+// (git, linux, docker, kubernetes, cicd, aws, terraform)
 router.get("/:pathwayId", protect, listAssignments);
 router.get("/:pathwayId/:assignmentId", protect, getAssignment);
+router.get("/:pathwayId/:assignmentId/assistance", protect, getAssignmentAssistance);
+router.post("/:pathwayId/:assignmentId/assistance/:tier/unlock", protect, unlockAssignmentAssistance);
 router.post("/:pathwayId/:assignmentId/command", protect, runCommand);
 router.post("/:pathwayId/:assignmentId/editor", protect, submitEditor);
 router.post("/:pathwayId/:assignmentId/script", protect, submitScript);

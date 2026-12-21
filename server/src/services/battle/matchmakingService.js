@@ -94,7 +94,7 @@ async function listFriendOpponents(currentUserId, search = "") {
 
   const [users, ratings, pendingInvites, activeBattles] = await Promise.all([
     User.find(queryFilter)
-      .select("_id name username friendId avatar arena")
+      .select("_id name username friendId avatar learningPoints")
       .sort({ name: 1 })
       .lean(),
     BattleRating.find({ userId: { $in: friendIds } })
@@ -137,8 +137,7 @@ async function listFriendOpponents(currentUserId, search = "") {
       username: u.username || null,
       friendId: u.friendId || null,
       avatar: u.avatar || "",
-      level: u.arena?.level || 1,
-      league: u.arena?.league || "Bronze",
+      totalEarned: u.learningPoints?.totalEarned || 0,
       rating: ratingDoc?.currentRating ?? 1000,
       wins: ratingDoc?.wins ?? 0,
       losses: ratingDoc?.losses ?? 0,

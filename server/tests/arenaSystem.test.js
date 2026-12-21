@@ -22,7 +22,7 @@ const QuizProgress = require("../src/models/QuizProgress");
 const Activity = require("../src/models/Activity");
 const Achievement = require("../src/models/Achievement");
 const UserAchievement = require("../src/models/UserAchievement");
-const { XPTransaction } = require("../src/models/XPTransaction");
+const { LearningPointTransaction } = require("../src/models/LearningPointTransaction");
 const { ArenaActivity } = require("../src/models/ArenaActivity");
 
 const progressRoutes = require("../src/routes/progressRoutes");
@@ -30,15 +30,15 @@ const activityRoutes = require("../src/routes/activityRoutes");
 const friendsRoutes = require("../src/routes/friendsRoutes");
 const arenaRoutes = require("../src/routes/arenaRoutes");
 const {
-  XP_REWARDS,
-  computeLevelProgress,
-  awardXpForEvent,
+  LP_REWARDS,
   handleModuleCompleted,
   handleAssignmentCompleted,
   handleQuizPassed,
-  backfillUserArenaProgress,
   getUserLearningStreak,
 } = require("../src/services/arenaService");
+const {
+  awardLearningPoints,
+} = require("../src/services/learningPointsService");
 const { calculateStreaks } = require("../src/utils/streakUtils");
 
 function request(port, method, urlPath, token, body) {
@@ -84,7 +84,7 @@ function request(port, method, urlPath, token, body) {
     Block.createIndexes(),
     Achievement.createIndexes(),
     UserAchievement.createIndexes(),
-    XPTransaction.createIndexes(),
+    LearningPointTransaction.createIndexes(),
     ArenaActivity.createIndexes(),
   ]);
 
@@ -120,15 +120,6 @@ function request(port, method, urlPath, token, body) {
     const unauth = await request(port, "GET", "/api/arena/dashboard");
     assert.strictEqual(unauth.status, 401);
 
-    // 2. Level & League progression thresholds
-    assert.strictEqual(computeLevelProgress(0).league, "Bronze");
-    assert.strictEqual(computeLevelProgress(0).level, 1);
-    assert.strictEqual(computeLevelProgress(500).league, "Silver");
-    assert.strictEqual(computeLevelProgress(500).level, 3);
-    assert.strictEqual(computeLevelProgress(1500).league, "Gold");
-    assert.strictEqual(computeLevelProgress(3500).league, "Diamond");
-    assert.strictEqual(computeLevelProgress(7000).league, "Legend");
-
     const p1 = await makeUser("one");
     const p2 = await makeUser("two", {
       privacy: {
@@ -139,49 +130,54 @@ function request(port, method, urlPath, token, body) {
     });
     const stranger = await makeUser("stranger");
 
-    // 3. Concurrent XP award protection -> only 1 succeeds
+    // 2. Concurrent LP award protection -> only 1 succeeds
     const [c1, c2] = await Promise.all([
-      awardXpForEvent({
+      awardLearningPoints({
         userId: p1.user._id,
-        source: "lesson_completion",
-        sourceReference: "git-01-intro",
+        source: "assignment_task_completion",
+        description: "Git Assignment 01 — Task 1",
+        referenceType: "assignment_task",
+        referenceId: "git-assignment-01:task-1",
         pathwayId: "git",
-        activityType: "module_completed",
+        assignmentId: "git-assignment-01",
+        taskId: "task-1",
+        idempotencyKey: `${p1.user._id}:assignment_task_completion:git-assignment-01:task-1`,
       }),
-      awardXpForEvent({
+      awardLearningPoints({
         userId: p1.user._id,
-        source: "lesson_completion",
-        sourceReference: "git-01-intro",
+        source: "assignment_task_completion",
+        description: "Git Assignment 01 — Task 1",
+        referenceType: "assignment_task",
+        referenceId: "git-assignment-01:task-1",
         pathwayId: "git",
-        activityType: "module_completed",
+        assignmentId: "git-assignment-01",
+        taskId: "task-1",
+        idempotencyKey: `${p1.user._id}:assignment_task_completion:git-assignment-01:task-1`,
       }),
     ]);
     assert.strictEqual([c1.awarded, c2.awarded].filter(Boolean).length, 1);
 
-    // 4. Verified module toggle endpoint awards 100 XP once, and re-toggling does not duplicate
+    // 3. Verified module toggle records activity and awards 0 XP (only 24h module completion awards +5 LP)
     const toggle1 = await request(port, "POST", "/api/progress/git/toggle", p1.token, {
       moduleId: "git-01",
     });
     assert.strictEqual(toggle1.status, 200);
     assert.strictEqual(toggle1.body.isCompleted, true);
+    assert.strictEqual(toggle1.body.lpAwarded, 0);
 
-    // Undo and re-complete -> XP should NOT be awarded a second time for git-01
-    await request(port, "POST", "/api/progress/git/toggle", p1.token, { moduleId: "git-01" });
-    await request(port, "POST", "/api/progress/git/toggle", p1.token, { moduleId: "git-01" });
-
-    // 5. Assignment & Quiz XP + First Steps achievement
+    // 4. Assignment activity & Quiz LP (+20 LP) + First Steps achievement
     await handleAssignmentCompleted(p1.user._id, "git", "git-assignment-01");
     await handleQuizPassed(p1.user._id, "git");
 
-    const expectedP1Xp =
-      XP_REWARDS.lesson_completion +
-      XP_REWARDS.module_completion +
-      XP_REWARDS.assignment_completion +
-      XP_REWARDS.quiz_passed;
+    const expectedP1Lp =
+      LP_REWARDS.assignment_task_completion + LP_REWARDS.quiz_passed; // 10 + 20 = 30 LP
 
     const dash1 = await request(port, "GET", "/api/arena/dashboard?tz=UTC", p1.token);
     assert.strictEqual(dash1.status, 200);
-    assert.strictEqual(dash1.body.playerCard.totalXp, expectedP1Xp);
+    assert.strictEqual(dash1.body.playerCard.balance, expectedP1Lp);
+    assert.strictEqual(dash1.body.playerCard.totalEarned, expectedP1Lp);
+    assert.strictEqual(dash1.body.playerCard.level, undefined, "Levels must be removed");
+    assert.strictEqual(dash1.body.playerCard.league, undefined, "Leagues must be removed");
     assert.strictEqual(dash1.body.playerCard.currentStreak, 1);
     assert.strictEqual(dash1.body.playerCard.longestStreak, 1);
     assert.ok(dash1.body.playerCard.achievementCount >= 1);
@@ -191,23 +187,27 @@ function request(port, method, urlPath, token, body) {
     const firstSteps = achRes.body.achievements.find((a) => a.code === "first_steps");
     assert.strictEqual(firstSteps.unlocked, true);
 
-    // 6. Historical backfill idempotency (Linux 6 modules -> 6 * 100 + 250 = 850 XP + pathway_champion)
+    // 5. Pathway Champion achievement when all Linux modules are completed + 24h bonus (+5 LP)
+    await Progress.create({
+      userId: p2.user._id,
+      pathwayId: "git",
+      completedModules: ["git-01", "git-02", "git-03", "git-04", "git-05", "git-06", "git-07"],
+    });
     await Progress.create({
       userId: p2.user._id,
       pathwayId: "linux",
-      completedModules: ["linux-01", "linux-02", "linux-03", "linux-04", "linux-05", "linux-06"],
+      completedModules: ["linux-01", "linux-02", "linux-03", "linux-04", "linux-05"],
+      startedAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
     });
-    const backfilled1 = await backfillUserArenaProgress(p2.user._id);
-    const backfilled2 = await backfillUserArenaProgress(p2.user._id);
-    assert.strictEqual(backfilled1, 7); // 6 modules + 1 pathway completion
-    assert.strictEqual(backfilled2, 0); // Idempotent!
+    const linuxCompleteRes = await request(port, "POST", "/api/progress/linux/toggle", p2.token, {
+      moduleId: "linux-06",
+    });
+    assert.strictEqual(linuxCompleteRes.status, 200);
+    assert.strictEqual(linuxCompleteRes.body.lpAwarded, 5);
+    await handleQuizPassed(p2.user._id, "linux"); // +20 LP -> p2 total = 25 LP
 
-    const p2Refreshed = await User.findById(p2.user._id);
-    assert.strictEqual(p2Refreshed.arena.totalXp, 6 * 100 + 250);
-    assert.strictEqual(p2Refreshed.arena.league, "Silver");
-
-    // 7. Friends-only leaderboard + Weekly vs All-time filtering
-    // Make p1 and p2 friends (stranger is NOT a friend and must never appear)
+    // 6. Friends-only leaderboard + Weekly vs All-time filtering
+    // Make p1 (30 LP) and p2 (25 LP) friends (stranger is NOT a friend and must never appear)
     const [userA, userB] = Friendship.sortUserPair(p1.user._id, p2.user._id);
     await Friendship.create({
       userA,
@@ -221,12 +221,12 @@ function request(port, method, urlPath, token, body) {
     const lbAll = await request(port, "GET", "/api/arena/leaderboard?period=all", p1.token);
     assert.strictEqual(lbAll.status, 200);
     assert.strictEqual(lbAll.body.entries.length, 2);
-    assert.strictEqual(lbAll.body.entries[0].userId, String(p2.user._id)); // 850 XP > 190 XP
-    assert.strictEqual(lbAll.body.entries[1].userId, String(p1.user._id));
+    assert.strictEqual(lbAll.body.entries[0].userId, String(p1.user._id)); // 30 LP > 25 LP
+    assert.strictEqual(lbAll.body.entries[1].userId, String(p2.user._id));
     assert.ok(!lbAll.body.entries.some((e) => e.userId === String(stranger.user._id)));
 
-    // Move p2's XPTransaction older than 7 days to verify weekly filtering
-    await XPTransaction.updateMany(
+    // Move p2's LP transactions older than 7 days to verify weekly filtering
+    await LearningPointTransaction.updateMany(
       { userId: p2.user._id },
       { $set: { createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000) } }
     );
@@ -234,8 +234,8 @@ function request(port, method, urlPath, token, body) {
     const lbWeekly = await request(port, "GET", "/api/arena/leaderboard?period=weekly", p1.token);
     assert.strictEqual(lbWeekly.status, 200);
     assert.strictEqual(lbWeekly.body.entries[0].userId, String(p1.user._id));
-    assert.strictEqual(lbWeekly.body.entries[0].xp, expectedP1Xp);
-    assert.strictEqual(lbWeekly.body.entries[1].xp, 0);
+    assert.strictEqual(lbWeekly.body.entries[0].learningPoints, expectedP1Lp);
+    assert.strictEqual(lbWeekly.body.entries[1].learningPoints, 0);
 
     // 8. Activity privacy & pagination
     await handleModuleCompleted(p2.user._id, "git", "git-01", ["git-01"]);
@@ -258,11 +258,11 @@ function request(port, method, urlPath, token, body) {
     assert.strictEqual(p2ProfileRes.body.profile.achievements, null);
     assert.strictEqual(p2ProfileRes.body.profile.email, undefined);
 
-    // 10. XP History pagination
-    const xpHistRes = await request(port, "GET", "/api/arena/xp-history?page=1&limit=2", p1.token);
-    assert.strictEqual(xpHistRes.status, 200);
-    assert.strictEqual(xpHistRes.body.transactions.length, 2);
-    assert.ok(xpHistRes.body.pagination.total >= 4);
+    // 10. Learning Points History pagination
+    const lpHistRes = await request(port, "GET", "/api/arena/lp-history?page=1&limit=2", p1.token);
+    assert.strictEqual(lpHistRes.status, 200);
+    assert.strictEqual(lpHistRes.body.transactions.length, 2);
+    assert.ok(lpHistRes.body.pagination.total >= 2);
 
     // 11. Learning Streak edge cases & timezone boundaries
     const refNow = new Date("2026-12-16T18:00:00.000Z"); // 23:30 IST on Dec 16
@@ -391,7 +391,7 @@ function request(port, method, urlPath, token, body) {
       QuizProgress.deleteMany({ userId: { $in: createdUserIds } }),
       Activity.deleteMany({ userId: { $in: createdUserIds } }),
       UserAchievement.deleteMany({ userId: { $in: createdUserIds } }),
-      XPTransaction.deleteMany({ userId: { $in: createdUserIds } }),
+      LearningPointTransaction.deleteMany({ userId: { $in: createdUserIds } }),
       ArenaActivity.deleteMany({ userId: { $in: createdUserIds } }),
       User.deleteMany({ _id: { $in: createdUserIds } }),
     ]);

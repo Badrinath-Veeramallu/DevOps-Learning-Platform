@@ -15,6 +15,10 @@ const {
   ensureUserHasFriendId,
   validateUsername,
 } = require("../utils/friendIdGenerator");
+const {
+  awardRegistrationBonus,
+  formatWallet,
+} = require("../services/learningPointsService");
 
 const buildSafeAuthUser = (user) => ({
   id: user._id,
@@ -31,11 +35,7 @@ const buildSafeAuthUser = (user) => ({
     showStreaksAndAchievements: user.privacy?.showStreaksAndAchievements !== false,
     showArenaActivity: user.privacy?.showArenaActivity !== false,
   },
-  arena: {
-    totalXp: user.arena?.totalXp || 0,
-    level: user.arena?.level || 1,
-    league: user.arena?.league || "Bronze",
-  },
+  learningPoints: formatWallet(user),
   isEmailVerified: user.isEmailVerified,
   authProvider: user.authProvider,
   createdAt: user.createdAt,
@@ -333,6 +333,21 @@ const verifyEmail = async (req, res) => {
     user.isEmailVerified = true;
     await user.save();
     await ensureUserHasFriendId(User, user);
+
+    // 7b. Award one-time +15 LP registration bonus (idempotent)
+    let lpAward = null;
+    try {
+      lpAward = await awardRegistrationBonus(user._id);
+      if (lpAward?.wallet) {
+        user.learningPoints = {
+          ...(user.learningPoints?.toObject ? user.learningPoints.toObject() : user.learningPoints),
+          ...lpAward.wallet,
+          registrationBonusAwarded: true,
+        };
+      }
+    } catch (lpErr) {
+      console.error("[LP] Registration bonus error on verifyEmail:", lpErr.message);
+    }
 
     // 8. Invalidate any remaining OTP records for this email
     await OtpVerification.updateMany(
@@ -643,6 +658,20 @@ const googleLogin = async (req, res) => {
         authProvider: "google",
         isEmailVerified: true, // Trusted verified Google email
       });
+
+      // Award one-time +15 LP registration bonus for brand-new Google account
+      try {
+        const lpAward = await awardRegistrationBonus(user._id);
+        if (lpAward?.wallet) {
+          user.learningPoints = {
+            ...(user.learningPoints?.toObject ? user.learningPoints.toObject() : user.learningPoints),
+            ...lpAward.wallet,
+            registrationBonusAwarded: true,
+          };
+        }
+      } catch (lpErr) {
+        console.error("[LP] Registration bonus error on googleLogin:", lpErr.message);
+      }
     }
 
     // Ensure permanent Friend ID & issue platform JWT

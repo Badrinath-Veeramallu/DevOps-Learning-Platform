@@ -2,10 +2,9 @@ const mongoose = require("mongoose");
 const User = require("../models/User");
 const Friendship = require("../models/Friendship");
 const Block = require("../models/Block");
-const Activity = require("../models/Activity");
 const Achievement = require("../models/Achievement");
 const UserAchievement = require("../models/UserAchievement");
-const { XPTransaction } = require("../models/XPTransaction");
+const { LearningPointTransaction } = require("../models/LearningPointTransaction");
 const { ArenaActivity } = require("../models/ArenaActivity");
 const { getPathwayLockStatus } = require("./progressController");
 const {
@@ -14,16 +13,17 @@ const {
   normalizeUsername,
 } = require("../utils/friendIdGenerator");
 const {
-  XP_REWARDS,
-  LEAGUE_TIERS,
-  computeLevelProgress,
   getUserLearningStreak,
   ensureDefaultAchievements,
   evaluateUserAchievements,
-  backfillUserArenaProgress,
 } = require("../services/arenaService");
+const {
+  formatWallet,
+  getRulesPayload,
+  serializeTransaction,
+} = require("../services/learningPointsService");
 
-const PUBLIC_PLAYER_FIELDS = "_id name username friendId avatar bio privacy arena createdAt";
+const PUBLIC_PLAYER_FIELDS = "_id name username friendId avatar bio privacy learningPoints createdAt";
 
 function parsePagination(query, defaultLimit = 15) {
   const page = Math.max(1, parseInt(query?.page, 10) || 1);
@@ -88,6 +88,11 @@ async function resolveTargetUser(identifier) {
   return null;
 }
 
+/**
+ * Ranks Friends Leaderboard strictly by TOTAL LIFETIME LEARNING POINTS EARNED
+ * (or verified earned transactions in the last 7 days for weekly view).
+ * Spending LP on hints/solutions NEVER reduces leaderboard rank.
+ */
 async function buildLeaderboardEntries(currentUserId, period = "all") {
   const friendIds = await getAcceptedFriendObjectIds(currentUserId);
   const participantIds = [currentUserId, ...friendIds];
@@ -96,47 +101,46 @@ async function buildLeaderboardEntries(currentUserId, period = "all") {
     .select(PUBLIC_PLAYER_FIELDS)
     .lean();
 
-  let weeklyXpMap = new Map();
+  let weeklyEarnedMap = new Map();
   if (period === "weekly") {
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-    const agg = await XPTransaction.aggregate([
+    const agg = await LearningPointTransaction.aggregate([
       {
         $match: {
           userId: { $in: participantIds },
+          type: "earned",
           createdAt: { $gte: sevenDaysAgo },
         },
       },
       {
         $group: {
           _id: "$userId",
-          weeklyXp: { $sum: "$amount" },
+          weeklyEarned: { $sum: "$amount" },
         },
       },
     ]);
-    weeklyXpMap = new Map(agg.map((row) => [String(row._id), row.weeklyXp || 0]));
+    weeklyEarnedMap = new Map(agg.map((row) => [String(row._id), row.weeklyEarned || 0]));
   }
 
   const entries = users.map((u) => {
-    const totalXp = u.arena?.totalXp || 0;
-    const levelInfo = computeLevelProgress(totalXp);
-    const periodXp = period === "weekly" ? weeklyXpMap.get(String(u._id)) || 0 : totalXp;
+    const wallet = formatWallet(u);
+    const periodEarned =
+      period === "weekly" ? weeklyEarnedMap.get(String(u._id)) || 0 : wallet.totalEarned;
     return {
       userId: String(u._id),
       name: u.name,
       username: u.username || null,
       friendId: u.friendId || null,
       avatar: u.avatar || "",
-      xp: periodXp,
-      totalXp,
-      level: levelInfo.level,
-      league: levelInfo.league,
+      learningPoints: periodEarned,
+      totalEarned: wallet.totalEarned,
       isCurrentUser: String(u._id) === String(currentUserId),
     };
   });
 
   entries.sort((a, b) => {
-    if (b.xp !== a.xp) return b.xp - a.xp;
-    if (b.totalXp !== a.totalXp) return b.totalXp - a.totalXp;
+    if (b.learningPoints !== a.learningPoints) return b.learningPoints - a.learningPoints;
+    if (b.totalEarned !== a.totalEarned) return b.totalEarned - a.totalEarned;
     return (a.username || a.name || "").localeCompare(b.username || b.name || "");
   });
 
@@ -153,14 +157,7 @@ async function getArenaDashboard(req, res) {
   try {
     const userId = req.user._id;
     await ensureDefaultAchievements();
-
-    // Ensure historical completions are reflected if user has 0 XP transactions yet
-    const txCount = await XPTransaction.countDocuments({ userId });
-    if (txCount === 0) {
-      await backfillUserArenaProgress(userId);
-    } else {
-      await evaluateUserAchievements(userId, { recordFeed: false });
-    }
+    await evaluateUserAchievements(userId, { recordFeed: false });
 
     const requestedTz = (req.query.tz || "").trim();
     const [freshUser, streak, friendIds, unlockedAchievements, leaderboardAll] =
@@ -175,8 +172,7 @@ async function getArenaDashboard(req, res) {
         buildLeaderboardEntries(userId, "all"),
       ]);
 
-    const levelProgress = computeLevelProgress(freshUser?.arena?.totalXp || 0);
-
+    const wallet = formatWallet(freshUser);
     const myRank = leaderboardAll.find((e) => e.isCurrentUser)?.rank || 1;
 
     return res.status(200).json({
@@ -187,7 +183,10 @@ async function getArenaDashboard(req, res) {
         username: freshUser?.username || null,
         friendId: freshUser?.friendId || null,
         avatar: freshUser?.avatar || "",
-        ...levelProgress,
+        wallet,
+        balance: wallet.balance,
+        totalEarned: wallet.totalEarned,
+        totalSpent: wallet.totalSpent,
         currentStreak: streak.currentStreak || 0,
         longestStreak: streak.longestStreak || 0,
         streakTimeZone: streak.timeZone || "UTC",
@@ -195,8 +194,7 @@ async function getArenaDashboard(req, res) {
         friendsCount: friendIds.length,
         friendsRank: myRank,
       },
-      xpRules: XP_REWARDS,
-      leagues: LEAGUE_TIERS,
+      lpRules: getRulesPayload(),
       recentAchievements: unlockedAchievements.slice(0, 4).map((ua) => ({
         code: ua.achievementCode,
         title: ua.achievementId?.title || ua.achievementCode,
@@ -231,6 +229,7 @@ async function getArenaLeaderboard(req, res) {
     return res.status(200).json({
       success: true,
       period,
+      rankingMetric: "total_earned_lp",
       entries,
       currentUserEntry,
       pagination: {
@@ -252,6 +251,7 @@ async function getArenaLeaderboard(req, res) {
 /**
  * GET /api/arena/activity?page=1&limit=15
  * Returns paginated social Arena activities from accepted friends & self, respecting privacy.
+ * Excludes legacy `level_up` entries.
  */
 async function getArenaActivityFeed(req, res) {
   try {
@@ -277,6 +277,7 @@ async function getArenaActivityFeed(req, res) {
     const filter = {
       userId: { $in: allowedUserIds },
       visibility: { $ne: "private" },
+      activityType: { $ne: "level_up" },
     };
 
     const [total, docs] = await Promise.all([
@@ -285,29 +286,33 @@ async function getArenaActivityFeed(req, res) {
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
-        .populate("userId", "_id name username friendId avatar arena")
+        .populate("userId", "_id name username friendId avatar")
         .lean(),
     ]);
 
-    const activities = docs.map((d) => ({
-      id: String(d._id),
-      activityType: d.activityType,
-      referenceId: d.referenceId,
-      pathwayId: d.pathwayId,
-      metadata: d.metadata || {},
-      createdAt: d.createdAt,
-      actor: d.userId
-        ? {
-            id: String(d.userId._id),
-            name: d.userId.name,
-            username: d.userId.username || null,
-            friendId: d.userId.friendId || null,
-            avatar: d.userId.avatar || "",
-            level: d.userId.arena?.level || 1,
-            league: d.userId.arena?.league || "Bronze",
-          }
-        : null,
-    }));
+    const activities = docs.map((d) => {
+      const metadata = { ...(d.metadata || {}) };
+      delete metadata.xpEarned;
+      delete metadata.level;
+      delete metadata.league;
+      return {
+        id: String(d._id),
+        activityType: d.activityType,
+        referenceId: d.referenceId,
+        pathwayId: d.pathwayId,
+        metadata,
+        createdAt: d.createdAt,
+        actor: d.userId
+          ? {
+              id: String(d.userId._id),
+              name: d.userId.name,
+              username: d.userId.username || null,
+              friendId: d.userId.friendId || null,
+              avatar: d.userId.avatar || "",
+            }
+          : null,
+      };
+    });
 
     return res.status(200).json({
       success: true,
@@ -383,7 +388,7 @@ async function getArenaProfile(req, res) {
     const showStreaksAndAchievements =
       !iBlocked && (isSelf || target.privacy?.showStreaksAndAchievements !== false);
 
-    const levelProgress = computeLevelProgress(target.arena?.totalXp || 0);
+    const wallet = formatWallet(target);
 
     let learningProgress = null;
     let streak = null;
@@ -434,7 +439,8 @@ async function getArenaProfile(req, res) {
         relationshipStatus,
         friendshipId,
         isBlockedByMe: Boolean(iBlocked),
-        ...levelProgress,
+        totalEarned: wallet.totalEarned,
+        ...(isSelf ? { wallet } : {}),
         privacy: {
           showLearningProgress,
           showStreaksAndAchievements,
@@ -497,44 +503,43 @@ async function getArenaAchievements(req, res) {
 }
 
 /**
- * GET /api/arena/xp-history?page=1&limit=20
+ * GET /api/arena/lp-history?page=1&limit=20&type=earned|spent
  */
-async function getXpHistory(req, res) {
+async function getLpHistory(req, res) {
   try {
     const userId = req.user._id;
     const { page, limit, skip } = parsePagination(req.query, 20);
+    const filter = { userId };
+    if (req.query?.type === "earned" || req.query?.type === "spent") {
+      filter.type = req.query.type;
+    }
 
-    const [total, transactions] = await Promise.all([
-      XPTransaction.countDocuments({ userId }),
-      XPTransaction.find({ userId })
+    const [total, transactions, freshUser] = await Promise.all([
+      LearningPointTransaction.countDocuments(filter),
+      LearningPointTransaction.find(filter)
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
         .lean(),
+      User.findById(userId).select("learningPoints").lean(),
     ]);
 
     return res.status(200).json({
       success: true,
-      transactions: transactions.map((t) => ({
-        id: String(t._id),
-        amount: t.amount,
-        source: t.source,
-        sourceReference: t.sourceReference,
-        pathwayId: t.pathwayId,
-        createdAt: t.createdAt,
-      })),
+      wallet: formatWallet(freshUser),
+      transactions: transactions.map(serializeTransaction),
       pagination: {
         page,
         limit,
         total,
-        totalPages: total > 0 ? Math.ceil(total / limit) : 0,
+        totalPages: total > 0 ? Math.ceil(total / limit) : 1,
       },
     });
   } catch (err) {
-    console.error("[Arena] getXpHistory error:", err);
+    console.error("[Arena] getLpHistory error:", err);
     return res.status(500).json({
       success: false,
-      message: "Failed to load XP history.",
+      message: "Failed to load Learning Points history.",
     });
   }
 }
@@ -545,5 +550,5 @@ module.exports = {
   getArenaActivityFeed,
   getArenaProfile,
   getArenaAchievements,
-  getXpHistory,
+  getLpHistory,
 };

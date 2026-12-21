@@ -6,6 +6,7 @@ const {
   logActivity,
   triggerQualifyingActivityNotifications,
 } = require("../utils/activityLogger");
+const { handleQuizPassed, handleModuleCompleted } = require("../services/arenaService");
 const {
   PATHWAY_PREREQUISITES,
   PASSING_SCORE,
@@ -464,11 +465,24 @@ async function submitQuiz(req, res) {
     await quizProgress.save();
 
     // Log quiz_passed activity reliably with stopSlug (activityLogger deduplicates per user+pathway quiz)
+    let lpAwarded = 0;
+    let wallet = null;
     if (evaluation.passed) {
       await logActivity(userId, "quiz_passed", {
         pathwayId,
         stopSlug: `${pathwayId}-quiz`,
       });
+      try {
+        const lpRes = await handleQuizPassed(userId, pathwayId, {
+          score: evaluation.score,
+          totalQuestions: evaluation.totalQuestions,
+          isFastTrack: false,
+        });
+        lpAwarded = lpRes?.awarded ? lpRes.amount : 0;
+        wallet = lpRes?.wallet || null;
+      } catch (lpErr) {
+        console.error("[LP] submitQuiz hook error:", lpErr.message);
+      }
     }
 
     // End Quiz shows complete 20-question review (correct answers + explanations) for BOTH pass and fail
@@ -491,6 +505,8 @@ async function submitQuiz(req, res) {
       attemptsCount: quizProgress.attemptsCount,
       retryCooldownSeconds: evaluation.passed ? 0 : RETRY_COOLDOWN_SECONDS,
       retryAvailableAt: getRetryCooldownInfo(quizProgress).retryAvailableAt,
+      lpAwarded,
+      ...(wallet ? { wallet } : {}),
       review: clientReview,
     });
   } catch (err) {
@@ -829,13 +845,16 @@ async function submitFastTrackQuiz(req, res) {
     // On pass: mark all pathway modules complete in Progress collection
     const requiredModules = PATHWAY_PREREQUISITES[pathwayId] || [];
     let completedModulesList = [];
+    let lpAwarded = 0;
+    let wallet = null;
 
     if (evaluation.passed) {
       completedModulesList = requiredModules;
 
       let progress = await Progress.findOne({ userId, pathwayId });
+      const now = new Date();
       if (!progress) {
-        progress = new Progress({ userId, pathwayId, completedModules: [] });
+        progress = new Progress({ userId, pathwayId, completedModules: [], startedAt: now });
       }
       const existingSet = new Set(progress.completedModules || []);
       const newModules = requiredModules.filter((m) => !existingSet.has(m));
@@ -846,7 +865,9 @@ async function submitFastTrackQuiz(req, res) {
         progress.completedModules = [
           ...new Set([...existingSet, ...requiredModules]),
         ];
-        progress.lastUpdated = new Date();
+        if (!progress.startedAt) progress.startedAt = now;
+        if (!progress.completedAt) progress.completedAt = now;
+        progress.lastUpdated = now;
         await progress.save();
 
         // Log stop_completed activity for each newly completed module without repeating notification triggers
@@ -868,6 +889,30 @@ async function submitFastTrackQuiz(req, res) {
         stopSlug: `${pathwayId}-quiz`,
         skipNotifications: true,
       });
+
+      try {
+        const quizLpRes = await handleQuizPassed(userId, pathwayId, {
+          score: evaluation.score,
+          totalQuestions: evaluation.totalQuestions,
+          isFastTrack: true,
+        });
+        lpAwarded += quizLpRes?.awarded ? quizLpRes.amount : 0;
+        wallet = quizLpRes?.wallet || wallet;
+
+        if (newModules.length > 0) {
+          const modRes = await handleModuleCompleted(
+            userId,
+            pathwayId,
+            newModules[newModules.length - 1],
+            progress.completedModules,
+            { startedAt: progress.startedAt, completedAt: progress.completedAt || now }
+          );
+          lpAwarded += modRes?.lpAwarded || 0;
+          wallet = modRes?.wallet || wallet;
+        }
+      } catch (lpErr) {
+        console.error("[LP] submitFastTrackQuiz hook error:", lpErr.message);
+      }
 
       if (quizActivity || loggedBatchActivity) {
         triggerQualifyingActivityNotifications(userId);
@@ -895,6 +940,8 @@ async function submitFastTrackQuiz(req, res) {
       attemptsCount: quizProgress.attemptsCount,
       retryCooldownSeconds: evaluation.passed ? 0 : RETRY_COOLDOWN_SECONDS,
       retryAvailableAt: getRetryCooldownInfo(quizProgress).retryAvailableAt,
+      lpAwarded,
+      ...(wallet ? { wallet } : {}),
       review: clientReview,
       completedModules: completedModulesList,
     });

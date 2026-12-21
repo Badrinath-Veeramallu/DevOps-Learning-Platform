@@ -1,9 +1,81 @@
 const AssignmentProgress = require("../models/AssignmentProgress");
+const Progress = require("../models/Progress");
 const { logActivity } = require("../utils/activityLogger");
-const { handleAssignmentCompleted } = require("../services/arenaService");
+const {
+  handleAssignmentCompleted,
+  handleAssignmentTaskCompleted,
+} = require("../services/arenaService");
+const {
+  ASSISTANCE_TIERS,
+  getWallet,
+  getRulesPayload,
+  purchaseAssignmentAssistance,
+  hasUnlockedAssistance,
+  getUserAssignmentUnlocks,
+} = require("../services/learningPointsService");
+const {
+  getAssignmentAssistanceContent,
+  getAssignmentAssistanceSummary,
+} = require("../data/assignmentAssistance");
 const { resolveModuleAndAssignment } = require("../data/assignmentRegistry");
 
 const MAX_HISTORY_ENTRIES = 120;
+
+/**
+ * Strips any task-level hints/solutions from public assignment payloads so locked
+ * hints and answers can NEVER leak before purchase.
+ */
+function stripLockedAssistanceFromAssignment(sanitized) {
+  if (!sanitized || !Array.isArray(sanitized.tasks)) return sanitized;
+  return {
+    ...sanitized,
+    tasks: sanitized.tasks.map((task) => {
+      const safeTask = { ...task };
+      delete safeTask.hints;
+      delete safeTask.commands;
+      delete safeTask.expectedPR;
+      delete safeTask.correctOption;
+      delete safeTask.expectedFileContent;
+      delete safeTask.solutionContent;
+      delete safeTask.decisions;
+      return safeTask;
+    }),
+  };
+}
+
+/**
+ * Ensures Progress.startedAt is recorded the first time a learner begins a pathway
+ * so the 24-hour module completion bonus (+5 LP) uses an authoritative start time.
+ */
+async function ensurePathwayStartedAt(userId, pathwayId) {
+  try {
+    const existing = await Progress.findOne({ userId, pathwayId }).select("startedAt").lean();
+    if (!existing) {
+      await Progress.updateOne(
+        { userId, pathwayId },
+        {
+          $setOnInsert: {
+            userId,
+            pathwayId,
+            completedModules: [],
+            startedAt: new Date(),
+            lastUpdated: new Date(),
+          },
+        },
+        { upsert: true }
+      );
+    } else if (!existing.startedAt) {
+      await Progress.updateOne(
+        { userId, pathwayId, startedAt: null },
+        { $set: { startedAt: new Date() } }
+      );
+    }
+  } catch (err) {
+    if (!(err && err.code === 11000)) {
+      console.error("[Progress] ensurePathwayStartedAt error:", err.message);
+    }
+  }
+}
 
 async function getOrCreateProgress(userId, mod, assignment) {
   let doc = await AssignmentProgress.findOne({ userId, assignmentId: assignment.id });
@@ -20,6 +92,7 @@ async function getOrCreateProgress(userId, mod, assignment) {
       terminalHistory: [],
       completedAt: null,
     });
+    await ensurePathwayStartedAt(userId, mod.pathwayId);
   }
   return doc;
 }
@@ -38,6 +111,7 @@ function serializeProgress(doc) {
 async function persistEvaluation(userId, mod, assignment, doc, nextState, historyEntry) {
   const evaluation = mod.evaluateTasks(assignment.id, nextState);
   const wasCompleted = doc.status === "completed";
+  const prevCompletedTaskSet = new Set(doc.completedTaskIds || []);
 
   doc.repoState = nextState;
   doc.markModified("repoState");
@@ -58,6 +132,29 @@ async function persistEvaluation(userId, mod, assignment, doc, nextState, histor
 
   await doc.save();
 
+  // Award +10 LP for each newly validated practical assignment task (strictly idempotent)
+  const newlyCompletedTaskIds = (evaluation.completedTaskIds || []).filter(
+    (taskId) => !prevCompletedTaskSet.has(taskId)
+  );
+  let lpAwarded = 0;
+  let awardedTasks = [];
+  let wallet = null;
+
+  for (const taskId of newlyCompletedTaskIds) {
+    try {
+      const lpRes = await handleAssignmentTaskCompleted(userId, mod.pathwayId, assignment, taskId);
+      if (lpRes?.awarded) {
+        lpAwarded += lpRes.amount;
+        awardedTasks.push(taskId);
+      }
+      if (lpRes?.wallet) {
+        wallet = lpRes.wallet;
+      }
+    } catch (lpErr) {
+      console.error("[LP] assignment task hook error:", lpErr.message);
+    }
+  }
+
   if (!wasCompleted && evaluation.isCompleted) {
     await logActivity(userId, "stop_completed", {
       pathwayId: mod.pathwayId,
@@ -69,7 +166,8 @@ async function persistEvaluation(userId, mod, assignment, doc, nextState, histor
       console.error("[Arena] assignment hook error:", arenaErr.message);
     }
   }
-  return doc;
+
+  return { doc, lpAwarded, awardedTasks, wallet };
 }
 
 async function listAssignments(req, res) {
@@ -138,11 +236,18 @@ async function getAssignment(req, res) {
       });
     }
     const { mod, assignment } = resolved;
-    const doc = await getOrCreateProgress(req.user._id, mod, assignment);
+    const [doc, wallet, unlockMap] = await Promise.all([
+      getOrCreateProgress(req.user._id, mod, assignment),
+      getWallet(req.user._id),
+      getUserAssignmentUnlocks(req.user._id, assignment.id),
+    ]);
+
     return res.status(200).json({
       success: true,
-      assignment: mod.sanitize(assignment),
+      assignment: stripLockedAssistanceFromAssignment(mod.sanitize(assignment)),
       progress: serializeProgress(doc),
+      wallet,
+      assistance: getAssignmentAssistanceSummary(mod.pathwayId, assignment.id, unlockMap),
     });
   } catch (err) {
     console.error("Error fetching assignment:", err);
@@ -173,12 +278,15 @@ async function runCommand(req, res) {
       cwd: result.state?.cwd || doc.repoState?.cwd || mod.defaultCwd,
       timestamp: new Date(),
     };
-    await persistEvaluation(req.user._id, mod, assignment, doc, result.state, entry);
+    const evalRes = await persistEvaluation(req.user._id, mod, assignment, doc, result.state, entry);
     return res.status(200).json({
       success: true,
       commandOk: result.ok,
       output: result.output,
-      progress: serializeProgress(doc),
+      progress: serializeProgress(evalRes.doc),
+      lpAwarded: evalRes.lpAwarded,
+      awardedTasks: evalRes.awardedTasks,
+      ...(evalRes.wallet ? { wallet: evalRes.wallet } : {}),
     });
   } catch (err) {
     console.error("Error executing virtual command:", err);
@@ -211,12 +319,15 @@ async function runModuleAction(actionKey, req, res) {
     if (!result.ok) {
       return res.status(400).json({ success: false, message: result.message });
     }
-    await persistEvaluation(req.user._id, mod, assignment, doc, result.state, null);
+    const evalRes = await persistEvaluation(req.user._id, mod, assignment, doc, result.state, null);
     return res.status(200).json({
       success: true,
       message: result.message,
       ...(result.output ? { output: result.output } : {}),
-      progress: serializeProgress(doc),
+      progress: serializeProgress(evalRes.doc),
+      lpAwarded: evalRes.lpAwarded,
+      awardedTasks: evalRes.awardedTasks,
+      ...(evalRes.wallet ? { wallet: evalRes.wallet } : {}),
     });
   } catch (err) {
     console.error(`Error in ${actionKey}:`, err);
@@ -256,6 +367,124 @@ async function resetAssignment(req, res) {
   }
 }
 
+/**
+ * GET /api/assignments/:pathwayId/:assignmentId/assistance
+ * Returns server-defined pricing, lock status, wallet balance, and unlocked content ONLY.
+ */
+async function getAssignmentAssistance(req, res) {
+  try {
+    const { pathwayId, assignmentId } = req.params;
+    const resolved = resolveModuleAndAssignment(pathwayId, assignmentId);
+    if (resolved.errorStatus) {
+      return res.status(resolved.errorStatus).json({
+        success: false,
+        errorCode: resolved.errorCode,
+        message: resolved.errorMessage,
+      });
+    }
+    const { mod, assignment } = resolved;
+    const [wallet, unlockMap] = await Promise.all([
+      getWallet(req.user._id),
+      getUserAssignmentUnlocks(req.user._id, assignment.id),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      pathwayId: mod.pathwayId,
+      assignmentId: assignment.id,
+      assignmentTitle: assignment.shortTitle || assignment.title,
+      wallet,
+      assistance: getAssignmentAssistanceSummary(mod.pathwayId, assignment.id, unlockMap),
+      earningGuide: getRulesPayload().earningGuide,
+    });
+  } catch (err) {
+    console.error("Error fetching assignment assistance:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to load assignment assistance.",
+    });
+  }
+}
+
+/**
+ * POST /api/assignments/:pathwayId/:assignmentId/assistance/:tier/unlock
+ * Atomically charges LP using server-defined pricing and permanently unlocks the tier.
+ * NEVER completes any assignment or task.
+ */
+async function unlockAssignmentAssistance(req, res) {
+  try {
+    const { pathwayId, assignmentId, tier } = req.params;
+    const resolved = resolveModuleAndAssignment(pathwayId, assignmentId);
+    if (resolved.errorStatus) {
+      return res.status(resolved.errorStatus).json({
+        success: false,
+        errorCode: resolved.errorCode,
+        message: resolved.errorMessage,
+      });
+    }
+    if (!ASSISTANCE_TIERS.includes(tier)) {
+      return res.status(400).json({
+        success: false,
+        errorCode: "INVALID_TIER",
+        message: `Invalid assistance tier "${tier}". Allowed: ${ASSISTANCE_TIERS.join(", ")}.`,
+      });
+    }
+
+    const { mod, assignment } = resolved;
+    const content = getAssignmentAssistanceContent(mod.pathwayId, assignment.id, tier);
+
+    const purchaseRes = await purchaseAssignmentAssistance({
+      userId: req.user._id,
+      pathwayId: mod.pathwayId,
+      assignment,
+      tier,
+      content,
+    });
+
+    if (!purchaseRes.ok) {
+      return res.status(purchaseRes.status || 400).json({
+        success: false,
+        errorCode: purchaseRes.errorCode,
+        message: purchaseRes.message,
+        ...(purchaseRes.requiredCost !== undefined ? { requiredCost: purchaseRes.requiredCost } : {}),
+        ...(purchaseRes.availableBalance !== undefined ? { availableBalance: purchaseRes.availableBalance } : {}),
+        ...(purchaseRes.wallet ? { wallet: purchaseRes.wallet } : {}),
+        ...(purchaseRes.earningGuide ? { earningGuide: purchaseRes.earningGuide } : {}),
+      });
+    }
+
+    const unlockMap = await getUserAssignmentUnlocks(req.user._id, assignment.id);
+
+    return res.status(200).json({
+      success: true,
+      pathwayId: mod.pathwayId,
+      assignmentId: assignment.id,
+      tier: purchaseRes.tier,
+      label: purchaseRes.label,
+      unlocked: true,
+      alreadyUnlocked: purchaseRes.alreadyUnlocked,
+      charged: purchaseRes.charged,
+      unlockedAt: purchaseRes.unlockedAt,
+      content: purchaseRes.content,
+      wallet: purchaseRes.wallet,
+      assistance: getAssignmentAssistanceSummary(mod.pathwayId, assignment.id, unlockMap),
+      message: purchaseRes.alreadyUnlocked
+        ? `${purchaseRes.label} is already unlocked.`
+        : `${purchaseRes.label} unlocked for ${purchaseRes.charged} LP.`,
+    });
+  } catch (err) {
+    console.error("Error unlocking assignment assistance:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to unlock assistance. Please try again.",
+    });
+  }
+}
+
+/**
+ * Legacy per-task solution endpoint — strictly protected behind permanent Complete Solution unlock.
+ * Never reveals solutions before purchase.
+ */
 async function revealTaskSolution(req, res) {
   try {
     const { pathwayId, assignmentId, taskId } = req.params;
@@ -276,6 +505,17 @@ async function revealTaskSolution(req, res) {
         message: `Task "${taskId}" not found in assignment "${assignmentId}".`,
       });
     }
+
+    const unlocked = await hasUnlockedAssistance(req.user._id, assignment.id, "solution");
+    if (!unlocked) {
+      return res.status(403).json({
+        success: false,
+        errorCode: "SOLUTION_LOCKED",
+        message: "Unlock the Complete Solution (30 LP) for this assignment before viewing task solutions.",
+        requiredCost: 30,
+      });
+    }
+
     return res.status(200).json({
       success: true,
       taskId,
@@ -299,5 +539,7 @@ module.exports = {
   submitKnowledge: (req, res) => runModuleAction("applyKnowledge", req, res),
   submitConfirm: (req, res) => runModuleAction("applyConfirm", req, res),
   resetAssignment,
+  getAssignmentAssistance,
+  unlockAssignmentAssistance,
   revealTaskSolution,
 };

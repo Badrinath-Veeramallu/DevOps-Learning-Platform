@@ -238,8 +238,8 @@ async function runTests() {
     assert.strictEqual(finalP1.body.battle.challengerState.score, 100);
     assert.strictEqual(finalP1.body.battle.opponentState.score, 100);
     assert.strictEqual(finalP1.body.battle.result, "challenger_win");
-    assert.strictEqual(finalP1.body.battle.challengerState.xpAwarded, 105); // 35 + 70
-    assert.strictEqual(finalP1.body.battle.opponentState.xpAwarded, 35);
+    assert.strictEqual(finalP1.body.battle.challengerState.lpAwarded, 0); // Terminal Battle awards 0 LP
+    assert.strictEqual(finalP1.body.battle.opponentState.lpAwarded, 0);
 
     // 6. Battle history includes Terminal Battle
     const hist = await request(port, "GET", "/api/battles/history?filter=all", p1.token);

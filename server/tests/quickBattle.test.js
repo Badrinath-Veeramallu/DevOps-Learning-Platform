@@ -20,7 +20,7 @@ const Progress = require("../src/models/Progress");
 const { Battle } = require("../src/models/Battle");
 const BattleSubmission = require("../src/models/BattleSubmission");
 const BattleRating = require("../src/models/BattleRating");
-const { XPTransaction } = require("../src/models/XPTransaction");
+const { LearningPointTransaction } = require("../src/models/LearningPointTransaction");
 const { ArenaActivity } = require("../src/models/ArenaActivity");
 const UserAchievement = require("../src/models/UserAchievement");
 
@@ -76,7 +76,7 @@ function request(port, method, urlPath, token, body) {
     Battle.createIndexes(),
     BattleSubmission.createIndexes(),
     BattleRating.createIndexes(),
-    XPTransaction.createIndexes(),
+    LearningPointTransaction.createIndexes(),
   ]);
 
   const app = express();
@@ -385,19 +385,25 @@ function request(port, method, urlPath, token, body) {
     assert.strictEqual(fb.winnerId, String(p1.user._id));
     assert.strictEqual(fb.challengerState.score, 8);
     assert.strictEqual(fb.opponentState.score, 5);
-    assert.strictEqual(fb.challengerState.xpAwarded, 75); // 25 participation + 50 win
-    assert.strictEqual(fb.opponentState.xpAwarded, 25); // 25 participation only
+    assert.strictEqual(fb.challengerState.lpAwarded, 10); // +10 LP for Quick Battle win
+    assert.strictEqual(fb.opponentState.lpAwarded, 0); // 0 LP for loss
     assert.ok(fb.challengerState.ratingDelta > 0);
     assert.ok(fb.opponentState.ratingDelta < 0);
     // Answer review now reveals correctOption & explanation
     assert.strictEqual(fb.questions[0].correctOption, firstQ.correctOption);
 
-    // Verify no duplicate XP transactions exist
-    const p1XpTxs = await XPTransaction.find({
+    // Verify no duplicate LP transactions exist
+    const p1LpTxs = await LearningPointTransaction.find({
       userId: p1.user._id,
-      sourceReference: battleId,
+      referenceId: battleId,
     }).lean();
-    assert.strictEqual(p1XpTxs.length, 2); // participation + win
+    assert.strictEqual(p1LpTxs.length, 1); // win only
+    assert.strictEqual(p1LpTxs[0].amount, 10);
+    const p2LpTxs = await LearningPointTransaction.find({
+      userId: p2.user._id,
+      referenceId: battleId,
+    }).lean();
+    assert.strictEqual(p2LpTxs.length, 0); // loser earns 0 LP
 
     // 9. Deadline enforcement check
     const invDeadline = await request(port, "POST", "/api/battles/invitations", p1.token, {
@@ -438,7 +444,7 @@ function request(port, method, urlPath, token, body) {
         $or: [{ userA: { $in: createdUserIds } }, { userB: { $in: createdUserIds } }],
       }),
       Progress.deleteMany({ userId: { $in: createdUserIds } }),
-      XPTransaction.deleteMany({ userId: { $in: createdUserIds } }),
+      LearningPointTransaction.deleteMany({ userId: { $in: createdUserIds } }),
       ArenaActivity.deleteMany({ userId: { $in: createdUserIds } }),
       UserAchievement.deleteMany({ userId: { $in: createdUserIds } }),
       User.deleteMany({ _id: { $in: createdUserIds } }),

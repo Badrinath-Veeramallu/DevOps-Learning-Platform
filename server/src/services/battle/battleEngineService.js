@@ -15,7 +15,8 @@ const {
   executeVirtualCommand,
 } = require("./terminalVirtualFs");
 const { evaluateTerminalChallenge } = require("./terminalEvaluator");
-const { awardXpForEvent, recordArenaActivity } = require("../arenaService");
+const { recordArenaActivity } = require("../arenaService");
+const { awardQuickBattleWinLP } = require("../learningPointsService");
 const {
   areAcceptedFriendsWithoutBlock,
   getActiveBattleForUser,
@@ -31,7 +32,7 @@ const BATTLE_DURATION_SECONDS = 90; // 1 minute 30 seconds (Quick Battle)
 const TERMINAL_BATTLE_DURATION_SECONDS = 300; // 5 minutes (Terminal Battle)
 const INTRO_COUNTDOWN_MS = 3000; // 3-second synchronized BATTLE intro
 const POINTS_PER_CORRECT = 1;
-const PUBLIC_PLAYER_FIELDS = "_id name username friendId avatar arena";
+const PUBLIC_PLAYER_FIELDS = "_id name username friendId avatar learningPoints";
 
 function getDurationForMode(battleMode) {
   return battleMode === "terminal_battle"
@@ -60,8 +61,7 @@ function serializePlayerSummary(userDoc, ratingDoc) {
     username: userDoc.username || null,
     friendId: userDoc.friendId || null,
     avatar: userDoc.avatar || "",
-    level: userDoc.arena?.level || 1,
-    league: userDoc.arena?.league || "Bronze",
+    totalEarned: userDoc.learningPoints?.totalEarned || 0,
     rating: ratingDoc?.currentRating ?? 1000,
   };
 }
@@ -550,36 +550,22 @@ async function finalizeBattleIfReady(battleId, { forceExpired = false, battleDoc
     result,
   });
 
-  // Award idempotent XP via existing arenaService
-  const partSource = isTerminalBattle ? "terminal_battle_participation" : "quick_battle_participation";
-  const winSource = isTerminalBattle ? "terminal_battle_win" : "quick_battle_win";
-
-  const awardForPlayer = async (playerId, isWinner) => {
-    let xpTotal = 0;
-    const partRes = await awardXpForEvent({
+  // Award idempotent Learning Points: +10 LP for Quick Battle victory ONLY;
+  // 0 LP for losses, draws, participation, and Terminal Battles.
+  const awardForPlayer = async (playerId, opponentId, isWinner) => {
+    if (isTerminalBattle || !isWinner) return 0;
+    const winRes = await awardQuickBattleWinLP({
       userId: playerId,
-      source: partSource,
-      sourceReference: String(battle._id),
-      activityType: "battle_completed",
-      activityMetadata: { battleId: String(battle._id), battleMode: battle.battleMode, result },
+      battleId: battle._id,
+      opponentId,
+      battleMode: battle.battleMode,
     });
-    if (partRes.awarded) xpTotal += partRes.amount;
-
-    if (isWinner) {
-      const winRes = await awardXpForEvent({
-        userId: playerId,
-        source: winSource,
-        sourceReference: String(battle._id),
-        recordFeed: false,
-      });
-      if (winRes.awarded) xpTotal += winRes.amount;
-    }
-    return xpTotal;
+    return winRes?.awarded ? winRes.amount : 0;
   };
 
-  const [cXp, oXp] = await Promise.all([
-    awardForPlayer(battle.challenger, result === "challenger_win"),
-    awardForPlayer(battle.opponent, result === "opponent_win"),
+  const [cLp, oLp] = await Promise.all([
+    awardForPlayer(battle.challenger, battle.opponent, result === "challenger_win"),
+    awardForPlayer(battle.opponent, battle.challenger, result === "opponent_win"),
   ]);
 
   const finalized = await Battle.findByIdAndUpdate(
@@ -592,14 +578,14 @@ async function finalizeBattleIfReady(battleId, { forceExpired = false, battleDoc
         finalizedAt: now,
         challengerState: {
           ...cStats,
-          xpAwarded: cXp,
+          lpAwarded: cLp,
           ratingBefore: ratingUpdate.challenger.before,
           ratingAfter: ratingUpdate.challenger.after,
           ratingDelta: ratingUpdate.challenger.delta,
         },
         opponentState: {
           ...oStats,
-          xpAwarded: oXp,
+          lpAwarded: oLp,
           ratingBefore: ratingUpdate.opponent.before,
           ratingAfter: ratingUpdate.opponent.after,
           ratingDelta: ratingUpdate.opponent.delta,
@@ -614,14 +600,14 @@ async function finalizeBattleIfReady(battleId, { forceExpired = false, battleDoc
       userId: battle.challenger,
       activityType: "battle_completed",
       referenceId: String(battle._id),
-      metadata: { result, score: cStats.score },
+      metadata: { result, score: cStats.score, lpEarned: cLp, battleMode: battle.battleMode },
       dedupeKey: `${battle.challenger}:battle_completed:${battle._id}`,
     }),
     recordArenaActivity({
       userId: battle.opponent,
       activityType: "battle_completed",
       referenceId: String(battle._id),
-      metadata: { result, score: oStats.score },
+      metadata: { result, score: oStats.score, lpEarned: oLp, battleMode: battle.battleMode },
       dedupeKey: `${battle.opponent}:battle_completed:${battle._id}`,
     }),
   ]);
@@ -1143,7 +1129,7 @@ async function getBattleHistory(userId, { filter = "all", page = 1, limit = 15 }
       maxScore: isTerm ? 100 : 10,
       challengeTitle: isTerm ? b.challenge?.title || "Terminal Challenge" : null,
       challengeCategory: isTerm ? b.challenge?.category || "Linux" : null,
-      xpAwarded: myState?.xpAwarded ?? 0,
+      lpAwarded: myState?.lpAwarded ?? 0,
       ratingDelta: myState?.ratingDelta ?? 0,
       ratingAfter: myState?.ratingAfter ?? null,
       eligibleModules: b.eligibleModules,

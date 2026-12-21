@@ -27,11 +27,6 @@ const achievementSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.Mixed,
       required: true,
     },
-    xpBonus: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
     active: {
       type: Boolean,
       default: true,

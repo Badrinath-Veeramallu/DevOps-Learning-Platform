@@ -7,7 +7,7 @@ const {
   getArenaActivityFeed,
   getArenaProfile,
   getArenaAchievements,
-  getXpHistory,
+  getLpHistory,
 } = require("../controllers/arenaController");
 
 router.use(protect);
@@ -17,6 +17,6 @@ router.get("/leaderboard", getArenaLeaderboard);
 router.get("/activity", getArenaActivityFeed);
 router.get("/profile/:userId", getArenaProfile);
 router.get("/achievements", getArenaAchievements);
-router.get("/xp-history", getXpHistory);
+router.get("/lp-history", getLpHistory);
 
 module.exports = router;

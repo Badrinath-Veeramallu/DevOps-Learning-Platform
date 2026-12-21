@@ -1,31 +1,18 @@
-const User = require("../models/User");
 const Progress = require("../models/Progress");
 const AssignmentProgress = require("../models/AssignmentProgress");
-const QuizProgress = require("../models/QuizProgress");
-const Activity = require("../models/Activity");
 const Achievement = require("../models/Achievement");
 const UserAchievement = require("../models/UserAchievement");
-const { XPTransaction } = require("../models/XPTransaction");
 const { ArenaActivity } = require("../models/ArenaActivity");
 const {
   resolveUserTimeZone,
   getUserLearningStreak,
 } = require("./streakService");
-
-/**
- * Configurable backend-authoritative XP reward defaults.
- */
-const XP_REWARDS = {
-  lesson_completion: 10,
-  assignment_completion: 30,
-  quiz_passed: 50,
-  module_completion: 100,
-  pathway_completion: 250,
-  quick_battle_participation: 25,
-  quick_battle_win: 50,
-  terminal_battle_participation: 35,
-  terminal_battle_win: 70,
-};
+const {
+  LP_REWARDS,
+  awardAssignmentTaskLP,
+  awardQuizPassedLP,
+  awardModule24hBonusLP,
+} = require("./learningPointsService");
 
 const PATHWAY_MODULE_TOTALS = {
   git: 7,
@@ -37,16 +24,6 @@ const PATHWAY_MODULE_TOTALS = {
   terraform: 7,
 };
 
-const LEVEL_XP_STEP = 250;
-
-const LEAGUE_TIERS = [
-  { name: "Legend", minXp: 7000 },
-  { name: "Diamond", minXp: 3500 },
-  { name: "Gold", minXp: 1500 },
-  { name: "Silver", minXp: 500 },
-  { name: "Bronze", minXp: 0 },
-];
-
 const DEFAULT_ACHIEVEMENTS = [
   {
     code: "first_steps",
@@ -54,7 +31,6 @@ const DEFAULT_ACHIEVEMENTS = [
     description: "Complete your very first DevOps learning module.",
     icon: "rocket",
     criteria: { type: "modules_completed", threshold: 1 },
-    xpBonus: 0,
     active: true,
   },
   {
@@ -63,7 +39,6 @@ const DEFAULT_ACHIEVEMENTS = [
     description: "Maintain a 7-day learning streak.",
     icon: "flame",
     criteria: { type: "longest_streak", threshold: 7 },
-    xpBonus: 0,
     active: true,
   },
   {
@@ -72,7 +47,6 @@ const DEFAULT_ACHIEVEMENTS = [
     description: "Complete 25 hands-on practical assignments.",
     icon: "terminal",
     criteria: { type: "assignments_completed", threshold: 25 },
-    xpBonus: 0,
     active: true,
   },
   {
@@ -81,46 +55,9 @@ const DEFAULT_ACHIEVEMENTS = [
     description: "Complete all modules in any DevOps learning pathway.",
     icon: "crown",
     criteria: { type: "pathways_completed", threshold: 1 },
-    xpBonus: 0,
     active: true,
   },
 ];
-
-function computeLeague(totalXp = 0) {
-  const xp = Math.max(0, Number(totalXp) || 0);
-  for (const tier of LEAGUE_TIERS) {
-    if (xp >= tier.minXp) {
-      return tier.name;
-    }
-  }
-  return "Bronze";
-}
-
-function computeLevelProgress(totalXp = 0) {
-  const xp = Math.max(0, Number(totalXp) || 0);
-  const level = Math.floor(xp / LEVEL_XP_STEP) + 1;
-  const currentLevelMinXp = (level - 1) * LEVEL_XP_STEP;
-  const nextLevelXp = level * LEVEL_XP_STEP;
-  const xpIntoLevel = xp - currentLevelMinXp;
-  const xpRequiredForLevel = LEVEL_XP_STEP;
-  const progressPercent = Math.min(
-    100,
-    Math.max(0, Math.round((xpIntoLevel / xpRequiredForLevel) * 100))
-  );
-  const league = computeLeague(xp);
-
-  return {
-    totalXp: xp,
-    level,
-    league,
-    currentLevelMinXp,
-    nextLevelXp,
-    xpIntoLevel,
-    xpRequiredForLevel,
-    xpRemainingForNextLevel: Math.max(0, nextLevelXp - xp),
-    progressPercent,
-  };
-}
 
 let achievementsSeededPromise = null;
 async function ensureDefaultAchievements() {
@@ -136,7 +73,6 @@ async function ensureDefaultAchievements() {
               description: def.description,
               icon: def.icon,
               criteria: def.criteria,
-              xpBonus: def.xpBonus,
               active: def.active,
             },
           },
@@ -211,6 +147,7 @@ async function getUserMetricsForAchievements(userId) {
 
 /**
  * Evaluates all active achievement definitions for a user and unlocks any newly qualified ones.
+ * Achievements are strictly tied to verified learning milestones (no XP or levels).
  */
 async function evaluateUserAchievements(userId, { recordFeed = true } = {}) {
   await ensureDefaultAchievements();
@@ -238,7 +175,11 @@ async function evaluateUserAchievements(userId, { recordFeed = true } = {}) {
           unlockedAt: new Date(),
         });
         newlyUnlocked.push({
-          ...def,
+          code: def.code,
+          title: def.title,
+          description: def.description,
+          icon: def.icon,
+          criteria: def.criteria,
           unlockedAt: ua.unlockedAt,
         });
         if (recordFeed) {
@@ -278,259 +219,129 @@ async function evaluateUserAchievements(userId, { recordFeed = true } = {}) {
 }
 
 /**
- * Awards XP idempotently for a verified backend event, updates User.arena, logs ArenaActivity,
- * and evaluates achievements.
+ * Verified completion hooks (Learning Points + Arena Activity + Achievements).
  */
-async function awardXpForEvent({
+async function handleModuleCompleted(
   userId,
-  source,
-  sourceReference,
-  pathwayId = null,
-  amount = null,
-  activityType = null,
-  activityMetadata = {},
-  recordFeed = true,
-  evaluateAchievements = true,
-}) {
-  if (!userId || !source || !sourceReference) {
-    return { awarded: false, reason: "invalid_arguments" };
-  }
-
-  const xpAmount = amount !== null ? Number(amount) : Number(XP_REWARDS[source] || 0);
-  if (xpAmount <= 0) {
-    return { awarded: false, reason: "zero_amount" };
-  }
-
-  const idempotencyKey = `${userId}:${source}:${sourceReference}`;
-
-  try {
-    await XPTransaction.create({
-      userId,
-      amount: xpAmount,
-      source,
-      sourceReference,
-      pathwayId,
-      idempotencyKey,
-    });
-  } catch (err) {
-    if (err && err.code === 11000) {
-      return { awarded: false, duplicate: true };
-    }
-    throw err;
-  }
-
-  // Atomically increment User.arena.totalXp and recompute level & league
-  const updatedUser = await User.findByIdAndUpdate(
+  pathwayId,
+  moduleId,
+  completedModulesList = [],
+  { startedAt = null, completedAt = new Date() } = {}
+) {
+  await recordArenaActivity({
     userId,
-    { $inc: { "arena.totalXp": xpAmount } },
-    { returnDocument: "after" }
+    activityType: "module_completed",
+    referenceId: moduleId,
+    pathwayId,
+    metadata: { moduleId, pathwayId },
+    dedupeKey: `${userId}:module_completed:${moduleId}`,
+  });
+
+  let bonusRes = { awarded: false, amount: 0 };
+  const requiredCount = PATHWAY_MODULE_TOTALS[pathwayId];
+  const isPathwayComplete = Boolean(
+    requiredCount && new Set(completedModulesList).size >= requiredCount
   );
 
-  let levelProgress = null;
-  if (updatedUser) {
-    const prevLevel = updatedUser.arena?.level || 1;
-    levelProgress = computeLevelProgress(updatedUser.arena?.totalXp || 0);
-    if (
-      updatedUser.arena?.level !== levelProgress.level ||
-      updatedUser.arena?.league !== levelProgress.league
-    ) {
-      await User.updateOne(
-        { _id: userId },
-        {
-          $set: {
-            "arena.level": levelProgress.level,
-            "arena.league": levelProgress.league,
-          },
-        }
-      );
-    }
-
-    if (recordFeed && levelProgress.level > prevLevel) {
-      await recordArenaActivity({
+  if (isPathwayComplete) {
+    if (startedAt) {
+      bonusRes = await awardModule24hBonusLP({
         userId,
-        activityType: "level_up",
-        referenceId: `level-${levelProgress.level}`,
-        metadata: {
-          level: levelProgress.level,
-          league: levelProgress.league,
-        },
-        dedupeKey: `${userId}:level_up:${levelProgress.level}`,
+        pathwayId,
+        startedAt,
+        completedAt,
       });
     }
-  }
 
-  if (recordFeed && activityType) {
     await recordArenaActivity({
       userId,
-      activityType,
-      referenceId: sourceReference,
+      activityType: "pathway_completed",
+      referenceId: `pathway:${pathwayId}`,
       pathwayId,
-      metadata: { xpEarned: xpAmount, ...activityMetadata },
-      dedupeKey: `${userId}:${activityType}:${sourceReference}`,
+      metadata: {
+        pathwayId,
+        lpEarned: bonusRes.awarded ? bonusRes.amount : 0,
+      },
+      dedupeKey: `${userId}:pathway_completed:pathway:${pathwayId}`,
     });
   }
 
-  let unlockedAchievements = [];
-  if (evaluateAchievements) {
-    unlockedAchievements = await evaluateUserAchievements(userId, { recordFeed });
-  }
-
+  const unlockedAchievements = await evaluateUserAchievements(userId, { recordFeed: true });
   return {
-    awarded: true,
-    amount: xpAmount,
-    levelProgress,
+    isPathwayComplete,
+    bonusRes,
+    lpAwarded: bonusRes.awarded ? bonusRes.amount : 0,
+    wallet: bonusRes.wallet || null,
     unlockedAchievements,
   };
 }
 
-/**
- * Convenience helpers for verified completion hooks.
- */
-async function handleModuleCompleted(userId, pathwayId, moduleId, completedModulesList = []) {
-  const moduleRes = await awardXpForEvent({
+async function handleAssignmentTaskCompleted(userId, pathwayId, assignment, taskId) {
+  return awardAssignmentTaskLP({
     userId,
-    source: "module_completion",
-    sourceReference: moduleId,
     pathwayId,
-    activityType: "module_completed",
-    activityMetadata: { moduleId, pathwayId },
+    assignment,
+    taskId,
   });
-
-  let pathwayRes = { awarded: false };
-  const requiredCount = PATHWAY_MODULE_TOTALS[pathwayId];
-  if (requiredCount && new Set(completedModulesList).size >= requiredCount) {
-    pathwayRes = await awardXpForEvent({
-      userId,
-      source: "pathway_completion",
-      sourceReference: `pathway:${pathwayId}`,
-      pathwayId,
-      activityType: "pathway_completed",
-      activityMetadata: { pathwayId },
-    });
-  }
-
-  return { moduleRes, pathwayRes };
 }
 
 async function handleAssignmentCompleted(userId, pathwayId, assignmentId) {
-  return awardXpForEvent({
+  await recordArenaActivity({
     userId,
-    source: "assignment_completion",
-    sourceReference: assignmentId,
-    pathwayId,
     activityType: "assignment_completed",
-    activityMetadata: { assignmentId, pathwayId },
-  });
-}
-
-async function handleQuizPassed(userId, pathwayId) {
-  return awardXpForEvent({
-    userId,
-    source: "quiz_passed",
-    sourceReference: `${pathwayId}-quiz`,
+    referenceId: assignmentId,
     pathwayId,
-    activityType: "quiz_passed",
-    activityMetadata: { pathwayId },
+    metadata: { assignmentId, pathwayId },
+    dedupeKey: `${userId}:assignment_completed:${assignmentId}`,
   });
+  return evaluateUserAchievements(userId, { recordFeed: true });
 }
 
-/**
- * Idempotently backfills XP & achievements for a user's existing historical completions.
- */
-async function backfillUserArenaProgress(userId) {
-  const [progressDocs, assignmentDocs, quizDocs] = await Promise.all([
-    Progress.find({ userId }).select("pathwayId completedModules").lean(),
-    AssignmentProgress.find({ userId, status: "completed" })
-      .select("pathwayId assignmentId")
-      .lean(),
-    QuizProgress.find({ userId, hasPassed: true }).select("pathwayId").lean(),
-  ]);
+async function handleQuizPassed(
+  userId,
+  pathwayId,
+  { score = null, totalQuestions = null, isFastTrack = false } = {}
+) {
+  const lpRes = await awardQuizPassedLP({
+    userId,
+    pathwayId,
+    score,
+    totalQuestions,
+    isFastTrack,
+  });
 
-  let awardedCount = 0;
+  await recordArenaActivity({
+    userId,
+    activityType: "quiz_passed",
+    referenceId: `${pathwayId}-quiz`,
+    pathwayId,
+    metadata: {
+      pathwayId,
+      isFastTrack,
+      lpEarned: lpRes.awarded ? lpRes.amount : 0,
+    },
+    dedupeKey: `${userId}:quiz_passed:${pathwayId}-quiz`,
+  });
 
-  for (const doc of progressDocs) {
-    const uniqueMods = [...new Set(doc.completedModules || [])];
-    for (const modId of uniqueMods) {
-      const r = await awardXpForEvent({
-        userId,
-        source: "module_completion",
-        sourceReference: modId,
-        pathwayId: doc.pathwayId,
-        recordFeed: false,
-        evaluateAchievements: false,
-      });
-      if (r.awarded) awardedCount += 1;
-    }
-
-    const requiredCount = PATHWAY_MODULE_TOTALS[doc.pathwayId];
-    if (requiredCount && uniqueMods.length >= requiredCount) {
-      const p = await awardXpForEvent({
-        userId,
-        source: "pathway_completion",
-        sourceReference: `pathway:${doc.pathwayId}`,
-        pathwayId: doc.pathwayId,
-        recordFeed: false,
-        evaluateAchievements: false,
-      });
-      if (p.awarded) awardedCount += 1;
-    }
-  }
-
-  for (const a of assignmentDocs) {
-    const r = await awardXpForEvent({
-      userId,
-      source: "assignment_completion",
-      sourceReference: a.assignmentId,
-      pathwayId: a.pathwayId,
-      recordFeed: false,
-      evaluateAchievements: false,
-    });
-    if (r.awarded) awardedCount += 1;
-  }
-
-  for (const q of quizDocs) {
-    const r = await awardXpForEvent({
-      userId,
-      source: "quiz_passed",
-      sourceReference: `${q.pathwayId}-quiz`,
-      pathwayId: q.pathwayId,
-      recordFeed: false,
-      evaluateAchievements: false,
-    });
-    if (r.awarded) awardedCount += 1;
-  }
-
-  await evaluateUserAchievements(userId, { recordFeed: false });
-  return awardedCount;
-}
-
-async function backfillAllUsersArenaProgress() {
-  await ensureDefaultAchievements();
-  const users = await User.find({ isEmailVerified: true }).select("_id").lean();
-  let totalEventsAwarded = 0;
-  for (const u of users) {
-    totalEventsAwarded += await backfillUserArenaProgress(u._id);
-  }
-  return totalEventsAwarded;
+  const unlockedAchievements = await evaluateUserAchievements(userId, { recordFeed: true });
+  return {
+    ...lpRes,
+    unlockedAchievements,
+  };
 }
 
 module.exports = {
-  XP_REWARDS,
-  LEVEL_XP_STEP,
-  LEAGUE_TIERS,
+  LP_REWARDS,
   DEFAULT_ACHIEVEMENTS,
   PATHWAY_MODULE_TOTALS,
-  computeLeague,
-  computeLevelProgress,
   resolveUserTimeZone,
   getUserLearningStreak,
   ensureDefaultAchievements,
   recordArenaActivity,
+  getUserMetricsForAchievements,
   evaluateUserAchievements,
-  awardXpForEvent,
   handleModuleCompleted,
+  handleAssignmentTaskCompleted,
   handleAssignmentCompleted,
   handleQuizPassed,
-  backfillUserArenaProgress,
-  backfillAllUsersArenaProgress,
 };

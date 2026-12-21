@@ -1041,7 +1041,7 @@ async function getPublicProfile(req, res) {
         );
         const completedPathwaysCount = pathwaySummaries.filter((p) => p.isCompleted).length;
         stats = {
-          xp: totalCompletedModules * 50 + completedPathwaysCount * 200,
+          learningPointsEarned: target.learningPoints?.totalEarned || 0,
           completedModulesCount: totalCompletedModules,
           completedPathwaysCount,
           currentStreak: streak.currentStreak || 0,

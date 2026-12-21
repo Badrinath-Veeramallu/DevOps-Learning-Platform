@@ -502,18 +502,58 @@ async function toggleProgress(req, res) {
       progress.completedModules = [...new Set([...currentModules, moduleId])];
       isNowCompleted = true;
 
+      const now = new Date();
+      if (!progress.startedAt) {
+        progress.startedAt = now;
+      }
+
+      const isNowPathwayComplete = progress.completedModules.length >= pathwayModules.length;
+      if (isNowPathwayComplete && !progress.completedAt) {
+        progress.completedAt = now;
+      }
+
       // Log stop_completed server-side at the moment it becomes completed
       await logActivity(userId, "stop_completed", {
         pathwayId,
         stopSlug: moduleId,
       });
 
-      // Award authoritative Arena XP (non-fatal if Arena fails)
+      progress.lastUpdated = now;
+      await progress.save();
+
+      // Award authoritative LP (24-hour module bonus when applicable) & evaluate achievements
+      let lpResult = { lpAwarded: 0, wallet: null };
       try {
-        await handleModuleCompleted(userId, pathwayId, moduleId, progress.completedModules);
+        lpResult = await handleModuleCompleted(
+          userId,
+          pathwayId,
+          moduleId,
+          progress.completedModules,
+          { startedAt: progress.startedAt, completedAt: progress.completedAt || now }
+        );
       } catch (arenaErr) {
         console.error("[Arena] module completion hook error:", arenaErr.message);
       }
+
+      const totalModules = pathwayModules.length;
+      const completedCount = progress.completedModules.length;
+      const percentage = totalModules > 0 ? Math.round((completedCount / totalModules) * 100) : 0;
+
+      return res.status(200).json({
+        success: true,
+        pathwayId,
+        moduleId,
+        isCompleted: isNowCompleted,
+        completedModules: progress.completedModules,
+        totalModules,
+        completedCount,
+        percentage,
+        lpAwarded: lpResult?.lpAwarded || 0,
+        ...(lpResult?.wallet ? { wallet: lpResult.wallet } : {}),
+        startedAt: progress.startedAt ? progress.startedAt.toISOString() : null,
+        completedAt: progress.completedAt ? progress.completedAt.toISOString() : null,
+        lastUpdated: progress.lastUpdated.toISOString(),
+      });
     }
 
     progress.lastUpdated = new Date();

@@ -41,7 +41,7 @@ const playerResultSchema = new mongoose.Schema(
     answeredCount: { type: Number, default: 0 },
     completionPct: { type: Number, default: 0 },
     commandsExecuted: { type: Number, default: 0 },
-    xpAwarded: { type: Number, default: 0 },
+    lpAwarded: { type: Number, default: 0 },
     ratingBefore: { type: Number, default: null },
     ratingAfter: { type: Number, default: null },
     ratingDelta: { type: Number, default: 0 },

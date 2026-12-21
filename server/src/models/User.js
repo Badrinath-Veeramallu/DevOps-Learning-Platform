@@ -94,21 +94,25 @@ const userSchema = new mongoose.Schema(
         default: true,
       },
     },
-    arena: {
-      totalXp: {
+    learningPoints: {
+      balance: {
         type: Number,
         default: 0,
         min: 0,
       },
-      level: {
+      totalEarned: {
         type: Number,
-        default: 1,
-        min: 1,
+        default: 0,
+        min: 0,
       },
-      league: {
-        type: String,
-        enum: ["Bronze", "Silver", "Gold", "Diamond", "Legend"],
-        default: "Bronze",
+      totalSpent: {
+        type: Number,
+        default: 0,
+        min: 0,
+      },
+      registrationBonusAwarded: {
+        type: Boolean,
+        default: false,
       },
     },
   },
@@ -118,6 +122,7 @@ const userSchema = new mongoose.Schema(
       transform: function (doc, ret) {
         delete ret.password;
         delete ret.__v;
+        delete ret.arena;
         return ret;
       },
     },
@@ -127,7 +132,7 @@ const userSchema = new mongoose.Schema(
 // Sparse unique indexes for Friends System identity lookup
 userSchema.index({ username: 1 }, { unique: true, sparse: true });
 userSchema.index({ friendId: 1 }, { unique: true, sparse: true });
-userSchema.index({ "arena.totalXp": -1 });
+userSchema.index({ "learningPoints.totalEarned": -1 });
 
 // Ensure new users always receive a permanent unique Friend ID, and never regenerate on profile updates
 userSchema.pre("save", async function () {

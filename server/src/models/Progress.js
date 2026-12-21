@@ -18,6 +18,14 @@ const progressSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    startedAt: {
+      type: Date,
+      default: null,
+    },
+    completedAt: {
+      type: Date,
+      default: null,
+    },
     lastUpdated: {
       type: Date,
       default: Date.now,
