@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_bottom_nav_bar.dart';
 import '../../../core/widgets/app_header_bar.dart';
+import '../../../models/learning_points_model.dart';
 import '../../../models/streak_model.dart';
 import '../../../providers/auth_provider.dart';
 import '../../pathway/data/progress_service.dart';
@@ -44,6 +45,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         if (mounted) {
           ProgressService().syncDashboardProgress(userId);
           _fetchStreak();
+          _fetchWallet();
         }
       });
     }
@@ -53,6 +55,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void dispose() {
     ProgressService().removeListener(_onProgressChanged);
     super.dispose();
+  }
+
+  Future<void> _fetchWallet() async {
+    try {
+      final authProvider = context.read<AuthProvider>();
+      final res = await authProvider.apiClient.getLpWallet();
+      if (mounted && res['wallet'] is Map) {
+        authProvider.updateWallet(
+          LpWalletModel.fromJson(
+            Map<String, dynamic>.from(res['wallet'] as Map),
+          ),
+        );
+      }
+    } catch (_) {
+      // Quiet fallback when offline
+    }
   }
 
   Future<void> _fetchStreak() async {
@@ -204,6 +222,50 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
+  Widget _buildLpPill(int balance) {
+    final safeBalance = balance < 0 ? 0 : balance;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
+      decoration: BoxDecoration(
+        color: AppColors.primarySubtle,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.primaryBorder, width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const Icon(
+            Icons.stars_rounded,
+            size: 15,
+            color: AppColors.secondary,
+          ),
+          const SizedBox(width: 4.5),
+          Text(
+            '$safeBalance',
+            style: const TextStyle(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w700,
+              fontSize: 13.5,
+              height: 1.0,
+            ),
+          ),
+          const SizedBox(width: 3.5),
+          const Text(
+            'LP',
+            style: TextStyle(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w500,
+              fontSize: 12.5,
+              height: 1.0,
+              letterSpacing: 0.1,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _handleBottomNavTap(int index) {
     switch (index) {
       case 0:
@@ -286,6 +348,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           streak: _streak,
                           isLoading: _isLoadingStreak,
                         ),
+                        const SizedBox(height: 8),
+                        _buildLpPill(user?.learningPoints.balance ?? 0),
                         const SizedBox(height: 8),
                         Text(
                           'Continue learning or choose a learning path to get started.',

@@ -91,6 +91,10 @@ export const QuickBattlePage = () => {
 
   const loadBattle = useCallback(async (id) => {
     if (!id) return;
+    submittingRef.current = false;
+    setSubmitting(false);
+    setLockedOption(null);
+    setShowReview(false);
     setBattleLoading(true);
     setError("");
     try {
@@ -106,6 +110,8 @@ export const QuickBattlePage = () => {
       if (b?.questions?.length) {
         const firstUnanswered = b.questions.findIndex((q) => !q.mySubmitted);
         setCurrentIdx(firstUnanswered >= 0 ? firstUnanswered : b.questions.length - 1);
+      } else {
+        setCurrentIdx(0);
       }
 
       // Trigger full-screen BATTLE intro ONLY on initial start (never on refresh/reconnect)
@@ -141,21 +147,33 @@ export const QuickBattlePage = () => {
   }, [battleId, loadLobby, loadBattle, searchQuery]);
 
   // Server-authoritative 90-second countdown ticker (starts at backend startTime)
+  const activeBattleId = battle?.id;
+  const activeBattleStatus = battle?.battleStatus;
+  const activeBattleDeadline = battle?.deadline;
+  const activeBattleDurationSeconds = battle?.durationSeconds;
   useEffect(() => {
-    if (!battle || battle.battleStatus !== "active" || !battle.deadline) return undefined;
-    const targetMs = new Date(battle.deadline).getTime();
-    const maxDurationMs = (battle.durationSeconds || 90) * 1000;
+    if (!activeBattleId || activeBattleStatus !== "active" || !activeBattleDeadline) {
+      return undefined;
+    }
+    const targetMs = new Date(activeBattleDeadline).getTime();
+    const maxDurationMs = (activeBattleDurationSeconds || 90) * 1000;
 
     const interval = setInterval(() => {
       const left = Math.min(maxDurationMs, Math.max(0, targetMs - Date.now()));
       setRemainingMs(left);
       if (left <= 0) {
         clearInterval(interval);
-        loadBattle(battle.id);
+        loadBattle(activeBattleId);
       }
     }, 250);
     return () => clearInterval(interval);
-  }, [battle, loadBattle]);
+  }, [
+    activeBattleId,
+    activeBattleStatus,
+    activeBattleDeadline,
+    activeBattleDurationSeconds,
+    loadBattle,
+  ]);
 
   // Socket.IO real-time synchronization (live scores + completion + reconnect)
   useEffect(() => {
@@ -208,6 +226,10 @@ export const QuickBattlePage = () => {
     const onReconnected = (state) => {
       if (battleId && state?.id === battleId) {
         setBattle(state);
+        if (state?.questions?.length) {
+          const firstUnanswered = state.questions.findIndex((item) => !item.mySubmitted);
+          setCurrentIdx(firstUnanswered >= 0 ? firstUnanswered : state.questions.length - 1);
+        }
       }
     };
 
@@ -290,10 +312,20 @@ export const QuickBattlePage = () => {
     }
   };
 
+  const battleQuestions = battle?.questions || [];
+  const firstUnansweredIdx = battleQuestions.findIndex((item) => !item.mySubmitted);
+  const currentQuestion = battleQuestions[currentIdx];
+  const resolvedIdx =
+    !currentQuestion || (currentQuestion.mySubmitted && firstUnansweredIdx >= 0)
+      ? firstUnansweredIdx >= 0
+        ? firstUnansweredIdx
+        : Math.max(0, battleQuestions.length - 1)
+      : currentIdx;
+
   // Instant optimistic UI feedback + immediate backend submission (no artificial delay)
   const handleAutoSubmit = async (optionToSend) => {
     if (!battle || submittingRef.current || submitting) return;
-    const q = battle.questions[currentIdx];
+    const q = battle.questions[resolvedIdx];
     if (!q || q.mySubmitted) return;
 
     submittingRef.current = true;
@@ -325,18 +357,20 @@ export const QuickBattlePage = () => {
         return;
       }
 
-      let nextQuestionIdx = currentIdx;
+      // Compute next unanswered question synchronously before queuing React state updates
+      // (React 19 batches functional updaters asynchronously, so reading a variable mutated inside setBattle stays stale).
+      const currentQuestionId = q.questionId;
+      const nextQuestionIdx = battle.questions.findIndex(
+        (item) => item.questionId !== currentQuestionId && !item.mySubmitted
+      );
+
       setBattle((prev) => {
         if (!prev) return prev;
         const updatedQuestions = prev.questions.map((item) =>
-          item.questionId === q.questionId
+          item.questionId === currentQuestionId
             ? { ...item, mySubmitted: true, mySelectedOption: optionToSend }
             : item
         );
-        const foundNext = updatedQuestions.findIndex((item) => !item.mySubmitted);
-        if (foundNext >= 0) {
-          nextQuestionIdx = foundNext;
-        }
         return {
           ...prev,
           questions: updatedQuestions,
@@ -345,7 +379,9 @@ export const QuickBattlePage = () => {
         };
       });
 
-      setCurrentIdx(nextQuestionIdx);
+      if (nextQuestionIdx >= 0) {
+        setCurrentIdx(nextQuestionIdx);
+      }
       submittingRef.current = false;
       setLockedOption(null);
       setSubmitting(false);
@@ -541,7 +577,7 @@ export const QuickBattlePage = () => {
                         <div className="friend-handles">
                           {opp.username && <span>@{opp.username}</span>}
                           <code>Rating {opp.rating}</code>
-                          <span>Lvl {opp.level}</span>
+                          <span>Rating {opp.rating}</span>
                         </div>
                       </div>
                     </div>
@@ -686,7 +722,7 @@ export const QuickBattlePage = () => {
                   </div>
                 </div>
                 <div className="erp-rewards-row">
-                  <span className="reward-xp-pill">+{myState?.xpAwarded ?? 0} XP</span>
+                  <span className="reward-xp-pill">+{myState?.lpAwarded ?? 0} LP</span>
                   <span
                     className={`reward-elo-pill ${
                       (myState?.ratingDelta ?? 0) >= 0 ? "elo-up" : "elo-down"
@@ -738,7 +774,7 @@ export const QuickBattlePage = () => {
                   </div>
                 </div>
                 <div className="erp-rewards-row">
-                  <span className="reward-xp-pill">+{oppState?.xpAwarded ?? 0} XP</span>
+                  <span className="reward-xp-pill">+{oppState?.lpAwarded ?? 0} LP</span>
                   <span
                     className={`reward-elo-pill ${
                       (oppState?.ratingDelta ?? 0) >= 0 ? "elo-up" : "elo-down"
@@ -847,7 +883,7 @@ export const QuickBattlePage = () => {
   // =========================================================================
   const totalQuestions = battle.questions.length || 10;
   const iFinished = Boolean(myState?.completedAt) || (myState?.answeredCount ?? 0) >= totalQuestions;
-  const activeQuestion = battle.questions[currentIdx];
+  const activeQuestion = battleQuestions[resolvedIdx];
   const isLowTime = remainingMs > 0 && remainingMs <= 15000;
   const progressPct = Math.round(((myState?.answeredCount ?? 0) / totalQuestions) * 100);
 
@@ -930,7 +966,7 @@ export const QuickBattlePage = () => {
             </button>
           </section>
         ) : activeQuestion ? (
-          <section className="esports-question-card">
+          <section key={activeQuestion.questionId} className="esports-question-card">
             <div className="esports-q-topbar">
               <span className="esports-q-counter">
                 Question {activeQuestion.questionNumber} / {totalQuestions}
@@ -951,7 +987,7 @@ export const QuickBattlePage = () => {
                 const isLockedPick = lockedOption === idx;
                 return (
                   <button
-                    key={idx}
+                    key={`${activeQuestion.questionId}-${idx}`}
                     type="button"
                     disabled={submitting || activeQuestion.mySubmitted}
                     className={`esports-option-tile ${isLockedPick ? "tile-locked" : ""}`}

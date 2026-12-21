@@ -42,6 +42,7 @@ class RouteNames {
   static const String terraformQuiz = '/pathways/terraform/quiz';
   static const String pathwayQuiz = '/pathways/:pathwayId/quiz';
   static const String profile = '/profile';
+  static const String lpHistory = '/learning-points/history';
   static const String notificationSettings = '/settings/notifications';
   static const String developerNotificationTest = '/settings/notifications/dev';
 }

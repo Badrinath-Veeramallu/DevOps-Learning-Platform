@@ -1,6 +1,7 @@
 import React, { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { renderInlineCode } from "./utils";
+import { AssignmentAssistancePanel } from "./AssignmentAssistancePanel";
 
 /**
  * Displays completion-based progress (no scores, points, grades, or percentages).
@@ -246,6 +247,10 @@ export const AssignmentInstructionsPanel = ({
   const totalTasks = assignment.tasks.length;
   const completedCount = completedSet.size;
   const isCompleted = status === "completed";
+  const inferredPathwayId = (() => {
+    const m = /^\/pathways\/([a-z0-9_-]+)/i.exec(pathwayBackUrl || "");
+    return m ? m[1].toLowerCase() : null;
+  })();
 
   return (
     <aside
@@ -409,6 +414,14 @@ export const AssignmentInstructionsPanel = ({
             </ul>
           </div>
         )}
+
+      {inferredPathwayId && assignment?.id && (
+        <AssignmentAssistancePanel
+          pathwayId={inferredPathwayId}
+          assignmentId={assignment.id}
+          refreshSignal={completedCount}
+        />
+      )}
     </aside>
   );
 };

@@ -6,26 +6,9 @@ const TABS = [
   { id: "leaderboard", label: "Friends Leaderboard" },
   { id: "activity", label: "Activity Feed" },
   { id: "achievements", label: "Achievements" },
-  { id: "xp", label: "XP History" },
+  { id: "lp", label: "Learning Points History" },
   { id: "battles", label: "Battle History" },
 ];
-
-const LEAGUE_CLASS = {
-  Bronze: "league-bronze",
-  Silver: "league-silver",
-  Gold: "league-gold",
-  Diamond: "league-diamond",
-  Legend: "league-legend",
-};
-
-const SOURCE_LABELS = {
-  lesson_completion: "Lesson Completed",
-  module_completion: "Module Completed",
-  assignment_completion: "Assignment Completed",
-  quiz_passed: "Module Assessment Passed",
-  pathway_completion: "Full Pathway Completed",
-  achievement_bonus: "Achievement Bonus",
-};
 
 function getBrowserTimeZone() {
   try {
@@ -53,12 +36,14 @@ function formatActivityText(item) {
       return `passed the ${(meta.pathwayId || item.pathwayId || "").toUpperCase()} final assessment`;
     case "achievement_earned":
       return `unlocked achievement "${meta.title || item.referenceId}"`;
-    case "level_up":
-      return `reached Level ${meta.level || ""} (${meta.league || "Arena"})`;
     case "streak_milestone":
       return `hit a ${meta.days || ""}-day learning streak`;
+    case "battle_completed":
+      return meta.battleMode === "terminal_battle"
+        ? "completed a Terminal Battle"
+        : "completed a Quick Battle";
     default:
-      return "earned Arena progress";
+      return "earned learning progress";
   }
 }
 
@@ -100,11 +85,12 @@ export const ArenaPage = () => {
   const [achievements, setAchievements] = useState([]);
   const [achLoading, setAchLoading] = useState(false);
 
-  // XP History state
-  const [xpHistory, setXpHistory] = useState([]);
-  const [xpPagination, setXpPagination] = useState(null);
-  const [xpPage, setXpPage] = useState(1);
-  const [xpLoading, setXpLoading] = useState(false);
+  // Learning Points History state
+  const [lpHistory, setLpHistory] = useState([]);
+  const [lpFilter, setLpFilter] = useState("all");
+  const [lpPagination, setLpPagination] = useState(null);
+  const [lpPage, setLpPage] = useState(1);
+  const [lpLoading, setLpLoading] = useState(false);
 
   // Battle History state
   const [battleHistory, setBattleHistory] = useState([]);
@@ -126,33 +112,39 @@ export const ArenaPage = () => {
     }
   }, []);
 
-  const loadLeaderboard = useCallback(async (p = period, page = lbPage) => {
-    setLbLoading(true);
-    setTabError("");
-    try {
-      const res = await arenaAPI.getLeaderboard(p, page, 20);
-      setLeaderboard(res.entries || []);
-      setLbPagination(res.pagination || null);
-    } catch (err) {
-      setTabError(formatArenaError(err, "Friends Leaderboard"));
-    } finally {
-      setLbLoading(false);
-    }
-  }, [period, lbPage]);
+  const loadLeaderboard = useCallback(
+    async (p = period, page = lbPage) => {
+      setLbLoading(true);
+      setTabError("");
+      try {
+        const res = await arenaAPI.getLeaderboard(p, page, 20);
+        setLeaderboard(res.entries || []);
+        setLbPagination(res.pagination || null);
+      } catch (err) {
+        setTabError(formatArenaError(err, "Friends Leaderboard"));
+      } finally {
+        setLbLoading(false);
+      }
+    },
+    [period, lbPage]
+  );
 
-  const loadActivity = useCallback(async (page = actPage) => {
-    setActLoading(true);
-    setTabError("");
-    try {
-      const res = await arenaAPI.getActivity(page, 15);
-      setActivities(res.activities || []);
-      setActPagination(res.pagination || null);
-    } catch (err) {
-      setTabError(formatArenaError(err, "Activity Feed"));
-    } finally {
-      setActLoading(false);
-    }
-  }, [actPage]);
+  const loadActivity = useCallback(
+    async (page = actPage) => {
+      setActLoading(true);
+      setTabError("");
+      try {
+        const res = await arenaAPI.getActivity(page, 15);
+        setActivities(res.activities || []);
+        setActPagination(res.pagination || null);
+      } catch (err) {
+        setTabError(formatArenaError(err, "Activity Feed"));
+      } finally {
+        setActLoading(false);
+      }
+    },
+    [actPage]
+  );
 
   const loadAchievements = useCallback(async () => {
     setAchLoading(true);
@@ -167,19 +159,22 @@ export const ArenaPage = () => {
     }
   }, []);
 
-  const loadXpHistory = useCallback(async (page = xpPage) => {
-    setXpLoading(true);
-    setTabError("");
-    try {
-      const res = await arenaAPI.getXpHistory(page, 20);
-      setXpHistory(res.transactions || []);
-      setXpPagination(res.pagination || null);
-    } catch (err) {
-      setTabError(formatArenaError(err, "XP History"));
-    } finally {
-      setXpLoading(false);
-    }
-  }, [xpPage]);
+  const loadLpHistory = useCallback(
+    async (page = lpPage, type = lpFilter) => {
+      setLpLoading(true);
+      setTabError("");
+      try {
+        const res = await arenaAPI.getLpHistory(page, 20, type);
+        setLpHistory(res.transactions || []);
+        setLpPagination(res.pagination || null);
+      } catch (err) {
+        setTabError(formatArenaError(err, "Learning Points History"));
+      } finally {
+        setLpLoading(false);
+      }
+    },
+    [lpPage, lpFilter]
+  );
 
   const loadBattleHistory = useCallback(
     async (filter = battleFilter, page = battlePage) => {
@@ -203,10 +198,12 @@ export const ArenaPage = () => {
     const handleRefresh = () => loadDashboard();
     window.addEventListener("devops_progress_updated", handleRefresh);
     window.addEventListener("devops_activity_updated", handleRefresh);
+    window.addEventListener("devops_lp_updated", handleRefresh);
     window.addEventListener("focus", handleRefresh);
     return () => {
       window.removeEventListener("devops_progress_updated", handleRefresh);
       window.removeEventListener("devops_activity_updated", handleRefresh);
+      window.removeEventListener("devops_lp_updated", handleRefresh);
       window.removeEventListener("focus", handleRefresh);
     };
   }, [loadDashboard]);
@@ -218,21 +215,27 @@ export const ArenaPage = () => {
   useEffect(() => {
     if (activeTab === "activity") loadActivity(actPage);
     if (activeTab === "achievements") loadAchievements();
-    if (activeTab === "xp") loadXpHistory(xpPage);
+    if (activeTab === "lp") loadLpHistory(lpPage, lpFilter);
     if (activeTab === "battles") loadBattleHistory(battleFilter, battlePage);
   }, [
     activeTab,
     loadActivity,
     actPage,
     loadAchievements,
-    loadXpHistory,
-    xpPage,
+    loadLpHistory,
+    lpPage,
+    lpFilter,
     loadBattleHistory,
     battleFilter,
     battlePage,
   ]);
 
   const player = dashboard?.playerCard;
+  const wallet = player?.wallet || {
+    balance: player?.balance ?? 0,
+    totalEarned: player?.totalEarned ?? 0,
+    totalSpent: player?.totalSpent ?? 0,
+  };
   const activeError = dashError || tabError;
 
   return (
@@ -259,7 +262,8 @@ export const ArenaPage = () => {
                 if (activeTab === "leaderboard") loadLeaderboard(period, lbPage);
                 if (activeTab === "activity") loadActivity(actPage);
                 if (activeTab === "achievements") loadAchievements();
-                if (activeTab === "xp") loadXpHistory(xpPage);
+                if (activeTab === "lp") loadLpHistory(lpPage, lpFilter);
+                if (activeTab === "battles") loadBattleHistory(battleFilter, battlePage);
               }}
             >
               Retry
@@ -267,7 +271,7 @@ export const ArenaPage = () => {
           </div>
         )}
 
-        {/* Gaming-inspired Player Card */}
+        {/* Unified Player Card & Learning Points Wallet */}
         <section className="arena-hero-card">
           {loadingDash && !player ? (
             <div className="arena-loading-box">Loading DevOps Arena profile...</div>
@@ -286,65 +290,62 @@ export const ArenaPage = () => {
             </div>
           ) : (
             <>
-                <div className="arena-player-identity">
-                  <div className="arena-avatar-ring">
-                    {player.avatar ? (
-                      <img src={player.avatar} alt={player.name} className="arena-avatar-img" />
-                    ) : (
-                      <div className="arena-avatar-placeholder" aria-hidden="true">
-                        {player.name ? player.name.charAt(0).toUpperCase() : "P"}
-                      </div>
-                    )}
-                    <span className="arena-level-chip">LVL {player.level ?? 1}</span>
+              <div className="arena-player-identity">
+                <div className="arena-avatar-ring">
+                  {player.avatar ? (
+                    <img src={player.avatar} alt={player.name} className="arena-avatar-img" />
+                  ) : (
+                    <div className="arena-avatar-placeholder" aria-hidden="true">
+                      {player.name ? player.name.charAt(0).toUpperCase() : "P"}
+                    </div>
+                  )}
+                </div>
+
+                <div className="arena-player-meta">
+                  <div className="arena-title-row">
+                    <h1>{player.name || "DevOps Learner"}</h1>
+                  </div>
+                  <div className="arena-handle-row">
+                    {player.username && <span>@{player.username}</span>}
+                    {player.friendId && <code>{player.friendId}</code>}
                   </div>
 
-                  <div className="arena-player-meta">
-                    <div className="arena-title-row">
-                      <h1>{player.name || "DevOps Learner"}</h1>
-                      <span className={`arena-league-badge ${LEAGUE_CLASS[player.league] || "league-bronze"}`}>
-                        {player.league || "Bronze"} League
-                      </span>
+                  {/* Learning Points Wallet Summary */}
+                  <div className="lp-wallet-strip" aria-label="Learning Points Wallet">
+                    <div className="lp-wallet-stat lp-wallet-primary">
+                      <span className="lp-wallet-lbl">Available Learning Points</span>
+                      <strong className="lp-wallet-val">{wallet.balance} LP</strong>
                     </div>
-                    <div className="arena-handle-row">
-                      {player.username && <span>@{player.username}</span>}
-                      {player.friendId && <code>{player.friendId}</code>}
+                    <div className="lp-wallet-stat">
+                      <span className="lp-wallet-lbl">Total Earned</span>
+                      <strong className="lp-wallet-val">{wallet.totalEarned} LP</strong>
                     </div>
-
-                    <div className="arena-xp-bar-block">
-                      <div className="arena-xp-bar-labels">
-                        <span>{player.totalXp ?? 0} Total XP</span>
-                        <span>
-                          {player.xpIntoLevel ?? 0} / {player.xpRequiredForLevel ?? 250} XP to Level {(player.level ?? 1) + 1}
-                        </span>
-                      </div>
-                      <div className="arena-xp-track">
-                        <div
-                          className="arena-xp-fill"
-                          style={{ width: `${player.progressPercent ?? 0}%` }}
-                        />
-                      </div>
+                    <div className="lp-wallet-stat">
+                      <span className="lp-wallet-lbl">Total Spent</span>
+                      <strong className="lp-wallet-val">{wallet.totalSpent} LP</strong>
                     </div>
                   </div>
                 </div>
+              </div>
 
-                <div className="arena-kpi-strip">
-                  <div className="arena-kpi-box">
-                    <span className="arena-kpi-val">#{player.friendsRank ?? 1}</span>
-                    <span className="arena-kpi-lbl">Friends Rank</span>
-                  </div>
-                  <div className="arena-kpi-box">
-                    <span className="arena-kpi-val">{formatStreakDays(player.currentStreak ?? 0)}</span>
-                    <span className="arena-kpi-lbl">Learning Streak</span>
-                  </div>
-                  <div className="arena-kpi-box">
-                    <span className="arena-kpi-val">{player.achievementCount ?? 0}</span>
-                    <span className="arena-kpi-lbl">Achievements</span>
-                  </div>
-                  <div className="arena-kpi-box">
-                    <span className="arena-kpi-val">{player.friendsCount ?? 0}</span>
-                    <span className="arena-kpi-lbl">Friends</span>
-                  </div>
+              <div className="arena-kpi-strip">
+                <div className="arena-kpi-box">
+                  <span className="arena-kpi-val">#{player.friendsRank ?? 1}</span>
+                  <span className="arena-kpi-lbl">Friends Rank</span>
                 </div>
+                <div className="arena-kpi-box">
+                  <span className="arena-kpi-val">{formatStreakDays(player.currentStreak ?? 0)}</span>
+                  <span className="arena-kpi-lbl">Learning Streak</span>
+                </div>
+                <div className="arena-kpi-box">
+                  <span className="arena-kpi-val">{player.achievementCount ?? 0}</span>
+                  <span className="arena-kpi-lbl">Achievements</span>
+                </div>
+                <div className="arena-kpi-box">
+                  <span className="arena-kpi-val">{player.friendsCount ?? 0}</span>
+                  <span className="arena-kpi-lbl">Friends</span>
+                </div>
+              </div>
             </>
           )}
         </section>
@@ -354,7 +355,7 @@ export const ArenaPage = () => {
           <div className="arena-mode-card arena-mode-live">
             <span className="friends-kicker">LIVE · 1v1 FRIENDS</span>
             <h3>Quick Battle</h3>
-            <p>10 timed DevOps questions in a 90-second blitz from shared learning modules. Earn XP and Elo rating.</p>
+            <p>10 timed DevOps questions in a 90-second blitz from shared learning modules. Win +10 LP and Elo rating.</p>
             <Link to="/arena/quick-battle" className="btn-friends-primary">
               Start Quick Battle
             </Link>
@@ -396,7 +397,7 @@ export const ArenaPage = () => {
             <div className="arena-panel-head">
               <div>
                 <h2>Friends Leaderboard</h2>
-                <p>Compare your XP and league standing with accepted friends.</p>
+                <p>Ranked by total lifetime Learning Points earned. Spending LP on hints never lowers your rank.</p>
               </div>
               <div className="arena-period-toggle" role="group" aria-label="Leaderboard period">
                 <button
@@ -443,8 +444,8 @@ export const ArenaPage = () => {
                     style={{
                       padding: "0.85rem 1rem",
                       marginBottom: "1rem",
-                      background: "#f8fafc",
-                      border: "1px solid #e2e8f0",
+                      background: "#fcf8f9",
+                      border: "1px solid #e7d4d7",
                       borderRadius: "10px",
                       display: "flex",
                       justifyContent: "space-between",
@@ -463,7 +464,7 @@ export const ArenaPage = () => {
                   {leaderboard.map((row) => (
                     <div
                       key={row.userId}
-                      className={`arena-lb-row ${row.isCurrentUser ? "arena-lb-self" : ""}`}
+                      className={`arena-lb-row lp-lb-row ${row.isCurrentUser ? "arena-lb-self" : ""}`}
                     >
                       <div className="lb-rank">#{row.rank}</div>
                       <div className="lb-player">
@@ -483,13 +484,7 @@ export const ArenaPage = () => {
                           </div>
                         </div>
                       </div>
-                      <div className="lb-level">Lvl {row.level}</div>
-                      <div>
-                        <span className={`arena-league-badge ${LEAGUE_CLASS[row.league] || "league-bronze"}`}>
-                          {row.league}
-                        </span>
-                      </div>
-                      <div className="lb-xp">{row.xp} XP</div>
+                      <div className="lb-xp">{row.learningPoints ?? row.totalEarned ?? 0} LP earned</div>
                     </div>
                   ))}
                 </div>
@@ -528,7 +523,7 @@ export const ArenaPage = () => {
             <div className="arena-panel-head">
               <div>
                 <h2>Friends Activity Feed</h2>
-                <p>Recent completions, achievements, level-ups, and streak milestones.</p>
+                <p>Recent completions, achievements, battles, and streak milestones.</p>
               </div>
             </div>
 
@@ -565,8 +560,8 @@ export const ArenaPage = () => {
                         {new Date(item.createdAt).toLocaleString()}
                       </span>
                     </div>
-                    {item.metadata?.xpEarned && (
-                      <span className="feed-xp-pill">+{item.metadata.xpEarned} XP</span>
+                    {item.metadata?.lpEarned > 0 && (
+                      <span className="feed-lp-pill is-earned">+{item.metadata.lpEarned} LP</span>
                     )}
                   </div>
                 ))}
@@ -640,60 +635,85 @@ export const ArenaPage = () => {
           </section>
         )}
 
-        {/* TAB 4: XP HISTORY */}
-        {activeTab === "xp" && (
+        {/* TAB 4: LEARNING POINTS HISTORY */}
+        {activeTab === "lp" && (
           <section className="arena-panel">
             <div className="arena-panel-head">
               <div>
-                <h2>XP Transaction History</h2>
-                <p>Verified server-awarded XP events.</p>
+                <h2>Learning Points History</h2>
+                <p>Every verified earned reward and hint or solution spend.</p>
+              </div>
+              <div className="arena-period-toggle" role="group" aria-label="Transaction filter">
+                {["all", "earned", "spent"].map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    className={lpFilter === f ? "period-btn active" : "period-btn"}
+                    onClick={() => {
+                      setLpFilter(f);
+                      setLpPage(1);
+                    }}
+                  >
+                    {f.charAt(0).toUpperCase() + f.slice(1)}
+                  </button>
+                ))}
               </div>
             </div>
 
-            {xpLoading ? (
-              <div className="friends-empty-state">Loading XP history...</div>
-            ) : xpHistory.length === 0 ? (
-              <div className="friends-empty-state">Complete modules, assignments, or quizzes to earn XP!</div>
+            {lpLoading ? (
+              <div className="friends-empty-state">Loading Learning Points history...</div>
+            ) : lpHistory.length === 0 ? (
+              <div className="friends-empty-state">
+                No Learning Points transactions found for this filter yet.
+              </div>
             ) : (
               <div className="arena-xp-list">
-                {xpHistory.map((tx) => (
-                  <div key={tx.id} className="arena-xp-row">
-                    <div>
-                      <strong>{SOURCE_LABELS[tx.source] || tx.source}</strong>
-                      <div className="lb-sub">
-                        {tx.sourceReference}
-                        {tx.pathwayId ? ` · ${tx.pathwayId.toUpperCase()}` : ""}
+                {lpHistory.map((tx) => {
+                  const isSpent = tx.type === "spent";
+                  return (
+                    <div key={tx.id} className="arena-xp-row">
+                      <div>
+                        <strong>{tx.description}</strong>
+                        <div className="lb-sub">
+                          <span className={`lp-tx-type-badge ${isSpent ? "is-spent" : "is-earned"}`}>
+                            {isSpent ? "Spent" : "Earned"}
+                          </span>{" "}
+                          {tx.referenceId}
+                          {tx.pathwayId ? ` · ${tx.pathwayId.toUpperCase()}` : ""}
+                        </div>
+                      </div>
+                      <div className="xp-tx-right">
+                        <span className={`feed-lp-pill ${isSpent ? "is-spent" : "is-earned"}`}>
+                          {isSpent ? `-${tx.amount} LP` : `+${tx.amount} LP`}
+                        </span>
+                        <span className="feed-time">
+                          {new Date(tx.createdAt).toLocaleString()}
+                        </span>
                       </div>
                     </div>
-                    <div className="xp-tx-right">
-                      <span className="feed-xp-pill">+{tx.amount} XP</span>
-                      <span className="feed-time">
-                        {new Date(tx.createdAt).toLocaleDateString()}
-                      </span>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
 
-            {xpPagination && xpPagination.totalPages > 1 && (
+            {lpPagination && lpPagination.totalPages > 1 && (
               <div className="friends-pagination">
                 <button
                   type="button"
                   className="btn-page"
-                  disabled={xpLoading || xpPage <= 1}
-                  onClick={() => setXpPage((p) => p - 1)}
+                  disabled={lpLoading || lpPage <= 1}
+                  onClick={() => setLpPage((p) => p - 1)}
                 >
                   &larr; Previous
                 </button>
                 <span className="pagination-meta">
-                  Page {xpPagination.page} of {xpPagination.totalPages}
+                  Page {lpPagination.page} of {lpPagination.totalPages}
                 </span>
                 <button
                   type="button"
                   className="btn-page"
-                  disabled={xpLoading || xpPage >= xpPagination.totalPages}
-                  onClick={() => setXpPage((p) => p + 1)}
+                  disabled={lpLoading || lpPage >= lpPagination.totalPages}
+                  onClick={() => setLpPage((p) => p + 1)}
                 >
                   Next &rarr;
                 </button>
@@ -708,7 +728,7 @@ export const ArenaPage = () => {
             <div className="arena-panel-head">
               <div>
                 <h2>Battle History</h2>
-                <p>Review your completed Quick Battles, scores, and rating changes.</p>
+                <p>Review your completed Quick Battles, scores, LP earned, and rating changes.</p>
               </div>
               <div className="arena-period-toggle" role="group" aria-label="Battle history filter">
                 {["all", "wins", "losses", "draws"].map((f) => (
@@ -773,7 +793,7 @@ export const ArenaPage = () => {
                       >
                         {b.outcome.toUpperCase()} ({b.ratingDelta >= 0 ? `+${b.ratingDelta}` : b.ratingDelta} Elo)
                       </span>
-                      <span className="feed-time">+{b.xpAwarded} XP</span>
+                      <span className="feed-time">+{b.lpAwarded ?? 0} LP</span>
                     </div>
                   </div>
                 ))}

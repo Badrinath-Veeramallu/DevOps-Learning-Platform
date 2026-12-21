@@ -1,3 +1,5 @@
+import 'learning_points_model.dart';
+
 /// User data model representing the authenticated profile from the backend.
 ///
 /// Handles contract nuances between endpoints:
@@ -13,6 +15,7 @@ class UserModel {
   final bool isEmailVerified;
   final String authProvider;
   final DateTime? createdAt;
+  final LpWalletModel learningPoints;
 
   const UserModel({
     required this.id,
@@ -23,6 +26,7 @@ class UserModel {
     this.isEmailVerified = true,
     this.authProvider = 'local',
     this.createdAt,
+    this.learningPoints = const LpWalletModel(),
   });
 
   /// Factory constructor to deserialize JSON received from Express API.
@@ -38,6 +42,11 @@ class UserModel {
       createdAt: json['createdAt'] != null
           ? DateTime.tryParse(json['createdAt'].toString())
           : null,
+      learningPoints: json['learningPoints'] is Map
+          ? LpWalletModel.fromJson(
+              Map<String, dynamic>.from(json['learningPoints'] as Map),
+            )
+          : const LpWalletModel(),
     );
   }
 
@@ -52,6 +61,7 @@ class UserModel {
       'isEmailVerified': isEmailVerified,
       'authProvider': authProvider,
       if (createdAt != null) 'createdAt': createdAt!.toIso8601String(),
+      'learningPoints': learningPoints.toJson(),
     };
   }
 
@@ -65,6 +75,7 @@ class UserModel {
     bool? isEmailVerified,
     String? authProvider,
     DateTime? createdAt,
+    LpWalletModel? learningPoints,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -75,6 +86,7 @@ class UserModel {
       isEmailVerified: isEmailVerified ?? this.isEmailVerified,
       authProvider: authProvider ?? this.authProvider,
       createdAt: createdAt ?? this.createdAt,
+      learningPoints: learningPoints ?? this.learningPoints,
     );
   }
 }

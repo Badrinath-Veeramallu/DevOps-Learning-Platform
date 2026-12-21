@@ -293,6 +293,18 @@ export const assignmentsAPI = {
       { method: "POST" }
     ),
 
+  getAssignmentAssistance: (pathwayId, assignmentId) =>
+    request(
+      `/assignments/${encodeURIComponent(pathwayId)}/${encodeURIComponent(assignmentId)}/assistance`,
+      { method: "GET" }
+    ),
+
+  unlockAssignmentAssistance: (pathwayId, assignmentId, tier) =>
+    request(
+      `/assignments/${encodeURIComponent(pathwayId)}/${encodeURIComponent(assignmentId)}/assistance/${encodeURIComponent(tier)}/unlock`,
+      { method: "POST" }
+    ),
+
   // Backward-compatible module aliases delegating to unified endpoints
   listGitAssignments: () => assignmentsAPI.listAssignments("git"),
   getGitAssignment: (assignmentId) => assignmentsAPI.getAssignment("git", assignmentId),
@@ -468,10 +480,28 @@ export const arenaAPI = {
       method: "GET",
     }),
 
-  getXpHistory: (page = 1, limit = 20) =>
-    request(`/arena/xp-history?page=${page}&limit=${limit}`, {
+  getLpHistory: (page = 1, limit = 20, type = "all") =>
+    request(
+      `/arena/lp-history?page=${page}&limit=${limit}${
+        type === "earned" || type === "spent" ? `&type=${encodeURIComponent(type)}` : ""
+      }`,
+      { method: "GET" }
+    ),
+};
+
+export const learningPointsAPI = {
+  getWallet: () =>
+    request("/learning-points/wallet", {
       method: "GET",
     }),
+
+  getHistory: (page = 1, limit = 20, type = "all") =>
+    request(
+      `/learning-points/history?page=${page}&limit=${limit}${
+        type === "earned" || type === "spent" ? `&type=${encodeURIComponent(type)}` : ""
+      }`,
+      { method: "GET" }
+    ),
 };
 
 export const battleAPI = {

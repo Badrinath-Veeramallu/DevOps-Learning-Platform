@@ -267,14 +267,14 @@ export const FriendProfilePage = () => {
             </div>
           ) : (
             <div className="friend-profile-sections">
-              {/* Streaks & XP */}
+              {/* Streaks & Learning Points */}
               <section className="friend-detail-section">
                 <h3>Streaks &amp; Achievements</h3>
                 {profile.privacy?.showStreaksAndAchievements && profile.stats ? (
                   <div className="friend-stats-row">
                     <div className="friend-stat-box">
-                      <span className="stat-num">{profile.stats.xp}</span>
-                      <span className="stat-lbl">Total XP</span>
+                      <span className="stat-num">{profile.stats.learningPointsEarned ?? 0} LP</span>
+                      <span className="stat-lbl">Total Earned</span>
                     </div>
                     <div className="friend-stat-box">
                       <span className="stat-num">{profile.stats.currentStreak}</span>

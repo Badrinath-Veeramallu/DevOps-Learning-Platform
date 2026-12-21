@@ -60,7 +60,7 @@ class ApiException implements Exception {
           final message =
               data['message'] as String? ??
               'An unexpected server error occurred.';
-          final code = data['code'] as String?;
+          final code = (data['code'] ?? data['errorCode'])?.toString();
           final isEmailVerified = data['isEmailVerified'] ?? true;
           final email = data['email'] as String?;
           final rawRetryAfter = data['retryAfter'] ?? data['retryAfterSeconds'];

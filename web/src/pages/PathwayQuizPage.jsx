@@ -566,6 +566,12 @@ export const PathwayQuizPage = ({ pathwayId: propPathwayId }) => {
                 Back to Roadmap
               </Link>
 
+              {isPass && result?.lpAwarded > 0 && (
+                <div className="feed-lp-pill is-earned" style={{ alignSelf: "center" }}>
+                  +{result.lpAwarded} LP Earned
+                </div>
+              )}
+
               {isPass && NEXT_PATHWAY[pathwayId] && (
                 <Link
                   to={`/pathways/${NEXT_PATHWAY[pathwayId]}`}

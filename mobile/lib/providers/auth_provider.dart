@@ -7,6 +7,7 @@ import '../core/storage/secure_storage_service.dart';
 import '../features/notifications/services/push_notification_service.dart';
 import '../features/pathway/data/activity_service.dart';
 import '../features/pathway/data/progress_service.dart';
+import '../models/learning_points_model.dart';
 import '../models/user_model.dart';
 
 /// Central state manager for authentication and user sessions.
@@ -266,6 +267,18 @@ class AuthProvider extends ChangeNotifier {
     _user = null;
     _errorMessage = null;
     _isInitialized = true;
+    notifyListeners();
+  }
+
+  /// Update the locally cached Learning Points wallet without mutating auth state.
+  void updateWallet(LpWalletModel wallet) {
+    if (_user == null) return;
+    if (_user!.learningPoints.balance == wallet.balance &&
+        _user!.learningPoints.totalEarned == wallet.totalEarned &&
+        _user!.learningPoints.totalSpent == wallet.totalSpent) {
+      return;
+    }
+    _user = _user!.copyWith(learningPoints: wallet);
     notifyListeners();
   }
 

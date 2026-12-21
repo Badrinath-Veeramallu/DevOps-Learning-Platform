@@ -9,3 +9,4 @@ export {
   AssignmentProgressIndicator,
   AssignmentResetModal,
 } from "./AssignmentSplitComponents";
+export { AssignmentAssistancePanel } from "./AssignmentAssistancePanel";

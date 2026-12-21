@@ -580,7 +580,7 @@ export const TerminalBattlePage = () => {
                       <strong>{opp.name}</strong>{" "}
                       {opp.username && <span style={{ color: "#64748b" }}>(@{opp.username})</span>}
                       <div className="lb-sub">
-                        {opp.league} · Level {opp.level} · Rating {opp.rating}
+                        Rating {opp.rating}
                       </div>
                     </div>
                     {opp.inActiveBattle ? (
@@ -715,7 +715,7 @@ export const TerminalBattlePage = () => {
                   </div>
                 </div>
                 <div className="erp-rewards-row">
-                  <span className="reward-xp-pill">+{myState?.xpAwarded ?? 0} XP</span>
+                  <span className="reward-xp-pill">+{myState?.lpAwarded ?? 0} LP</span>
                   <span
                     className={`reward-elo-pill ${
                       (myState?.ratingDelta ?? 0) >= 0 ? "elo-up" : "elo-down"
@@ -763,7 +763,7 @@ export const TerminalBattlePage = () => {
                   </div>
                 </div>
                 <div className="erp-rewards-row">
-                  <span className="reward-xp-pill">+{oppState?.xpAwarded ?? 0} XP</span>
+                  <span className="reward-xp-pill">+{oppState?.lpAwarded ?? 0} LP</span>
                   <span
                     className={`reward-elo-pill ${
                       (oppState?.ratingDelta ?? 0) >= 0 ? "elo-up" : "elo-down"

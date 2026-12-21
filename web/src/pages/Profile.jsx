@@ -1,10 +1,36 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { ActivityHeatmap } from "../components/ActivityHeatmap";
+import { learningPointsAPI } from "../services/api";
 
 export const Profile = () => {
   const { user, updateProfile } = useAuth();
+  const [lpWallet, setLpWallet] = useState(
+    user?.learningPoints || { balance: 0, totalEarned: 0, totalSpent: 0 }
+  );
+
+  useEffect(() => {
+    let active = true;
+    const loadWallet = async () => {
+      try {
+        const res = await learningPointsAPI.getWallet();
+        if (active && res?.wallet) setLpWallet(res.wallet);
+      } catch {
+        // Fallback to auth user wallet if offline
+      }
+    };
+    loadWallet();
+    const handleLpUpdate = (e) => {
+      if (e?.detail?.wallet) setLpWallet(e.detail.wallet);
+      else loadWallet();
+    };
+    window.addEventListener("devops_lp_updated", handleLpUpdate);
+    return () => {
+      active = false;
+      window.removeEventListener("devops_lp_updated", handleLpUpdate);
+    };
+  }, []);
   const [isEditing, setIsEditing] = useState(false);
   const [nameInput, setNameInput] = useState(user?.name || "");
   const [bioInput, setBioInput] = useState(user?.bio || "");
@@ -266,6 +292,32 @@ export const Profile = () => {
             </form>
           )}
 
+          {/* Learning Points Wallet Section */}
+          <div className="profile-section">
+            <div className="lp-profile-wallet-head">
+              <h3 className="profile-section-title" style={{ marginBottom: 0 }}>
+                Learning Points Wallet
+              </h3>
+              <Link to="/arena" className="lp-profile-history-link">
+                View Learning Points History &rarr;
+              </Link>
+            </div>
+            <div className="lp-wallet-strip" style={{ marginTop: "0.75rem" }}>
+              <div className="lp-wallet-stat lp-wallet-primary">
+                <span className="lp-wallet-lbl">Available Learning Points</span>
+                <strong className="lp-wallet-val">{lpWallet.balance ?? 0} LP</strong>
+              </div>
+              <div className="lp-wallet-stat">
+                <span className="lp-wallet-lbl">Total Earned</span>
+                <strong className="lp-wallet-val">{lpWallet.totalEarned ?? 0} LP</strong>
+              </div>
+              <div className="lp-wallet-stat">
+                <span className="lp-wallet-lbl">Total Spent</span>
+                <strong className="lp-wallet-val">{lpWallet.totalSpent ?? 0} LP</strong>
+              </div>
+            </div>
+          </div>
+
           {/* Personal Information Section */}
           <div className="profile-section">
             <h3 className="profile-section-title">Personal Information</h3>
@@ -352,8 +404,8 @@ export const Profile = () => {
 
               <label className="privacy-toggle-row">
                 <div>
-                  <strong>Show Streaks &amp; XP</strong>
-                  <p>Allow other users to see your learning streaks, XP, and completed pathways.</p>
+                  <strong>Show Streaks &amp; Achievements</strong>
+                  <p>Allow other users to see your learning streaks, Learning Points earned, and completed pathways.</p>
                 </div>
                 <input
                   type="checkbox"
@@ -366,7 +418,7 @@ export const Profile = () => {
               <label className="privacy-toggle-row">
                 <div>
                   <strong>Show Arena Activity Feed</strong>
-                  <p>Share your completions, level-ups, and achievements in friends&apos; Arena feeds.</p>
+                  <p>Share your completions, battles, and achievements in friends&apos; Arena feeds.</p>
                 </div>
                 <input
                   type="checkbox"

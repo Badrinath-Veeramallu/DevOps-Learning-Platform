@@ -12,14 +12,6 @@ const PATHWAY_LABELS = {
   terraform: "Terraform IaC",
 };
 
-const LEAGUE_CLASS = {
-  Bronze: "league-bronze",
-  Silver: "league-silver",
-  Gold: "league-gold",
-  Diamond: "league-diamond",
-  Legend: "league-legend",
-};
-
 export const ArenaPlayerProfilePage = () => {
   const { userId } = useParams();
   const [profile, setProfile] = useState(null);
@@ -110,7 +102,7 @@ export const ArenaPlayerProfilePage = () => {
           </div>
         )}
 
-        {/* Gaming Player Header Card */}
+        {/* Player Header Card */}
         <section className="arena-hero-card">
           <div className="arena-player-identity">
             <div className="arena-avatar-ring">
@@ -121,15 +113,11 @@ export const ArenaPlayerProfilePage = () => {
                   {profile.name ? profile.name.charAt(0).toUpperCase() : "P"}
                 </div>
               )}
-              <span className="arena-level-chip">LVL {profile.level}</span>
             </div>
 
             <div className="arena-player-meta">
               <div className="arena-title-row">
                 <h1>{profile.name}</h1>
-                <span className={`arena-league-badge ${LEAGUE_CLASS[profile.league] || "league-bronze"}`}>
-                  {profile.league} League
-                </span>
               </div>
               <div className="arena-handle-row">
                 {profile.username && <span>@{profile.username}</span>}
@@ -137,19 +125,23 @@ export const ArenaPlayerProfilePage = () => {
               </div>
               {profile.bio && <p className="arena-player-bio">{profile.bio}</p>}
 
-              <div className="arena-xp-bar-block">
-                <div className="arena-xp-bar-labels">
-                  <span>{profile.totalXp} Total XP</span>
-                  <span>
-                    {profile.xpIntoLevel} / {profile.xpRequiredForLevel} XP to Level {profile.level + 1}
-                  </span>
+              <div className="lp-wallet-strip">
+                <div className="lp-wallet-stat lp-wallet-primary">
+                  <span className="lp-wallet-lbl">Total Learning Points Earned</span>
+                  <strong className="lp-wallet-val">{profile.totalEarned ?? 0} LP</strong>
                 </div>
-                <div className="arena-xp-track">
-                  <div
-                    className="arena-xp-fill"
-                    style={{ width: `${profile.progressPercent}%` }}
-                  />
-                </div>
+                {profile.wallet && (
+                  <>
+                    <div className="lp-wallet-stat">
+                      <span className="lp-wallet-lbl">Available Balance</span>
+                      <strong className="lp-wallet-val">{profile.wallet.balance ?? 0} LP</strong>
+                    </div>
+                    <div className="lp-wallet-stat">
+                      <span className="lp-wallet-lbl">Total Spent</span>
+                      <strong className="lp-wallet-val">{profile.wallet.totalSpent ?? 0} LP</strong>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </div>

@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../models/assignment_model.dart';
 import '../controllers/assignment_session_controller.dart';
+import '../widgets/assignment_assistance_panel.dart';
 import '../widgets/assignment_reset_dialog.dart';
 import '../widgets/assignment_task_cell_card.dart';
 import '../widgets/inline_formatted_text.dart';
@@ -346,6 +347,15 @@ class _AssignmentTaskScreenState extends State<AssignmentTaskScreen> {
 
                         // B. Interactive Execution Cell + Output Directly Underneath
                         AssignmentTaskCellCard(controller: c, task: task),
+
+                        const SizedBox(height: 16),
+
+                        // C. Unified Learning Points Assistance Panel (Hints 1-3 + Complete Solution)
+                        AssignmentAssistancePanel(
+                          pathwayId: c.pathwayId,
+                          assignmentId: c.assignmentId,
+                          refreshSignal: c.completedCount,
+                        ),
                       ],
                     ),
                   ),
@@ -414,11 +424,6 @@ class _AssignmentTaskScreenState extends State<AssignmentTaskScreen> {
     required bool isCompleted,
   }) {
     final status = c.cellStatusFor(task);
-    final hintsCount = task.hints.length;
-    final hintsShown = c.hintsShownFor(task.id);
-    final revealedCmds = c.revealedCommandsFor(task.id);
-    final revealedPr = c.revealedPrFor(task.id);
-    final revealedOpt = c.revealedCorrectOptionFor(task.id);
 
     final Color statusBg = isCompleted
         ? AppColors.successBg
@@ -538,198 +543,6 @@ class _AssignmentTaskScreenState extends State<AssignmentTaskScreen> {
                 style: AppTypography.bodyMedium.copyWith(
                   color: AppColors.textMain,
                   height: 1.5,
-                ),
-              ),
-            ),
-          ],
-
-          // Progressive Hints & On-Demand Solution
-          if (hintsCount > 0 ||
-              task.type == 'terminal' ||
-              task.type == 'pull_request' ||
-              task.type == 'knowledge') ...[
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                if (hintsCount > 0)
-                  OutlinedButton.icon(
-                    onPressed: hintsShown >= hintsCount
-                        ? null
-                        : () => c.showNextHint(task.id, hintsCount),
-                    icon: const Icon(Icons.lightbulb_outline_rounded, size: 15),
-                    label: Text(
-                      hintsShown == 0
-                          ? 'Hint'
-                          : hintsShown < hintsCount
-                          ? 'Next Hint ($hintsShown/$hintsCount)'
-                          : 'Hints ($hintsShown/$hintsCount)',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.warningText,
-                      side: const BorderSide(color: AppColors.warningBorder),
-                      backgroundColor: AppColors.warningBg,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                if (!c.hasRevealedSolution(task.id) &&
-                    (task.type == 'terminal' ||
-                        task.type == 'pull_request' ||
-                        task.type == 'knowledge'))
-                  OutlinedButton.icon(
-                    onPressed: c.loadingSolutionTaskId == task.id
-                        ? null
-                        : () => c.revealSolution(task.id),
-                    icon: const Icon(Icons.visibility_outlined, size: 15),
-                    label: Text(
-                      c.loadingSolutionTaskId == task.id
-                          ? 'Loading...'
-                          : 'Show Solution',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.primaryBorder),
-                      backgroundColor: AppColors.primarySubtle,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-
-          // Shown Hints Box
-          if (hintsShown > 0) ...[
-            const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.warningBg,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.warningBorder),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (int i = 0; i < hintsShown && i < hintsCount; i++)
-                    Padding(
-                      padding: EdgeInsets.only(
-                        bottom: i < hintsShown - 1 ? 4 : 0,
-                      ),
-                      child: InlineFormattedText(
-                        text: '${i + 1}. ${task.hints[i]}',
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.warningText,
-                          fontSize: 12.5,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-
-          // Revealed Solution Box
-          if (revealedCmds != null && revealedCmds.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFF475569)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Solution Commands:',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFFCBD5E1),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  SelectableText(
-                    revealedCmds.join('\n'),
-                    style: const TextStyle(
-                      fontFamily: 'monospace',
-                      fontSize: 12.5,
-                      color: Color(0xFF86EFAC),
-                      height: 1.45,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-
-          if (revealedPr != null) ...[
-            const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFF475569)),
-              ),
-              child: Text(
-                'Expected PR: ${revealedPr['sourceBranch']} -> ${revealedPr['targetBranch']}\nTitle: ${revealedPr['title']}',
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 12,
-                  color: Color(0xFF86EFAC),
-                ),
-              ),
-            ),
-          ],
-
-          if (revealedOpt != null &&
-              revealedOpt >= 0 &&
-              revealedOpt < task.options.length) ...[
-            const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.successBg,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.successBorder),
-              ),
-              child: Text(
-                'Solution: ${task.options[revealedOpt]}',
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.successText,
-                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),

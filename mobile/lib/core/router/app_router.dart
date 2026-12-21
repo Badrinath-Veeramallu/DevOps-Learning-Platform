@@ -26,6 +26,7 @@ import '../../features/pathway/screens/kubernetes_pathway_screen.dart';
 import '../../features/pathway/screens/linux_pathway_screen.dart';
 import '../../features/pathway/screens/terraform_pathway_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
+import '../../features/learning_points/screens/lp_history_screen.dart';
 import '../../features/quiz/screens/pathway_quiz_screen.dart';
 import '../../providers/auth_provider.dart';
 import 'route_names.dart';
@@ -96,6 +97,7 @@ class AppRouter {
             location.startsWith('/pathways/terraform') ||
             location.startsWith('/pathways/') ||
             location == RouteNames.profile ||
+            location == RouteNames.lpHistory ||
             location == RouteNames.notificationSettings ||
             location == RouteNames.developerNotificationTest;
 
@@ -445,6 +447,13 @@ class AppRouter {
           name: 'profile',
           builder: (BuildContext context, GoRouterState state) {
             return const ProfileScreen();
+          },
+        ),
+        GoRoute(
+          path: RouteNames.lpHistory,
+          name: 'lpHistory',
+          builder: (BuildContext context, GoRouterState state) {
+            return const LpHistoryScreen();
           },
         ),
         GoRoute(

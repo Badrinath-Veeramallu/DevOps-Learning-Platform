@@ -8,7 +8,9 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_bottom_nav_bar.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_header_bar.dart';
+import '../../../models/learning_points_model.dart';
 import '../../../providers/auth_provider.dart';
+import '../../learning_points/widgets/lp_wallet_card.dart';
 import '../widgets/activity_heatmap.dart';
 
 /// Full feature and UI parity Profile Screen matching Web's `Profile.jsx`.
@@ -31,6 +33,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _isSavingName = false;
   String? _nameError;
   String? _successMessage;
+  bool _loadingWallet = false;
 
   @override
   void initState() {
@@ -39,6 +42,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _nameController = TextEditingController(
       text: authProvider.user?.name ?? '',
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshWallet());
+  }
+
+  Future<void> _refreshWallet() async {
+    if (!mounted) return;
+    setState(() => _loadingWallet = true);
+    try {
+      final authProvider = context.read<AuthProvider>();
+      final res = await authProvider.apiClient.getLpWallet();
+      if (mounted && res['wallet'] is Map) {
+        authProvider.updateWallet(
+          LpWalletModel.fromJson(
+            Map<String, dynamic>.from(res['wallet'] as Map),
+          ),
+        );
+      }
+    } catch (_) {
+      // Quiet fallback to cached wallet
+    } finally {
+      if (mounted) setState(() => _loadingWallet = false);
+    }
   }
 
   @override
@@ -438,6 +462,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _buildInfoRow(label: 'Member Since', value: memberSince),
                   ],
                 ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // Learning Points Wallet & History
+              LpWalletCard(
+                wallet: user?.learningPoints ?? const LpWalletModel(),
+                isLoading: _loadingWallet && (user?.learningPoints.totalEarned ?? 0) == 0,
+                onViewHistory: () => context.push(RouteNames.lpHistory),
               ),
 
               const SizedBox(height: 20),

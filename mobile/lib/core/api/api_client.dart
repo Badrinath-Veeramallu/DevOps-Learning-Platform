@@ -810,4 +810,72 @@ class ApiClient {
       throw ApiException.fromDioException(e);
     }
   }
+
+  // ---------------------------------------------------------------------------
+  // Learning Points (LP) & Assignment Assistance APIs
+  // ---------------------------------------------------------------------------
+
+  /// Fetch the authenticated user's Learning Points wallet and server rules/pricing.
+  Future<Map<String, dynamic>> getLpWallet() async {
+    try {
+      final response = await _dio.get('/learning-points/wallet');
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Fetch paginated Learning Points transaction history (earned & spent).
+  Future<Map<String, dynamic>> getLpHistory({
+    int page = 1,
+    int limit = 20,
+    String type = 'all',
+  }) async {
+    try {
+      final response = await _dio.get(
+        '/learning-points/history',
+        queryParameters: {
+          'page': page,
+          'limit': limit,
+          if (type == 'earned' || type == 'spent') 'type': type,
+        },
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Fetch server-defined hint/solution pricing, lock states, wallet balance,
+  /// and unlocked content for one assignment.
+  Future<Map<String, dynamic>> getAssignmentAssistance({
+    required String pathwayId,
+    required String assignmentId,
+  }) async {
+    try {
+      final response = await _dio.get(
+        '/assignments/${Uri.encodeComponent(pathwayId)}/${Uri.encodeComponent(assignmentId)}/assistance',
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Purchase and permanently unlock an assignment assistance tier
+  /// ('hint_1', 'hint_2', 'hint_3', or 'solution') using backend-enforced pricing.
+  Future<Map<String, dynamic>> unlockAssignmentAssistance({
+    required String pathwayId,
+    required String assignmentId,
+    required String tier,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/assignments/${Uri.encodeComponent(pathwayId)}/${Uri.encodeComponent(assignmentId)}/assistance/${Uri.encodeComponent(tier)}/unlock',
+      );
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
 }
