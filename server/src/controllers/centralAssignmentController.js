@@ -18,6 +18,11 @@ const {
   getAssignmentAssistanceSummary,
 } = require("../data/assignmentAssistance");
 const { resolveModuleAndAssignment } = require("../data/assignmentRegistry");
+const {
+  checkPathwayUnlocked,
+  authorizeAssignmentRegistryAccess,
+  sendAssignmentAuthError,
+} = require("../utils/assignmentAuthorization");
 
 const MAX_HISTORY_ENTRIES = 120;
 
@@ -174,13 +179,13 @@ async function listAssignments(req, res) {
   try {
     const resolved = resolveModuleAndAssignment(req.params.pathwayId);
     if (resolved.errorStatus) {
-      return res.status(resolved.errorStatus).json({
-        success: false,
-        errorCode: resolved.errorCode,
-        message: resolved.errorMessage,
-      });
+      return sendAssignmentAuthError(res, resolved);
     }
     const { mod } = resolved;
+    const unlockCheck = await checkPathwayUnlocked(req.user?._id, mod.pathwayId);
+    if (!unlockCheck.allowed) {
+      return sendAssignmentAuthError(res, unlockCheck);
+    }
     const docs = await AssignmentProgress.find({ userId: req.user._id, pathwayId: mod.pathwayId });
     const docById = new Map(docs.map((d) => [d.assignmentId, d]));
 
@@ -227,13 +232,13 @@ async function listAssignments(req, res) {
 async function getAssignment(req, res) {
   try {
     const { pathwayId, assignmentId } = req.params;
-    const resolved = resolveModuleAndAssignment(pathwayId, assignmentId);
+    const resolved = await authorizeAssignmentRegistryAccess({
+      userId: req.user?._id,
+      assignmentId,
+      requestedPathwayId: pathwayId,
+    });
     if (resolved.errorStatus) {
-      return res.status(resolved.errorStatus).json({
-        success: false,
-        errorCode: resolved.errorCode,
-        message: resolved.errorMessage,
-      });
+      return sendAssignmentAuthError(res, resolved);
     }
     const { mod, assignment } = resolved;
     const [doc, wallet, unlockMap] = await Promise.all([
@@ -259,13 +264,19 @@ async function runCommand(req, res) {
   try {
     const { pathwayId, assignmentId } = req.params;
     const { command, taskId } = req.body || {};
-    const resolved = resolveModuleAndAssignment(pathwayId, assignmentId);
-    if (resolved.errorStatus) {
-      return res.status(resolved.errorStatus).json({
+    if (typeof command !== "string" || command.length > 2000) {
+      return res.status(400).json({
         success: false,
-        errorCode: resolved.errorCode,
-        message: resolved.errorMessage,
+        message: "Command must be a string within 2000 characters.",
       });
+    }
+    const resolved = await authorizeAssignmentRegistryAccess({
+      userId: req.user?._id,
+      assignmentId,
+      requestedPathwayId: pathwayId,
+    });
+    if (resolved.errorStatus) {
+      return sendAssignmentAuthError(res, resolved);
     }
     const { mod, assignment } = resolved;
     const doc = await getOrCreateProgress(req.user._id, mod, assignment);
@@ -297,13 +308,13 @@ async function runCommand(req, res) {
 async function runModuleAction(actionKey, req, res) {
   try {
     const { pathwayId, assignmentId } = req.params;
-    const resolved = resolveModuleAndAssignment(pathwayId, assignmentId);
+    const resolved = await authorizeAssignmentRegistryAccess({
+      userId: req.user?._id,
+      assignmentId,
+      requestedPathwayId: pathwayId,
+    });
     if (resolved.errorStatus) {
-      return res.status(resolved.errorStatus).json({
-        success: false,
-        errorCode: resolved.errorCode,
-        message: resolved.errorMessage,
-      });
+      return sendAssignmentAuthError(res, resolved);
     }
     const { mod, assignment } = resolved;
     const handler = mod[actionKey];
@@ -338,13 +349,13 @@ async function runModuleAction(actionKey, req, res) {
 async function resetAssignment(req, res) {
   try {
     const { pathwayId, assignmentId } = req.params;
-    const resolved = resolveModuleAndAssignment(pathwayId, assignmentId);
+    const resolved = await authorizeAssignmentRegistryAccess({
+      userId: req.user?._id,
+      assignmentId,
+      requestedPathwayId: pathwayId,
+    });
     if (resolved.errorStatus) {
-      return res.status(resolved.errorStatus).json({
-        success: false,
-        errorCode: resolved.errorCode,
-        message: resolved.errorMessage,
-      });
+      return sendAssignmentAuthError(res, resolved);
     }
     const { mod, assignment } = resolved;
     const doc = await getOrCreateProgress(req.user._id, mod, assignment);
@@ -488,13 +499,13 @@ async function unlockAssignmentAssistance(req, res) {
 async function revealTaskSolution(req, res) {
   try {
     const { pathwayId, assignmentId, taskId } = req.params;
-    const resolved = resolveModuleAndAssignment(pathwayId, assignmentId);
+    const resolved = await authorizeAssignmentRegistryAccess({
+      userId: req.user?._id,
+      assignmentId,
+      requestedPathwayId: pathwayId,
+    });
     if (resolved.errorStatus) {
-      return res.status(resolved.errorStatus).json({
-        success: false,
-        errorCode: resolved.errorCode,
-        message: resolved.errorMessage,
-      });
+      return sendAssignmentAuthError(res, resolved);
     }
     const { mod, assignment } = resolved;
     const task = assignment.tasks.find((t) => t.id === taskId);

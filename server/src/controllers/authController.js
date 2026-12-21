@@ -19,6 +19,7 @@ const {
   awardRegistrationBonus,
   formatWallet,
 } = require("../services/learningPointsService");
+const { revokeToken } = require("../utils/tokenRevocation");
 
 const buildSafeAuthUser = (user) => ({
   id: user._id,
@@ -44,6 +45,7 @@ const buildSafeAuthUser = (user) => ({
 // Helper function to issue platform JWT
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
+    algorithm: "HS256",
     expiresIn: process.env.JWT_EXPIRES_IN || "7d",
   });
 };
@@ -176,8 +178,8 @@ const register = async (req, res) => {
         success: false,
         code: emailErr.code || "EMAIL_DELIVERY_FAILED",
         message: isConfigError
-          ? "Email delivery service is not configured on the server. Please configure SMTP_HOST, SMTP_USER, and SMTP_PASS in server/.env."
-          : `Failed to deliver verification email: ${emailErr.message}. Please check your email or try again.`,
+          ? "Email delivery service is not configured on the server."
+          : "Failed to deliver verification email. Please check your email or try again.",
         email: normalizedEmail,
         canRetry: true,
       });
@@ -876,6 +878,56 @@ const setUsername = async (req, res) => {
   }
 };
 
+/**
+ * @desc    Revoke the current Bearer token on logout
+ * @route   POST /api/auth/logout
+ * @access  Private (Requires Bearer token)
+ */
+const logout = async (req, res) => {
+  try {
+    const authHeader = req.headers.authorization || "";
+    const rawToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+    if (rawToken) {
+      let expEpochSec = null;
+      try {
+        const decoded = jwt.decode(rawToken);
+        if (decoded && typeof decoded.exp === "number") {
+          expEpochSec = decoded.exp;
+        }
+      } catch {
+        // Ignore decode issues; fallback TTL handles revocation expiry
+      }
+      const revokeRes = await revokeToken(rawToken, {
+        userId: req.user?._id || null,
+        expEpochSec,
+      });
+      if (revokeRes && revokeRes.tokenHash) {
+        try {
+          const { disconnectSocketsByTokenHash } = require("../socket/socketServer");
+          disconnectSocketsByTokenHash(revokeRes.tokenHash);
+        } catch {
+          // Non-fatal if socket server is not initialized
+        }
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Logged out successfully",
+    });
+  } catch (error) {
+    console.error("Logout error:", error);
+    const status = error && error.statusCode === 503 ? 503 : 500;
+    return res.status(status).json({
+      success: false,
+      message:
+        status === 503
+          ? "Authentication revocation service temporarily unavailable"
+          : "Internal server error during logout",
+    });
+  }
+};
+
 module.exports = {
   register,
   verifyEmail,
@@ -883,6 +935,7 @@ module.exports = {
   login,
   getMe,
   googleLogin,
+  logout,
   updateProfile,
   checkUsernameAvailability,
   setUsername,

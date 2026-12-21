@@ -3,6 +3,7 @@ const Friendship = require("../../models/Friendship");
 const Block = require("../../models/Block");
 const BattleRating = require("../../models/BattleRating");
 const { Battle } = require("../../models/Battle");
+const { isUserOnline } = require("../../socket/presenceRegistry");
 
 /**
  * Friends-only matchmaking strategy for Quick Battle v1.
@@ -84,11 +85,16 @@ async function listFriendOpponents(currentUserId, search = "") {
   const queryFilter = { _id: { $in: friendIds } };
   const cleanSearch = typeof search === "string" ? search.trim() : "";
   if (cleanSearch) {
+    const cleanHandle = cleanSearch.replace(/^@+/, "");
     const escaped = cleanSearch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const escapedHandle = (cleanHandle || cleanSearch).replace(
+      /[.*+?^${}()|[\]\\]/g,
+      "\\$&"
+    );
     queryFilter.$or = [
       { name: { $regex: escaped, $options: "i" } },
-      { username: { $regex: escaped, $options: "i" } },
-      { friendId: { $regex: escaped, $options: "i" } },
+      { username: { $regex: escapedHandle, $options: "i" } },
+      { friendId: { $regex: escapedHandle, $options: "i" } },
     ];
   }
 
@@ -144,6 +150,7 @@ async function listFriendOpponents(currentUserId, search = "") {
       hasPendingInviteFromMe: Boolean(pending),
       pendingBattleId: pending ? String(pending._id) : null,
       inActiveBattle: busyIds.has(uid),
+      isOnline: isUserOnline(uid),
     };
   });
 }

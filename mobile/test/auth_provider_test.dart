@@ -84,6 +84,9 @@ class FakeApiClient extends ApiClient {
   FakeApiClient({required super.storageService});
 
   @override
+  Future<void> logout() async {}
+
+  @override
   Future<UserModel> updateProfile({required String name}) async {
     final current =
         mockUser ??

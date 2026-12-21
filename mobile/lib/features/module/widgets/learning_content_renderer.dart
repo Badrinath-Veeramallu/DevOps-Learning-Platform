@@ -82,7 +82,7 @@ class LearningContentRenderer extends StatelessWidget {
     return Text.rich(TextSpan(style: style, children: spans));
   }
 
-  Widget _buildParagraph(String text, {bool formatInline = false}) {
+  Widget _buildParagraph(String text, {bool formatInline = true}) {
     final style = AppTypography.bodyMedium.copyWith(
       color: AppColors.textMain,
       height: 1.65,
@@ -112,7 +112,7 @@ class LearningContentRenderer extends StatelessWidget {
 
   Widget _buildListItems(
     List<String> items, {
-    bool formatInline = false,
+    bool formatInline = true,
     bool ordered = false,
   }) {
     final itemStyle = AppTypography.bodySmall.copyWith(
@@ -165,7 +165,7 @@ class LearningContentRenderer extends StatelessWidget {
     );
   }
 
-  Widget _buildTable(CurriculumTable table, {bool formatInline = false}) {
+  Widget _buildTable(CurriculumTable table, {bool formatInline = true}) {
     final tableWidget = Table(
       border: TableBorder(
         horizontalInside: BorderSide(
@@ -196,7 +196,7 @@ class LearningContentRenderer extends StatelessWidget {
         ...table.rows.map((row) {
           return TableRow(
             children: row.map((cell) {
-              final isCode = cell.startsWith('`') && cell.endsWith('`');
+              final isCode = RegExp(r'^`[^`]+`$').hasMatch(cell);
               final displayText = isCode
                   ? cell.substring(1, cell.length - 1)
                   : cell;
@@ -306,9 +306,26 @@ class LearningContentRenderer extends StatelessWidget {
     return widgets;
   }
 
+  String _resolveAnimationKey() {
+    final defaultKey = section.subtopicId ?? '$moduleNumber.${section.number}';
+    final rawAnimId = section.animationId?.trim();
+    if (rawAnimId == null || rawAnimId.isEmpty) {
+      return defaultKey;
+    }
+    // CI/CD uses `${moduleNumber}.${section.number}` on Web while curriculum JSON
+    // carries legacy `cicd-*-animation` slugs. Only override with `section.animationId`
+    // for non-CI/CD pathways when it is an explicit numeric subtopic key (e.g. "01.1").
+    final isNumericSubtopicId = RegExp(r'^\d+\.\d+$').hasMatch(rawAnimId);
+    if (pathway.toLowerCase() == 'cicd' || !isNumericSubtopicId) {
+      return defaultKey;
+    }
+    return rawAnimId;
+  }
+
   @override
   Widget build(BuildContext context) {
     final cleanSectionTitle = section.title;
+    final resolvedAnimationKey = _resolveAnimationKey();
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 12),
@@ -467,16 +484,14 @@ class LearningContentRenderer extends StatelessWidget {
           // Subtopic Animation Slot (for pathways that include interactive animations)
           if (pathway.toLowerCase() == 'aws')
             AwsAnimationPlayer(
-              animationId:
-                  section.animationId ?? '$moduleNumber.${section.number}',
+              animationId: resolvedAnimationKey,
               fallbackTitle: section.title,
               onFinish: onAnimationFinish,
             )
           else if (pathway.toLowerCase() == 'kubernetes' ||
               pathway.toLowerCase() == 'k8s') ...[
             K8sAnimationPlayer(
-              animationId:
-                  section.animationId ?? '$moduleNumber.${section.number}',
+              animationId: resolvedAnimationKey,
               fallbackTitle: section.title,
               onFinish: onAnimationFinish,
             ),
@@ -487,15 +502,13 @@ class LearningContentRenderer extends StatelessWidget {
               ),
           ] else if (pathway.toLowerCase() == 'terraform') ...[
             TerraformAnimationPlayer(
-              animationId:
-                  section.animationId ?? '$moduleNumber.${section.number}',
+              animationId: resolvedAnimationKey,
               fallbackTitle: section.title,
               onFinish: onAnimationFinish,
             ),
           ] else
             SubtopicAnimationCard(
-              animationKey:
-                  section.animationId ?? '$moduleNumber.${section.number}',
+              animationKey: resolvedAnimationKey,
               fallbackTitle: section.title,
               onFinish: onAnimationFinish,
               pathway: pathway,

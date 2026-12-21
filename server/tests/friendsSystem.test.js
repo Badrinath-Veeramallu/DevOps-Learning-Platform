@@ -135,7 +135,7 @@ function request(port, method, urlPath, token, body) {
     assert.strictEqual(setU.status, 200);
     assert.strictEqual(setU.body.user.username, gammaUsername);
 
-    // 5. Username search & Friend ID search + privacy (no email/password)
+    // 5. Username search & Friend ID search + privacy (no name/email matching or leakage)
     const searchByUsername = await request(
       port,
       "GET",
@@ -148,6 +148,16 @@ function request(port, method, urlPath, token, body) {
     assert.strictEqual(searchByUsername.body.results[0].email, undefined);
     assert.strictEqual(searchByUsername.body.results[0].password, undefined);
 
+    const searchByUsernameUpper = await request(
+      port,
+      "GET",
+      `/api/friends/search?q=BETA_${ts}&page=1&limit=5`,
+      a.token
+    );
+    assert.strictEqual(searchByUsernameUpper.status, 200);
+    assert.strictEqual(searchByUsernameUpper.body.results.length, 1);
+    assert.strictEqual(searchByUsernameUpper.body.results[0].id, String(b.user._id));
+
     const searchByFriendId = await request(
       port,
       "GET",
@@ -156,6 +166,43 @@ function request(port, method, urlPath, token, body) {
     );
     assert.strictEqual(searchByFriendId.status, 200);
     assert.strictEqual(searchByFriendId.body.results[0].id, String(b.user._id));
+
+    const searchByFriendIdLower = await request(
+      port,
+      "GET",
+      `/api/friends/search?q=${b.user.friendId.toLowerCase()}`,
+      a.token
+    );
+    assert.strictEqual(searchByFriendIdLower.status, 200);
+    assert.strictEqual(searchByFriendIdLower.body.results.length, 1);
+    assert.strictEqual(searchByFriendIdLower.body.results[0].id, String(b.user._id));
+
+    const searchByDisplayName = await request(
+      port,
+      "GET",
+      `/api/friends/search?q=${encodeURIComponent("Test beta")}`,
+      a.token
+    );
+    assert.strictEqual(searchByDisplayName.status, 200);
+    assert.strictEqual(searchByDisplayName.body.results.length, 0);
+
+    const searchByEmail = await request(
+      port,
+      "GET",
+      `/api/friends/search?q=${encodeURIComponent(`friends_beta_${ts}@example.com`)}`,
+      a.token
+    );
+    assert.strictEqual(searchByEmail.status, 200);
+    assert.strictEqual(searchByEmail.body.results.length, 0);
+
+    const searchSelf = await request(
+      port,
+      "GET",
+      `/api/friends/search?q=alpha_${ts}`,
+      a.token
+    );
+    assert.strictEqual(searchSelf.status, 200);
+    assert.strictEqual(searchSelf.body.results.length, 0);
 
     // 6. Self-request prevention
     const selfReq = await request(port, "POST", "/api/friends/requests", a.token, {
@@ -221,6 +268,16 @@ function request(port, method, urlPath, token, body) {
     assert.strictEqual(aFriends.body.friends.length, 1);
     assert.strictEqual(cFriends.body.friends.length, 1);
 
+    // Search retains existing friendship status
+    const searchFriendStatus = await request(
+      port,
+      "GET",
+      `/api/friends/search?q=${gammaUsername}`,
+      a.token
+    );
+    assert.strictEqual(searchFriendStatus.status, 200);
+    assert.strictEqual(searchFriendStatus.body.results[0].relationshipStatus, "friends");
+
     // 10. Public profile respects privacy settings
     const cViewsA = await request(
       port,
@@ -238,6 +295,16 @@ function request(port, method, urlPath, token, body) {
       targetUserId: String(c.user._id),
     });
     assert.strictEqual(bToC.status, 201);
+
+    // Search retains pending request_sent status
+    const searchPendingStatus = await request(
+      port,
+      "GET",
+      `/api/friends/search?q=${gammaUsername}`,
+      b.token
+    );
+    assert.strictEqual(searchPendingStatus.status, 200);
+    assert.strictEqual(searchPendingStatus.body.results[0].relationshipStatus, "request_sent");
     const bSent = await request(port, "GET", "/api/friends/requests/sent", b.token);
     const cancelId = bSent.body.requests[0].id;
     const cCancel = await request(
@@ -264,6 +331,16 @@ function request(port, method, urlPath, token, body) {
     // 13. Block & Unblock policy
     const blockRes = await request(port, "POST", `/api/friends/block/${c.user._id}`, a.token);
     assert.strictEqual(blockRes.status, 200);
+
+    // Blocked user excluded from search
+    const searchBlocked = await request(
+      port,
+      "GET",
+      `/api/friends/search?q=${gammaUsername}`,
+      a.token
+    );
+    assert.strictEqual(searchBlocked.status, 200);
+    assert.strictEqual(searchBlocked.body.results.length, 0);
 
     const blockedReq = await request(port, "POST", "/api/friends/requests", c.token, {
       targetUserId: String(a.user._id),

@@ -4,6 +4,7 @@ import '../core/api/api_client.dart';
 import '../core/api/api_exceptions.dart';
 import '../core/auth/google_auth_service.dart';
 import '../core/storage/secure_storage_service.dart';
+import '../features/arena/services/battle_socket_service.dart';
 import '../features/notifications/services/push_notification_service.dart';
 import '../features/pathway/data/activity_service.dart';
 import '../features/pathway/data/progress_service.dart';
@@ -107,19 +108,54 @@ class AuthProvider extends ChangeNotifier {
     required String name,
     required String email,
     required String password,
+    String? username,
   }) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final response = await apiClient.register(
-        name: name,
-        email: email,
-        password: password,
-      );
+      final cleanUser = username?.trim();
+      final response = (cleanUser != null && cleanUser.isNotEmpty)
+          ? await apiClient.registerWithUsername(
+              name: name,
+              email: email,
+              password: password,
+              username: cleanUser,
+            )
+          : await apiClient.register(
+              name: name,
+              email: email,
+              password: password,
+            );
       _errorMessage = null;
       return response;
+    } on ApiException catch (e) {
+      _errorMessage = e.message;
+      rethrow;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Check live availability for a proposed username handle.
+  Future<({bool available, String username, String message})>
+  checkUsernameAvailability(String username) {
+    return apiClient.checkUsernameAvailability(username);
+  }
+
+  /// Set the authenticated user's one-time unique username.
+  Future<UserModel> setUsername(String username) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final updatedUser = await apiClient.setUsername(username);
+      _user = updatedUser;
+      _errorMessage = null;
+      return updatedUser;
     } on ApiException catch (e) {
       _errorMessage = e.message;
       rethrow;
@@ -253,10 +289,46 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Update profile name, bio, and privacy flags.
+  Future<UserModel> updateProfileDetails({
+    String? name,
+    String? bio,
+    UserPrivacyModel? privacy,
+  }) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final updatedUser = await apiClient.updateProfileDetails(
+        name: name,
+        bio: bio,
+        privacy: privacy,
+      );
+      _user = updatedUser;
+      _errorMessage = null;
+      return updatedUser;
+    } on ApiException catch (e) {
+      _errorMessage = e.message;
+      rethrow;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   /// Log out by wiping the token from secure storage, clearing caches, and resetting state.
   Future<void> logout() async {
     try {
+      BattleSocketService().disconnect();
+    } catch (_) {}
+    try {
       await PushNotificationService().unregisterOnLogout();
+    } catch (_) {}
+    try {
+      if (await storageService.hasToken()) {
+        await apiClient.logout();
+      }
     } catch (_) {}
     await storageService.deleteToken();
     try {

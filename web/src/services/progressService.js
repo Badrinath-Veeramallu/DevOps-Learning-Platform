@@ -209,12 +209,14 @@ export const isPathwayCompleted = (userId = "guest", pathway = "git") => {
     return PATHWAY_CURRICULA.aws.every((id) => completed.includes(id));
   }
   if (pathway === "kubernetes") {
-    if (!isPathwayCompleted(userId, "aws")) return false;
+    if (!isPathwayCompleted(userId, "docker")) return false;
     const completed = getCompletedModules(userId, "kubernetes");
     return PATHWAY_CURRICULA.kubernetes.every((id) => completed.includes(id));
   }
   if (pathway === "terraform") {
-    if (!isPathwayCompleted(userId, "kubernetes")) return false;
+    if (!isPathwayCompleted(userId, "aws") || !isPathwayCompleted(userId, "kubernetes")) {
+      return false;
+    }
     const completed = getCompletedModules(userId, "terraform");
     return PATHWAY_CURRICULA.terraform.every((id) => completed.includes(id));
   }
@@ -223,22 +225,28 @@ export const isPathwayCompleted = (userId = "guest", pathway = "git") => {
 
 /**
  * Checks whether a pathway is unlocked based on prerequisite pathways:
- * Progression: Git -> Linux -> Docker -> CI/CD -> AWS -> Kubernetes
+ * Display order: Git -> Linux -> Docker -> Kubernetes -> CI/CD -> AWS -> Terraform
  * - Git: Always unlocked by default.
  * - Linux: Unlocked only after ALL Git modules are completed.
  * - Docker: Unlocked only after ALL Linux lessons are completed (and Git remains complete).
+ * - Kubernetes: Unlocked immediately after ALL Docker modules are completed (AWS/CI/CD not required).
  * - CI/CD: Unlocked only after ALL Docker modules are completed.
  * - AWS: Unlocked only after ALL CI/CD modules are completed.
- * - Kubernetes: Unlocked immediately for all users.
+ * - Terraform: Unlocked only after all preceding pathways (Git..AWS + Kubernetes) are completed.
  */
 export const isPathwayUnlocked = (userId = "guest", pathway = "git") => {
   if (pathway === "git") return true;
   if (pathway === "linux") return isPathwayCompleted(userId, "git");
   if (pathway === "docker") return isPathwayCompleted(userId, "linux");
+  if (pathway === "kubernetes") return isPathwayCompleted(userId, "docker");
   if (pathway === "cicd") return isPathwayCompleted(userId, "docker");
   if (pathway === "aws") return isPathwayCompleted(userId, "cicd");
-  if (pathway === "kubernetes") return true;
-  if (pathway === "terraform") return isPathwayCompleted(userId, "kubernetes");
+  if (pathway === "terraform") {
+    return (
+      isPathwayCompleted(userId, "aws") &&
+      isPathwayCompleted(userId, "kubernetes")
+    );
+  }
   return false;
 };
 
@@ -290,6 +298,15 @@ export const getPathwayLockReason = (userId = "guest", pathway = "git") => {
     return null;
   }
   if (pathway === "kubernetes") {
+    if (!isPathwayCompleted(userId, "git")) {
+      return "Complete all Git modules first.";
+    }
+    if (!isPathwayCompleted(userId, "linux")) {
+      return "Complete all Linux lessons first.";
+    }
+    if (!isPathwayCompleted(userId, "docker")) {
+      return "Complete all 7 Docker modules to unlock the Kubernetes pathway.";
+    }
     return null;
   }
   if (pathway === "terraform") {
@@ -302,14 +319,14 @@ export const getPathwayLockReason = (userId = "guest", pathway = "git") => {
     if (!isPathwayCompleted(userId, "docker")) {
       return "Complete all Docker modules first.";
     }
+    if (!isPathwayCompleted(userId, "kubernetes")) {
+      return "Complete all Kubernetes modules first.";
+    }
     if (!isPathwayCompleted(userId, "cicd")) {
       return "Complete all CI/CD modules first.";
     }
     if (!isPathwayCompleted(userId, "aws")) {
-      return "Complete all AWS modules first.";
-    }
-    if (!isPathwayCompleted(userId, "kubernetes")) {
-      return "Complete all 7 Kubernetes modules to unlock the Terraform pathway.";
+      return "Complete all AWS modules to unlock the Terraform pathway.";
     }
     return null;
   }

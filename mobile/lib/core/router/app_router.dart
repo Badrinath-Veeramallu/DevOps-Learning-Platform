@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/arena/screens/arena_hub_screen.dart';
+import '../../features/arena/screens/quick_battle_screen.dart';
+import '../../features/arena/screens/terminal_battle_screen.dart';
 import '../../features/assignments/screens/assignment_overview_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
+import '../../features/auth/screens/username_onboarding_screen.dart';
 import '../../features/auth/screens/verify_otp_screen.dart';
 import '../../features/dashboard/screens/dashboard_screen.dart';
 import '../../features/dashboard/screens/learning_paths_screen.dart';
+import '../../features/friends/screens/friend_profile_screen.dart';
+import '../../features/friends/screens/friends_screen.dart';
 import '../../features/notifications/screens/developer_notification_test_screen.dart';
 import '../../features/notifications/screens/notification_preferences_screen.dart';
 import '../../features/module/screens/aws_module_screen.dart';
@@ -98,6 +104,11 @@ class AppRouter {
             location.startsWith('/pathways/') ||
             location == RouteNames.profile ||
             location == RouteNames.lpHistory ||
+            location == RouteNames.usernameSetup ||
+            location == RouteNames.arena ||
+            location.startsWith('/arena/') ||
+            location == RouteNames.friends ||
+            location.startsWith('/friends/') ||
             location == RouteNames.notificationSettings ||
             location == RouteNames.developerNotificationTest;
 
@@ -106,6 +117,22 @@ class AppRouter {
             '[AppRouter] redirecting unauthenticated user away from $location to login',
           );
           return RouteNames.login;
+        }
+
+        // 5. Enforce one-time username claim before entering social Arena or Friends
+        final hasUsername = authProvider.user?.hasUsername == true;
+        final isSocialRoute =
+            location == RouteNames.arena ||
+            location.startsWith('/arena/') ||
+            location == RouteNames.friends ||
+            location.startsWith('/friends/');
+        if (isAuthenticated && isSocialRoute && !hasUsername) {
+          return RouteNames.usernameSetup;
+        }
+        if (isAuthenticated &&
+            location == RouteNames.usernameSetup &&
+            hasUsername) {
+          return RouteNames.dashboard;
         }
 
         return null;
@@ -145,6 +172,76 @@ class AppRouter {
           builder: (BuildContext context, GoRouterState state) {
             final email = state.uri.queryParameters['email'] ?? '';
             return VerifyOtpScreen(email: email);
+          },
+        ),
+        GoRoute(
+          path: RouteNames.usernameSetup,
+          name: 'usernameSetup',
+          builder: (BuildContext context, GoRouterState state) {
+            return const UsernameOnboardingScreen();
+          },
+        ),
+        GoRoute(
+          path: RouteNames.arena,
+          name: 'arena',
+          builder: (BuildContext context, GoRouterState state) {
+            return const ArenaHubScreen();
+          },
+        ),
+        GoRoute(
+          path: RouteNames.arenaPlayerProfile,
+          name: 'arenaPlayerProfile',
+          builder: (BuildContext context, GoRouterState state) {
+            final userId = state.pathParameters['userId'] ?? '';
+            return FriendProfileScreen(
+              identifier: userId,
+              isArenaProfile: true,
+            );
+          },
+        ),
+        GoRoute(
+          path: RouteNames.quickBattleLobby,
+          name: 'quickBattleLobby',
+          builder: (BuildContext context, GoRouterState state) {
+            return const QuickBattleScreen();
+          },
+        ),
+        GoRoute(
+          path: RouteNames.quickBattleMatch,
+          name: 'quickBattleMatch',
+          builder: (BuildContext context, GoRouterState state) {
+            final battleId = state.pathParameters['battleId'] ?? '';
+            return QuickBattleScreen(battleId: battleId);
+          },
+        ),
+        GoRoute(
+          path: RouteNames.terminalBattleLobby,
+          name: 'terminalBattleLobby',
+          builder: (BuildContext context, GoRouterState state) {
+            return const TerminalBattleScreen();
+          },
+        ),
+        GoRoute(
+          path: RouteNames.terminalBattleMatch,
+          name: 'terminalBattleMatch',
+          builder: (BuildContext context, GoRouterState state) {
+            final battleId = state.pathParameters['battleId'] ?? '';
+            return TerminalBattleScreen(battleId: battleId);
+          },
+        ),
+        GoRoute(
+          path: RouteNames.friends,
+          name: 'friends',
+          builder: (BuildContext context, GoRouterState state) {
+            return const FriendsScreen();
+          },
+        ),
+        GoRoute(
+          path: RouteNames.friendProfile,
+          name: 'friendProfile',
+          builder: (BuildContext context, GoRouterState state) {
+            final identifier = state.pathParameters['identifier'] ?? '';
+            return FriendProfileScreen(identifier: identifier);
           },
         ),
         GoRoute(
@@ -328,6 +425,17 @@ class AppRouter {
             final assignmentId = state.pathParameters['assignmentId'] ?? '';
             return AssignmentOverviewScreen(
               pathwayId: 'aws',
+              assignmentId: assignmentId,
+            );
+          },
+        ),
+        GoRoute(
+          path: RouteNames.terraformAssignment,
+          name: 'terraformAssignment',
+          builder: (BuildContext context, GoRouterState state) {
+            final assignmentId = state.pathParameters['assignmentId'] ?? '';
+            return AssignmentOverviewScreen(
+              pathwayId: 'terraform',
               assignmentId: assignmentId,
             );
           },

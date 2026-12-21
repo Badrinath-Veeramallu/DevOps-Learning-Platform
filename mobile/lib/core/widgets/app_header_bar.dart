@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../router/route_names.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../../models/user_model.dart';
@@ -86,6 +88,34 @@ class AppHeaderBar extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
       actions: [
+        if (user != null) ...[
+          IconButton(
+            key: const Key('header_arena_button'),
+            tooltip: 'DevOps Arena',
+            visualDensity: VisualDensity.compact,
+            onPressed: () {
+              GoRouter.maybeOf(context)?.push(RouteNames.arena);
+            },
+            icon: const Icon(
+              Icons.emoji_events_outlined,
+              color: AppColors.primary,
+              size: 22,
+            ),
+          ),
+          IconButton(
+            key: const Key('header_friends_button'),
+            tooltip: 'Friends',
+            visualDensity: VisualDensity.compact,
+            onPressed: () {
+              GoRouter.maybeOf(context)?.push(RouteNames.friends);
+            },
+            icon: const Icon(
+              Icons.group_outlined,
+              color: AppColors.primary,
+              size: 22,
+            ),
+          ),
+        ],
         if (showProfileAvatar && user != null)
           Padding(
             padding: const EdgeInsets.only(right: 16),

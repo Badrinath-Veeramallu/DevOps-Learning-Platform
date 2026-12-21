@@ -82,7 +82,9 @@ class _AssignmentTaskCellCardState extends State<AssignmentTaskCellCard> {
     } else {
       // Sync cleared terminal command input after execution or reset
       final expectedCmd = c.cellInputFor(t.id);
-      if (expectedCmd.isEmpty && _commandController.text.isNotEmpty && c.runningTaskId == null) {
+      if (expectedCmd.isEmpty &&
+          _commandController.text.isNotEmpty &&
+          c.runningTaskId == null) {
         _syncController(_commandController, '');
       }
       if (t.targetFile != null) {
@@ -93,6 +95,16 @@ class _AssignmentTaskCellCardState extends State<AssignmentTaskCellCard> {
           // Only update from server hydration if user cleared/reset
           if (_primaryEditorController.text.isEmpty) {
             _syncController(_primaryEditorController, expectedBuf);
+          }
+        }
+      }
+      if (t.secondaryFile != null) {
+        final expectedSecondaryBuf = c.editorBufferFor(t.secondaryFile!);
+        if (expectedSecondaryBuf != _secondaryEditorController.text &&
+            c.savingTaskId == null &&
+            expectedSecondaryBuf.isNotEmpty) {
+          if (_secondaryEditorController.text.isEmpty) {
+            _syncController(_secondaryEditorController, expectedSecondaryBuf);
           }
         }
       }
@@ -370,6 +382,7 @@ class _AssignmentTaskCellCardState extends State<AssignmentTaskCellCard> {
     final placeholder = switch (c.pathwayId.toLowerCase()) {
       'linux' => 'Type your Linux command...',
       'git' => 'Type your Git command...',
+      'terraform' => 'Enter Terraform or AWS CLI command...',
       _ => 'Enter command here...',
     };
 
@@ -917,7 +930,8 @@ class _AssignmentTaskCellCardState extends State<AssignmentTaskCellCard> {
         if (feedback != null || isCompleted)
           _feedbackBanner(
             ok: feedback?.ok ?? true,
-            message: feedback?.message ?? '✓ Pull Request created and validated',
+            message:
+                feedback?.message ?? '✓ Pull Request created and validated',
           ),
       ],
     );
@@ -1305,9 +1319,7 @@ class _AssignmentTaskCellCardState extends State<AssignmentTaskCellCard> {
           color: selected ? const Color(0xFF2B1C25) : const Color(0xFF171320),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: selected
-                ? const Color(0xFFC2808E)
-                : const Color(0xFF2D253B),
+            color: selected ? const Color(0xFFC2808E) : const Color(0xFF2D253B),
             width: selected ? 1.4 : 1,
           ),
         ),

@@ -31,10 +31,19 @@ class ModulePracticeCard extends StatelessWidget {
         return 'CI/CD';
       case 'aws':
         return 'AWS';
+      case 'terraform':
+        return 'Terraform';
       case 'git':
       default:
         return 'Git';
     }
+  }
+
+  String get _practiceDescription {
+    if (pathwayId.toLowerCase() == 'terraform') {
+      return 'Apply what you learned in this subtopic using interactive Nexora Terraform cells.';
+    }
+    return 'Apply what you learned in this subtopic using interactive $_pathwayLabel practical cells.';
   }
 
   @override
@@ -76,7 +85,7 @@ class ModulePracticeCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Apply what you learned in this subtopic using interactive $_pathwayLabel practical cells.',
+            _practiceDescription,
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.textMuted,
               height: 1.45,

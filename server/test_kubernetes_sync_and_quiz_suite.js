@@ -157,9 +157,9 @@ async function runTests() {
     assert.strictEqual(res.statusCode, 403);
     assert.strictEqual(res.body.isLocked, true);
 
-    // 3. Unlock Kubernetes by completing git, linux, docker, cicd, aws
+    // 3. Unlock Kubernetes by completing git, linux, docker ONLY (AWS & CI/CD NOT required)
     const baseTime = new Date("2026-12-01T10:00:00.000Z");
-    for (const [idx, pId] of ["git", "linux", "docker", "cicd", "aws"].entries()) {
+    for (const [idx, pId] of ["git", "linux", "docker"].entries()) {
       const ts = new Date(baseTime.getTime() + idx * 3600 * 1000);
       progressDocs[`${testUserId}_${pId}`] = {
         _id: new mongoose.Types.ObjectId(),
@@ -169,6 +169,14 @@ async function runTests() {
         lastUpdated: ts,
       };
     }
+
+    // 3b. Verify GET /api/progress/kubernetes succeeds (200) without AWS or CI/CD completion
+    res = createMockRes();
+    await progressController.getProgress(
+      { params: { pathwayId: "kubernetes" }, user: { _id: testUserId } },
+      res
+    );
+    assert.strictEqual(res.statusCode, 200);
 
     // 4. Complete kubernetes-01 and verify timestamps in getPathwaysStatus
     res = createMockRes();
@@ -182,6 +190,8 @@ async function runTests() {
     res = createMockRes();
     await progressController.getPathwaysStatus({ user: { _id: testUserId } }, res);
     assert.strictEqual(res.statusCode, 200);
+    assert.strictEqual(res.body.pathways.aws.isLocked, true, "AWS must remain locked before CI/CD completion");
+    assert.strictEqual(res.body.pathways.cicd.isLocked, false, "CI/CD unlocks after Docker");
     const k8sStatus = res.body.pathways.kubernetes;
     assert.strictEqual(k8sStatus.isLocked, false);
     assert.strictEqual(k8sStatus.completedCount, 1);

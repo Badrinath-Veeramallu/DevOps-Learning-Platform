@@ -18,6 +18,18 @@ const {
   broadcastBattleFinalized,
 } = require("../socket/socketServer");
 
+function sendBattleError(res, err, fallbackMessage, extra = {}) {
+  const status = err && err.statusCode && err.statusCode < 500 ? err.statusCode : 500;
+  if (status >= 500) {
+    console.error("[Battle] Unexpected error:", err);
+  }
+  return res.status(status).json({
+    success: false,
+    message: status < 500 && err?.message ? err.message : fallbackMessage,
+    ...extra,
+  });
+}
+
 /**
  * GET /api/battles/opponents?q=...
  */
@@ -68,10 +80,7 @@ async function sendBattleInvitation(req, res) {
       invitation,
     });
   } catch (err) {
-    return res.status(err.statusCode || 500).json({
-      success: false,
-      message: err.message || "Failed to send battle invitation.",
-    });
+    return sendBattleError(res, err, "Failed to send battle invitation.");
   }
 }
 
@@ -109,12 +118,14 @@ async function acceptBattleInvitation(req, res) {
       getBattleStateForUser(battleId, outcome.opponentId),
     ]);
 
-    emitToUser(outcome.challengerId, "battle:invitation-accepted", {
+    const acceptPayload = {
       battleId,
       battleMode: outcome.battleMode || "quick_battle",
       startTime: outcome.startTime,
       deadline: outcome.deadline,
-    });
+    };
+    emitToUser(outcome.challengerId, "battle:invitation-accepted", acceptPayload);
+    emitToUser(outcome.opponentId, "battle:invitation-accepted", acceptPayload);
     emitToUser(outcome.challengerId, "battle:ready", challengerState);
     emitToUser(outcome.opponentId, "battle:ready", opponentState);
     emitToUser(outcome.challengerId, "battle:started", challengerState);
@@ -126,10 +137,7 @@ async function acceptBattleInvitation(req, res) {
       battle: opponentState,
     });
   } catch (err) {
-    return res.status(err.statusCode || 500).json({
-      success: false,
-      message: err.message || "Failed to accept battle invitation.",
-    });
+    return sendBattleError(res, err, "Failed to accept battle invitation.");
   }
 }
 
@@ -153,10 +161,7 @@ async function declineBattleInvitation(req, res) {
       battleId,
     });
   } catch (err) {
-    return res.status(err.statusCode || 500).json({
-      success: false,
-      message: err.message || "Failed to decline battle invitation.",
-    });
+    return sendBattleError(res, err, "Failed to decline battle invitation.");
   }
 }
 
@@ -179,10 +184,7 @@ async function cancelBattleInvitation(req, res) {
       message: "Battle invitation cancelled.",
     });
   } catch (err) {
-    return res.status(err.statusCode || 500).json({
-      success: false,
-      message: err.message || "Failed to cancel battle invitation.",
-    });
+    return sendBattleError(res, err, "Failed to cancel battle invitation.");
   }
 }
 
@@ -226,9 +228,11 @@ async function getMyActiveBattle(req, res) {
     const userId = req.user._id;
     const now = new Date();
     const active = await Battle.findOne({
-      battleStatus: "active",
-      $or: [{ challenger: userId }, { opponent: userId }],
-      deadline: { $gt: now },
+      battleStatus: { $in: ["ready", "active"] },
+      $and: [
+        { $or: [{ challenger: userId }, { opponent: userId }] },
+        { $or: [{ deadline: null }, { deadline: { $gt: now } }] },
+      ],
     })
       .select("_id")
       .lean();
@@ -260,10 +264,7 @@ async function getBattle(req, res) {
       battle: state,
     });
   } catch (err) {
-    return res.status(err.statusCode || 500).json({
-      success: false,
-      message: err.message || "Failed to load battle.",
-    });
+    return sendBattleError(res, err, "Failed to load battle.");
   }
 }
 
@@ -325,11 +326,12 @@ async function submitBattleAnswer(req, res) {
       serverDurationMs: responseTimeMs,
     });
   } catch (err) {
-    return res.status(err.statusCode || 500).json({
-      success: false,
-      message: err.message || "Failed to submit answer.",
-      ...(err.battle ? { battleExpired: true } : {}),
-    });
+    return sendBattleError(
+      res,
+      err,
+      "Failed to submit answer.",
+      err?.battle ? { battleExpired: true } : {}
+    );
   }
 }
 
@@ -380,11 +382,12 @@ async function executeTerminalCommand(req, res) {
       terminal: result,
     });
   } catch (err) {
-    return res.status(err.statusCode || 500).json({
-      success: false,
-      message: err.message || "Failed to execute terminal command.",
-      ...(err.battle ? { battleExpired: true } : {}),
-    });
+    return sendBattleError(
+      res,
+      err,
+      "Failed to execute terminal command.",
+      err?.battle ? { battleExpired: true } : {}
+    );
   }
 }
 
@@ -410,10 +413,7 @@ async function resetTerminalSession(req, res) {
       terminal: result,
     });
   } catch (err) {
-    return res.status(err.statusCode || 500).json({
-      success: false,
-      message: err.message || "Failed to reset terminal environment.",
-    });
+    return sendBattleError(res, err, "Failed to reset terminal environment.");
   }
 }
 

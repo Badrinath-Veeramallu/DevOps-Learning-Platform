@@ -431,6 +431,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               const SizedBox(height: 32),
 
+              // DevOps Arena & 1v1 Battles Banner
+              _buildArenaQuickCard(context, user),
+              const SizedBox(height: 32),
+
               // Available Learning Paths Section
               Text(
                 'Available Learning Paths',
@@ -481,6 +485,132 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildArenaQuickCard(BuildContext context, dynamic user) {
+    final bool hasUsername = user?.hasUsername == true;
+    final int level = (user?.arena?.level as int?) ?? 1;
+    final String league = (user?.arena?.league as String?) ?? 'Bronze';
+    final int xp = (user?.arena?.totalXp as int?) ?? 0;
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF3B1F24), Color(0xFF241116)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.primaryBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: Colors.white12,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.emoji_events_rounded,
+                  color: Color(0xFFFBBF24),
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'DevOps Arena & 1v1 Battles',
+                      style: AppTypography.titleMedium.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      hasUsername ? 'Level $level · $league League · $xp XP' : 'Claim your @username to duel friends & climb leagues',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ElevatedButton.icon(
+                onPressed: () {
+                  final target = hasUsername
+                      ? RouteNames.arena
+                      : RouteNames.usernameSetup;
+                  GoRouter.maybeOf(context)?.push(target);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFF43F5E),
+                  foregroundColor: Colors.white,
+                ),
+                icon: const Icon(Icons.bolt_rounded, size: 18),
+                label: Text(hasUsername ? 'Open Arena' : 'Claim @username'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () {
+                  GoRouter.maybeOf(context)?.push(
+                    hasUsername
+                        ? RouteNames.quickBattleLobby
+                        : RouteNames.usernameSetup,
+                  );
+                },
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white24),
+                ),
+                icon: const Icon(Icons.quiz_outlined, size: 16),
+                label: const Text('Quick Battle'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () {
+                  GoRouter.maybeOf(context)?.push(
+                    hasUsername
+                        ? RouteNames.terminalBattleLobby
+                        : RouteNames.usernameSetup,
+                  );
+                },
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white24),
+                ),
+                icon: const Icon(Icons.terminal_rounded, size: 16),
+                label: const Text('Terminal Battle'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () {
+                  GoRouter.maybeOf(context)?.push(
+                    hasUsername ? RouteNames.friends : RouteNames.usernameSetup,
+                  );
+                },
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white24),
+                ),
+                icon: const Icon(Icons.group_outlined, size: 16),
+                label: const Text('Friends'),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

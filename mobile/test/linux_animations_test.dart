@@ -195,9 +195,11 @@ void main() {
     });
 
     test('5. Every curriculum section in Linux maps to an animation without gaps', () {
+      int totalSections = 0;
       for (final mod in linuxCurriculum) {
         for (final sec in mod.sections) {
-          final animKey = '${mod.number}.${sec.number}';
+          totalSections++;
+          final animKey = sec.subtopicId ?? '${mod.number}.${sec.number}';
           final match = AnimationLoader.findAnimation(
             animKey,
             pathway: 'linux',
@@ -206,10 +208,11 @@ void main() {
             match,
             isNotNull,
             reason:
-                'Missing Linux animation for module ${mod.number} section ${sec.number}',
+                'Missing Linux animation for module ${mod.number} section ${sec.number} ($animKey)',
           );
         }
       }
+      expect(totalSections, equals(40));
     });
 
     testWidgets(

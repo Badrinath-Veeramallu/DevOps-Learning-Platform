@@ -1,7 +1,20 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+}
+
+val isReleaseBuildRequested = gradle.startParameter.taskNames.any {
+    it.contains("Release", ignoreCase = true)
 }
 
 android {
@@ -30,11 +43,41 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                val alias = keystoreProperties.getProperty("keyAlias")?.trim()
+                val keyPass = keystoreProperties.getProperty("keyPassword")?.trim()
+                val storePath = keystoreProperties.getProperty("storeFile")?.trim()
+                val storePass = keystoreProperties.getProperty("storePassword")?.trim()
+                if (!alias.isNullOrEmpty() && !keyPass.isNullOrEmpty() && !storePath.isNullOrEmpty() && !storePass.isNullOrEmpty()) {
+                    keyAlias = alias
+                    keyPassword = keyPass
+                    storeFile = rootProject.file(storePath)
+                    storePassword = storePass
+                }
+            }
+        }
+    }
+
     buildTypes {
-        release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+        debug {
             signingConfig = signingConfigs.getByName("debug")
+        }
+        release {
+            val releaseConfig = signingConfigs.findByName("release")
+            val releaseConfigured = releaseConfig?.storeFile != null &&
+                releaseConfig.storeFile?.exists() == true &&
+                !releaseConfig.keyAlias.isNullOrEmpty()
+            if (isReleaseBuildRequested && !releaseConfigured) {
+                throw GradleException(
+                    "Release signing is not configured. Create gitignored mobile/android/key.properties " +
+                        "and keystore before building a release APK or App Bundle."
+                )
+            }
+            if (releaseConfigured) {
+                signingConfig = releaseConfig
+            }
         }
     }
 }

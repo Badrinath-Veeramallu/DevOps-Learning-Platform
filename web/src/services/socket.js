@@ -1,18 +1,19 @@
 import { io } from "socket.io-client";
-import { tokenStorage } from "./api";
+import { resolveApiBaseUrl, tokenStorage } from "./api";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-const SOCKET_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, "");
+const API_BASE_URL = resolveApiBaseUrl();
+const SOCKET_ORIGIN = API_BASE_URL ? API_BASE_URL.replace(/\/api\/?$/, "") : "";
 
 let socketInstance = null;
 
 export function getBattleSocket() {
+  if (!SOCKET_ORIGIN) return null;
   const token = tokenStorage.get();
   if (!token) return null;
 
   if (socketInstance) {
+    socketInstance.auth = { token };
     if (!socketInstance.connected) {
-      socketInstance.auth = { token };
       socketInstance.connect();
     }
     return socketInstance;

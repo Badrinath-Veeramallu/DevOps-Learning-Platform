@@ -249,9 +249,23 @@ const ASSIGNMENT_REGISTRY = {
   },
 };
 
+const ASSIGNMENT_BY_ID = new Map();
+for (const mod of Object.values(ASSIGNMENT_REGISTRY)) {
+  for (const assignment of mod.assignments || []) {
+    if (assignment && assignment.id) {
+      ASSIGNMENT_BY_ID.set(assignment.id, { mod, assignment });
+    }
+  }
+}
+
 function getRegisteredModule(pathwayId) {
   if (!pathwayId || typeof pathwayId !== "string") return null;
   return ASSIGNMENT_REGISTRY[pathwayId.trim().toLowerCase()] || null;
+}
+
+function resolveAssignmentById(assignmentId) {
+  if (!assignmentId || typeof assignmentId !== "string") return null;
+  return ASSIGNMENT_BY_ID.get(assignmentId.trim()) || null;
 }
 
 function resolveModuleAndAssignment(pathwayId, assignmentId) {
@@ -264,15 +278,15 @@ function resolveModuleAndAssignment(pathwayId, assignmentId) {
     };
   }
   if (assignmentId !== undefined) {
-    const assignment = mod.getById(assignmentId);
-    if (!assignment) {
+    const canonical = resolveAssignmentById(assignmentId);
+    if (!canonical || canonical.mod.pathwayId !== mod.pathwayId) {
       return {
         errorStatus: 404,
         errorCode: "UNKNOWN_ASSIGNMENT",
         errorMessage: `Assignment "${assignmentId}" not found in module "${mod.pathwayId}".`,
       };
     }
-    return { mod, assignment };
+    return { mod: canonical.mod, assignment: canonical.assignment };
   }
   return { mod };
 }
@@ -280,5 +294,6 @@ function resolveModuleAndAssignment(pathwayId, assignmentId) {
 module.exports = {
   ASSIGNMENT_REGISTRY,
   getRegisteredModule,
+  resolveAssignmentById,
   resolveModuleAndAssignment,
 };

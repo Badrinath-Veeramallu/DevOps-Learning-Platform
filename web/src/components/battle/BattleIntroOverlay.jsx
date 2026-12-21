@@ -1,4 +1,9 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
+
+const SWORD_CLASH_AUDIO_SRC = "/sounds/dragon-studio-sword-slice-2-393845.mp3";
+// dragon-studio-sword-slice-2-393845.mp3 has ~150ms blade-slice lead-in before peak impact
+const AUDIO_LEAD_IN_MS = 150;
+const CLASH_AT_MS = 1150;
 
 /**
  * Full-screen gaming-style BATTLE introduction overlay.
@@ -14,28 +19,70 @@ export const BattleIntroOverlay = ({
   const [fadingOut, setFadingOut] = useState(false);
   const onCompleteRef = useRef(onComplete);
   const completedRef = useRef(false);
+  const audioRef = useRef(null);
+  const clashPlayedRef = useRef(false);
 
   useEffect(() => {
     onCompleteRef.current = onComplete;
   }, [onComplete]);
 
+  const playSwordClash = useCallback(() => {
+    if (clashPlayedRef.current) return;
+    clashPlayedRef.current = true;
+    const audio = audioRef.current;
+    if (!audio) return;
+    try {
+      audio.currentTime = 0;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          // Graceful fallback when browser autoplay policy blocks unmuted playback
+        });
+      }
+    } catch {
+      // Non-fatal if audio playback is unsupported or blocked
+    }
+  }, []);
+
   useEffect(() => {
     completedRef.current = false;
+    clashPlayedRef.current = false;
+
     try {
       sessionStorage.setItem(`battle_intro_seen_${battleId}`, "1");
     } catch {
       // Non-fatal if sessionStorage is unavailable
     }
 
+    let audio = null;
+    if (typeof Audio !== "undefined") {
+      try {
+        audio = new Audio(SWORD_CLASH_AUDIO_SRC);
+        audio.preload = "auto";
+        audio.loop = false;
+        audio.volume = 0.55;
+        audio.load();
+        audioRef.current = audio;
+      } catch {
+        audioRef.current = null;
+      }
+    }
+
     // 2.5s choreographed sequence (runs once per battleId, immune to parent re-renders):
-    // 0.0-0.5s: BATTLE text entrance
-    // 0.5-1.2s: Swords glide from opposite sides toward center
-    // 1.2-1.6s: Swords clash + impact glow + sparks
-    // 1.6-2.25s: FIGHT! dramatic transition
-    // 2.25-2.5s: Smooth fade out into active battle
+    // 0.0-0.45s: BATTLE text entrance
+    // 0.45-1.15s: Heavy diagonal steel blades sweep toward center
+    // 1.00s: Start uploaded sword-slice MP3 (150ms whoosh lead-in peaks right at 1150ms impact)
+    // 1.15-1.60s: Blades cross + impact flash + sparks + subtle shake
+    // 1.60-2.25s: FIGHT! dramatic transition
+    // 2.25-2.50s: Smooth fade out into active battle
+    const audioLeadTimer = setTimeout(() => {
+      playSwordClash();
+    }, Math.max(0, CLASH_AT_MS - AUDIO_LEAD_IN_MS));
+
     const clashTimer = setTimeout(() => {
       setPhaseText("CLASH!");
-    }, 1150);
+      playSwordClash();
+    }, CLASH_AT_MS);
 
     const fightTimer = setTimeout(() => {
       setPhaseText("FIGHT!");
@@ -55,12 +102,25 @@ export const BattleIntroOverlay = ({
     }, 2500);
 
     return () => {
+      clearTimeout(audioLeadTimer);
       clearTimeout(clashTimer);
       clearTimeout(fightTimer);
       clearTimeout(fadeTimer);
       clearTimeout(doneTimer);
+      if (audio) {
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+          audio.src = "";
+        } catch {
+          // Non-fatal cleanup
+        }
+      }
+      if (audioRef.current === audio) {
+        audioRef.current = null;
+      }
     };
-  }, [battleId]);
+  }, [battleId, playSwordClash]);
 
   return (
     <div
@@ -83,30 +143,114 @@ export const BattleIntroOverlay = ({
           <h1 className="battle-intro-title">BATTLE</h1>
         </div>
 
-        {/* Clashing Swords SVG */}
+        {/* Realistic Steel Longswords & Collision Sparks */}
         <div className="battle-swords-stage" aria-hidden="true">
-          <div className="battle-impact-glow" />
+          <div className="battle-impact-glow" onAnimationStart={playSwordClash} />
+          <div className="battle-sparks-burst">
+            <span className="battle-spark s1" />
+            <span className="battle-spark s2" />
+            <span className="battle-spark s3" />
+            <span className="battle-spark s4" />
+            <span className="battle-spark s5" />
+            <span className="battle-spark s6" />
+          </div>
+
+          {/* Left Steel Longsword */}
           <svg
             className="battle-sword battle-sword-left"
-            viewBox="0 0 120 120"
+            viewBox="0 0 240 240"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
-            <path d="M18 102L88 32L96 24L88 32L98 18L102 22L88 32Z" stroke="#fde68a" strokeWidth="5" strokeLinecap="round" />
-            <path d="M22 98L94 26" stroke="#f8fafc" strokeWidth="6" strokeLinecap="round" />
-            <path d="M28 76L44 92" stroke="#f59e0b" strokeWidth="6" strokeLinecap="round" />
-            <path d="M14 106L26 94" stroke="#e11d48" strokeWidth="7" strokeLinecap="round" />
+            <defs>
+              <linearGradient id="bladeLitL" x1="40" y1="200" x2="215" y2="25" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#94a3b8" />
+                <stop offset="45%" stopColor="#e2e8f0" />
+                <stop offset="75%" stopColor="#f8fafc" />
+                <stop offset="100%" stopColor="#cbd5e1" />
+              </linearGradient>
+              <linearGradient id="bladeShadowL" x1="55" y1="210" x2="220" y2="35" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#334155" />
+                <stop offset="55%" stopColor="#64748b" />
+                <stop offset="100%" stopColor="#475569" />
+              </linearGradient>
+              <linearGradient id="guardSteelL" x1="44" y1="146" x2="94" y2="196" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#475569" />
+                <stop offset="50%" stopColor="#cbd5e1" />
+                <stop offset="100%" stopColor="#334155" />
+              </linearGradient>
+            </defs>
+            {/* Blade upper lit bevel */}
+            <path d="M72 162 L194 40 L216 24 L199 45 L77 167 Z" fill="url(#bladeLitL)" />
+            {/* Blade lower shadowed bevel */}
+            <path d="M77 167 L199 45 L216 24 L203 49 L81 171 Z" fill="url(#bladeShadowL)" />
+            {/* Central fuller (recessed blood groove) */}
+            <path d="M84 156 L176 64" stroke="#1e293b" strokeWidth="2.4" strokeLinecap="round" opacity="0.65" />
+            {/* Crisp edge highlight */}
+            <path d="M74 161 L214 25" stroke="#ffffff" strokeWidth="1.2" opacity="0.85" />
+            {/* Forged steel crossguard */}
+            <path
+              d="M44 146 L52 142 L74 164 L96 186 L92 194 L70 172 Z"
+              fill="url(#guardSteelL)"
+              stroke="#1e293b"
+              strokeWidth="1.2"
+            />
+            <rect x="65" y="161" width="12" height="12" rx="2" transform="rotate(45 71 167)" fill="#b45309" />
+            {/* Leather-wrapped grip */}
+            <path d="M38 202 L68 172" stroke="#292524" strokeWidth="9" strokeLinecap="round" />
+            <path d="M42 198 L64 176" stroke="#57534e" strokeWidth="6" strokeDasharray="3 3" />
+            {/* Steel wheel pommel */}
+            <circle cx="32" cy="208" r="9.5" fill="url(#guardSteelL)" stroke="#1e293b" strokeWidth="1.5" />
+            <circle cx="32" cy="208" r="4" fill="#d97706" />
           </svg>
+
+          {/* Right Steel Longsword */}
           <svg
             className="battle-sword battle-sword-right"
-            viewBox="0 0 120 120"
+            viewBox="0 0 240 240"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
-            <path d="M102 102L32 32L24 24L32 32L22 18L18 22L32 32Z" stroke="#fde68a" strokeWidth="5" strokeLinecap="round" />
-            <path d="M98 98L26 26" stroke="#f8fafc" strokeWidth="6" strokeLinecap="round" />
-            <path d="M92 76L76 92" stroke="#f59e0b" strokeWidth="6" strokeLinecap="round" />
-            <path d="M106 106L94 94" stroke="#e11d48" strokeWidth="7" strokeLinecap="round" />
+            <defs>
+              <linearGradient id="bladeLitR" x1="200" y1="200" x2="25" y2="25" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#94a3b8" />
+                <stop offset="45%" stopColor="#e2e8f0" />
+                <stop offset="75%" stopColor="#f8fafc" />
+                <stop offset="100%" stopColor="#cbd5e1" />
+              </linearGradient>
+              <linearGradient id="bladeShadowR" x1="185" y1="210" x2="20" y2="35" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#334155" />
+                <stop offset="55%" stopColor="#64748b" />
+                <stop offset="100%" stopColor="#475569" />
+              </linearGradient>
+              <linearGradient id="guardSteelR" x1="196" y1="146" x2="146" y2="196" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#475569" />
+                <stop offset="50%" stopColor="#cbd5e1" />
+                <stop offset="100%" stopColor="#334155" />
+              </linearGradient>
+            </defs>
+            {/* Blade upper lit bevel */}
+            <path d="M168 162 L46 40 L24 24 L41 45 L163 167 Z" fill="url(#bladeLitR)" />
+            {/* Blade lower shadowed bevel */}
+            <path d="M163 167 L41 45 L24 24 L37 49 L159 171 Z" fill="url(#bladeShadowR)" />
+            {/* Central fuller */}
+            <path d="M156 156 L64 64" stroke="#1e293b" strokeWidth="2.4" strokeLinecap="round" opacity="0.65" />
+            {/* Crisp edge highlight */}
+            <path d="M166 161 L26 25" stroke="#ffffff" strokeWidth="1.2" opacity="0.85" />
+            {/* Forged steel crossguard */}
+            <path
+              d="M196 146 L188 142 L166 164 L144 186 L148 194 L170 172 Z"
+              fill="url(#guardSteelR)"
+              stroke="#1e293b"
+              strokeWidth="1.2"
+            />
+            <rect x="163" y="161" width="12" height="12" rx="2" transform="rotate(45 169 167)" fill="#b45309" />
+            {/* Leather-wrapped grip */}
+            <path d="M202 202 L172 172" stroke="#292524" strokeWidth="9" strokeLinecap="round" />
+            <path d="M198 198 L176 176" stroke="#57534e" strokeWidth="6" strokeDasharray="3 3" />
+            {/* Steel wheel pommel */}
+            <circle cx="208" cy="208" r="9.5" fill="url(#guardSteelR)" stroke="#1e293b" strokeWidth="1.5" />
+            <circle cx="208" cy="208" r="4" fill="#d97706" />
           </svg>
         </div>
 

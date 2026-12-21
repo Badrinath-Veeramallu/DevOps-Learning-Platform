@@ -1,6 +1,7 @@
 const AssignmentProgress = require("../models/AssignmentProgress");
 const { logActivity } = require("../utils/activityLogger");
 const { handleAssignmentCompleted } = require("../services/arenaService");
+const { checkPathwayUnlocked } = require("../utils/assignmentAuthorization");
 const {
   GIT_ASSIGNMENTS,
   getAssignmentById,
@@ -20,7 +21,11 @@ const MAX_HISTORY_ENTRIES = 100;
 async function ensureUnlockedAssignment(userId, assignmentId) {
   const assignment = getAssignmentById(assignmentId);
   if (!assignment) {
-    return { errorStatus: 404, errorMessage: `Assignment "${assignmentId}" not found.` };
+    return { errorStatus: 404, errorCode: "UNKNOWN_ASSIGNMENT", errorMessage: `Assignment "${assignmentId}" not found.` };
+  }
+  const unlockCheck = await checkPathwayUnlocked(userId, "git");
+  if (!unlockCheck.allowed) {
+    return unlockCheck;
   }
   return { assignment };
 }
@@ -82,7 +87,16 @@ function buildStatusResponse(assignment, doc) {
  */
 async function listGitAssignments(req, res) {
   try {
-    const userId = req.user._id;
+    const userId = req.user?._id;
+    const unlockCheck = await checkPathwayUnlocked(userId, "git");
+    if (!unlockCheck.allowed) {
+      return res.status(unlockCheck.errorStatus).json({
+        success: false,
+        isLocked: Boolean(unlockCheck.isLocked),
+        errorCode: unlockCheck.errorCode,
+        message: unlockCheck.errorMessage,
+      });
+    }
     const progressDocs = await AssignmentProgress.find({ userId, pathwayId: "git" });
 
     const docById = new Map(progressDocs.map((d) => [d.assignmentId, d]));

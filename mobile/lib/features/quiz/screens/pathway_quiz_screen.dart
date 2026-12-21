@@ -55,6 +55,24 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
   QuizResult? _result;
   bool _showReview = false;
 
+  static const Map<String, String> _nextPathways = {
+    'git': 'linux',
+    'linux': 'docker',
+    'docker': 'kubernetes',
+    'kubernetes': 'cicd',
+    'cicd': 'aws',
+    'aws': 'terraform',
+  };
+
+  static const Map<String, String> _nextPathwayLabels = {
+    'git': 'Linux Essentials',
+    'linux': 'Docker & Containers',
+    'docker': 'Kubernetes',
+    'kubernetes': 'CI/CD & GitOps Delivery',
+    'cicd': 'AWS Essentials for Docker',
+    'aws': 'Terraform — Infrastructure as Code',
+  };
+
   String get _pathwayTitle {
     switch (widget.pathwayId.toLowerCase()) {
       case 'git':
@@ -1441,16 +1459,8 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                 const SizedBox(height: 16),
                 Builder(
                   builder: (context) {
-                    const nextPathwayLabels = {
-                      'git': 'Linux Essentials',
-                      'linux': 'Docker & Containers',
-                      'docker': 'CI/CD & GitOps Delivery',
-                      'cicd': 'AWS Essentials for Docker',
-                      'aws': 'Kubernetes',
-                      'kubernetes': 'Terraform — Infrastructure as Code',
-                    };
                     final nextLabel =
-                        nextPathwayLabels[widget.pathwayId.toLowerCase()];
+                        _nextPathwayLabels[widget.pathwayId.toLowerCase()];
                     final passText = widget.isFastTrack
                         ? 'Outstanding! You have demonstrated prior mastery of $_pathwayTitle. All stops have been marked complete${nextLabel != null ? " and $nextLabel is now unlocked!" : "."}'
                         : 'You have demonstrated mastery of $_pathwayTitle. Your final quiz completion is officially recorded!';
@@ -1558,26 +1568,11 @@ class _PathwayQuizScreenState extends State<PathwayQuizScreen> {
                     if (canContinue)
                       Builder(
                         builder: (context) {
-                          const nextPathways = {
-                            'git': 'linux',
-                            'linux': 'docker',
-                            'docker': 'cicd',
-                            'cicd': 'aws',
-                            'aws': 'kubernetes',
-                            'kubernetes': 'terraform',
-                          };
-                          const nextPathwayLabels = {
-                            'git': 'Linux Essentials',
-                            'linux': 'Docker & Containers',
-                            'docker': 'CI/CD & GitOps Delivery',
-                            'cicd': 'AWS Essentials for Docker',
-                            'aws': 'Kubernetes',
-                            'kubernetes': 'Terraform — Infrastructure as Code',
-                          };
                           final nextId =
-                              nextPathways[widget.pathwayId.toLowerCase()];
+                              _nextPathways[widget.pathwayId.toLowerCase()];
                           final nextLabel =
-                              nextPathwayLabels[widget.pathwayId.toLowerCase()];
+                              _nextPathwayLabels[widget.pathwayId
+                                  .toLowerCase()];
                           if (nextId == null || nextLabel == null) {
                             return const SizedBox.shrink();
                           }

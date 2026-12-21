@@ -2,6 +2,10 @@ const AssignmentProgress = require("../models/AssignmentProgress");
 const { logActivity } = require("../utils/activityLogger");
 const { handleAssignmentCompleted } = require("../services/arenaService");
 const {
+  checkPathwayUnlocked,
+  sendAssignmentAuthError,
+} = require("../utils/assignmentAuthorization");
+const {
   DOCKER_ASSIGNMENTS,
   getDockerAssignmentById,
   sanitizeDockerAssignmentForLearner,
@@ -20,7 +24,11 @@ const MAX_HISTORY_ENTRIES = 120;
 async function ensureUnlockedDockerAssignment(userId, assignmentId) {
   const assignment = getDockerAssignmentById(assignmentId);
   if (!assignment) {
-    return { errorStatus: 404, errorMessage: `Assignment "${assignmentId}" not found.` };
+    return { errorStatus: 404, errorCode: "UNKNOWN_ASSIGNMENT", errorMessage: `Assignment "${assignmentId}" not found.` };
+  }
+  const unlockCheck = await checkPathwayUnlocked(userId, "docker");
+  if (!unlockCheck.allowed) {
+    return unlockCheck;
   }
   return { assignment };
 }
@@ -94,7 +102,11 @@ function serializeProgress(doc) {
 
 async function listDockerAssignments(req, res) {
   try {
-    const userId = req.user._id;
+    const userId = req.user?._id;
+    const unlockCheck = await checkPathwayUnlocked(userId, "docker");
+    if (!unlockCheck.allowed) {
+      return sendAssignmentAuthError(res, unlockCheck);
+    }
     const docs = await AssignmentProgress.find({ userId, pathwayId: "docker" });
     const docById = new Map(docs.map((d) => [d.assignmentId, d]));
     const assignments = DOCKER_ASSIGNMENTS.map((a) => {

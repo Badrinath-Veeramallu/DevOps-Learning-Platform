@@ -1,11 +1,24 @@
 const { Server } = require("socket.io");
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
+const { createCorsOriginValidator } = require("../config/corsConfig");
+const {
+  hashToken,
+  isTokenRevoked,
+  isTokenRevokedInMemory,
+} = require("../utils/tokenRevocation");
 const User = require("../models/User");
 const { Battle } = require("../models/Battle");
 const {
   finalizeBattleIfReady,
   getBattleStateForUser,
 } = require("../services/battle/battleEngineService");
+const {
+  markSocketConnected,
+  markSocketDisconnected,
+  isUserOnline,
+  clearOnlinePresence,
+} = require("./presenceRegistry");
 
 let ioInstance = null;
 let deadlineSweepHandle = null;
@@ -78,8 +91,10 @@ function initSocketServer(httpServer) {
 
   ioInstance = new Server(httpServer, {
     cors: {
-      origin: "*",
+      origin: createCorsOriginValidator(),
       methods: ["GET", "POST", "PATCH", "DELETE"],
+      allowedHeaders: ["Content-Type", "Authorization"],
+      credentials: false,
     },
   });
 
@@ -94,7 +109,20 @@ function initSocketServer(httpServer) {
         return next(new Error("Authentication token required"));
       }
 
-      const decoded = jwt.verify(rawToken, process.env.JWT_SECRET);
+      const decoded = jwt.verify(rawToken, process.env.JWT_SECRET, {
+        algorithms: ["HS256"],
+      });
+      if (
+        !decoded ||
+        typeof decoded !== "object" ||
+        typeof decoded.id !== "string" ||
+        !mongoose.Types.ObjectId.isValid(decoded.id)
+      ) {
+        return next(new Error("Invalid or expired authentication token"));
+      }
+      if (await isTokenRevoked(rawToken)) {
+        return next(new Error("Authentication token has been revoked"));
+      }
       const user = await User.findById(decoded.id)
         .select("_id name username isEmailVerified")
         .lean();
@@ -103,13 +131,24 @@ function initSocketServer(httpServer) {
         return next(new Error("Unauthorized user"));
       }
 
+      if (isTokenRevokedInMemory(rawToken)) {
+        return next(new Error("Authentication token has been revoked"));
+      }
+
       socket.user = {
         id: String(user._id),
         name: user.name,
         username: user.username || null,
       };
+      socket.data = {
+        ...(socket.data || {}),
+        tokenHash: hashToken(rawToken.trim()),
+      };
       return next();
-    } catch {
+    } catch (err) {
+      if (err && err.code === "REVOCATION_STORE_UNAVAILABLE") {
+        return next(new Error("Authentication service temporarily unavailable"));
+      }
       return next(new Error("Invalid or expired authentication token"));
     }
   });
@@ -117,6 +156,7 @@ function initSocketServer(httpServer) {
   ioInstance.on("connection", (socket) => {
     const userId = socket.user.id;
     socket.join(`user:${userId}`);
+    markSocketConnected(userId, socket.id);
 
     socket.on("battle:join", async ({ battleId } = {}, ack) => {
       try {
@@ -140,6 +180,10 @@ function initSocketServer(httpServer) {
         socket.leave(`battle:${battleId}`);
       }
     });
+
+    socket.on("disconnect", () => {
+      markSocketDisconnected(userId, socket.id);
+    });
   });
 
   if (!deadlineSweepHandle) {
@@ -154,11 +198,24 @@ function initSocketServer(httpServer) {
   return ioInstance;
 }
 
+function disconnectSocketsByTokenHash(tokenHash) {
+  if (!ioInstance || !tokenHash) return 0;
+  let disconnected = 0;
+  for (const sock of ioInstance.sockets.sockets.values()) {
+    if (sock?.data?.tokenHash === tokenHash) {
+      sock.disconnect(true);
+      disconnected += 1;
+    }
+  }
+  return disconnected;
+}
+
 function closeSocketServer() {
   if (deadlineSweepHandle) {
     clearInterval(deadlineSweepHandle);
     deadlineSweepHandle = null;
   }
+  clearOnlinePresence();
   if (ioInstance) {
     ioInstance.close();
     ioInstance = null;
@@ -168,6 +225,8 @@ function closeSocketServer() {
 module.exports = {
   initSocketServer,
   closeSocketServer,
+  disconnectSocketsByTokenHash,
+  isUserOnline,
   getIO,
   emitToUser,
   emitToBattle,

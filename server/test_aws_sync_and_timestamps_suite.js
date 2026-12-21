@@ -167,9 +167,9 @@ async function runTests() {
     assert.strictEqual(res.statusCode, 200);
     assert.strictEqual(res.body.isCompleted, true);
     assert.deepStrictEqual(res.body.completedModules, ["aws-01"]);
-    assert.strictEqual(res.body.totalModules, 7);
+    assert.strictEqual(res.body.totalModules, 9);
     assert.strictEqual(res.body.completedCount, 1);
-    assert.strictEqual(res.body.percentage, 14);
+    assert.strictEqual(res.body.percentage, 11);
     assert.ok(res.body.lastUpdated, "toggleProgress must return lastUpdated ISO timestamp");
 
     res = createMockRes();
@@ -179,7 +179,7 @@ async function runTests() {
     );
     assert.strictEqual(res.statusCode, 200);
     assert.deepStrictEqual(res.body.completedModules, ["aws-01", "aws-02"]);
-    assert.strictEqual(res.body.percentage, 29);
+    assert.strictEqual(res.body.percentage, 22);
 
     // 4. Verify GET /progress/pathways/status exposes exact AWS state + timestamps for Mobile sync
     res = createMockRes();
@@ -189,8 +189,8 @@ async function runTests() {
     assert.strictEqual(awsStatus.isLocked, false);
     assert.strictEqual(awsStatus.isCompleted, false);
     assert.strictEqual(awsStatus.completedCount, 2);
-    assert.strictEqual(awsStatus.totalModules, 7);
-    assert.strictEqual(awsStatus.percentage, 29);
+    assert.strictEqual(awsStatus.totalModules, 9);
+    assert.strictEqual(awsStatus.percentage, 22);
     assert.deepStrictEqual(awsStatus.completedModules, ["aws-01", "aws-02"]);
     assert.ok(awsStatus.lastUpdated, "pathways.aws.lastUpdated should be set");
     assert.ok(awsStatus.lastActivityAt, "pathways.aws.lastActivityAt should be set");
@@ -222,8 +222,8 @@ async function runTests() {
     assert.strictEqual(res.statusCode, 200);
     assert.deepStrictEqual(res.body.completedModules, ["aws-01", "aws-02"]);
     assert.strictEqual(res.body.completedCount, 2);
-    assert.strictEqual(res.body.totalModules, 7);
-    assert.strictEqual(res.body.percentage, 29);
+    assert.strictEqual(res.body.totalModules, 9);
+    assert.strictEqual(res.body.percentage, 22);
     assert.ok(res.body.lastUpdated);
 
     console.log("  ✓ AWS pathway locking on getProgress/toggleProgress/logClientActivity verified");

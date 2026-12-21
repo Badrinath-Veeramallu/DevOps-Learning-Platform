@@ -165,7 +165,7 @@ void _unlockKubernetesPrerequisites(
   MockKubernetesApiClient mockApi,
   String userId,
 ) {
-  for (final pathway in ['git', 'linux', 'docker', 'cicd', 'aws']) {
+  for (final pathway in ['git', 'linux', 'docker']) {
     final mods = ProgressService.pathwayModules[pathway]!.toSet();
     mockApi.completedByPathway[pathway] = mods;
     ProgressService().setCompletedModulesCache(userId, mods, pathway: pathway);
@@ -294,7 +294,7 @@ void main() {
       expect(k8sTrack.hasPathway, isTrue);
     });
 
-    test('Continue Learning selects Kubernetes once AWS is complete and advances to Terraform after Kubernetes', () async {
+    test('Continue Learning selects Kubernetes once Docker is complete (without AWS) and advances to CI/CD, then Terraform after AWS', () async {
       const userId = 'test-k8s-user-1';
       _unlockKubernetesPrerequisites(mockApi, userId);
 
@@ -327,32 +327,48 @@ void main() {
       );
       rec = ProgressService().getContinueLearningRecommendation(userId);
       expect(rec.state, ContinueLearningState.inProgress);
+      expect(rec.pathwayId, 'cicd');
+      expect(rec.nextModuleId, 'cicd-01');
+
+      ProgressService().setCompletedModulesCache(
+        userId,
+        ProgressService.pathwayModules['cicd']!.toSet(),
+        pathway: 'cicd',
+      );
+      ProgressService().setCompletedModulesCache(
+        userId,
+        ProgressService.pathwayModules['aws']!.toSet(),
+        pathway: 'aws',
+      );
+      rec = ProgressService().getContinueLearningRecommendation(userId);
+      expect(rec.state, ContinueLearningState.inProgress);
       expect(rec.pathwayId, 'terraform');
       expect(rec.nextModuleId, 'terraform-01');
     });
   });
 
   group('Kubernetes Pathway Screen Widgets & Interactions', () {
-    testWidgets('Renders locked state when AWS prerequisites are incomplete', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrapScreen(
-          tester: tester,
-          child: const KubernetesPathwayScreen(),
-          authProvider: authProvider,
-        ),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'Renders locked state when Docker prerequisites are incomplete',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrapScreen(
+            tester: tester,
+            child: const KubernetesPathwayScreen(),
+            authProvider: authProvider,
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Pathway Locked'), findsOneWidget);
-      expect(find.text('Kubernetes Pathway'), findsOneWidget);
-      expect(find.text('Go to Git Pathway'), findsOneWidget);
-      expect(find.text('Back to Dashboard'), findsOneWidget);
-    });
+        expect(find.text('Pathway Locked'), findsOneWidget);
+        expect(find.text('Kubernetes Pathway'), findsOneWidget);
+        expect(find.text('Go to Git Pathway'), findsOneWidget);
+        expect(find.text('Back to Dashboard'), findsOneWidget);
+      },
+    );
 
     testWidgets(
-      'Renders unlocked Kubernetes pathway when prerequisites (Git..AWS) are complete',
+      'Renders unlocked Kubernetes pathway when prerequisites (Git..Docker) are complete without AWS',
       (tester) async {
         _unlockKubernetesPrerequisites(mockApi, 'test-k8s-user-1');
 

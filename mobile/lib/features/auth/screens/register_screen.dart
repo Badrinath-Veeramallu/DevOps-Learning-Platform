@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -29,6 +31,7 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
+  final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
@@ -36,20 +39,92 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   String? _localError;
+  Timer? _usernameDebounce;
+  bool _checkingUsername = false;
+  bool? _usernameAvailable;
+  String _usernameStatusMessage = '';
+
+  static final RegExp _usernameRegex = RegExp(r'^[a-z0-9_]{3,24}$');
 
   @override
   void dispose() {
+    _usernameDebounce?.cancel();
     _nameController.dispose();
+    _usernameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
   }
 
+  void _onUsernameChanged(String raw) {
+    _usernameDebounce?.cancel();
+    final clean = raw.trim().toLowerCase();
+    if (clean.isEmpty) {
+      setState(() {
+        _checkingUsername = false;
+        _usernameAvailable = null;
+        _usernameStatusMessage = '';
+      });
+      return;
+    }
+    if (!_usernameRegex.hasMatch(clean)) {
+      setState(() {
+        _checkingUsername = false;
+        _usernameAvailable = false;
+        _usernameStatusMessage =
+            'Use 3–24 lowercase letters, numbers, or underscores.';
+      });
+      return;
+    }
+    setState(() {
+      _checkingUsername = true;
+      _usernameAvailable = null;
+      _usernameStatusMessage = 'Checking availability...';
+    });
+    _usernameDebounce = Timer(const Duration(milliseconds: 350), () async {
+      try {
+        final res = await context
+            .read<AuthProvider>()
+            .checkUsernameAvailability(clean);
+        if (!mounted ||
+            _usernameController.text.trim().toLowerCase() != clean) {
+          return;
+        }
+        setState(() {
+          _checkingUsername = false;
+          _usernameAvailable = res.available;
+          _usernameStatusMessage = res.message.isNotEmpty
+              ? res.message
+              : (res.available
+                    ? '@$clean is available'
+                    : '@$clean is already taken');
+        });
+      } catch (_) {
+        if (!mounted) return;
+        setState(() {
+          _checkingUsername = false;
+          _usernameAvailable = null;
+          _usernameStatusMessage = '';
+        });
+      }
+    });
+  }
+
   Future<void> _handleRegister() async {
     setState(() => _localError = null);
 
     if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    final cleanUsername = _usernameController.text.trim().toLowerCase();
+    if (cleanUsername.isNotEmpty && _usernameAvailable == false) {
+      setState(() {
+        _localError = _usernameStatusMessage.isNotEmpty
+            ? _usernameStatusMessage
+            : 'Please choose an available username.';
+      });
       return;
     }
 
@@ -61,6 +136,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         name: _nameController.text.trim(),
         email: email,
         password: _passwordController.text,
+        username: cleanUsername.isNotEmpty ? cleanUsername : null,
       );
 
       if (mounted) {
@@ -230,6 +306,66 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             return null;
                           },
                         ),
+                        const SizedBox(height: 16),
+
+                        // Username Field (Optional during signup; required before Arena)
+                        AppTextField(
+                          label: 'Username (optional)',
+                          hint: 'alex_mercer',
+                          controller: _usernameController,
+                          keyboardType: TextInputType.text,
+                          textInputAction: TextInputAction.next,
+                          onChanged: _onUsernameChanged,
+                          prefixIcon: const Icon(
+                            Icons.alternate_email_rounded,
+                            size: 20,
+                          ),
+                          suffixIcon: _checkingUsername
+                              ? const Padding(
+                                  padding: EdgeInsets.all(12),
+                                  child: SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                )
+                              : _usernameAvailable == true
+                              ? const Icon(
+                                  Icons.check_circle_rounded,
+                                  color: AppColors.success,
+                                  size: 20,
+                                )
+                              : _usernameAvailable == false
+                              ? const Icon(
+                                  Icons.cancel_rounded,
+                                  color: AppColors.error,
+                                  size: 20,
+                                )
+                              : null,
+                          validator: (value) {
+                            final clean = (value ?? '').trim().toLowerCase();
+                            if (clean.isEmpty) return null;
+                            if (!_usernameRegex.hasMatch(clean)) {
+                              return '3–24 lowercase letters, numbers, or underscores';
+                            }
+                            return null;
+                          },
+                        ),
+                        if (_usernameStatusMessage.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            _usernameStatusMessage,
+                            style: AppTypography.bodySmall.copyWith(
+                              color: _usernameAvailable == true
+                                  ? AppColors.success
+                                  : _usernameAvailable == false
+                                  ? AppColors.error
+                                  : AppColors.textMuted,
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 16),
 
                         // Email Field

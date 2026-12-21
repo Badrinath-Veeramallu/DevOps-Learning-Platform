@@ -147,6 +147,7 @@ class CurriculumBlock {
 
 class CurriculumSection {
   final int number;
+  final String? subtopicId;
   final String title;
   final String? animationId;
   final List<String> paragraphs;
@@ -166,6 +167,7 @@ class CurriculumSection {
 
   const CurriculumSection({
     required this.number,
+    this.subtopicId,
     required this.title,
     this.animationId,
     required this.paragraphs,
@@ -194,6 +196,7 @@ class CurriculumSection {
 
     return CurriculumSection(
       number: (json['number'] as num?)?.toInt() ?? 0,
+      subtopicId: json['subtopicId']?.toString(),
       title: (json['title'] ?? '').toString(),
       animationId: json['animationId']?.toString(),
       paragraphs: parseStringList(json['paragraphs']),
@@ -251,6 +254,7 @@ class CurriculumSection {
 
   Map<String, dynamic> toJson() => {
     'number': number,
+    if (subtopicId != null) 'subtopicId': subtopicId,
     'title': title,
     if (animationId != null) 'animationId': animationId,
     'paragraphs': paragraphs,

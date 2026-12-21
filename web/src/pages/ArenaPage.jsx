@@ -10,6 +10,26 @@ const TABS = [
   { id: "battles", label: "Battle History" },
 ];
 
+const LEAGUE_CLASS = {
+  Bronze: "league-bronze",
+  Silver: "league-silver",
+  Gold: "league-gold",
+  Diamond: "league-diamond",
+  Legend: "league-legend",
+};
+
+const SOURCE_LABELS = {
+  lesson_completion: "Lesson Completed",
+  module_completion: "Module Completed",
+  assignment_completion: "Assignment Completed",
+  quiz_passed: "Module Assessment Passed",
+  pathway_completion: "Full Pathway Completed",
+  achievement_bonus: "Achievement Bonus",
+  quick_battle_participation: "Quick Battle Played",
+  quick_battle_win: "Quick Battle Victory",
+  terminal_battle_participation: "Terminal Battle Played",
+  terminal_battle_win: "Terminal Battle Victory",
+};
 function getBrowserTimeZone() {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
@@ -38,10 +58,12 @@ function formatActivityText(item) {
       return `unlocked achievement "${meta.title || item.referenceId}"`;
     case "streak_milestone":
       return `hit a ${meta.days || ""}-day learning streak`;
-    case "battle_completed":
-      return meta.battleMode === "terminal_battle"
-        ? "completed a Terminal Battle"
-        : "completed a Quick Battle";
+    case "battle_completed": {
+      const modeLabel = meta.battleMode === "terminal_battle" ? "Terminal Battle" : "Quick Battle";
+      if (meta.result === "win") return `won a 1v1 ${modeLabel}`;
+      if (meta.result === "draw") return `drew a 1v1 ${modeLabel}`;
+      return `completed a 1v1 ${modeLabel}`;
+    }
     default:
       return "earned learning progress";
   }
@@ -260,6 +282,7 @@ export const ArenaPage = () => {
               onClick={() => {
                 loadDashboard();
                 if (activeTab === "leaderboard") loadLeaderboard(period, lbPage);
+                if (activeTab === "battles") loadBattleHistory(battleFilter, battlePage);
                 if (activeTab === "activity") loadActivity(actPage);
                 if (activeTab === "achievements") loadAchievements();
                 if (activeTab === "lp") loadLpHistory(lpPage, lpFilter);

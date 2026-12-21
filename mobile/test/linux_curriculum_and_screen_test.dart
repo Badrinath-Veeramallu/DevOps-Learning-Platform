@@ -11,6 +11,7 @@ import 'package:devops_learning_app/core/theme/app_theme.dart';
 import 'package:devops_learning_app/features/dashboard/models/learning_path_track.dart';
 import 'package:devops_learning_app/features/dashboard/widgets/learning_track_card.dart';
 import 'package:devops_learning_app/features/module/screens/linux_module_screen.dart';
+import 'package:devops_learning_app/features/module/widgets/learning_content_renderer.dart';
 import 'package:devops_learning_app/features/pathway/data/activity_service.dart';
 import 'package:devops_learning_app/features/pathway/data/docker_curriculum_repository.dart';
 import 'package:devops_learning_app/features/pathway/data/git_curriculum_repository.dart';
@@ -185,23 +186,47 @@ void main() {
           linuxModules,
           'linux-02',
         )!;
-        final sec1 = m2.sections.first;
-        expect(sec1.table, isNotNull);
-        expect(sec1.table!.headers, ['Permission', 'Meaning']);
-        expect(sec1.table!.rows.length, 3);
-        expect(sec1.table!.rows[0], ['`r`', 'Read']);
+        final sec2m2 = m2.sections[1];
+        expect(sec2m2.subtopicId, '02.2');
+        expect(sec2m2.table, isNotNull);
+        expect(sec2m2.table!.headers, ['Permission', 'Meaning']);
+        expect(sec2m2.table!.rows.length, 3);
+        expect(sec2m2.table!.rows[0], ['`r`', 'Read']);
 
         final m5 = LinuxCurriculumRepository.findModule(
           linuxModules,
           'linux-05',
         )!;
-        final sec2 = m5.sections[1];
-        expect(sec2.table, isNotNull);
-        expect(sec2.table!.headers, ['Command', 'Action']);
-        expect(sec2.table!.rows.length, 4);
-        expect(sec2.table!.rows[0], ['`:w`', 'Save']);
+        final sec5m5 = m5.sections[4];
+        expect(sec5m5.subtopicId, '05.5');
+        expect(sec5m5.table, isNotNull);
+        expect(sec5m5.table!.headers, ['Command', 'Action']);
+        expect(sec5m5.table!.rows.length, 4);
+        expect(sec5m5.table!.rows[0], ['`:w`', 'Save']);
       },
     );
+
+    test('6. Preserves all 40 Linux subtopic sections and IDs matching Web linuxCurriculum', () {
+      final expectedCounts = [10, 6, 7, 6, 5, 6];
+      int totalSections = 0;
+      final seenSubtopicIds = <String>{};
+
+      for (int i = 0; i < linuxModules.length; i++) {
+        final mod = linuxModules[i];
+        expect(mod.sections.length, expectedCounts[i]);
+        for (int j = 0; j < mod.sections.length; j++) {
+          final sec = mod.sections[j];
+          final expectedSubtopicId = '${mod.number}.${j + 1}';
+          expect(sec.number, j + 1);
+          expect(sec.subtopicId, expectedSubtopicId);
+          expect(seenSubtopicIds.add(sec.subtopicId!), isTrue);
+          totalSections++;
+        }
+      }
+
+      expect(totalSections, 40);
+      expect(seenSubtopicIds.length, 40);
+    });
 
     test(
       '5. CurriculumModule correctly parses moduleCompletion on module 6',
@@ -266,6 +291,7 @@ void main() {
             child: LinuxModuleScreen(
               moduleId: 'linux-02',
               initialModules: linuxModules,
+              initialSubtopicIndex: 1,
             ),
           ),
         );
@@ -579,6 +605,40 @@ void main() {
           findsOneWidget,
         );
         expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      '11. LearningContentRenderer formats inline backtick code in normal paragraphs and lists',
+      (tester) async {
+        const testSection = CurriculumSection(
+          number: 5,
+          subtopicId: '01.5',
+          title: '5. Navigate with pwd, ls and cd',
+          paragraphs: ['Run `pwd` and `ls -la` inside `/etc`.'],
+          listItems: ['Use `cd ..` to move up one directory.'],
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const Scaffold(
+              body: SingleChildScrollView(
+                child: LearningContentRenderer(
+                  section: testSection,
+                  moduleNumber: '01',
+                  pathway: 'linux',
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('`'), findsNothing);
+        expect(find.textContaining('pwd'), findsWidgets);
+        expect(find.textContaining('ls -la'), findsWidgets);
+        expect(find.textContaining('cd ..'), findsOneWidget);
       },
     );
   });

@@ -1,5 +1,11 @@
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
 const User = require("../models/User");
+const {
+  RevocationStoreError,
+  isTokenRevoked,
+  isTokenRevokedInMemory,
+} = require("../utils/tokenRevocation");
 
 /**
  * Middleware to verify JWT and attach authenticated user to req.user
@@ -15,8 +21,29 @@ const protect = async (req, res, next) => {
     try {
       token = req.headers.authorization.split(" ")[1];
 
-      // 2. Verify token
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      // 2. Verify token with pinned symmetric algorithm & claim check
+      const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+        algorithms: ["HS256"],
+      });
+
+      if (
+        !decoded ||
+        typeof decoded !== "object" ||
+        typeof decoded.id !== "string" ||
+        !mongoose.Types.ObjectId.isValid(decoded.id)
+      ) {
+        return res.status(401).json({
+          success: false,
+          message: "Invalid token, authorization denied",
+        });
+      }
+
+      if (await isTokenRevoked(token)) {
+        return res.status(401).json({
+          success: false,
+          message: "Token has been revoked, please log in again",
+        });
+      }
 
       // 3. Retrieve user from database (never include password)
       const user = await User.findById(decoded.id).select("-password");
@@ -37,10 +64,25 @@ const protect = async (req, res, next) => {
         });
       }
 
+      // Close concurrency window: reject if logout revoked this token while User lookup awaited I/O
+      if (isTokenRevokedInMemory(token)) {
+        return res.status(401).json({
+          success: false,
+          message: "Token has been revoked, please log in again",
+        });
+      }
+
       // 4. Attach authenticated user to request object
       req.user = user;
       return next();
     } catch (error) {
+      if (error instanceof RevocationStoreError || error.code === "REVOCATION_STORE_UNAVAILABLE") {
+        return res.status(503).json({
+          success: false,
+          message: "Authentication service temporarily unavailable",
+        });
+      }
+
       if (error.name === "TokenExpiredError") {
         return res.status(401).json({
           success: false,

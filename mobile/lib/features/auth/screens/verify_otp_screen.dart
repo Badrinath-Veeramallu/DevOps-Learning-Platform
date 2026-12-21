@@ -97,7 +97,10 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
             backgroundColor: AppColors.secondary,
           ),
         );
-        context.go(RouteNames.dashboard);
+        final target = authProvider.user?.hasUsername == false
+            ? RouteNames.usernameSetup
+            : RouteNames.dashboard;
+        context.go(target);
       }
     } on ApiException catch (e) {
       if (mounted) {

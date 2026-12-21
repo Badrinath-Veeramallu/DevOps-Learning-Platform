@@ -16,6 +16,7 @@ import '../../pathway/data/terraform_curriculum_repository.dart';
 import '../widgets/learning_content_renderer.dart';
 import '../widgets/module_header_card.dart';
 import '../widgets/module_objectives_card.dart';
+import '../widgets/module_practice_card.dart';
 import '../widgets/subtopic_nav_bar.dart';
 import '../widgets/subtopic_nav_footer.dart';
 
@@ -490,6 +491,13 @@ class _TerraformModuleScreenState extends State<TerraformModuleScreen> {
                           onReturnToPathway: _handleBackToPathway,
                           onTakeQuiz: () =>
                               context.push('/pathways/terraform/quiz'),
+                          practiceCard: ModulePracticeCard(
+                            pathwayId: 'terraform',
+                            module: _currentModule!,
+                            onOpenAssignment: () => context.push(
+                              '/pathways/terraform/assignments/terraform-assignment-${_currentModule!.number}',
+                            ),
+                          ),
                         );
                       },
                     ),

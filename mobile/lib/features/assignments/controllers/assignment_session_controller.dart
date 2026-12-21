@@ -101,6 +101,8 @@ class AssignmentSessionController extends ChangeNotifier {
         return 'CI/CD';
       case 'aws':
         return 'AWS';
+      case 'terraform':
+        return 'Terraform';
       case 'git':
       default:
         return 'Git';
@@ -121,6 +123,8 @@ class AssignmentSessionController extends ChangeNotifier {
         return 'shopsphere';
       case 'aws':
         return 'cloudnova';
+      case 'terraform':
+        return 'nexora';
       case 'git':
       default:
         return 'taskflow';
@@ -135,6 +139,7 @@ class AssignmentSessionController extends ChangeNotifier {
       case 'kubernetes':
       case 'cicd':
       case 'aws':
+      case 'terraform':
       case 'git':
       default:
         return '$cwdDisplay \$';
@@ -156,6 +161,8 @@ class AssignmentSessionController extends ChangeNotifier {
         return 'Working directory: $cwdDisplay. All cells share the same virtual ShopSphere CI/CD environment.';
       case 'aws':
         return 'Working directory: $cwdDisplay. All cells share the same virtual CloudNova AWS environment.';
+      case 'terraform':
+        return 'Working directory: $cwdDisplay. All cells share the same virtual Nexora Terraform environment.';
       case 'git':
       default:
         return 'Working directory: $cwdDisplay. All cells share the same virtual Git repository.';
@@ -343,7 +350,7 @@ class AssignmentSessionController extends ChangeNotifier {
           }
         }
       }
-    } else if (normPathway == 'docker') {
+    } else if (normPathway == 'docker' || normPathway == 'terraform') {
       final files = state['files'];
       if (files is Map) {
         for (final entry in files.entries) {
@@ -501,6 +508,7 @@ class AssignmentSessionController extends ChangeNotifier {
         _progress = AssignmentProgressModel.fromJson(
           Map<String, dynamic>.from(res['progress'] as Map),
         );
+        _hydrateFromServer(_assignment, _progress);
       }
       _editorFeedback[task.id] = AssignmentCellFeedback(
         ok: true,
@@ -544,6 +552,7 @@ class AssignmentSessionController extends ChangeNotifier {
         _progress = AssignmentProgressModel.fromJson(
           Map<String, dynamic>.from(res['progress'] as Map),
         );
+        _hydrateFromServer(_assignment, _progress);
       }
       _editorFeedback[task.id] = AssignmentCellFeedback(
         ok: true,
@@ -581,6 +590,7 @@ class AssignmentSessionController extends ChangeNotifier {
         _progress = AssignmentProgressModel.fromJson(
           Map<String, dynamic>.from(res['progress'] as Map),
         );
+        _hydrateFromServer(_assignment, _progress);
       }
       _netFeedback = AssignmentCellFeedback(
         ok: true,
@@ -617,6 +627,7 @@ class AssignmentSessionController extends ChangeNotifier {
         _progress = AssignmentProgressModel.fromJson(
           Map<String, dynamic>.from(res['progress'] as Map),
         );
+        _hydrateFromServer(_assignment, _progress);
       }
       _prFeedback = AssignmentCellFeedback(
         ok: true,
@@ -651,6 +662,7 @@ class AssignmentSessionController extends ChangeNotifier {
         _progress = AssignmentProgressModel.fromJson(
           Map<String, dynamic>.from(res['progress'] as Map),
         );
+        _hydrateFromServer(_assignment, _progress);
       }
       _decisionFeedback = AssignmentCellFeedback(
         ok: true,
@@ -703,6 +715,7 @@ class AssignmentSessionController extends ChangeNotifier {
         _progress = AssignmentProgressModel.fromJson(
           Map<String, dynamic>.from(res['progress'] as Map),
         );
+        _hydrateFromServer(_assignment, _progress);
       }
       _knowledgeFeedback[taskId] = AssignmentCellFeedback(
         ok: true,
@@ -741,6 +754,7 @@ class AssignmentSessionController extends ChangeNotifier {
         _progress = AssignmentProgressModel.fromJson(
           Map<String, dynamic>.from(res['progress'] as Map),
         );
+        _hydrateFromServer(_assignment, _progress);
       }
       _confirmFeedback[taskId] = AssignmentCellFeedback(
         ok: true,

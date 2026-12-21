@@ -57,7 +57,10 @@ class _LoginScreenState extends State<LoginScreen> {
       );
 
       if (mounted) {
-        context.go(RouteNames.dashboard);
+        final target = authProvider.user?.hasUsername == false
+            ? RouteNames.usernameSetup
+            : RouteNames.dashboard;
+        context.go(target);
       }
     } on ApiException catch (e) {
       if (mounted) {
@@ -99,8 +102,11 @@ class _LoginScreenState extends State<LoginScreen> {
         '[LoginScreen] loginWithGoogle returned: success=$success, mounted=$mounted',
       );
       if (success && mounted) {
-        debugPrint('[LoginScreen] Auth successful. Routing to dashboard...');
-        context.go(RouteNames.dashboard);
+        debugPrint('[LoginScreen] Auth successful. Routing...');
+        final target = authProvider.user?.hasUsername == false
+            ? RouteNames.usernameSetup
+            : RouteNames.dashboard;
+        context.go(target);
       } else if (!success && mounted) {
         debugPrint(
           '[LoginScreen] Google Sign-In dismissed by user without selecting account.',

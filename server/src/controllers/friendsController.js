@@ -93,7 +93,7 @@ async function resolveTargetUser(identifier) {
     if (byFriendId) return byFriendId;
   }
 
-  const lower = normalizeUsername(trimmed);
+  const lower = normalizeUsername(trimmed.replace(/^@+/, ""));
   if (lower) {
     const byUsername = await User.findOne({ username: lower }).select(PUBLIC_USER_FIELDS);
     if (byUsername) return byUsername;
@@ -109,9 +109,10 @@ async function searchUsers(req, res) {
   try {
     const currentUserId = req.user._id;
     const rawQuery = typeof req.query.q === "string" ? req.query.q.trim() : "";
+    const handleQuery = rawQuery.replace(/^@+/, "");
     const { page, limit, skip } = parsePagination(req.query);
 
-    if (rawQuery.length < 2) {
+    if (handleQuery.length < 2) {
       return res.status(200).json({
         success: true,
         results: [],
@@ -125,9 +126,8 @@ async function searchUsers(req, res) {
       ...[...blockedSet].filter((id) => mongoose.Types.ObjectId.isValid(id)).map((id) => new mongoose.Types.ObjectId(id)),
     ];
 
-    const escaped = escapeRegex(rawQuery);
-    const upperQuery = rawQuery.toUpperCase();
-    const lowerQuery = rawQuery.toLowerCase();
+    const upperQuery = handleQuery.toUpperCase();
+    const lowerQuery = handleQuery.toLowerCase();
 
     const searchOr = [
       { username: { $regex: escapeRegex(lowerQuery), $options: "i" } },
@@ -136,8 +136,6 @@ async function searchUsers(req, res) {
     if (FRIEND_ID_REGEX.test(upperQuery)) {
       searchOr.unshift({ friendId: upperQuery });
     }
-    // Also allow exact/partial display name search when >= 2 chars
-    searchOr.push({ name: { $regex: escaped, $options: "i" } });
 
     const filter = {
       _id: { $nin: excludedIds },
@@ -242,11 +240,13 @@ async function getMyFriends(req, res) {
 
     const userFilter = { _id: { $in: friendObjectIds } };
     if (rawQuery) {
+      const cleanQuery = rawQuery.replace(/^@+/, "");
       const escaped = escapeRegex(rawQuery);
+      const escapedClean = escapeRegex(cleanQuery || rawQuery);
       userFilter.$or = [
         { name: { $regex: escaped, $options: "i" } },
-        { username: { $regex: escaped, $options: "i" } },
-        { friendId: { $regex: escaped, $options: "i" } },
+        { username: { $regex: escapedClean, $options: "i" } },
+        { friendId: { $regex: escapedClean, $options: "i" } },
       ];
     }
 

@@ -1,3 +1,4 @@
+import 'package:devops_learning_app/core/api/api_exceptions.dart';
 import 'package:devops_learning_app/features/dashboard/models/learning_path_track.dart';
 import 'package:devops_learning_app/features/dashboard/widgets/continue_learning_card.dart';
 import 'package:devops_learning_app/features/dashboard/widgets/learning_track_card.dart';
@@ -5,12 +6,66 @@ import 'package:devops_learning_app/features/pathway/data/progress_service.dart'
 import 'package:devops_learning_app/features/pathway/screens/aws_pathway_screen.dart';
 import 'package:devops_learning_app/features/pathway/screens/cicd_pathway_screen.dart';
 import 'package:devops_learning_app/features/pathway/screens/docker_pathway_screen.dart';
+import 'package:devops_learning_app/features/pathway/screens/kubernetes_pathway_screen.dart';
 import 'package:devops_learning_app/features/pathway/screens/linux_pathway_screen.dart';
+import 'package:devops_learning_app/features/pathway/screens/terraform_pathway_screen.dart';
 import 'package:devops_learning_app/models/user_model.dart';
 import 'package:devops_learning_app/providers/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+
+import 'auth_provider_test.dart';
+
+class _LockedKubernetesMockApiClient extends FakeApiClient {
+  _LockedKubernetesMockApiClient({required super.storageService});
+
+  bool returnServerLockedStatus = true;
+  bool return403OnGet = true;
+  bool return403OnToggle = true;
+
+  @override
+  Future<Map<String, dynamic>> getPathwaysStatus() async {
+    return {
+      'success': true,
+      'pathways': {
+        'kubernetes': {
+          'isLocked': returnServerLockedStatus,
+          'isCompleted': false,
+          'completedModules': <String>[],
+        },
+      },
+    };
+  }
+
+  @override
+  Future<Map<String, dynamic>> getProgress({String pathwayId = 'git'}) async {
+    if (return403OnGet) {
+      throw const ApiException(
+        message: 'Pathway is locked on server.',
+        statusCode: 403,
+      );
+    }
+    return {'success': true, 'completedModules': <String>[]};
+  }
+
+  @override
+  Future<Map<String, dynamic>> toggleProgress({
+    required String moduleId,
+    String pathwayId = 'git',
+  }) async {
+    if (return403OnToggle) {
+      throw const ApiException(
+        message: 'Pathway is locked on server.',
+        statusCode: 403,
+      );
+    }
+    return {
+      'success': true,
+      'completedModules': [moduleId],
+    };
+  }
+}
 
 class MockAuthProvider extends ChangeNotifier implements AuthProvider {
   @override
@@ -565,7 +620,23 @@ void main() {
       },
     );
 
-    test('13. Full CI/CD completion (with Git, Linux, Docker complete) unlocks AWS; full 9 AWS modules complete AWS and unlock Kubernetes per Web parity', () {
+    test('13. Docker completion unlocks Kubernetes & CI/CD immediately without AWS; AWS unlocks after CI/CD; Terraform requires AWS and Kubernetes', () {
+      expect(
+        progressService.isPathwayUnlocked(
+          pathway: 'kubernetes',
+          userId: testUserId,
+        ),
+        isFalse,
+        reason: 'Kubernetes must be locked before Docker completion',
+      );
+      expect(
+        progressService.getPathwayLockReason(
+          pathway: 'kubernetes',
+          userId: testUserId,
+        ),
+        contains('Complete all Git modules first'),
+      );
+
       progressService.setCompletedModulesCache(testUserId, {
         'git-01',
         'git-02',
@@ -592,21 +663,65 @@ void main() {
         'docker-06',
         'docker-07',
       }, pathway: 'docker');
+
+      expect(
+        progressService.isPathwayUnlocked(
+          pathway: 'kubernetes',
+          userId: testUserId,
+        ),
+        isTrue,
+        reason: 'Kubernetes MUST unlock immediately after Docker without CI/CD or AWS',
+      );
+      expect(
+        progressService.getPathwayLockReason(
+          pathway: 'kubernetes',
+          userId: testUserId,
+        ),
+        isNull,
+      );
+      expect(
+        progressService.isPathwayUnlocked(pathway: 'cicd', userId: testUserId),
+        isTrue,
+      );
       expect(
         progressService.isPathwayUnlocked(pathway: 'aws', userId: testUserId),
         isFalse,
       );
+      expect(
+        progressService.isPathwayUnlocked(
+          pathway: 'terraform',
+          userId: testUserId,
+        ),
+        isFalse,
+      );
 
-      progressService.setCompletedModulesCache(testUserId, {
-        'cicd-01',
-        'cicd-02',
-        'cicd-03',
-        'cicd-04',
-        'cicd-05',
-        'cicd-06',
-        'cicd-07',
-      }, pathway: 'cicd');
+      // Completing Kubernetes without AWS still keeps Terraform locked
+      progressService.setCompletedModulesCache(
+        testUserId,
+        ProgressService.pathwayModules['kubernetes']!.toSet(),
+        pathway: 'kubernetes',
+      );
+      expect(
+        progressService.isPathwayCompleted(
+          pathway: 'kubernetes',
+          userId: testUserId,
+        ),
+        isTrue,
+      );
+      expect(
+        progressService.isPathwayUnlocked(
+          pathway: 'terraform',
+          userId: testUserId,
+        ),
+        isFalse,
+      );
 
+      // Completing CI/CD unlocks AWS (AWS remains after CI/CD)
+      progressService.setCompletedModulesCache(
+        testUserId,
+        ProgressService.pathwayModules['cicd']!.toSet(),
+        pathway: 'cicd',
+      );
       expect(
         progressService.isPathwayUnlocked(pathway: 'aws', userId: testUserId),
         isTrue,
@@ -618,33 +733,27 @@ void main() {
         ),
         isNull,
       );
-      // Web parity: Kubernetes is unlocked immediately for all users.
       expect(
         progressService.isPathwayUnlocked(
-          pathway: 'kubernetes',
+          pathway: 'terraform',
           userId: testUserId,
         ),
-        isTrue,
+        isFalse,
       );
 
-      progressService.setCompletedModulesCache(testUserId, {
-        'aws-01',
-        'aws-02',
-        'aws-03',
-        'aws-04',
-        'aws-05',
-        'aws-06',
-        'aws-07',
-        'aws-08',
-        'aws-09',
-      }, pathway: 'aws');
+      // Completing AWS unlocks Terraform
+      progressService.setCompletedModulesCache(
+        testUserId,
+        ProgressService.pathwayModules['aws']!.toSet(),
+        pathway: 'aws',
+      );
       expect(
         progressService.isPathwayCompleted(pathway: 'aws', userId: testUserId),
         isTrue,
       );
       expect(
         progressService.isPathwayUnlocked(
-          pathway: 'kubernetes',
+          pathway: 'terraform',
           userId: testUserId,
         ),
         isTrue,
@@ -668,6 +777,327 @@ void main() {
         expect(find.text('AWS Essentials for Docker Pathway'), findsOneWidget);
         expect(find.text('Go to Git Pathway'), findsOneWidget);
         expect(find.text('Back to Dashboard'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      '15. KubernetesPathwayScreen unlocks immediately after Docker without AWS',
+      (tester) async {
+        progressService.setCompletedModulesCache(
+          testUserId,
+          ProgressService.pathwayModules['git']!.toSet(),
+          pathway: 'git',
+        );
+        progressService.setCompletedModulesCache(
+          testUserId,
+          ProgressService.pathwayModules['linux']!.toSet(),
+          pathway: 'linux',
+        );
+        progressService.setCompletedModulesCache(
+          testUserId,
+          ProgressService.pathwayModules['docker']!.toSet(),
+          pathway: 'docker',
+        );
+
+        final mockAuth = MockAuthProvider();
+        mockAuth.user = const UserModel(
+          id: testUserId,
+          name: 'Test User',
+          email: 'test@example.com',
+        );
+
+        await tester.pumpWidget(
+          ChangeNotifierProvider<AuthProvider>.value(
+            value: mockAuth,
+            child: const MaterialApp(home: KubernetesPathwayScreen()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Pathway Locked'), findsNothing);
+        expect(find.text('Kubernetes Pathway'), findsOneWidget);
+      },
+    );
+
+    test('16. Backend lock responses (isLocked / HTTP 403) preserve pending local progress mutations', () async {
+      final storage = MockSecureStorageService();
+      await storage.saveToken('jwt-test-token');
+      final lockApi = _LockedKubernetesMockApiClient(storageService: storage);
+      progressService.init(apiClient: lockApi, storageService: storage);
+
+      // Unlock locally via completed Git, Linux, Docker
+      progressService.setCompletedModulesCache(
+        testUserId,
+        ProgressService.pathwayModules['git']!.toSet(),
+        pathway: 'git',
+      );
+      progressService.setCompletedModulesCache(
+        testUserId,
+        ProgressService.pathwayModules['linux']!.toSet(),
+        pathway: 'linux',
+      );
+      progressService.setCompletedModulesCache(
+        testUserId,
+        ProgressService.pathwayModules['docker']!.toSet(),
+        pathway: 'docker',
+      );
+
+      // Toggle kubernetes-01 when backend rejects with 403
+      final result = await progressService.toggleModuleCompletion(
+        testUserId,
+        'kubernetes-01',
+        pathway: 'kubernetes',
+      );
+      expect(result, isTrue);
+      expect(
+        progressService.getPendingChanges(
+          testUserId,
+          pathway: 'kubernetes',
+        )['kubernetes-01'],
+        isTrue,
+      );
+
+      // Status sync reporting isLocked: true must NOT wipe pending local mutation
+      await progressService.fetchAllPathwaysStatus(testUserId);
+      expect(
+        progressService.getPendingChanges(
+          testUserId,
+          pathway: 'kubernetes',
+        )['kubernetes-01'],
+        isTrue,
+      );
+
+      // GET returning HTTP 403 must NOT wipe pending local mutation
+      final fetched = await progressService.fetchUserProgress(
+        testUserId,
+        pathway: 'kubernetes',
+      );
+      expect(fetched.contains('kubernetes-01'), isTrue);
+      expect(
+        progressService.getPendingChanges(
+          testUserId,
+          pathway: 'kubernetes',
+        )['kubernetes-01'],
+        isTrue,
+      );
+    });
+
+    test('17. Docker, Kubernetes, and Terraform locked fallback & dynamic prerequisite messages are accurate', () {
+      // Docker fallback references 6 Linux modules, while preserving dynamic lockReason
+      expect(
+        DockerPathwayScreen.resolveLockMessage(null),
+        'Complete all 6 Linux modules to unlock the Docker pathway.',
+      );
+      expect(
+        DockerPathwayScreen.resolveLockMessage(
+          'Docker pathway is locked. Complete all Git modules first.',
+        ),
+        'Docker pathway is locked. Complete all Git modules first.',
+      );
+
+      // Kubernetes fallback references 7 Docker modules, while preserving dynamic lockReason
+      expect(
+        KubernetesPathwayScreen.resolveLockMessage(null),
+        'Complete all 7 Docker modules to unlock the Kubernetes pathway.',
+      );
+      expect(
+        KubernetesPathwayScreen.resolveLockMessage(
+          'Kubernetes pathway is locked. Complete all Linux lessons first.',
+        ),
+        'Kubernetes pathway is locked. Complete all Linux lessons first.',
+      );
+
+      // Terraform handles earlier dynamic lockReason, both AWS & Kubernetes missing, and single missing prerequisite
+      expect(
+        TerraformPathwayScreen.resolveLockMessage(
+          lockReason:
+              'Terraform pathway is locked. Complete all Git modules first.',
+          isGitDone: false,
+        ),
+        'Terraform pathway is locked. Complete all Git modules first.',
+      );
+      expect(
+        TerraformPathwayScreen.resolveLockMessage(
+          lockReason: 'Complete all 7 Kubernetes modules first.',
+          isGitDone: true,
+          isLinuxDone: true,
+          isDockerDone: true,
+          isCicdDone: true,
+          isAwsDone: false,
+          isKubernetesDone: false,
+        ),
+        'Complete all 9 AWS modules and all 7 Kubernetes modules to unlock the Terraform pathway.',
+      );
+      expect(
+        TerraformPathwayScreen.resolveLockMessage(
+          lockReason:
+              'Complete all 9 AWS modules to unlock the Terraform pathway.',
+          isGitDone: true,
+          isLinuxDone: true,
+          isDockerDone: true,
+          isCicdDone: true,
+          isAwsDone: false,
+          isKubernetesDone: true,
+        ),
+        'Complete all 9 AWS modules to unlock the Terraform pathway.',
+      );
+      expect(
+        TerraformPathwayScreen.resolveLockMessage(
+          lockReason: 'Complete all 7 Kubernetes modules first.',
+          isGitDone: true,
+          isLinuxDone: true,
+          isDockerDone: true,
+          isCicdDone: true,
+          isAwsDone: true,
+          isKubernetesDone: false,
+        ),
+        'Complete all 7 Kubernetes modules to unlock the Terraform pathway.',
+      );
+    });
+
+    testWidgets(
+      '18. Locked TerraformPathwayScreen renders dual-prerequisite message when both AWS and Kubernetes are incomplete',
+      (tester) async {
+        final mockAuth = MockAuthProvider()
+          ..user = const UserModel(
+            id: testUserId,
+            name: 'Tester',
+            email: 'tester@example.com',
+          );
+        for (final p in ['git', 'linux', 'docker', 'cicd']) {
+          progressService.setCompletedModulesCache(
+            testUserId,
+            ProgressService.pathwayModules[p]!.toSet(),
+            pathway: p,
+          );
+        }
+
+        await tester.pumpWidget(
+          ChangeNotifierProvider<AuthProvider>.value(
+            value: mockAuth,
+            child: const MaterialApp(home: TerraformPathwayScreen()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Pathway Locked'), findsOneWidget);
+        expect(
+          find.text(
+            'Complete all 9 AWS modules and all 7 Kubernetes modules to unlock the Terraform pathway.',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    test(
+      '17. Docker, Kubernetes, and Terraform locked fallback & dynamic prerequisite messages are accurate',
+      () {
+        // Docker fallback references 6 Linux modules, while preserving dynamic lockReason
+        expect(
+          DockerPathwayScreen.resolveLockMessage(null),
+          'Complete all 6 Linux modules to unlock the Docker pathway.',
+        );
+        expect(
+          DockerPathwayScreen.resolveLockMessage(
+            'Docker pathway is locked. Complete all Git modules first.',
+          ),
+          'Docker pathway is locked. Complete all Git modules first.',
+        );
+
+        // Kubernetes fallback references 7 Docker modules, while preserving dynamic lockReason
+        expect(
+          KubernetesPathwayScreen.resolveLockMessage(null),
+          'Complete all 7 Docker modules to unlock the Kubernetes pathway.',
+        );
+        expect(
+          KubernetesPathwayScreen.resolveLockMessage(
+            'Kubernetes pathway is locked. Complete all Linux lessons first.',
+          ),
+          'Kubernetes pathway is locked. Complete all Linux lessons first.',
+        );
+
+        // Terraform handles earlier dynamic lockReason, both AWS & Kubernetes missing, and single missing prerequisite
+        expect(
+          TerraformPathwayScreen.resolveLockMessage(
+            lockReason:
+                'Terraform pathway is locked. Complete all Git modules first.',
+            isGitDone: false,
+          ),
+          'Terraform pathway is locked. Complete all Git modules first.',
+        );
+        expect(
+          TerraformPathwayScreen.resolveLockMessage(
+            lockReason: 'Complete all 7 Kubernetes modules first.',
+            isGitDone: true,
+            isLinuxDone: true,
+            isDockerDone: true,
+            isCicdDone: true,
+            isAwsDone: false,
+            isKubernetesDone: false,
+          ),
+          'Complete all 9 AWS modules and all 7 Kubernetes modules to unlock the Terraform pathway.',
+        );
+        expect(
+          TerraformPathwayScreen.resolveLockMessage(
+            lockReason:
+                'Complete all 9 AWS modules to unlock the Terraform pathway.',
+            isGitDone: true,
+            isLinuxDone: true,
+            isDockerDone: true,
+            isCicdDone: true,
+            isAwsDone: false,
+            isKubernetesDone: true,
+          ),
+          'Complete all 9 AWS modules to unlock the Terraform pathway.',
+        );
+        expect(
+          TerraformPathwayScreen.resolveLockMessage(
+            lockReason: 'Complete all 7 Kubernetes modules first.',
+            isGitDone: true,
+            isLinuxDone: true,
+            isDockerDone: true,
+            isCicdDone: true,
+            isAwsDone: true,
+            isKubernetesDone: false,
+          ),
+          'Complete all 7 Kubernetes modules to unlock the Terraform pathway.',
+        );
+      },
+    );
+
+    testWidgets(
+      '18. Locked TerraformPathwayScreen renders dual-prerequisite message when both AWS and Kubernetes are incomplete',
+      (tester) async {
+        final mockAuth = MockAuthProvider()
+          ..user = const UserModel(
+            id: testUserId,
+            name: 'Tester',
+            email: 'tester@example.com',
+          );
+        for (final p in ['git', 'linux', 'docker', 'cicd']) {
+          progressService.setCompletedModulesCache(
+            testUserId,
+            ProgressService.pathwayModules[p]!.toSet(),
+            pathway: p,
+          );
+        }
+
+        await tester.pumpWidget(
+          ChangeNotifierProvider<AuthProvider>.value(
+            value: mockAuth,
+            child: const MaterialApp(home: TerraformPathwayScreen()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Pathway Locked'), findsOneWidget);
+        expect(
+          find.text(
+            'Complete all 9 AWS modules and all 7 Kubernetes modules to unlock the Terraform pathway.',
+          ),
+          findsOneWidget,
+        );
       },
     );
   });

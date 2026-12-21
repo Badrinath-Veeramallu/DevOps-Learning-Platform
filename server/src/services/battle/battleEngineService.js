@@ -719,8 +719,20 @@ async function submitAnswer(battleId, userId, questionId, selectedOption) {
     extraSet[`${statePrefix}.timeTakenMs`] = Math.max(0, now.getTime() - startMs);
   }
 
-  // Only run a second update when player completes the final question (so completion timestamps are persisted)
-  if (playerCompleted) {
+  // Only set completion timestamps once atomically so concurrent final requests cannot overwrite completedAt
+  const postAnswerUpdate = await Battle.findOneAndUpdate(
+    playerCompleted && !updatedState.completedAt
+      ? { _id: battle._id, [`${statePrefix}.completedAt`]: null }
+      : { _id: battle._id },
+    { $set: extraSet },
+    { returnDocument: "after" }
+  ).lean();
+  if (postAnswerUpdate) {
+    updatedBattle = postAnswerUpdate;
+  } else if (playerCompleted && !updatedState.completedAt) {
+    // Another concurrent request already set completedAt; sync unansweredCount without overwriting completedAt
+    delete extraSet[`${statePrefix}.completedAt`];
+    delete extraSet[`${statePrefix}.timeTakenMs`];
     updatedBattle = await Battle.findOneAndUpdate(
       { _id: battle._id },
       { $set: extraSet },

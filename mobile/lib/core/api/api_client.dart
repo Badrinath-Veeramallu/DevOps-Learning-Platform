@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../models/arena_models.dart';
 import '../../models/user_model.dart';
 import '../config/app_config.dart';
 import '../storage/secure_storage_service.dart';
@@ -50,6 +51,65 @@ class ApiClient {
         },
       );
       return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Register a new user account with an optional username handle.
+  Future<Map<String, dynamic>> registerWithUsername({
+    required String name,
+    required String email,
+    required String password,
+    String? username,
+  }) async {
+    try {
+      final payload = <String, dynamic>{
+        'name': name.trim(),
+        'email': email.trim().toLowerCase(),
+        'password': password,
+      };
+      final cleanUser = username?.trim().toLowerCase();
+      if (cleanUser != null && cleanUser.isNotEmpty) {
+        payload['username'] = cleanUser;
+      }
+      final response = await _dio.post('/auth/register', data: payload);
+      return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Check whether a public username is available (`GET /api/auth/username-available`).
+  Future<({bool available, String username, String message})>
+  checkUsernameAvailability(String username) async {
+    try {
+      final response = await _dio.get(
+        '/auth/username-available',
+        queryParameters: {'username': username.trim().toLowerCase()},
+      );
+      final data = response.data as Map<String, dynamic>;
+      return (
+        available: data['available'] == true,
+        username: (data['username'] ?? username.trim().toLowerCase())
+            .toString(),
+        message: (data['message'] ?? '').toString(),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Claim the one-time unique username (`POST /api/auth/username`).
+  Future<UserModel> setUsername(String username) async {
+    try {
+      final response = await _dio.post(
+        '/auth/username',
+        data: {'username': username.trim().toLowerCase()},
+      );
+      final data = response.data as Map<String, dynamic>;
+      final userJson = Map<String, dynamic>.from(data['user'] as Map);
+      return UserModel.fromJson(userJson);
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }
@@ -136,6 +196,24 @@ class ApiClient {
     }
   }
 
+  /// Revoke the active JWT token on the server during logout.
+  ///
+  /// Calls `POST /api/auth/logout`. Uses a short timeout so offline logouts
+  /// never block clearing local session credentials.
+  Future<void> logout() async {
+    try {
+      await _dio.post(
+        '/auth/logout',
+        options: Options(
+          sendTimeout: const Duration(seconds: 4),
+          receiveTimeout: const Duration(seconds: 4),
+        ),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
   /// Authenticate with a verified Google ID token.
   ///
   /// Calls existing `POST /api/auth/google`.
@@ -179,6 +257,26 @@ class ApiClient {
       );
       final data = response.data as Map<String, dynamic>;
       final userJson = data['user'] as Map<String, dynamic>;
+      return UserModel.fromJson(userJson);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Update profile name, bio, and privacy settings (`PUT /api/auth/profile`).
+  Future<UserModel> updateProfileDetails({
+    String? name,
+    String? bio,
+    UserPrivacyModel? privacy,
+  }) async {
+    try {
+      final payload = <String, dynamic>{};
+      if (name != null) payload['name'] = name.trim();
+      if (bio != null) payload['bio'] = bio.trim();
+      if (privacy != null) payload['privacy'] = privacy.toJson();
+      final response = await _dio.put('/auth/profile', data: payload);
+      final data = response.data as Map<String, dynamic>;
+      final userJson = Map<String, dynamic>.from(data['user'] as Map);
       return UserModel.fromJson(userJson);
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
@@ -806,6 +904,615 @@ class ApiClient {
     try {
       final response = await _dio.delete('/notifications/dev/state');
       return response.data as Map<String, dynamic>;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  // ===========================================================================
+  // FRIENDS API (/api/friends/*)
+  // ===========================================================================
+
+  Future<({List<FriendUserSummary> results, PaginationInfo pagination})>
+  searchUsers({required String query, int page = 1, int limit = 12}) async {
+    try {
+      final response = await _dio.get(
+        '/friends/search',
+        queryParameters: {'q': query, 'page': page, 'limit': limit},
+      );
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final raw = (data['results'] as List?) ?? const [];
+      return (
+        results: raw
+            .whereType<Map>()
+            .map(
+              (e) => FriendUserSummary.fromJson(Map<String, dynamic>.from(e)),
+            )
+            .toList(),
+        pagination: PaginationInfo.fromJson(
+          data['pagination'] is Map
+              ? Map<String, dynamic>.from(data['pagination'] as Map)
+              : null,
+        ),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<({List<FriendUserSummary> friends, PaginationInfo pagination})>
+  getMyFriends({String query = '', int page = 1, int limit = 20}) async {
+    try {
+      final response = await _dio.get(
+        '/friends/me',
+        queryParameters: {
+          if (query.trim().isNotEmpty) 'q': query.trim(),
+          'page': page,
+          'limit': limit,
+        },
+      );
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final raw = (data['friends'] as List?) ?? const [];
+      return (
+        friends: raw
+            .whereType<Map>()
+            .map(
+              (e) => FriendUserSummary.fromJson(Map<String, dynamic>.from(e)),
+            )
+            .toList(),
+        pagination: PaginationInfo.fromJson(
+          data['pagination'] is Map
+              ? Map<String, dynamic>.from(data['pagination'] as Map)
+              : null,
+        ),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> sendFriendRequest({
+    String? targetUserId,
+    String? friendId,
+    String? username,
+  }) async {
+    try {
+      final body = <String, dynamic>{};
+      if (targetUserId != null) body['targetUserId'] = targetUserId;
+      if (friendId != null) body['friendId'] = friendId;
+      if (username != null) body['username'] = username;
+      final response = await _dio.post('/friends/requests', data: body);
+      return Map<String, dynamic>.from(response.data as Map);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<({List<FriendRequestItem> requests, PaginationInfo pagination})>
+  getReceivedFriendRequests({int page = 1, int limit = 20}) async {
+    try {
+      final response = await _dio.get(
+        '/friends/requests/received',
+        queryParameters: {'page': page, 'limit': limit},
+      );
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final raw = (data['requests'] as List?) ?? const [];
+      return (
+        requests: raw
+            .whereType<Map>()
+            .map(
+              (e) => FriendRequestItem.fromJson(
+                Map<String, dynamic>.from(e),
+                isReceived: true,
+              ),
+            )
+            .toList(),
+        pagination: PaginationInfo.fromJson(
+          data['pagination'] is Map
+              ? Map<String, dynamic>.from(data['pagination'] as Map)
+              : null,
+        ),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<({List<FriendRequestItem> requests, PaginationInfo pagination})>
+  getSentFriendRequests({int page = 1, int limit = 20}) async {
+    try {
+      final response = await _dio.get(
+        '/friends/requests/sent',
+        queryParameters: {'page': page, 'limit': limit},
+      );
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final raw = (data['requests'] as List?) ?? const [];
+      return (
+        requests: raw
+            .whereType<Map>()
+            .map(
+              (e) => FriendRequestItem.fromJson(
+                Map<String, dynamic>.from(e),
+                isReceived: false,
+              ),
+            )
+            .toList(),
+        pagination: PaginationInfo.fromJson(
+          data['pagination'] is Map
+              ? Map<String, dynamic>.from(data['pagination'] as Map)
+              : null,
+        ),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<void> acceptFriendRequest(String friendshipId) async {
+    try {
+      await _dio.patch(
+        '/friends/requests/${Uri.encodeComponent(friendshipId)}/accept',
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<void> rejectFriendRequest(String friendshipId) async {
+    try {
+      await _dio.patch(
+        '/friends/requests/${Uri.encodeComponent(friendshipId)}/reject',
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<void> cancelFriendRequest(String friendshipId) async {
+    try {
+      await _dio.delete(
+        '/friends/requests/${Uri.encodeComponent(friendshipId)}',
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<void> removeFriend(String userId) async {
+    try {
+      await _dio.delete('/friends/${Uri.encodeComponent(userId)}');
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<FriendPublicProfile> getFriendPublicProfile(String identifier) async {
+    try {
+      final response = await _dio.get(
+        '/friends/users/${Uri.encodeComponent(identifier)}',
+      );
+      return FriendPublicProfile.fromJson(
+        Map<String, dynamic>.from(response.data as Map),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<List<BlockedUserItem>> getBlockedUsers() async {
+    try {
+      final response = await _dio.get('/friends/blocked');
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final raw =
+          (data['blockedUsers'] as List?) ??
+          (data['blocked'] as List?) ??
+          const [];
+      return raw
+          .whereType<Map>()
+          .map((e) => BlockedUserItem.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<void> blockUser(String userId) async {
+    try {
+      await _dio.post('/friends/block/${Uri.encodeComponent(userId)}');
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<void> unblockUser(String userId) async {
+    try {
+      await _dio.delete('/friends/block/${Uri.encodeComponent(userId)}');
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  // ===========================================================================
+  // ARENA API (/api/arena/*)
+  // ===========================================================================
+
+  Future<
+    ({
+      ArenaPlayerCard playerCard,
+      List<ArenaAchievementItem> recentAchievements,
+    })
+  >
+  getArenaDashboard({String? tz}) async {
+    try {
+      final response = await _dio.get(
+        '/arena/dashboard',
+        queryParameters: tz != null ? {'tz': tz} : null,
+      );
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final rawAchievements = (data['recentAchievements'] as List?) ?? const [];
+      return (
+        playerCard: ArenaPlayerCard.fromJson(
+          data['playerCard'] is Map
+              ? Map<String, dynamic>.from(data['playerCard'] as Map)
+              : const {},
+        ),
+        recentAchievements: rawAchievements
+            .whereType<Map>()
+            .map(
+              (e) =>
+                  ArenaAchievementItem.fromJson(Map<String, dynamic>.from(e)),
+            )
+            .toList(),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<
+    ({
+      List<ArenaLeaderboardEntry> entries,
+      ArenaLeaderboardEntry? currentUserEntry,
+      PaginationInfo pagination,
+    })
+  >
+  getArenaLeaderboard({
+    String period = 'all',
+    int page = 1,
+    int limit = 20,
+  }) async {
+    try {
+      final response = await _dio.get(
+        '/arena/leaderboard',
+        queryParameters: {'period': period, 'page': page, 'limit': limit},
+      );
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final raw = (data['entries'] as List?) ?? const [];
+      return (
+        entries: raw
+            .whereType<Map>()
+            .map(
+              (e) =>
+                  ArenaLeaderboardEntry.fromJson(Map<String, dynamic>.from(e)),
+            )
+            .toList(),
+        currentUserEntry: data['currentUserEntry'] is Map
+            ? ArenaLeaderboardEntry.fromJson(
+                Map<String, dynamic>.from(data['currentUserEntry'] as Map),
+              )
+            : null,
+        pagination: PaginationInfo.fromJson(
+          data['pagination'] is Map
+              ? Map<String, dynamic>.from(data['pagination'] as Map)
+              : null,
+        ),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<({List<ArenaActivityFeedItem> activities, PaginationInfo pagination})>
+  getArenaActivityFeed({int page = 1, int limit = 20}) async {
+    try {
+      final response = await _dio.get(
+        '/arena/activity',
+        queryParameters: {'page': page, 'limit': limit},
+      );
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final raw = (data['activities'] as List?) ?? const [];
+      return (
+        activities: raw
+            .whereType<Map>()
+            .map(
+              (e) =>
+                  ArenaActivityFeedItem.fromJson(Map<String, dynamic>.from(e)),
+            )
+            .toList(),
+        pagination: PaginationInfo.fromJson(
+          data['pagination'] is Map
+              ? Map<String, dynamic>.from(data['pagination'] as Map)
+              : null,
+        ),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<List<ArenaAchievementItem>> getArenaAchievements() async {
+    try {
+      final response = await _dio.get('/arena/achievements');
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final raw = (data['achievements'] as List?) ?? const [];
+      return raw
+          .whereType<Map>()
+          .map(
+            (e) => ArenaAchievementItem.fromJson(Map<String, dynamic>.from(e)),
+          )
+          .toList();
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<({List<XpTransactionItem> transactions, PaginationInfo pagination})>
+  getArenaXpHistory({int page = 1, int limit = 20}) async {
+    try {
+      final response = await _dio.get(
+        '/arena/xp-history',
+        queryParameters: {'page': page, 'limit': limit},
+      );
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final raw = (data['transactions'] as List?) ?? const [];
+      return (
+        transactions: raw
+            .whereType<Map>()
+            .map(
+              (e) => XpTransactionItem.fromJson(Map<String, dynamic>.from(e)),
+            )
+            .toList(),
+        pagination: PaginationInfo.fromJson(
+          data['pagination'] is Map
+              ? Map<String, dynamic>.from(data['pagination'] as Map)
+              : null,
+        ),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<FriendPublicProfile> getArenaPlayerProfile(
+    String userId, {
+    String? tz,
+  }) async {
+    try {
+      final response = await _dio.get(
+        '/arena/profile/${Uri.encodeComponent(userId)}',
+        queryParameters: tz != null ? {'tz': tz} : null,
+      );
+      return FriendPublicProfile.fromJson(
+        Map<String, dynamic>.from(response.data as Map),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  // ===========================================================================
+  // BATTLES API (/api/battles/*)
+  // ===========================================================================
+
+  Future<({List<BattleOpponentSummary> opponents, BattleRatingStats myRating})>
+  getBattleOpponents({String query = ''}) async {
+    try {
+      final response = await _dio.get(
+        '/battles/opponents',
+        queryParameters: query.trim().isNotEmpty ? {'q': query.trim()} : null,
+      );
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final raw = (data['opponents'] as List?) ?? const [];
+      return (
+        opponents: raw
+            .whereType<Map>()
+            .map(
+              (e) =>
+                  BattleOpponentSummary.fromJson(Map<String, dynamic>.from(e)),
+            )
+            .toList(),
+        myRating: BattleRatingStats.fromJson(
+          data['myRating'] is Map
+              ? Map<String, dynamic>.from(data['myRating'] as Map)
+              : null,
+        ),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<ActiveBattleSummary?> getActiveBattle() async {
+    try {
+      final response = await _dio.get('/battles/active');
+      final data = Map<String, dynamic>.from(response.data as Map);
+      if (data['activeBattle'] is Map) {
+        return ActiveBattleSummary.fromJson(
+          Map<String, dynamic>.from(data['activeBattle'] as Map),
+        );
+      }
+      return null;
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<({List<BattleHistoryItem> battles, PaginationInfo pagination})>
+  getBattleHistory({
+    String filter = 'all',
+    int page = 1,
+    int limit = 10,
+  }) async {
+    try {
+      final response = await _dio.get(
+        '/battles/history',
+        queryParameters: {'filter': filter, 'page': page, 'limit': limit},
+      );
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final raw = (data['battles'] as List?) ?? const [];
+      return (
+        battles: raw
+            .whereType<Map>()
+            .map(
+              (e) => BattleHistoryItem.fromJson(Map<String, dynamic>.from(e)),
+            )
+            .toList(),
+        pagination: PaginationInfo.fromJson(
+          data['pagination'] is Map
+              ? Map<String, dynamic>.from(data['pagination'] as Map)
+              : null,
+        ),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<
+    ({List<BattleInvitationModel> received, List<BattleInvitationModel> sent})
+  >
+  getBattleInvitations() async {
+    try {
+      final response = await _dio.get('/battles/invitations');
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final rawRec = (data['received'] as List?) ?? const [];
+      final rawSent = (data['sent'] as List?) ?? const [];
+      return (
+        received: rawRec
+            .whereType<Map>()
+            .map(
+              (e) =>
+                  BattleInvitationModel.fromJson(Map<String, dynamic>.from(e)),
+            )
+            .toList(),
+        sent: rawSent
+            .whereType<Map>()
+            .map(
+              (e) =>
+                  BattleInvitationModel.fromJson(Map<String, dynamic>.from(e)),
+            )
+            .toList(),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<BattleInvitationModel> sendBattleInvitation({
+    required String opponentId,
+    String battleMode = 'quick_battle',
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/battles/invitations',
+        data: {'opponentId': opponentId, 'battleMode': battleMode},
+      );
+      final data = Map<String, dynamic>.from(response.data as Map);
+      return BattleInvitationModel.fromJson(
+        data['invitation'] is Map
+            ? Map<String, dynamic>.from(data['invitation'] as Map)
+            : const {},
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<BattleStateModel> acceptBattleInvitation(String battleId) async {
+    try {
+      final response = await _dio.patch(
+        '/battles/invitations/${Uri.encodeComponent(battleId)}/accept',
+      );
+      final data = Map<String, dynamic>.from(response.data as Map);
+      return BattleStateModel.fromJson(
+        Map<String, dynamic>.from(data['battle'] as Map),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<void> declineBattleInvitation(String battleId) async {
+    try {
+      await _dio.patch(
+        '/battles/invitations/${Uri.encodeComponent(battleId)}/decline',
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<void> cancelBattleInvitation(String battleId) async {
+    try {
+      await _dio.delete(
+        '/battles/invitations/${Uri.encodeComponent(battleId)}',
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<BattleStateModel> getBattleState(String battleId) async {
+    try {
+      final response = await _dio.get(
+        '/battles/${Uri.encodeComponent(battleId)}',
+      );
+      final data = Map<String, dynamic>.from(response.data as Map);
+      return BattleStateModel.fromJson(
+        Map<String, dynamic>.from(data['battle'] as Map),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> submitBattleAnswer({
+    required String battleId,
+    required String questionId,
+    int? selectedOption,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/battles/${Uri.encodeComponent(battleId)}/answer',
+        data: {'questionId': questionId, 'selectedOption': selectedOption},
+      );
+      return Map<String, dynamic>.from(response.data as Map);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> executeBattleTerminalCommand({
+    required String battleId,
+    required String command,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/battles/${Uri.encodeComponent(battleId)}/terminal/exec',
+        data: {'command': command},
+      );
+      return Map<String, dynamic>.from(response.data as Map);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> resetBattleTerminal(String battleId) async {
+    try {
+      final response = await _dio.post(
+        '/battles/${Uri.encodeComponent(battleId)}/terminal/reset',
+      );
+      return Map<String, dynamic>.from(response.data as Map);
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }
