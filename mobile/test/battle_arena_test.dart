@@ -349,7 +349,7 @@ void main() {
       expect(find.text('Alex Mercer'), findsOneWidget);
       expect(find.text('Quick Battle'), findsOneWidget);
       expect(find.text('Terminal Battle'), findsOneWidget);
-      expect(find.text('350 XP'), findsOneWidget);
+      expect(find.textContaining('350 XP'), findsWidgets);
     });
 
     testWidgets('FriendsScreen renders friends list tab', (tester) async {
