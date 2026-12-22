@@ -99,6 +99,10 @@ class _LearningPathsScreenState extends State<LearningPathsScreen> {
     }
   }
 
+  Future<void> _handleOpenAssignments(LearningPathTrack track) async {
+    await context.push('/pathways/${track.id}/assignments');
+  }
+
   void _handleBottomNavTap(int index) {
     switch (index) {
       case 0:
@@ -181,6 +185,7 @@ class _LearningPathsScreenState extends State<LearningPathsScreen> {
                     isLocked: !isUnlocked,
                     lockReason: lockReason,
                     onSelect: () => _handleSelectTrack(track.id),
+                    onAssignments: () => _handleOpenAssignments(track),
                   );
                 },
               ),

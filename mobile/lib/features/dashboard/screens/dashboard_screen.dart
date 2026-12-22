@@ -266,6 +266,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  Future<void> _handleOpenAssignments(LearningPathTrack track) async {
+    await context.push('/pathways/${track.id}/assignments');
+  }
+
   void _handleBottomNavTap(int index) {
     switch (index) {
       case 0:
@@ -478,6 +482,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     isLocked: !isUnlocked,
                     lockReason: lockReason,
                     onSelect: () => _handleSelectTrack(track.id),
+                    onAssignments: () => _handleOpenAssignments(track),
                   );
                 },
               ),

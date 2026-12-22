@@ -12,6 +12,7 @@ import { FriendsPage } from "./pages/FriendsPage";
 import { FriendProfilePage } from "./pages/FriendProfilePage";
 import { ArenaPage } from "./pages/ArenaPage";
 import { ArenaPlayerProfilePage } from "./pages/ArenaPlayerProfilePage";
+import { PracticalAssignmentsPage } from "./pages/PracticalAssignmentsPage";
 import { QuickBattlePage } from "./pages/QuickBattlePage";
 import { TerminalBattlePage } from "./pages/TerminalBattlePage";
 import { BattleInvitationToast } from "./components/battle/BattleInvitationToast";
@@ -114,6 +115,14 @@ function AppLayout() {
             element={
               <ProtectedRoute>
                 <ArenaPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/practical-assignments"
+            element={
+              <ProtectedRoute>
+                <PracticalAssignmentsPage />
               </ProtectedRoute>
             }
           />

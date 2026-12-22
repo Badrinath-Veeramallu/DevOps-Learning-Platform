@@ -14,6 +14,7 @@ class LearningTrackCard extends StatelessWidget {
   final bool isLocked;
   final String? lockReason;
   final VoidCallback onSelect;
+  final VoidCallback? onAssignments;
 
   const LearningTrackCard({
     super.key,
@@ -22,6 +23,7 @@ class LearningTrackCard extends StatelessWidget {
     this.isLocked = false,
     this.lockReason,
     required this.onSelect,
+    this.onAssignments,
   });
 
   @override
@@ -159,29 +161,47 @@ class LearningTrackCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (isLocked)
-                  AppButton(
-                    text: 'Locked',
-                    icon: const Icon(Icons.lock_outline, size: 14),
-                    variant: ButtonVariant.ghost,
-                    isFullWidth: false,
-                    height: 38,
-                    onPressed: onSelect,
-                  )
-                else
-                  AppButton(
-                    text: hasPathway
-                        ? 'View Pathway'
-                        : (isActive ? 'Active Path' : 'Start Learning'),
-                    variant: hasPathway
-                        ? ButtonVariant.primary
-                        : (isActive
-                              ? ButtonVariant.secondary
-                              : ButtonVariant.ghost),
-                    isFullWidth: false,
-                    height: 38,
-                    onPressed: onSelect,
-                  ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (onAssignments != null)
+                      AppButton(
+                        text: 'Assignments',
+                        variant: ButtonVariant.secondary,
+                        isFullWidth: false,
+                        height: 38,
+                        horizontalPadding: 14,
+                        onPressed: onAssignments,
+                      ),
+                    if (isLocked)
+                      AppButton(
+                        text: 'Locked',
+                        icon: const Icon(Icons.lock_outline, size: 14),
+                        variant: ButtonVariant.ghost,
+                        isFullWidth: false,
+                        height: 38,
+                        horizontalPadding: 14,
+                        onPressed: onSelect,
+                      )
+                    else
+                      AppButton(
+                        text: hasPathway
+                            ? 'View Pathway'
+                            : (isActive ? 'Active Path' : 'Start Learning'),
+                        variant: hasPathway
+                            ? ButtonVariant.primary
+                            : (isActive
+                                  ? ButtonVariant.secondary
+                                  : ButtonVariant.ghost),
+                        isFullWidth: false,
+                        height: 38,
+                        horizontalPadding: 16,
+                        onPressed: onSelect,
+                      ),
+                  ],
+                ),
               ],
             ),
           ],

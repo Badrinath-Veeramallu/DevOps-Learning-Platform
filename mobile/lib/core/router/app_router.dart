@@ -5,6 +5,7 @@ import '../../features/arena/screens/arena_hub_screen.dart';
 import '../../features/arena/screens/quick_battle_screen.dart';
 import '../../features/arena/screens/terminal_battle_screen.dart';
 import '../../features/assignments/screens/assignment_overview_screen.dart';
+import '../../features/assignments/screens/pathway_assignments_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/screens/username_onboarding_screen.dart';
@@ -357,6 +358,18 @@ class AppRouter {
               pathwayId: pathwayId,
               isFastTrack: isFastTrack,
             );
+          },
+        ),
+
+        // =====================================================================
+        // PATHWAY ASSIGNMENTS LIST ROUTE
+        // =====================================================================
+        GoRoute(
+          path: RouteNames.pathwayAssignments,
+          name: 'pathwayAssignments',
+          builder: (BuildContext context, GoRouterState state) {
+            final pathwayId = state.pathParameters['pathwayId'] ?? 'git';
+            return PathwayAssignmentsScreen(pathwayId: pathwayId);
           },
         ),
 

@@ -52,6 +52,7 @@ class RouteNames {
   static const String kubernetesQuiz = '/pathways/kubernetes/quiz';
   static const String terraformQuiz = '/pathways/terraform/quiz';
   static const String pathwayQuiz = '/pathways/:pathwayId/quiz';
+  static const String pathwayAssignments = '/pathways/:pathwayId/assignments';
   static const String profile = '/profile';
   static const String lpHistory = '/learning-points/history';
   static const String notificationSettings = '/settings/notifications';

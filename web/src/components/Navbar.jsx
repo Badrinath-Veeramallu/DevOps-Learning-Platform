@@ -72,6 +72,17 @@ export const Navbar = () => {
                 Arena
               </Link>
 
+              <Link
+                to="/practical-assignments"
+                className={`nav-item ${
+                  location.pathname.startsWith("/practical-assignments")
+                    ? "nav-item-active"
+                    : ""
+                }`}
+              >
+                Practical Assignments
+              </Link>
+
               {/* User Profile Control with Dropdown (My Profile & Sign Out) */}
               <UserProfileMenu />
             </>

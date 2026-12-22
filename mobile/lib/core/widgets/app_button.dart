@@ -21,6 +21,7 @@ class AppButton extends StatelessWidget {
   final Widget? icon;
   final bool isFullWidth;
   final double height;
+  final double? horizontalPadding;
 
   const AppButton({
     super.key,
@@ -31,6 +32,7 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isFullWidth = true,
     this.height = 48,
+    this.horizontalPadding,
   });
 
   @override
@@ -88,7 +90,7 @@ class AppButton extends StatelessWidget {
               disabledBackgroundColor: AppColors.borderDefault,
               disabledForegroundColor: AppColors.textSubtle,
               elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: EdgeInsets.symmetric(horizontal: horizontalPadding ?? 24),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -109,7 +111,7 @@ class AppButton extends StatelessWidget {
               color: enabled ? AppColors.borderDefault : AppColors.borderSubtle,
               width: 1.2,
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+            padding: EdgeInsets.symmetric(horizontal: horizontalPadding ?? 24),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
