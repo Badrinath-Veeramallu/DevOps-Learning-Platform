@@ -93,10 +93,22 @@ async function request(endpoint, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(url, {
-    ...options,
-    headers,
-  });
+  let response;
+  try {
+    response = await fetch(url, {
+      ...options,
+      headers,
+    });
+  } catch (networkErr) {
+    const error = new Error(
+      import.meta.env.PROD
+        ? "Unable to reach the backend server. It may be waking up, unavailable, or blocking this origin."
+        : `Cannot reach the backend server at ${API_BASE_URL}. Please ensure the backend server is running.`
+    );
+    error.status = 0;
+    error.data = { code: "NETWORK_ERROR", cause: networkErr?.message || "Failed to fetch" };
+    throw error;
+  }
 
   const data = await response.json().catch(() => ({}));
 
@@ -550,6 +562,13 @@ export const learningPointsAPI = {
     ),
 };
 
+export function getBattleRoute(battleMode, battleId = "") {
+  const suffix = battleId ? `/${battleId}` : "";
+  if (battleMode === "incident_response") return `/arena/incident-response${suffix}`;
+  if (battleMode === "terminal_battle") return `/arena/terminal-battle${suffix}`;
+  return `/arena/quick-battle${suffix}`;
+}
+
 export const battleAPI = {
   getOpponents: (q = "") =>
     request(`/battles/opponents${q ? `?q=${encodeURIComponent(q)}` : ""}`, {
@@ -606,6 +625,41 @@ export const battleAPI = {
 
   resetTerminalSession: (battleId) =>
     request(`/battles/${encodeURIComponent(battleId)}/terminal/reset`, {
+      method: "POST",
+    }),
+
+  inspectIncidentPanel: (battleId, panelId) =>
+    request(`/battles/${encodeURIComponent(battleId)}/incident/inspect`, {
+      method: "POST",
+      body: JSON.stringify({ panelId }),
+    }),
+
+  investigateIncidentProbe: (battleId, probeId) =>
+    request(`/battles/${encodeURIComponent(battleId)}/incident/investigate`, {
+      method: "POST",
+      body: JSON.stringify({ probeId }),
+    }),
+
+  submitIncidentDiagnosis: (battleId, payload) =>
+    request(`/battles/${encodeURIComponent(battleId)}/incident/diagnose`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  applyIncidentConfig: (battleId, configText) =>
+    request(`/battles/${encodeURIComponent(battleId)}/incident/config`, {
+      method: "POST",
+      body: JSON.stringify({ configText }),
+    }),
+
+  applyIncidentAction: (battleId, actionId) =>
+    request(`/battles/${encodeURIComponent(battleId)}/incident/action`, {
+      method: "POST",
+      body: JSON.stringify({ actionId }),
+    }),
+
+  verifyIncidentRecovery: (battleId) =>
+    request(`/battles/${encodeURIComponent(battleId)}/incident/verify`, {
       method: "POST",
     }),
 

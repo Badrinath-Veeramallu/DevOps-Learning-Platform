@@ -9,6 +9,12 @@ const {
   submitAnswer,
   executeTerminalBattleCommand,
   resetTerminalBattleSession,
+  inspectIncidentPanel,
+  investigateIncidentProbe,
+  diagnoseIncident,
+  applyIncidentConfig,
+  executeIncidentRecoveryAction,
+  verifyIncidentRecovery,
   getBattleStateForUser,
   getBattleHistory,
 } = require("../services/battle/battleEngineService");
@@ -417,6 +423,188 @@ async function resetTerminalSession(req, res) {
   }
 }
 
+/**
+ * POST /api/battles/:battleId/incident/inspect
+ */
+async function inspectIncident(req, res) {
+  try {
+    const userId = req.user._id;
+    const { battleId } = req.params;
+    const { panelId } = req.body || {};
+
+    const result = await inspectIncidentPanel(battleId, userId, panelId);
+
+    emitToBattle(battleId, "battle:incident-progress", {
+      battleId,
+      userId: String(userId),
+      type: "investigation",
+      panelId: result.panelId,
+      inspectedCount: result.inspectedPanels.length,
+      statusText: result.statusText,
+      challengerState: result.challengerState,
+      opponentState: result.opponentState,
+    });
+
+    return res.status(200).json({
+      success: true,
+      ...result,
+    });
+  } catch (err) {
+    return sendBattleError(res, err, "Failed to inspect incident panel.");
+  }
+}
+
+/**
+ * POST /api/battles/:battleId/incident/action
+ */
+async function applyIncidentAction(req, res) {
+  try {
+    const userId = req.user._id;
+    const { battleId } = req.params;
+    const { actionId } = req.body || {};
+
+    const result = await executeIncidentRecoveryAction(battleId, userId, actionId);
+
+    emitToBattle(battleId, "battle:incident-progress", {
+      battleId,
+      userId: String(userId),
+      type: result.recovered ? "recovered" : "action",
+      challengerState: result.challengerState,
+      opponentState: result.opponentState,
+    });
+
+    if (result.recovered) {
+      emitToBattle(battleId, "battle:player-completed", {
+        battleId,
+        userId: String(userId),
+        challengerState: result.challengerState,
+        opponentState: result.opponentState,
+      });
+    }
+
+    if (result.battleCompleted) {
+      Battle.findById(battleId)
+        .lean()
+        .then((finalizedDoc) => (finalizedDoc ? broadcastBattleFinalized(finalizedDoc) : null))
+        .catch((err) => console.error("[Battle] Async broadcastBattleFinalized error:", err.message));
+    }
+
+    return res.status(200).json({
+      success: true,
+      incident: result,
+    });
+  } catch (err) {
+    return sendBattleError(
+      res,
+      err,
+      "Failed to apply incident recovery action.",
+      err?.battle ? { battleExpired: true } : {}
+    );
+  }
+}
+
+async function investigateIncident(req, res) {
+  try {
+    const userId = req.user._id;
+    const { battleId } = req.params;
+    const { probeId } = req.body || {};
+    const result = await investigateIncidentProbe(battleId, userId, probeId);
+
+    emitToBattle(battleId, "battle:incident-progress", {
+      battleId,
+      userId: String(userId),
+      type: "investigate",
+      challengerState: result.challengerState,
+      opponentState: result.opponentState,
+    });
+
+    return res.status(200).json({ success: true, incident: result });
+  } catch (err) {
+    return sendBattleError(res, err, "Failed to run investigation probe.", err?.battle ? { battleExpired: true } : {});
+  }
+}
+
+async function submitIncidentDiagnosis(req, res) {
+  try {
+    const userId = req.user._id;
+    const { battleId } = req.params;
+    const result = await diagnoseIncident(battleId, userId, req.body || {});
+
+    if (result.valid) {
+      emitToBattle(battleId, "battle:incident-progress", {
+        battleId,
+        userId: String(userId),
+        type: "diagnose",
+        challengerState: result.challengerState,
+        opponentState: result.opponentState,
+      });
+    }
+
+    return res.status(200).json({ success: true, incident: result });
+  } catch (err) {
+    return sendBattleError(res, err, "Failed to validate diagnosis.", err?.battle ? { battleExpired: true } : {});
+  }
+}
+
+async function saveIncidentConfig(req, res) {
+  try {
+    const userId = req.user._id;
+    const { battleId } = req.params;
+    const { configText } = req.body || {};
+    const result = await applyIncidentConfig(battleId, userId, configText);
+
+    if (result.valid) {
+      emitToBattle(battleId, "battle:incident-progress", {
+        battleId,
+        userId: String(userId),
+        type: "troubleshoot",
+        challengerState: result.challengerState,
+        opponentState: result.opponentState,
+      });
+    }
+
+    return res.status(200).json({ success: true, incident: result });
+  } catch (err) {
+    return sendBattleError(res, err, "Failed to validate configuration.", err?.battle ? { battleExpired: true } : {});
+  }
+}
+
+async function verifyIncident(req, res) {
+  try {
+    const userId = req.user._id;
+    const { battleId } = req.params;
+    const result = await verifyIncidentRecovery(battleId, userId);
+
+    emitToBattle(battleId, "battle:incident-progress", {
+      battleId,
+      userId: String(userId),
+      type: result.recovered ? "recovered" : "verify",
+      challengerState: result.challengerState,
+      opponentState: result.opponentState,
+    });
+
+    if (result.recovered) {
+      emitToBattle(battleId, "battle:player-completed", {
+        battleId,
+        userId: String(userId),
+        challengerState: result.challengerState,
+        opponentState: result.opponentState,
+      });
+    }
+
+    if (result.battleCompleted) {
+      Battle.findById(battleId)
+        .lean()
+        .then((finalizedDoc) => (finalizedDoc ? broadcastBattleFinalized(finalizedDoc) : null))
+        .catch((err) => console.error("[Battle] Async broadcastBattleFinalized error:", err.message));
+    }
+
+    return res.status(200).json({ success: true, incident: result });
+  } catch (err) {
+    return sendBattleError(res, err, "Failed to verify service recovery.", err?.battle ? { battleExpired: true } : {});
+  }
+}
+
 module.exports = {
   getOpponents,
   sendBattleInvitation,
@@ -430,4 +618,10 @@ module.exports = {
   submitBattleAnswer,
   executeTerminalCommand,
   resetTerminalSession,
+  inspectIncident,
+  investigateIncident,
+  submitIncidentDiagnosis,
+  saveIncidentConfig,
+  applyIncidentAction,
+  verifyIncident,
 };

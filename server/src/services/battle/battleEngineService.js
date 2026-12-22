@@ -4,19 +4,38 @@ const BattleRating = require("../../models/BattleRating");
 const BattleSubmission = require("../../models/BattleSubmission");
 const { Battle } = require("../../models/Battle");
 const { TerminalBattleSession } = require("../../models/TerminalBattleSession");
+const IncidentResponseSession = require("../../models/IncidentResponseSession");
 const {
   getChallengeById,
   selectRandomTerminalChallenge,
   sanitizeChallengeForClient,
 } = require("../../data/terminalBattleChallenges");
 const {
+  getIncidentById,
+  selectIncidentScenario,
+  sanitizeIncidentForClient,
+} = require("../../data/incidentScenarios");
+const {
   HOME_DIR,
   cloneFsTree,
   executeVirtualCommand,
 } = require("./terminalVirtualFs");
 const { evaluateTerminalChallenge } = require("./terminalEvaluator");
+const {
+  createInitialIncidentSessionState,
+  computeGuidanceAndChecklist,
+  investigateProbe,
+  submitDiagnosis,
+  applyConfigFix,
+  executeRecoveryStageAction,
+  verifyServiceHealth,
+} = require("./incidentEngine");
 const { recordArenaActivity } = require("../arenaService");
-const { awardQuickBattleWinLP } = require("../learningPointsService");
+const {
+  awardQuickBattleWinLP,
+  awardIncidentResponseWinLP,
+  getWallet,
+} = require("../learningPointsService");
 const {
   areAcceptedFriendsWithoutBlock,
   getActiveBattleForUser,
@@ -30,14 +49,16 @@ const { getOrCreateRating, applyBattleEloRatings } = require("./ratingService");
 const INVITATION_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const BATTLE_DURATION_SECONDS = 90; // 1 minute 30 seconds (Quick Battle)
 const TERMINAL_BATTLE_DURATION_SECONDS = 300; // 5 minutes (Terminal Battle)
+const INCIDENT_RESPONSE_DURATION_SECONDS = 300; // 5 minutes (Incident Response Battle)
+const SUPPORTED_BATTLE_MODES = ["quick_battle", "terminal_battle", "incident_response"];
 const INTRO_COUNTDOWN_MS = 3000; // 3-second synchronized BATTLE intro
 const POINTS_PER_CORRECT = 1;
 const PUBLIC_PLAYER_FIELDS = "_id name username friendId avatar learningPoints";
 
 function getDurationForMode(battleMode) {
-  return battleMode === "terminal_battle"
-    ? TERMINAL_BATTLE_DURATION_SECONDS
-    : BATTLE_DURATION_SECONDS;
+  if (battleMode === "terminal_battle") return TERMINAL_BATTLE_DURATION_SECONDS;
+  if (battleMode === "incident_response") return INCIDENT_RESPONSE_DURATION_SECONDS;
+  return BATTLE_DURATION_SECONDS;
 }
 
 function normalizeDisplayScore(state) {
@@ -86,8 +107,11 @@ async function expireStaleInvitations() {
  * Create a Quick Battle invitation between two accepted friends.
  */
 async function createInvitation(challengerId, opponentId, battleMode = "quick_battle") {
-  if (battleMode !== "quick_battle" && battleMode !== "terminal_battle") {
-    throw createHttpError(400, "Only Quick Battle and Terminal Battle are currently playable.");
+  if (typeof battleMode !== "string" || !SUPPORTED_BATTLE_MODES.includes(battleMode)) {
+    throw createHttpError(
+      400,
+      `Unsupported battle mode "${String(battleMode)}". Supported modes: ${SUPPORTED_BATTLE_MODES.join(", ")}.`
+    );
   }
 
   if (!opponentId || !mongoose.Types.ObjectId.isValid(opponentId)) {
@@ -303,15 +327,30 @@ async function respondToInvitation(battleId, userId, action) {
   }
 
   const isTerminalBattle = battle.battleMode === "terminal_battle";
+  const isIncidentResponse = battle.battleMode === "incident_response";
   let eligibleModules = battle.eligibleModules || [];
   let isGeneralDevOpsFallback = Boolean(battle.isGeneralDevOpsFallback);
   let frozenQuestions = [];
   let challengePayload = undefined;
   let fullChallenge = null;
+  let fullIncident = null;
 
   if (isTerminalBattle) {
     fullChallenge = selectRandomTerminalChallenge();
     challengePayload = sanitizeChallengeForClient(fullChallenge);
+  } else if (isIncidentResponse) {
+    const recentIncidents = await Battle.find({
+      battleMode: "incident_response",
+      "challenge.challengeId": { $ne: null },
+      $or: [{ challenger: battle.challenger }, { opponent: battle.opponent }],
+    })
+      .sort({ createdAt: -1 })
+      .limit(6)
+      .select("challenge.challengeId")
+      .lean();
+    const excludeIds = recentIncidents.map((r) => r.challenge?.challengeId).filter(Boolean);
+    fullIncident = selectIncidentScenario(excludeIds);
+    challengePayload = sanitizeIncidentForClient(fullIncident, false);
   } else {
     // Recompute shared modules & freeze 10 questions
     const shared = await getSharedEligibleModules(battle.challenger, battle.opponent);
@@ -372,6 +411,21 @@ async function respondToInvitation(battleId, userId, action) {
         cwd: HOME_DIR,
         fsTree: cloneFsTree(fullChallenge.initialFs),
         ruleProgress: initialEval.ruleResults,
+      }),
+    ]);
+  } else if (isIncidentResponse && fullIncident) {
+    const cInit = createInitialIncidentSessionState(fullIncident);
+    const oInit = createInitialIncidentSessionState(fullIncident);
+    await Promise.all([
+      IncidentResponseSession.create({
+        battleId: accepted._id,
+        userId: accepted.challenger,
+        ...cInit,
+      }),
+      IncidentResponseSession.create({
+        battleId: accepted._id,
+        userId: accepted.opponent,
+        ...oInit,
       }),
     ]);
   }
@@ -449,8 +503,29 @@ async function finalizeBattleIfReady(battleId, { forceExpired = false, battleDoc
   let cStats;
   let oStats;
   const isTerminalBattle = battle.battleMode === "terminal_battle";
+  const isIncidentResponse = battle.battleMode === "incident_response";
 
-  if (isTerminalBattle) {
+  if (isIncidentResponse) {
+    const sessions = await IncidentResponseSession.find({ battleId: battle._id }).lean();
+    const computeIncidentStats = (playerId, existingState) => {
+      const sess = sessions.find((s) => String(s.userId) === String(playerId));
+      const completedAt = existingState?.completedAt || battle.deadline || now;
+      const startMs = battle.startTime ? new Date(battle.startTime).getTime() : now.getTime();
+      const timeTakenMs =
+        existingState?.timeTakenMs ??
+        Math.max(0, new Date(completedAt).getTime() - startMs);
+      return {
+        completedAt,
+        timeTakenMs,
+        score: sess?.score ?? existingState?.score ?? 0,
+        completionPct: sess?.completionPct ?? existingState?.completionPct ?? 0,
+        actionsCount: sess?.actionsCount ?? existingState?.actionsCount ?? 0,
+        recovered: Boolean(sess?.recovered ?? existingState?.recovered),
+      };
+    };
+    cStats = computeIncidentStats(battle.challenger, battle.challengerState);
+    oStats = computeIncidentStats(battle.opponent, battle.opponentState);
+  } else if (isTerminalBattle) {
     const challenge = getChallengeById(battle.challenge?.challengeId);
     const sessions = await TerminalBattleSession.find({ battleId: battle._id }).lean();
     const computeTerminalStats = (playerId, existingState) => {
@@ -550,17 +625,29 @@ async function finalizeBattleIfReady(battleId, { forceExpired = false, battleDoc
     result,
   });
 
-  // Award idempotent Learning Points: +10 LP for Quick Battle victory ONLY;
+  // Award idempotent Learning Points: +10 LP for Quick Battle or Incident Response victory ONLY;
   // 0 LP for losses, draws, participation, and Terminal Battles.
   const awardForPlayer = async (playerId, opponentId, isWinner) => {
-    if (isTerminalBattle || !isWinner) return 0;
-    const winRes = await awardQuickBattleWinLP({
-      userId: playerId,
-      battleId: battle._id,
-      opponentId,
-      battleMode: battle.battleMode,
-    });
-    return winRes?.awarded ? winRes.amount : 0;
+    if (!isWinner) return 0;
+    if (battle.battleMode === "quick_battle") {
+      const winRes = await awardQuickBattleWinLP({
+        userId: playerId,
+        battleId: battle._id,
+        opponentId,
+        battleMode: battle.battleMode,
+      });
+      return winRes?.awarded ? winRes.amount : 0;
+    }
+    if (battle.battleMode === "incident_response") {
+      const winRes = await awardIncidentResponseWinLP({
+        userId: playerId,
+        battleId: battle._id,
+        opponentId,
+        battleMode: battle.battleMode,
+      });
+      return winRes?.awarded ? winRes.amount : 0;
+    }
+    return 0;
   };
 
   const [cLp, oLp] = await Promise.all([
@@ -974,6 +1061,472 @@ async function resetTerminalBattleSession(battleId, userId) {
   };
 }
 
+const ALLOWED_INCIDENT_PANELS = new Set([
+  "serviceStatus",
+  "containerOrPodStatus",
+  "logs",
+  "metrics",
+  "infrastructureConfig",
+  "deploymentHistory",
+  "dependencies",
+]);
+
+/**
+ * Records an investigation panel inspection for an active Incident Response Battle.
+ */
+async function inspectIncidentPanel(battleId, userId, panelId) {
+  if (!mongoose.Types.ObjectId.isValid(battleId)) {
+    throw createHttpError(400, "Invalid battle ID.");
+  }
+  if (!ALLOWED_INCIDENT_PANELS.has(panelId)) {
+    throw createHttpError(400, "Invalid investigation panel.");
+  }
+
+  const battle = await Battle.findById(battleId)
+    .select("battleMode challenger opponent battleStatus")
+    .lean();
+  if (!battle) {
+    throw createHttpError(404, "Battle not found.");
+  }
+  if (battle.battleMode !== "incident_response") {
+    throw createHttpError(400, "This endpoint is only available for Incident Response Battles.");
+  }
+  const isChallenger = String(battle.challenger) === String(userId);
+  const isOpponent = String(battle.opponent) === String(userId);
+  if (!isChallenger && !isOpponent) {
+    throw createHttpError(403, "You are not a participant in this battle.");
+  }
+  if (battle.battleStatus !== "active") {
+    throw createHttpError(400, `Battle is not active (status: ${battle.battleStatus}).`);
+  }
+
+  const session = await IncidentResponseSession.findOneAndUpdate(
+    { battleId: battle._id, userId },
+    { $addToSet: { inspectedPanels: panelId } },
+    { returnDocument: "after" }
+  )
+    .select("inspectedPanels actionsApplied recovered")
+    .lean();
+
+  if (!session) {
+    throw createHttpError(404, "Incident simulation session not found.");
+  }
+
+  let statusText = "Investigating";
+  if (session.recovered) {
+    statusText = "Service recovered";
+  } else if ((session.actionsApplied || []).length > 0) {
+    statusText = "Applying recovery action";
+  } else if (panelId === "logs") {
+    statusText = "Examining logs";
+  } else if ((session.inspectedPanels || []).length >= 3) {
+    statusText = "Diagnosing root cause";
+  }
+
+  const playerField = isChallenger ? "challengerState" : "opponentState";
+  const [, updatedBattle] = await Promise.all([
+    IncidentResponseSession.updateOne({ _id: session._id }, { $set: { statusText } }),
+    Battle.findByIdAndUpdate(
+      battle._id,
+      { $set: { [`${playerField}.statusText`]: statusText } },
+      { returnDocument: "after" }
+    ).lean(),
+  ]);
+
+  return {
+    panelId,
+    inspectedPanels: session.inspectedPanels || [],
+    statusText,
+    challengerState: updatedBattle?.challengerState || null,
+    opponentState: updatedBattle?.opponentState || null,
+  };
+}
+
+/**
+ * Executes a deterministic recovery action in an active Incident Response Battle.
+ * First player to restore the service wins immediately.
+ */
+async function executeIncidentRecoveryAction(battleId, userId, actionId) {
+  if (!mongoose.Types.ObjectId.isValid(battleId)) {
+    throw createHttpError(400, "Invalid battle ID.");
+  }
+  if (!actionId || typeof actionId !== "string") {
+    throw createHttpError(400, "A valid recovery actionId is required.");
+  }
+
+  const battle = await Battle.findById(battleId)
+    .select("battleMode challenger opponent battleStatus deadline startTime challenge challengerState opponentState")
+    .lean();
+  if (!battle) {
+    throw createHttpError(404, "Battle not found.");
+  }
+  if (battle.battleMode !== "incident_response") {
+    throw createHttpError(400, "This endpoint is only available for Incident Response Battles.");
+  }
+
+  const isChallenger = String(battle.challenger) === String(userId);
+  const isOpponent = String(battle.opponent) === String(userId);
+  if (!isChallenger && !isOpponent) {
+    throw createHttpError(403, "You are not a participant in this battle.");
+  }
+  if (battle.battleStatus !== "active") {
+    throw createHttpError(400, `Battle is not active (status: ${battle.battleStatus}).`);
+  }
+
+  const now = new Date();
+  if (battle.deadline && now > new Date(battle.deadline)) {
+    const finalized = await finalizeBattleIfReady(battle._id, { forceExpired: true });
+    const err = createHttpError(400, "Battle time limit has expired.");
+    err.battle = finalized;
+    throw err;
+  }
+
+  const scenario = getIncidentById(battle.challenge?.challengeId);
+  if (!scenario) {
+    throw createHttpError(404, "Incident scenario definition not found.");
+  }
+
+  const session = await IncidentResponseSession.findOne({ battleId: battle._id, userId }).lean();
+  if (!session) {
+    throw createHttpError(404, "Incident simulation session not found.");
+  }
+  if (session.recovered) {
+    throw createHttpError(409, "You have already restored the service.");
+  }
+
+  if (session.lastActionAt && now.getTime() - new Date(session.lastActionAt).getTime() < 450) {
+    throw createHttpError(429, "Please wait briefly between recovery actions.");
+  }
+
+  const evalResult = executeRecoveryStageAction(session, scenario, actionId.trim());
+  if (!evalResult.ok) {
+    throw createHttpError(evalResult.statusCode || 400, evalResult.message);
+  }
+
+  const sessUpdate = {
+    lastActionAt: now,
+    actionsApplied: evalResult.actionsApplied,
+    actionsCount: evalResult.actionsCount,
+    runtimeLogs: evalResult.runtimeLogs,
+    runtimeTimeline: evalResult.runtimeTimeline,
+    metrics: evalResult.metrics,
+    metricsHistory: evalResult.metricsHistory,
+  };
+  if (evalResult.valid) {
+    sessUpdate.currentStage = evalResult.currentStage;
+    sessUpdate.statusText = evalResult.statusText;
+    sessUpdate.serviceHealth = evalResult.serviceHealth;
+    sessUpdate.systemState = evalResult.systemState;
+    sessUpdate.verificationResults = evalResult.verificationResults;
+    sessUpdate.completionPct = evalResult.completionPct;
+    sessUpdate.score = evalResult.score;
+  }
+
+  await IncidentResponseSession.updateOne({ _id: session._id }, { $set: sessUpdate });
+
+  const playerField = isChallenger ? "challengerState" : "opponentState";
+  const battlePatch = {
+    [`${playerField}.actionsCount`]: evalResult.actionsCount,
+  };
+  if (evalResult.valid) {
+    battlePatch[`${playerField}.score`] = evalResult.score;
+    battlePatch[`${playerField}.completionPct`] = evalResult.completionPct;
+    battlePatch[`${playerField}.statusText`] = evalResult.statusText;
+  }
+
+  const updatedBattle = await Battle.findByIdAndUpdate(
+    battle._id,
+    { $set: battlePatch },
+    { returnDocument: "after" }
+  ).lean();
+
+  const updatedSess = {
+    ...session,
+    ...sessUpdate,
+  };
+  const { guidance, checklist } = computeGuidanceAndChecklist(scenario, updatedSess);
+
+  return {
+    valid: evalResult.valid,
+    message: evalResult.message,
+    currentStage: evalResult.currentStage || session.currentStage,
+    serviceHealth: evalResult.serviceHealth || session.serviceHealth,
+    metrics: evalResult.metrics,
+    metricsHistory: evalResult.metricsHistory,
+    statusText: evalResult.statusText || session.statusText,
+    actionsApplied: evalResult.actionsApplied,
+    actionsCount: evalResult.actionsCount,
+    runtimeLogs: evalResult.runtimeLogs,
+    runtimeTimeline: evalResult.runtimeTimeline,
+    verificationResults: evalResult.verificationResults || session.verificationResults,
+    completionPct: evalResult.completionPct ?? session.completionPct,
+    score: evalResult.score ?? session.score,
+    recovered: false,
+    battleCompleted: false,
+    guidance,
+    checklist,
+    challengerState: updatedBattle?.challengerState || null,
+    opponentState: updatedBattle?.opponentState || null,
+  };
+}
+
+async function getActiveIncidentContext(battleId, userId) {
+  if (!mongoose.Types.ObjectId.isValid(battleId)) {
+    throw createHttpError(400, "Invalid battle ID.");
+  }
+  const battle = await Battle.findById(battleId)
+    .select("battleMode challenger opponent battleStatus deadline startTime challenge challengerState opponentState")
+    .lean();
+  if (!battle) throw createHttpError(404, "Battle not found.");
+  if (battle.battleMode !== "incident_response") {
+    throw createHttpError(400, "This endpoint is only available for Incident Response Battles.");
+  }
+  const isChallenger = String(battle.challenger) === String(userId);
+  const isOpponent = String(battle.opponent) === String(userId);
+  if (!isChallenger && !isOpponent) {
+    throw createHttpError(403, "You are not a participant in this battle.");
+  }
+  if (battle.battleStatus !== "active") {
+    throw createHttpError(400, `Battle is not active (status: ${battle.battleStatus}).`);
+  }
+  const now = new Date();
+  if (battle.deadline && now > new Date(battle.deadline)) {
+    const finalized = await finalizeBattleIfReady(battle._id, { forceExpired: true });
+    const err = createHttpError(400, "Battle time limit has expired.");
+    err.battle = finalized;
+    throw err;
+  }
+  const scenario = getIncidentById(battle.challenge?.challengeId);
+  if (!scenario) throw createHttpError(404, "Incident scenario definition not found.");
+  const session = await IncidentResponseSession.findOne({ battleId: battle._id, userId }).lean();
+  if (!session) throw createHttpError(404, "Incident simulation session not found.");
+  if (session.recovered) throw createHttpError(409, "You have already restored the service.");
+  return { battle, isChallenger, playerField: isChallenger ? "challengerState" : "opponentState", scenario, session, now };
+}
+
+async function investigateIncidentProbe(battleId, userId, probeId) {
+  const { battle, playerField, scenario, session } = await getActiveIncidentContext(battleId, userId);
+  const res = investigateProbe(session, scenario, String(probeId || "").trim());
+  if (!res.ok) throw createHttpError(res.statusCode || 400, res.message);
+
+  await IncidentResponseSession.updateOne(
+    { _id: session._id },
+    {
+      $set: {
+        collectedEvidence: res.collectedEvidence,
+        inspectedPanels: res.inspectedPanels,
+        investigationTimePenaltySec: res.investigationTimePenaltySec,
+        currentStage: res.currentStage,
+        statusText: res.statusText,
+        completionPct: res.completionPct,
+        score: res.score,
+        runtimeLogs: res.runtimeLogs,
+        runtimeTimeline: res.runtimeTimeline,
+      },
+    }
+  );
+
+  const updatedBattle = await Battle.findByIdAndUpdate(
+    battle._id,
+    {
+      $set: {
+        [`${playerField}.score`]: res.score,
+        [`${playerField}.completionPct`]: res.completionPct,
+        [`${playerField}.statusText`]: res.statusText,
+      },
+    },
+    { returnDocument: "after" }
+  ).lean();
+
+  const { guidance, checklist } = computeGuidanceAndChecklist(
+    scenario,
+    { ...session, ...res },
+    res.probe
+  );
+
+  return {
+    ...res,
+    guidance,
+    checklist,
+    challengerState: updatedBattle?.challengerState || null,
+    opponentState: updatedBattle?.opponentState || null,
+  };
+}
+
+async function diagnoseIncident(battleId, userId, payload) {
+  const { battle, playerField, scenario, session } = await getActiveIncidentContext(battleId, userId);
+  const res = submitDiagnosis(session, scenario, payload);
+  if (!res.ok) throw createHttpError(res.statusCode || 400, res.message);
+
+  const sessUpdate = {
+    diagnosisAttempts: res.diagnosisAttempts ?? session.diagnosisAttempts,
+    runtimeLogs: res.runtimeLogs || session.runtimeLogs,
+  };
+  if (res.valid) {
+    sessUpdate.diagnosisSubmitted = true;
+    sessUpdate.currentStage = res.currentStage;
+    sessUpdate.statusText = res.statusText;
+    sessUpdate.completionPct = res.completionPct;
+    sessUpdate.score = res.score;
+    sessUpdate.runtimeTimeline = res.runtimeTimeline;
+  }
+  await IncidentResponseSession.updateOne({ _id: session._id }, { $set: sessUpdate });
+
+  let updatedBattle = null;
+  if (res.valid) {
+    updatedBattle = await Battle.findByIdAndUpdate(
+      battle._id,
+      {
+        $set: {
+          [`${playerField}.score`]: res.score,
+          [`${playerField}.completionPct`]: res.completionPct,
+          [`${playerField}.statusText`]: res.statusText,
+        },
+      },
+      { returnDocument: "after" }
+    ).lean();
+  }
+
+  const { guidance, checklist } = computeGuidanceAndChecklist(scenario, {
+    ...session,
+    ...sessUpdate,
+  });
+
+  return {
+    ...res,
+    guidance,
+    checklist,
+    challengerState: updatedBattle?.challengerState || battle.challengerState,
+    opponentState: updatedBattle?.opponentState || battle.opponentState,
+  };
+}
+
+async function applyIncidentConfig(battleId, userId, configText) {
+  const { battle, playerField, scenario, session } = await getActiveIncidentContext(battleId, userId);
+  const res = applyConfigFix(session, scenario, configText);
+  if (!res.ok) throw createHttpError(res.statusCode || 400, res.message);
+
+  const sessUpdate = {
+    configText: res.configText,
+    runtimeLogs: res.runtimeLogs,
+    metrics: res.metrics,
+    metricsHistory: res.metricsHistory,
+  };
+  if (res.valid) {
+    sessUpdate.configFixed = true;
+    sessUpdate.currentStage = res.currentStage;
+    sessUpdate.statusText = res.statusText;
+    sessUpdate.serviceHealth = res.serviceHealth;
+    sessUpdate.systemState = res.systemState;
+    sessUpdate.verificationResults = res.verificationResults;
+    sessUpdate.completionPct = res.completionPct;
+    sessUpdate.score = res.score;
+    sessUpdate.runtimeTimeline = res.runtimeTimeline;
+  }
+  await IncidentResponseSession.updateOne({ _id: session._id }, { $set: sessUpdate });
+
+  const updatedBattle = res.valid
+    ? await Battle.findByIdAndUpdate(
+        battle._id,
+        {
+          $set: {
+            [`${playerField}.score`]: res.score,
+            [`${playerField}.completionPct`]: res.completionPct,
+            [`${playerField}.statusText`]: res.statusText,
+          },
+        },
+        { returnDocument: "after" }
+      ).lean()
+    : null;
+
+  const cfgGuidance = computeGuidanceAndChecklist(scenario, { ...session, ...sessUpdate });
+
+  return {
+    ...res,
+    ...cfgGuidance,
+    challengerState: updatedBattle?.challengerState || battle.challengerState,
+    opponentState: updatedBattle?.opponentState || battle.opponentState,
+  };
+}
+
+async function verifyIncidentRecovery(battleId, userId) {
+  const { battle, playerField, scenario, session, now } = await getActiveIncidentContext(battleId, userId);
+  const res = verifyServiceHealth(session, scenario);
+  if (!res.ok) throw createHttpError(res.statusCode || 400, res.message);
+
+  if (!res.valid) {
+    await IncidentResponseSession.updateOne(
+      { _id: session._id },
+      { $set: { runtimeLogs: res.runtimeLogs } }
+    );
+    return {
+      ...res,
+      battleCompleted: false,
+      challengerState: battle.challengerState,
+      opponentState: battle.opponentState,
+    };
+  }
+
+  await IncidentResponseSession.updateOne(
+    { _id: session._id },
+    {
+      $set: {
+        currentStage: res.currentStage,
+        statusText: res.statusText,
+        serviceHealth: res.serviceHealth,
+        systemState: res.systemState,
+        metrics: res.metrics,
+        metricsHistory: res.metricsHistory,
+        verificationResults: res.verificationResults,
+        completionPct: 100,
+        score: 100,
+        recovered: true,
+        runtimeLogs: res.runtimeLogs,
+        runtimeTimeline: res.runtimeTimeline,
+      },
+    }
+  );
+
+  const startMs = battle.startTime ? new Date(battle.startTime).getTime() : now.getTime();
+  const timeTakenMs = Math.max(0, now.getTime() - startMs);
+
+  let updatedBattle = await Battle.findByIdAndUpdate(
+    battle._id,
+    {
+      $set: {
+        [`${playerField}.score`]: 100,
+        [`${playerField}.completionPct`]: 100,
+        [`${playerField}.recovered`]: true,
+        [`${playerField}.statusText`]: "Service recovered",
+        [`${playerField}.completedAt`]: now,
+        [`${playerField}.timeTakenMs`]: timeTakenMs,
+      },
+    },
+    { returnDocument: "after" }
+  ).lean();
+
+  const finalized = await finalizeBattleIfReady(battle._id, { forceExpired: true });
+  let battleCompleted = false;
+  if (finalized) {
+    updatedBattle = finalized;
+    battleCompleted = finalized.battleStatus === "completed";
+  }
+
+  const verGuidance = computeGuidanceAndChecklist(scenario, {
+    ...session,
+    ...res,
+    recovered: true,
+  });
+
+  return {
+    ...res,
+    ...verGuidance,
+    battleCompleted,
+    challengerState: updatedBattle?.challengerState || null,
+    opponentState: updatedBattle?.opponentState || null,
+  };
+}
+
 /**
  * Returns sanitized battle state for a participant (strips correct answers while active).
  */
@@ -999,22 +1552,41 @@ async function getBattleStateForUser(battleId, userId) {
   }
 
   const isTerminalBattle = battle.battleMode === "terminal_battle";
-
-  const [challengerUser, opponentUser, rChallenger, rOpponent, allSubs, myTerminalSession] =
-    await Promise.all([
-      User.findById(battle.challenger).select(PUBLIC_PLAYER_FIELDS).lean(),
-      User.findById(battle.opponent).select(PUBLIC_PLAYER_FIELDS).lean(),
-      getOrCreateRating(battle.challenger),
-      getOrCreateRating(battle.opponent),
-      isTerminalBattle ? Promise.resolve([]) : BattleSubmission.find({ battleId: battle._id }).lean(),
-      isTerminalBattle
-        ? TerminalBattleSession.findOne({ battleId: battle._id, userId })
-            .select("cwd commandHistory commandsExecuted completionPct score ruleProgress")
-            .lean()
-        : Promise.resolve(null),
-    ]);
-
+  const isIncidentResponse = battle.battleMode === "incident_response";
   const isCompleted = battle.battleStatus === "completed";
+
+  const [
+    challengerUser,
+    opponentUser,
+    rChallenger,
+    rOpponent,
+    allSubs,
+    myTerminalSession,
+    myIncidentSession,
+    myWallet,
+  ] = await Promise.all([
+    User.findById(battle.challenger).select(PUBLIC_PLAYER_FIELDS).lean(),
+    User.findById(battle.opponent).select(PUBLIC_PLAYER_FIELDS).lean(),
+    getOrCreateRating(battle.challenger),
+    getOrCreateRating(battle.opponent),
+    isTerminalBattle || isIncidentResponse
+      ? Promise.resolve([])
+      : BattleSubmission.find({ battleId: battle._id }).lean(),
+    isTerminalBattle
+      ? TerminalBattleSession.findOne({ battleId: battle._id, userId })
+          .select("cwd commandHistory commandsExecuted completionPct score ruleProgress")
+          .lean()
+      : Promise.resolve(null),
+    isIncidentResponse
+      ? IncidentResponseSession.findOne({ battleId: battle._id, userId })
+          .select(
+            "scenarioId currentStage serviceHealth metrics metricsHistory statusText inspectedPanels collectedEvidence investigationTimePenaltySec diagnosisSubmitted diagnosisAttempts configText configFixed actionsApplied actionsCount runtimeLogs runtimeTimeline verificationResults completionPct score recovered"
+          )
+          .lean()
+      : Promise.resolve(null),
+    isCompleted ? getWallet(userId) : Promise.resolve(null),
+  ]);
+
   const mySubs = allSubs.filter((s) => String(s.userId) === String(userId));
   const oppId = isChallenger ? battle.opponent : battle.challenger;
   const oppSubs = allSubs.filter((s) => String(s.userId) === String(oppId));
@@ -1057,9 +1629,26 @@ async function getBattleStateForUser(battleId, userId) {
 
   const formatStateForMode = (st) => {
     if (!st) return st;
-    if (isTerminalBattle) return st;
+    if (isTerminalBattle || isIncidentResponse) return st;
     return { ...st, score: normalizeDisplayScore(st) };
   };
+
+  let challengeOut = null;
+  let incidentSessionOut = null;
+  if (isTerminalBattle) {
+    challengeOut = battle.challenge || null;
+  } else if (isIncidentResponse) {
+    const fullScenario = getIncidentById(battle.challenge?.challengeId);
+    challengeOut = fullScenario
+      ? sanitizeIncidentForClient(fullScenario, isCompleted)
+      : battle.challenge || null;
+    if (myIncidentSession && fullScenario) {
+      const { guidance, checklist } = computeGuidanceAndChecklist(fullScenario, myIncidentSession);
+      incidentSessionOut = { ...myIncidentSession, guidance, checklist };
+    } else {
+      incidentSessionOut = myIncidentSession || null;
+    }
+  }
 
   return {
     id: String(battle._id),
@@ -1082,8 +1671,10 @@ async function getBattleStateForUser(battleId, userId) {
     result: battle.result,
     finalizedAt: battle.finalizedAt,
     questions,
-    challenge: isTerminalBattle ? battle.challenge || null : null,
+    challenge: challengeOut,
     terminalSession: isTerminalBattle ? myTerminalSession || null : null,
+    incidentSession: isIncidentResponse ? incidentSessionOut : null,
+    myLpBalance: myWallet ? myWallet.balance : null,
   };
 }
 
@@ -1132,15 +1723,21 @@ async function getBattleHistory(userId, { filter = "all", page = 1, limit = 15 }
     }
 
     const isTerm = b.battleMode === "terminal_battle";
+    const isInc = b.battleMode === "incident_response";
+    const isPointHundred = isTerm || isInc;
     return {
       id: String(b._id),
       battleMode: b.battleMode,
       outcome,
-      myScore: isTerm ? (myState?.score ?? 0) : normalizeDisplayScore(myState),
-      opponentScore: isTerm ? (oppState?.score ?? 0) : normalizeDisplayScore(oppState),
-      maxScore: isTerm ? 100 : 10,
-      challengeTitle: isTerm ? b.challenge?.title || "Terminal Challenge" : null,
-      challengeCategory: isTerm ? b.challenge?.category || "Linux" : null,
+      myScore: isPointHundred ? (myState?.score ?? 0) : normalizeDisplayScore(myState),
+      opponentScore: isPointHundred ? (oppState?.score ?? 0) : normalizeDisplayScore(oppState),
+      maxScore: isPointHundred ? 100 : 10,
+      challengeTitle: isInc
+        ? b.challenge?.title || "Incident Response"
+        : isTerm
+        ? b.challenge?.title || "Terminal Challenge"
+        : null,
+      challengeCategory: isPointHundred ? b.challenge?.category || (isInc ? "SRE" : "Linux") : null,
       lpAwarded: myState?.lpAwarded ?? 0,
       ratingDelta: myState?.ratingDelta ?? 0,
       ratingAfter: myState?.ratingAfter ?? null,
@@ -1172,6 +1769,7 @@ module.exports = {
   INVITATION_TTL_MS,
   BATTLE_DURATION_SECONDS,
   TERMINAL_BATTLE_DURATION_SECONDS,
+  INCIDENT_RESPONSE_DURATION_SECONDS,
   POINTS_PER_CORRECT,
   createInvitation,
   listPendingInvitations,
@@ -1180,6 +1778,12 @@ module.exports = {
   submitAnswer,
   executeTerminalBattleCommand,
   resetTerminalBattleSession,
+  inspectIncidentPanel,
+  investigateIncidentProbe,
+  diagnoseIncident,
+  applyIncidentConfig,
+  executeIncidentRecoveryAction,
+  verifyIncidentRecovery,
   finalizeBattleIfReady,
   getBattleStateForUser,
   getBattleHistory,

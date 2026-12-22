@@ -11,7 +11,8 @@
     "test:friends": "node tests/friendsSystem.test.js",
     "test:arena": "node tests/arenaSystem.test.js",
     "test:battle": "node tests/quickBattle.test.js",
-    "test:terminal-battle": "node tests/terminalBattle.test.js"
+    "test:terminal-battle": "node tests/terminalBattle.test.js",
+    "test:incident-response": "node tests/incidentResponse.test.js"
   },
   "keywords": [],
   "author": "",

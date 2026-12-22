@@ -82,12 +82,25 @@ function resolveAllowedOrigins(env = process.env) {
   return valid;
 }
 
+function isLocalDevOrigin(origin) {
+  try {
+    const parsed = new URL(origin);
+    return (
+      parsed.protocol === "http:" &&
+      (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")
+    );
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Creates a `cors` origin validator callback backed by `resolveAllowedOrigins(env)`.
  * Requests without an `Origin` header (native Flutter, mobile, curl, server-to-server)
  * are allowed to proceed cleanly; browser requests with an `Origin` must match exactly.
  */
 function createCorsOriginValidator(env = process.env) {
+  const isProduction = String(env.NODE_ENV || "").toLowerCase() === "production";
   const allowedOrigins = resolveAllowedOrigins(env);
   const allowedSet = new Set(allowedOrigins);
 
@@ -98,7 +111,11 @@ function createCorsOriginValidator(env = process.env) {
     }
 
     const normalizedRequestOrigin = parseStrictOrigin(origin);
-    if (normalizedRequestOrigin && allowedSet.has(normalizedRequestOrigin)) {
+    if (
+      normalizedRequestOrigin &&
+      (allowedSet.has(normalizedRequestOrigin) ||
+        (!isProduction && isLocalDevOrigin(normalizedRequestOrigin)))
+    ) {
       return callback(null, true);
     }
 

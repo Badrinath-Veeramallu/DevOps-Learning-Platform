@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-const BATTLE_MODES = ["quick_battle", "terminal_battle", "bug_hunter"];
+const BATTLE_MODES = ["quick_battle", "terminal_battle", "incident_response"];
 const MATCHMAKING_SOURCES = ["friends", "random", "private_room"];
 const INVITATION_STATUSES = ["pending", "accepted", "declined", "expired", "cancelled"];
 const BATTLE_STATUSES = ["waiting", "ready", "active", "completed", "cancelled"];
@@ -41,6 +41,9 @@ const playerResultSchema = new mongoose.Schema(
     answeredCount: { type: Number, default: 0 },
     completionPct: { type: Number, default: 0 },
     commandsExecuted: { type: Number, default: 0 },
+    actionsCount: { type: Number, default: 0 },
+    recovered: { type: Boolean, default: false },
+    statusText: { type: String, default: "Investigating" },
     lpAwarded: { type: Number, default: 0 },
     ratingBefore: { type: Number, default: null },
     ratingAfter: { type: Number, default: null },
@@ -109,6 +112,9 @@ const battleSchema = new mongoose.Schema(
       difficulty: { type: String, default: null },
       instructions: { type: [String], default: [] },
       allowedCommands: { type: [String], default: [] },
+      incidentCode: { type: String, default: null },
+      severity: { type: String, default: null },
+      affectedService: { type: String, default: null },
       maxScore: { type: Number, default: 100 },
     },
     durationSeconds: {

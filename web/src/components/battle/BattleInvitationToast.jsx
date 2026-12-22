@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
-import { battleAPI } from "../../services/api";
+import { battleAPI, getBattleRoute } from "../../services/api";
 import { getBattleSocket, disconnectBattleSocket } from "../../services/socket";
 
 export const BattleInvitationToast = () => {
@@ -46,10 +46,9 @@ export const BattleInvitationToast = () => {
 
     const onAccepted = ({ battleId, battleMode }) => {
       setInvitations((prev) => prev.filter((x) => x.id !== battleId));
-      const baseRoute =
-        battleMode === "terminal_battle" ? "/arena/terminal-battle" : "/arena/quick-battle";
-      if (!location.pathname.includes(`${baseRoute}/${battleId}`)) {
-        navigate(`${baseRoute}/${battleId}`);
+      const targetPath = getBattleRoute(battleMode, battleId);
+      if (!location.pathname.includes(targetPath)) {
+        navigate(targetPath);
       }
     };
 
@@ -77,9 +76,7 @@ export const BattleInvitationToast = () => {
     try {
       await battleAPI.acceptInvitation(inv.id);
       setInvitations((prev) => prev.filter((x) => x.id !== inv.id));
-      const baseRoute =
-        inv.battleMode === "terminal_battle" ? "/arena/terminal-battle" : "/arena/quick-battle";
-      navigate(`${baseRoute}/${inv.id}`);
+      navigate(getBattleRoute(inv.battleMode, inv.id));
     } catch {
       await loadPending();
     } finally {
@@ -100,16 +97,20 @@ export const BattleInvitationToast = () => {
   };
 
   const isTerminal = inv.battleMode === "terminal_battle";
+  const isIncident = inv.battleMode === "incident_response";
+  const challengeLabel = isIncident
+    ? "INCIDENT RESPONSE CHALLENGE"
+    : isTerminal
+    ? "TERMINAL BATTLE CHALLENGE"
+    : "QUICK BATTLE CHALLENGE";
 
   return (
     <div
       className="battle-invite-toast"
       role="dialog"
-      aria-label={isTerminal ? "Incoming Terminal Battle Challenge" : "Incoming Quick Battle Challenge"}
+      aria-label={challengeLabel}
     >
-      <div className="battle-invite-toast-badge">
-        {isTerminal ? "TERMINAL BATTLE CHALLENGE" : "QUICK BATTLE CHALLENGE"}
-      </div>
+      <div className="battle-invite-toast-badge">{challengeLabel}</div>
       <p className="battle-invite-toast-title">
         <strong>{inv.challenger?.name || "A friend"}</strong>
         {inv.challenger?.username ? ` (@${inv.challenger.username})` : ""} challenged you!

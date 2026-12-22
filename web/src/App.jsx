@@ -15,6 +15,7 @@ import { ArenaPlayerProfilePage } from "./pages/ArenaPlayerProfilePage";
 import { PracticalAssignmentsPage } from "./pages/PracticalAssignmentsPage";
 import { QuickBattlePage } from "./pages/QuickBattlePage";
 import { TerminalBattlePage } from "./pages/TerminalBattlePage";
+import { IncidentResponsePage } from "./pages/IncidentResponsePage";
 import { BattleInvitationToast } from "./components/battle/BattleInvitationToast";
 import { GitPathwayPage } from "./pages/GitPathwayPage";
 import { GitModulePage } from "./pages/GitModulePage";
@@ -163,6 +164,22 @@ function AppLayout() {
             element={
               <ProtectedRoute>
                 <TerminalBattlePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/arena/incident-response"
+            element={
+              <ProtectedRoute>
+                <IncidentResponsePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/arena/incident-response/:battleId"
+            element={
+              <ProtectedRoute>
+                <IncidentResponsePage />
               </ProtectedRoute>
             }
           />

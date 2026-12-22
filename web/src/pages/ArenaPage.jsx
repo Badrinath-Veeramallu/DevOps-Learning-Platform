@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { arenaAPI, battleAPI } from "../services/api";
+import { arenaAPI, battleAPI, getBattleRoute } from "../services/api";
 
 const TABS = [
   { id: "leaderboard", label: "Friends Leaderboard" },
@@ -29,6 +29,7 @@ const SOURCE_LABELS = {
   quick_battle_win: "Quick Battle Victory",
   terminal_battle_participation: "Terminal Battle Played",
   terminal_battle_win: "Terminal Battle Victory",
+  incident_response_win: "Incident Response Victory",
 };
 function getBrowserTimeZone() {
   try {
@@ -59,7 +60,12 @@ function formatActivityText(item) {
     case "streak_milestone":
       return `hit a ${meta.days || ""}-day learning streak`;
     case "battle_completed": {
-      const modeLabel = meta.battleMode === "terminal_battle" ? "Terminal Battle" : "Quick Battle";
+      const modeLabel =
+        meta.battleMode === "incident_response"
+          ? "Incident Response Battle"
+          : meta.battleMode === "terminal_battle"
+          ? "Terminal Battle"
+          : "Quick Battle";
       if (meta.result === "win") return `won a 1v1 ${modeLabel}`;
       if (meta.result === "draw") return `drew a 1v1 ${modeLabel}`;
       return `completed a 1v1 ${modeLabel}`;
@@ -376,22 +382,34 @@ export const ArenaPage = () => {
         {/* Arena Game Modes */}
         <section className="arena-modes-grid" aria-label="Arena Game Modes">
           <div className="arena-mode-card arena-mode-live">
-            <span className="friends-kicker">LIVE · 1v1 FRIENDS</span>
-            <h3>Quick Battle</h3>
-            <p>10 timed DevOps questions in a 90-second blitz from shared learning modules. Win +10 LP and Elo rating.</p>
+            <div>
+              <span className="friends-kicker">LIVE · 1v1 FRIENDS</span>
+              <h3>Quick Battle</h3>
+              <p>10 timed DevOps questions in a 90-second blitz from shared learning modules. Win +10 LP and Elo rating.</p>
+            </div>
             <Link to="/arena/quick-battle" className="btn-friends-primary">
               Start Quick Battle
             </Link>
           </div>
-          <Link to="/arena/terminal-battle" className="arena-mode-card arena-mode-active">
-            <span className="rel-status-pill rel-friends">PLAY NOW</span>
-            <h3>Terminal Battle</h3>
-            <p>Race head-to-head in isolated virtual Linux terminals with live evaluation and 5-minute clock.</p>
-          </Link>
-          <div className="arena-mode-card arena-mode-soon">
-            <span className="rel-status-pill rel-muted">Coming Soon</span>
-            <h3>Bug Hunter</h3>
-            <p>Diagnose and patch broken Dockerfiles, CI/CD pipelines, and IaC configs faster than your rival.</p>
+          <div className="arena-mode-card arena-mode-live">
+            <div>
+              <span className="friends-kicker">LIVE · 1v1 FRIENDS</span>
+              <h3>Terminal Battle</h3>
+              <p>Race head-to-head in isolated virtual Linux terminals with live evaluation and 5-minute clock.</p>
+            </div>
+            <Link to="/arena/terminal-battle" className="btn-friends-primary">
+              Start Terminal Battle
+            </Link>
+          </div>
+          <div className="arena-mode-card arena-mode-live">
+            <div>
+              <span className="friends-kicker">LIVE · 1v1 FRIENDS</span>
+              <h3>Incident Response</h3>
+              <p>Investigate production incidents, identify root causes, and restore service availability faster than your rival.</p>
+            </div>
+            <Link to="/arena/incident-response" className="btn-friends-primary">
+              Start Incident Response
+            </Link>
           </div>
         </section>
 
@@ -785,21 +803,28 @@ export const ArenaPage = () => {
                   <div key={b.id} className="arena-xp-row">
                     <div>
                       <Link
-                        to={
-                          b.battleMode === "terminal_battle"
-                            ? `/arena/terminal-battle/${b.id}`
-                            : `/arena/quick-battle/${b.id}`
-                        }
+                        to={getBattleRoute(b.battleMode, b.id)}
                         className="lb-name-link"
                       >
                         vs {b.opponent?.name || "Opponent"}{" "}
                         {b.opponent?.username ? `(@${b.opponent.username})` : ""}
                       </Link>
                       <div className="lb-sub">
-                        Score: {b.myScore}/{b.maxScore || (b.battleMode === "terminal_battle" ? 100 : 10)} –{" "}
-                        {b.opponentScore}/{b.maxScore || (b.battleMode === "terminal_battle" ? 100 : 10)} ·{" "}
-                        {new Date(b.finalizedAt).toLocaleDateString()} ·{" "}
-                        {b.battleMode === "terminal_battle"
+                        Score: {b.myScore}/
+                        {b.maxScore ||
+                          (b.battleMode === "terminal_battle" || b.battleMode === "incident_response"
+                            ? 100
+                            : 10)}{" "}
+                        –{" "}
+                        {b.opponentScore}/
+                        {b.maxScore ||
+                          (b.battleMode === "terminal_battle" || b.battleMode === "incident_response"
+                            ? 100
+                            : 10)}{" "}
+                        · {new Date(b.finalizedAt).toLocaleDateString()} ·{" "}
+                        {b.battleMode === "incident_response"
+                          ? `Incident Response (${b.challengeTitle || "SRE"})`
+                          : b.battleMode === "terminal_battle"
                           ? `Terminal Battle (${b.challengeTitle || "Linux"})`
                           : "Quick Battle"}
                       </div>

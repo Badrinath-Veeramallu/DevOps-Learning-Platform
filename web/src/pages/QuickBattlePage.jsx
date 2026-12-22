@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { battleAPI } from "../services/api";
+import { battleAPI, getBattleRoute } from "../services/api";
 import { getBattleSocket } from "../services/socket";
 import { BattleIntroOverlay } from "../components/battle/BattleIntroOverlay";
 
@@ -113,8 +113,8 @@ export const QuickBattlePage = () => {
       try {
         const res = await battleAPI.getBattle(id);
         const b = res.battle;
-        if (b?.battleMode === "terminal_battle") {
-          navigate(`/arena/terminal-battle/${b.id}`, { replace: true });
+        if (b?.battleMode && b.battleMode !== "quick_battle") {
+          navigate(getBattleRoute(b.battleMode, b.id), { replace: true });
           return;
         }
         setBattle(b);
@@ -211,11 +211,7 @@ export const QuickBattlePage = () => {
 
     const onAccepted = ({ battleId: acceptedId, battleMode }) => {
       if (acceptedId && acceptedId !== battleId) {
-        const path =
-          battleMode === "terminal_battle"
-            ? `/arena/terminal-battle/${acceptedId}`
-            : `/arena/quick-battle/${acceptedId}`;
-        navigate(path);
+        navigate(getBattleRoute(battleMode, acceptedId));
       }
     };
 
@@ -503,11 +499,7 @@ export const QuickBattlePage = () => {
                   <p>You have an ongoing battle. Rejoin before the timer expires!</p>
                 </div>
                 <Link
-                  to={
-                    activeBattle.battleMode === "terminal_battle"
-                      ? `/arena/terminal-battle/${activeBattle.id}`
-                      : `/arena/quick-battle/${activeBattle.id}`
-                  }
+                  to={getBattleRoute(activeBattle.battleMode, activeBattle.id)}
                   className="btn-friends-primary"
                 >
                   Rejoin Battle &rarr;

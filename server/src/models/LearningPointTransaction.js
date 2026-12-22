@@ -8,6 +8,7 @@ const LP_SOURCES = [
   "quiz_passed",
   "module_24h_bonus",
   "quick_battle_win",
+  "incident_response_win",
   "assignment_hint_1",
   "assignment_hint_2",
   "assignment_hint_3",

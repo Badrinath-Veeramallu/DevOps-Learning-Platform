@@ -14,6 +14,7 @@ const LP_REWARDS = {
   quiz_passed: 20,
   module_24h_bonus: 5,
   quick_battle_win: 10,
+  incident_response_win: 10,
 };
 
 /**
@@ -82,6 +83,7 @@ function getRulesPayload() {
       { key: "quiz_passed", label: "Pass a module quiz", amount: LP_REWARDS.quiz_passed },
       { key: "module_24h_bonus", label: "Complete a module within 24 hours", amount: LP_REWARDS.module_24h_bonus },
       { key: "quick_battle_win", label: "Win an Arena Quick Battle", amount: LP_REWARDS.quick_battle_win },
+      { key: "incident_response_win", label: "Win an Arena Incident Response Battle", amount: LP_REWARDS.incident_response_win },
     ],
   };
 }
@@ -374,6 +376,25 @@ async function awardQuickBattleWinLP({ userId, battleId, opponentId = null, batt
 }
 
 /**
+ * Awards +10 LP for winning an Arena Incident Response Battle.
+ * Losses, draws, and participation earn 0 LP.
+ */
+async function awardIncidentResponseWinLP({ userId, battleId, opponentId = null, battleMode = "incident_response" }) {
+  if (battleMode !== "incident_response") {
+    return { awarded: false, reason: "not_incident_response" };
+  }
+  return awardLearningPoints({
+    userId,
+    source: "incident_response_win",
+    description: "Incident Response Battle Victory",
+    referenceType: "battle",
+    referenceId: String(battleId),
+    idempotencyKey: `${userId}:incident_response_win:${battleId}`,
+    metadata: { battleId: String(battleId), battleMode, opponentId: opponentId ? String(opponentId) : null },
+  });
+}
+
+/**
  * Atomically unlocks an assignment assistance tier (hint_1, hint_2, hint_3, solution)
  * using server-defined pricing. Prevents double-spending, negative balances, and duplicate charges.
  */
@@ -606,6 +627,7 @@ module.exports = {
   awardQuizPassedLP,
   awardModule24hBonusLP,
   awardQuickBattleWinLP,
+  awardIncidentResponseWinLP,
   purchaseAssignmentAssistance,
   hasUnlockedAssistance,
   getUserAssignmentUnlocks,
