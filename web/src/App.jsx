@@ -16,6 +16,8 @@ import { PracticalAssignmentsPage } from "./pages/PracticalAssignmentsPage";
 import { QuickBattlePage } from "./pages/QuickBattlePage";
 import { TerminalBattlePage } from "./pages/TerminalBattlePage";
 import { IncidentResponsePage } from "./pages/IncidentResponsePage";
+import { PrivacyPolicyPage } from "./pages/PrivacyPolicyPage";
+import { TermsOfServicePage } from "./pages/TermsOfServicePage";
 import { BattleInvitationToast } from "./components/battle/BattleInvitationToast";
 import { GitPathwayPage } from "./pages/GitPathwayPage";
 import { GitModulePage } from "./pages/GitModulePage";
@@ -77,6 +79,8 @@ function AppLayout() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/terms" element={<TermsOfServicePage />} />
 
           {/* Protected Routes */}
           <Route

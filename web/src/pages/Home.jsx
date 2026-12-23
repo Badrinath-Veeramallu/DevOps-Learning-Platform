@@ -387,10 +387,27 @@ export const Home = () => {
               )}
             </ul>
           </div>
+
+          <div className="footer-links-col">
+            <h4 className="footer-heading">Legal</h4>
+            <ul className="footer-links-list">
+              <li>
+                <Link to="/privacy-policy">Privacy Policy</Link>
+              </li>
+              <li>
+                <Link to="/terms">Terms of Service</Link>
+              </li>
+            </ul>
+          </div>
         </div>
 
         <div className="footer-bottom-bar">
           <p>&copy; {CURRENT_YEAR} DevOps Learning Platform. All rights reserved.</p>
+          <div className="footer-legal-links">
+            <Link to="/privacy-policy">Privacy Policy</Link>
+            <span aria-hidden="true">&middot;</span>
+            <Link to="/terms">Terms of Service</Link>
+          </div>
         </div>
       </footer>
     </div>
