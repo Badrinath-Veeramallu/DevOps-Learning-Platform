@@ -21,28 +21,24 @@ class _FakeDashboardApiClient extends ApiClient {
 
   @override
   Future<Map<String, dynamic>> getLpWallet() async => {
-        'wallet': {'balance': 15, 'totalEarned': 15, 'totalSpent': 0},
-      };
+    'wallet': {'balance': 15, 'totalEarned': 15, 'totalSpent': 0},
+  };
 
   @override
   Future<Map<String, dynamic>> getStreak({String? tz}) async => {
-        'streak': {
-          'currentStreak': 0,
-          'longestStreak': 0,
-          'todayCompleted': false,
-        },
-      };
+    'streak': {'currentStreak': 0, 'longestStreak': 0, 'todayCompleted': false},
+  };
 }
 
 class _FakeAuthProvider extends AuthProvider {
   final UserModel? _currentUser;
 
   _FakeAuthProvider({required UserModel user})
-      : _currentUser = user,
-        super(
-          apiClient: _FakeDashboardApiClient(),
-          storageService: _FakeStorage(),
-        );
+    : _currentUser = user,
+      super(
+        apiClient: _FakeDashboardApiClient(),
+        storageService: _FakeStorage(),
+      );
 
   @override
   UserModel? get user => _currentUser;
@@ -68,7 +64,8 @@ Widget _buildTestApp(_FakeAuthProvider auth) {
       ),
       GoRoute(
         path: RouteNames.friends,
-        builder: (context, state) => const Scaffold(body: Text('FRIENDS_SCREEN')),
+        builder: (context, state) =>
+            const Scaffold(body: Text('FRIENDS_SCREEN')),
       ),
       GoRoute(
         path: RouteNames.quickBattleLobby,
@@ -79,6 +76,11 @@ Widget _buildTestApp(_FakeAuthProvider auth) {
         path: RouteNames.terminalBattleLobby,
         builder: (context, state) =>
             const Scaffold(body: Text('TERMINAL_BATTLE_SCREEN')),
+      ),
+      GoRoute(
+        path: RouteNames.incidentResponseLobby,
+        builder: (context, state) =>
+            const Scaffold(body: Text('INCIDENT_RESPONSE_SCREEN')),
       ),
       GoRoute(
         path: RouteNames.usernameSetup,
@@ -170,7 +172,7 @@ void main() {
   );
 
   testWidgets(
-    'Dashboard Quick Battle and Terminal Battle buttons navigate to their lobbies when username is claimed',
+    'Dashboard Quick Battle, Terminal Battle and Incident Response buttons navigate to their lobbies when username is claimed',
     (tester) async {
       final auth = _FakeAuthProvider(
         user: const UserModel(
@@ -196,6 +198,14 @@ void main() {
       await tester.tap(find.text('Terminal Battle'));
       await tester.pumpAndSettle();
       expect(find.text('TERMINAL_BATTLE_SCREEN'), findsOneWidget);
+
+      await tester.pumpWidget(_buildTestApp(auth));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Incident Response'));
+      await tester.tap(find.text('Incident Response'));
+      await tester.pumpAndSettle();
+      expect(find.text('INCIDENT_RESPONSE_SCREEN'), findsOneWidget);
     },
   );
 }

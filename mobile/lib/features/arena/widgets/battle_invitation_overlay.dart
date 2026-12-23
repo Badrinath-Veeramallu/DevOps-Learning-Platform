@@ -134,9 +134,7 @@ class _BattleInvitationOverlayState extends State<BattleInvitationOverlay> {
     setState(() {
       _invitations.removeWhere((item) => item.id == id);
     });
-    final targetPath = mode == 'terminal_battle'
-        ? '/arena/terminal-battle/$id'
-        : '/arena/quick-battle/$id';
+    final targetPath = battleRouteForMode(mode, id);
     final currentPath =
         widget.router.routerDelegate.currentConfiguration.uri.path;
     if (currentPath != targetPath) {
@@ -153,16 +151,15 @@ class _BattleInvitationOverlayState extends State<BattleInvitationOverlay> {
         _invitations.removeWhere((item) => item.id == invite.id);
         _busyId = null;
       });
-      final targetPath = invite.battleMode == 'terminal_battle'
-          ? '/arena/terminal-battle/${invite.id}'
-          : '/arena/quick-battle/${invite.id}';
-      widget.router.go(targetPath);
+      widget.router.go(battleRouteForMode(invite.battleMode, invite.id));
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() {
         _invitations.removeWhere((item) => item.id == invite.id);
         _busyId = null;
       });
+      await _loadPendingInvitations();
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.message), backgroundColor: AppColors.error),
       );
@@ -203,10 +200,10 @@ class _BattleInvitationOverlayState extends State<BattleInvitationOverlay> {
                 mainAxisSize: MainAxisSize.min,
                 children: _invitations.map((invite) {
                   final isBusy = _busyId == invite.id;
-                  final modeLabel = invite.battleMode == 'terminal_battle'
-                      ? 'Terminal Battle'
-                      : 'Quick Battle';
-                  final icon = invite.battleMode == 'terminal_battle'
+                  final modeLabel = battleModeDisplayName(invite.battleMode);
+                  final icon = invite.battleMode == 'incident_response'
+                      ? Icons.health_and_safety_rounded
+                      : invite.battleMode == 'terminal_battle'
                       ? Icons.terminal_rounded
                       : Icons.bolt_rounded;
                   return Container(
@@ -317,7 +314,9 @@ class _BattleInvitationOverlayState extends State<BattleInvitationOverlay> {
                                 ),
                               ),
                               icon: Icon(
-                                invite.battleMode == 'terminal_battle'
+                                invite.battleMode == 'incident_response'
+                                    ? Icons.health_and_safety_rounded
+                                    : invite.battleMode == 'terminal_battle'
                                     ? Icons.terminal_rounded
                                     : Icons.play_arrow_rounded,
                                 size: 16,

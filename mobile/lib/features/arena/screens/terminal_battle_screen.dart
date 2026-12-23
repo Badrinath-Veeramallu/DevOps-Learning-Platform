@@ -164,11 +164,11 @@ class _TerminalBattleScreenState extends State<TerminalBattleScreen>
     _acceptedSub = socket.onInvitationAccepted.listen((payload) {
       final id = (payload['battleId'] ?? '').toString();
       final mode = (payload['battleMode'] ?? 'terminal_battle').toString();
-      if (id.isNotEmpty && id != widget.battleId && mounted) {
-        final target = mode == 'terminal_battle'
-            ? '/arena/terminal-battle/$id'
-            : '/arena/quick-battle/$id';
-        context.go(target);
+      if (id.isEmpty || !mounted) return;
+      if (id != widget.battleId) {
+        context.go(battleRouteForMode(mode, id));
+      } else {
+        _loadBattle(id);
       }
     });
     _liveSub = socket.onLiveProgress.listen((payload) {
@@ -284,8 +284,8 @@ class _TerminalBattleScreenState extends State<TerminalBattleScreen>
   }
 
   void _applyLoadedBattle(BattleStateModel b) {
-    if (b.battleMode == 'quick_battle' && mounted) {
-      GoRouter.maybeOf(context)?.go('/arena/quick-battle/${b.id}');
+    if (b.battleMode != 'terminal_battle' && mounted) {
+      GoRouter.maybeOf(context)?.go(battleRouteForMode(b.battleMode, b.id));
       return;
     }
     final maxMs = (b.durationSeconds > 0 ? b.durationSeconds : 300) * 1000;
@@ -684,11 +684,12 @@ class _TerminalBattleScreenState extends State<TerminalBattleScreen>
                     ),
                     ElevatedButton(
                       onPressed: () {
-                        final path =
-                            _activeBattle!.battleMode == 'terminal_battle'
-                            ? '/arena/terminal-battle/${_activeBattle!.id}'
-                            : '/arena/quick-battle/${_activeBattle!.id}';
-                        context.push(path);
+                        context.push(
+                          battleRouteForMode(
+                            _activeBattle!.battleMode,
+                            _activeBattle!.id,
+                          ),
+                        );
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFF59E0B),
@@ -883,7 +884,7 @@ class _TerminalBattleScreenState extends State<TerminalBattleScreen>
                       ),
                     ),
                     subtitle: Text(
-                      'Rating ${opp.rating} · Lvl ${opp.level} · ${opp.isOnline ? 'Online' : 'Offline'}',
+                      'Rating ${opp.rating} · ${opp.isOnline ? 'Online' : 'Offline'}',
                       style: AppTypography.bodySmall,
                     ),
                     trailing: opp.inActiveBattle
@@ -1532,7 +1533,7 @@ class _TerminalBattleScreenState extends State<TerminalBattleScreen>
                           score: '${b.myState.score}/100',
                           meta:
                               '${b.myState.completionPct}% · ${b.myState.commandsExecuted} cmds · ${formatTimeTakenMs(b.myState.timeTakenMs)}',
-                          xp: '+${b.myState.xpAwarded} XP · Elo ${b.myState.ratingDelta >= 0 ? '+${b.myState.ratingDelta}' : b.myState.ratingDelta}',
+                          xp: '+${b.myState.lpAwarded} LP · Elo ${b.myState.ratingDelta >= 0 ? '+${b.myState.ratingDelta}' : b.myState.ratingDelta}',
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -1543,7 +1544,7 @@ class _TerminalBattleScreenState extends State<TerminalBattleScreen>
                           score: '${b.oppState.score}/100',
                           meta:
                               '${b.oppState.completionPct}% · ${b.oppState.commandsExecuted} cmds · ${formatTimeTakenMs(b.oppState.timeTakenMs)}',
-                          xp: '+${b.oppState.xpAwarded} XP · Elo ${b.oppState.ratingDelta >= 0 ? '+${b.oppState.ratingDelta}' : b.oppState.ratingDelta}',
+                          xp: '+${b.oppState.lpAwarded} LP · Elo ${b.oppState.ratingDelta >= 0 ? '+${b.oppState.ratingDelta}' : b.oppState.ratingDelta}',
                         ),
                       ),
                     ],

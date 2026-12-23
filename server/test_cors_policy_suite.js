@@ -25,6 +25,7 @@ const User = require("./src/models/User");
 const Progress = require("./src/models/Progress");
 const Activity = require("./src/models/Activity");
 const AssignmentProgress = require("./src/models/AssignmentProgress");
+const { AssignmentAssistanceUnlock } = require("./src/models/AssignmentAssistanceUnlock");
 const assignmentRoutes = require("./src/routes/assignmentRoutes");
 
 function sendHttp(port, { method = "GET", path = "/api/health", headers = {} } = {}) {
@@ -68,31 +69,45 @@ function createCorsApp(envConfig, { withAssignmentRoutes = false } = {}) {
   return app;
 }
 
+function makeQueryStub(value) {
+  const q = {
+    select() { return q; },
+    lean() { return Promise.resolve(value); },
+    exec() { return Promise.resolve(value); },
+    then(resolve, reject) { return Promise.resolve(value).then(resolve, reject); },
+  };
+  return q;
+}
+
 async function runTests() {
   console.log("=== RUNNING CORS SECURITY & POLICY TESTS ===");
 
   const origUserFindById = User.findById;
   const origProgressFindOne = Progress.findOne;
+  const origProgressUpdateOne = Progress.updateOne;
   const origActivityAggregate = Activity.aggregate;
   const origAsgnFindOne = AssignmentProgress.findOne;
   const origAsgnCreate = AssignmentProgress.create;
+  const origAsgnUnlockFind = AssignmentAssistanceUnlock.find;
 
   const testUser = {
     _id: new mongoose.Types.ObjectId(),
     name: "CORS Auth User",
     email: "cors-user@example.com",
     isEmailVerified: true,
+    learningPoints: { balance: 15, totalEarned: 15, totalSpent: 0 },
   };
   const validToken = jwt.sign({ id: testUser._id }, process.env.JWT_SECRET, {
     expiresIn: "1h",
   });
 
-  User.findById = (id) => ({
-    select: async () => (String(id) === String(testUser._id) ? testUser : null),
-  });
-  Progress.findOne = async () => null;
+  User.findById = (id) =>
+    makeQueryStub(String(id) === String(testUser._id) ? testUser : null);
+  Progress.findOne = () => makeQueryStub(null);
+  Progress.updateOne = async () => ({ matchedCount: 0, modifiedCount: 0, upsertedCount: 1 });
   Activity.aggregate = async () => [];
-  AssignmentProgress.findOne = async () => null;
+  AssignmentProgress.findOne = () => makeQueryStub(null);
+  AssignmentAssistanceUnlock.find = () => makeQueryStub([]);
   AssignmentProgress.create = async (doc) => ({
     ...doc,
     _id: new mongoose.Types.ObjectId(),
@@ -293,7 +308,7 @@ async function runTests() {
     });
     assert.strictEqual(prodMissingFlutter.status, 200);
 
-    // 4. Development default server permits localhost:5173 only, rejects non-approved ports
+    // 4. Development default server permits local dev origins and rejects external origins
     const devServer = createCorsApp({ NODE_ENV: "development" }).listen(0);
     servers.push(devServer);
     const devPort = devServer.address().port;
@@ -306,12 +321,24 @@ async function runTests() {
     assert.strictEqual(devOk.status, 200);
     assert.strictEqual(devOk.headers["access-control-allow-origin"], "http://localhost:5173");
 
-    const devRejectOtherPort = await sendHttp(devPort, {
+    const devOtherLocalPort = await sendHttp(devPort, {
       method: "GET",
       path: "/api/health",
       headers: { Origin: "http://localhost:9999" },
     });
-    assert.strictEqual(devRejectOtherPort.status, 403);
+    assert.strictEqual(devOtherLocalPort.status, 200);
+    assert.strictEqual(
+      devOtherLocalPort.headers["access-control-allow-origin"],
+      "http://localhost:9999"
+    );
+
+    const devRejectExternal = await sendHttp(devPort, {
+      method: "GET",
+      path: "/api/health",
+      headers: { Origin: "https://evil.example.com" },
+    });
+    assert.strictEqual(devRejectExternal.status, 403);
+    assert.strictEqual(devRejectExternal.headers["access-control-allow-origin"], undefined);
 
     // 5. Non-production preserves localhost dev origins even when CORS_ORIGINS is customized
     const devMixed = resolveAllowedOrigins({
@@ -331,9 +358,11 @@ async function runTests() {
   } finally {
     User.findById = origUserFindById;
     Progress.findOne = origProgressFindOne;
+    Progress.updateOne = origProgressUpdateOne;
     Activity.aggregate = origActivityAggregate;
     AssignmentProgress.findOne = origAsgnFindOne;
     AssignmentProgress.create = origAsgnCreate;
+    AssignmentAssistanceUnlock.find = origAsgnUnlockFind;
     for (const srv of servers) {
       srv.close();
     }

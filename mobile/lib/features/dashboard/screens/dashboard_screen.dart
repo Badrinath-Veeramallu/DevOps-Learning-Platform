@@ -235,11 +235,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Icon(
-            Icons.stars_rounded,
-            size: 15,
-            color: AppColors.secondary,
-          ),
+          const Icon(Icons.stars_rounded, size: 15, color: AppColors.secondary),
           const SizedBox(width: 4.5),
           Text(
             '$safeBalance',
@@ -496,9 +492,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _buildArenaQuickCard(BuildContext context, dynamic user) {
     final bool hasUsername = user?.hasUsername == true;
-    final int level = (user?.arena?.level as int?) ?? 1;
-    final String league = (user?.arena?.league as String?) ?? 'Bronze';
-    final int xp = (user?.arena?.totalXp as int?) ?? 0;
+    final int lpBalance = (user?.learningPoints?.balance as int?) ?? 0;
+    final int lpEarned = (user?.learningPoints?.totalEarned as int?) ?? 0;
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -541,7 +536,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ),
                     Text(
-                      hasUsername ? 'Level $level · $league League · $xp XP' : 'Claim your @username to duel friends & climb leagues',
+                      hasUsername
+                          ? '$lpBalance LP available · $lpEarned LP total earned'
+                          : 'Claim your @username to duel friends & earn LP',
                       style: AppTypography.bodySmall.copyWith(
                         color: Colors.white70,
                       ),
@@ -599,6 +596,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 icon: const Icon(Icons.terminal_rounded, size: 16),
                 label: const Text('Terminal Battle'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () {
+                  GoRouter.maybeOf(context)?.push(
+                    hasUsername
+                        ? RouteNames.incidentResponseLobby
+                        : RouteNames.usernameSetup,
+                  );
+                },
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white24),
+                ),
+                icon: const Icon(Icons.health_and_safety_rounded, size: 16),
+                label: const Text('Incident Response'),
               ),
               OutlinedButton.icon(
                 onPressed: () {

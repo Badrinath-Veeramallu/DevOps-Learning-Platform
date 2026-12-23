@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/arena/screens/arena_hub_screen.dart';
+import '../../features/arena/screens/incident_response_screen.dart';
 import '../../features/arena/screens/quick_battle_screen.dart';
 import '../../features/arena/screens/terminal_battle_screen.dart';
 import '../../features/assignments/screens/assignment_overview_screen.dart';
@@ -228,6 +229,21 @@ class AppRouter {
           builder: (BuildContext context, GoRouterState state) {
             final battleId = state.pathParameters['battleId'] ?? '';
             return TerminalBattleScreen(battleId: battleId);
+          },
+        ),
+        GoRoute(
+          path: RouteNames.incidentResponseLobby,
+          name: 'incidentResponseLobby',
+          builder: (BuildContext context, GoRouterState state) {
+            return const IncidentResponseScreen();
+          },
+        ),
+        GoRoute(
+          path: RouteNames.incidentResponseMatch,
+          name: 'incidentResponseMatch',
+          builder: (BuildContext context, GoRouterState state) {
+            final battleId = state.pathParameters['battleId'] ?? '';
+            return IncidentResponseScreen(battleId: battleId);
           },
         ),
         GoRoute(

@@ -138,6 +138,9 @@ class BattleSocketService {
       socket.on('battle:terminal-progress', (data) {
         _liveProgressController.add(_asMap(data));
       });
+      socket.on('battle:incident-progress', (data) {
+        _liveProgressController.add(_asMap(data));
+      });
       socket.on('battle:player-completed', (data) {
         _liveProgressController.add(_asMap(data));
       });

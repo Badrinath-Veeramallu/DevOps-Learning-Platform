@@ -16,6 +16,9 @@ class RouteNames {
   static const String quickBattleMatch = '/arena/quick-battle/:battleId';
   static const String terminalBattleLobby = '/arena/terminal-battle';
   static const String terminalBattleMatch = '/arena/terminal-battle/:battleId';
+  static const String incidentResponseLobby = '/arena/incident-response';
+  static const String incidentResponseMatch =
+      '/arena/incident-response/:battleId';
   static const String friends = '/friends';
   static const String friendProfile = '/friends/:identifier';
   static const String gitPathway = '/pathways/git';

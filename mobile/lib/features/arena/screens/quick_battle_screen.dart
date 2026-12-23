@@ -9,6 +9,7 @@ import '../../../core/router/route_names.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../models/arena_models.dart';
+import '../../../models/learning_points_model.dart';
 import '../../../providers/auth_provider.dart';
 import '../services/battle_socket_service.dart';
 import '../widgets/battle_common_widgets.dart';
@@ -159,11 +160,11 @@ class _QuickBattleScreenState extends State<QuickBattleScreen>
     _acceptedSub = socket.onInvitationAccepted.listen((payload) {
       final id = (payload['battleId'] ?? '').toString();
       final mode = (payload['battleMode'] ?? 'quick_battle').toString();
-      if (id.isNotEmpty && id != widget.battleId && mounted) {
-        final target = mode == 'terminal_battle'
-            ? '/arena/terminal-battle/$id'
-            : '/arena/quick-battle/$id';
-        context.go(target);
+      if (id.isEmpty || !mounted) return;
+      if (id != widget.battleId) {
+        context.go(battleRouteForMode(mode, id));
+      } else {
+        _loadBattle(id);
       }
     });
     _liveSub = socket.onLiveProgress.listen((payload) {
@@ -281,9 +282,34 @@ class _QuickBattleScreenState extends State<QuickBattleScreen>
   }
 
   void _applyLoadedBattle(BattleStateModel b) {
-    if (b.battleMode == 'terminal_battle' && mounted) {
-      GoRouter.maybeOf(context)?.go('/arena/terminal-battle/${b.id}');
+    if (b.battleMode != 'quick_battle' && mounted) {
+      GoRouter.maybeOf(context)?.go(battleRouteForMode(b.battleMode, b.id));
       return;
+    }
+    if (b.battleStatus == 'completed' && b.myLpBalance != null && mounted) {
+      final authProvider = context.read<AuthProvider>();
+      final cur = authProvider.user?.learningPoints;
+      if (cur != null) {
+        authProvider.updateWallet(
+          LpWalletModel(
+            balance: b.myLpBalance!,
+            totalEarned: cur.totalEarned + b.myState.lpAwarded,
+            totalSpent: cur.totalSpent,
+          ),
+        );
+      }
+      authProvider.apiClient
+          .getLpWallet()
+          .then((res) {
+            if (mounted && res['wallet'] is Map) {
+              authProvider.updateWallet(
+                LpWalletModel.fromJson(
+                  Map<String, dynamic>.from(res['wallet'] as Map),
+                ),
+              );
+            }
+          })
+          .catchError((_) {});
     }
     final maxMs = (b.durationSeconds > 0 ? b.durationSeconds : 90) * 1000;
     final serverLeft = b.remainingMs > 0 || b.battleStatus == 'completed'
@@ -434,11 +460,25 @@ class _QuickBattleScreenState extends State<QuickBattleScreen>
     }
   }
 
+  int _resolveQuestionIndex(List<BattleQuestionModel> questions) {
+    if (questions.isEmpty) return 0;
+    if (_currentIdx >= 0 &&
+        _currentIdx < questions.length &&
+        !questions[_currentIdx].mySubmitted) {
+      return _currentIdx;
+    }
+    final firstUnanswered = questions.indexWhere((q) => !q.mySubmitted);
+    if (firstUnanswered >= 0) return firstUnanswered;
+    return _currentIdx.clamp(0, questions.length - 1);
+  }
+
   Future<void> _submitAnswer(int? optionToSend) async {
     final b = _battle;
     if (b == null || _submitting || b.questions.isEmpty) return;
-    final q = b.questions[_currentIdx];
+    final activeIdx = _resolveQuestionIndex(b.questions);
+    final q = b.questions[activeIdx];
     if (q.mySubmitted) return;
+    final currentQuestionId = q.questionId;
 
     setState(() {
       _submitting = true;
@@ -452,14 +492,14 @@ class _QuickBattleScreenState extends State<QuickBattleScreen>
       try {
         res = await api.submitBattleAnswer(
           battleId: b.id,
-          questionId: q.questionId,
+          questionId: currentQuestionId,
           selectedOption: optionToSend,
         );
       } on ApiException catch (firstErr) {
         if (firstErr.statusCode == null || firstErr.statusCode! >= 500) {
           res = await api.submitBattleAnswer(
             battleId: b.id,
-            questionId: q.questionId,
+            questionId: currentQuestionId,
             selectedOption: optionToSend,
           );
         } else {
@@ -471,10 +511,19 @@ class _QuickBattleScreenState extends State<QuickBattleScreen>
           ? Map<String, dynamic>.from(res['submission'] as Map)
           : const <String, dynamic>{};
 
-      final updatedQuestions = List<BattleQuestionModel>.from(b.questions);
-      updatedQuestions[_currentIdx] = q.copyWith(
-        mySubmitted: true,
-        mySelectedOption: optionToSend,
+      final updatedQuestions = b.questions
+          .map(
+            (item) => item.questionId == currentQuestionId
+                ? item.copyWith(
+                    mySubmitted: true,
+                    mySelectedOption: optionToSend,
+                  )
+                : item,
+          )
+          .toList();
+
+      final nextQuestionIdx = updatedQuestions.indexWhere(
+        (item) => !item.mySubmitted,
       );
 
       final cs = sub['challengerState'] is Map
@@ -495,8 +544,8 @@ class _QuickBattleScreenState extends State<QuickBattleScreen>
           opponentState: os,
         );
         _lockedOption = null;
-        if (_currentIdx < updatedQuestions.length - 1) {
-          _currentIdx += 1;
+        if (nextQuestionIdx >= 0) {
+          _currentIdx = nextQuestionIdx;
         }
       });
 
@@ -661,11 +710,12 @@ class _QuickBattleScreenState extends State<QuickBattleScreen>
                     ),
                     ElevatedButton(
                       onPressed: () {
-                        final path =
-                            _activeBattle!.battleMode == 'terminal_battle'
-                            ? '/arena/terminal-battle/${_activeBattle!.id}'
-                            : '/arena/quick-battle/${_activeBattle!.id}';
-                        context.push(path);
+                        context.push(
+                          battleRouteForMode(
+                            _activeBattle!.battleMode,
+                            _activeBattle!.id,
+                          ),
+                        );
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFF59E0B),
@@ -863,7 +913,7 @@ class _QuickBattleScreenState extends State<QuickBattleScreen>
                       ),
                     ),
                     subtitle: Text(
-                      'Rating ${opp.rating} · Lvl ${opp.level} · ${opp.isOnline ? 'Online' : 'Offline'}',
+                      'Rating ${opp.rating} · ${opp.isOnline ? 'Online' : 'Offline'}',
                       style: AppTypography.bodySmall,
                     ),
                     trailing: opp.inActiveBattle
@@ -1001,7 +1051,8 @@ class _QuickBattleScreenState extends State<QuickBattleScreen>
     final iFinished =
         b.myState.completedAt != null ||
         b.myState.answeredCount >= totalQuestions;
-    final activeQ = b.questions.isNotEmpty ? b.questions[_currentIdx] : null;
+    final resolvedIdx = _resolveQuestionIndex(b.questions);
+    final activeQ = b.questions.isNotEmpty ? b.questions[resolvedIdx] : null;
     final isLowTime = _remainingMs > 0 && _remainingMs <= 15000;
     final progressPct = (b.myState.answeredCount / totalQuestions).clamp(
       0.0,
@@ -1192,7 +1243,7 @@ class _QuickBattleScreenState extends State<QuickBattleScreen>
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Q${_currentIdx + 1} / $totalQuestions',
+                                'Q${activeQ.questionNumber} / $totalQuestions',
                                 style: const TextStyle(
                                   color: Color(0xFFFDA4AF),
                                   fontWeight: FontWeight.w700,
@@ -1227,6 +1278,7 @@ class _QuickBattleScreenState extends State<QuickBattleScreen>
                             final isSelected = _lockedOption == idx;
                             final letter = String.fromCharCode(65 + idx);
                             return Padding(
+                              key: ValueKey('${activeQ.questionId}-$idx'),
                               padding: const EdgeInsets.only(bottom: 10),
                               child: InkWell(
                                 onTap: (_submitting || activeQ.mySubmitted)
@@ -1371,7 +1423,9 @@ class _QuickBattleScreenState extends State<QuickBattleScreen>
                           score: '${b.myState.score}/10',
                           stats:
                               '${b.myState.correctCount}✓ · ${b.myState.incorrectCount}✗ · ${formatTimeTakenMs(b.myState.timeTakenMs)}',
-                          xp: '+${b.myState.xpAwarded} XP',
+                          xp: b.myLpBalance != null
+                              ? '+${b.myState.lpAwarded} LP · Bal ${b.myLpBalance}'
+                              : '+${b.myState.lpAwarded} LP',
                           delta:
                               '${b.myState.ratingDelta >= 0 ? '+${b.myState.ratingDelta}' : b.myState.ratingDelta} (${b.myState.ratingAfter})',
                         ),
@@ -1384,7 +1438,7 @@ class _QuickBattleScreenState extends State<QuickBattleScreen>
                           score: '${b.oppState.score}/10',
                           stats:
                               '${b.oppState.correctCount}✓ · ${b.oppState.incorrectCount}✗ · ${formatTimeTakenMs(b.oppState.timeTakenMs)}',
-                          xp: '+${b.oppState.xpAwarded} XP',
+                          xp: '+${b.oppState.lpAwarded} LP',
                           delta:
                               '${b.oppState.ratingDelta >= 0 ? '+${b.oppState.ratingDelta}' : b.oppState.ratingDelta} (${b.oppState.ratingAfter})',
                         ),

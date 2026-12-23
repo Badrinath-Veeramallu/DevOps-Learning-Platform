@@ -12,6 +12,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_bottom_nav_bar.dart';
 import '../../../core/widgets/app_header_bar.dart';
 import '../../../models/arena_models.dart';
+import '../../../models/learning_points_model.dart';
 import '../../../providers/auth_provider.dart';
 import '../services/battle_socket_service.dart';
 import '../widgets/battle_common_widgets.dart';
@@ -19,12 +20,12 @@ import '../widgets/battle_common_widgets.dart';
 /// DevOps Arena Hub Screen matching Web's `ArenaPage.jsx`.
 ///
 /// Features:
-/// - Player Hero Card (XP bar, Level, League, Streak, Rank, Friend ID copy)
-/// - Live 1v1 Quick Battle & Terminal Battle launchers
+/// - Player Hero Card & Learning Points Wallet (Available / Earned / Spent, Streak, Rank, Friend ID)
+/// - Live 1v1 Quick Battle, Terminal Battle & Incident Response Battle launchers
 /// - Inline pending Battle Invitations (accept / decline)
-/// - Leaderboard (All-Time / Weekly)
+/// - Friends Leaderboard (All-Time / Weekly ranked by total LP earned)
 /// - Battle History (`all` / `wins` / `losses` / `draws`)
-/// - Activity Feed, Achievements, and XP History
+/// - Activity Feed, Achievements, and Learning Points History (`all` / `earned` / `spent`)
 class ArenaHubScreen extends StatefulWidget {
   const ArenaHubScreen({super.key});
 
@@ -34,9 +35,10 @@ class ArenaHubScreen extends StatefulWidget {
 
 class _ArenaHubScreenState extends State<ArenaHubScreen> {
   String _activeTab =
-      'leaderboard'; // leaderboard, battles, activity, achievements, xp
+      'leaderboard'; // leaderboard, battles, activity, achievements, lp
   String _period = 'all';
   String _battleFilter = 'all';
+  String _lpFilter = 'all';
 
   ArenaPlayerCard? _playerCard;
   List<BattleInvitationModel> _receivedInvites = [];
@@ -47,7 +49,7 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
   List<BattleHistoryItem> _battles = [];
   List<ArenaActivityFeedItem> _activities = [];
   List<ArenaAchievementItem> _achievements = [];
-  List<XpTransactionItem> _xpHistory = [];
+  List<LpTransactionModel> _lpHistory = [];
 
   int _lbPage = 1;
   PaginationInfo _lbPagination = const PaginationInfo();
@@ -55,8 +57,8 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
   PaginationInfo _battlePagination = const PaginationInfo();
   int _actPage = 1;
   PaginationInfo _actPagination = const PaginationInfo();
-  int _xpPage = 1;
-  PaginationInfo _xpPagination = const PaginationInfo();
+  int _lpPage = 1;
+  PaginationInfo _lpPagination = const PaginationInfo();
 
   bool _loadingDash = true;
   bool _loadingTab = false;
@@ -119,6 +121,9 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
         _receivedInvites = invites.received;
         _activeBattle = active;
       });
+      if (mounted) {
+        context.read<AuthProvider>().updateWallet(dash.playerCard.wallet);
+      }
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
@@ -174,13 +179,20 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
           if (!mounted) return;
           setState(() => _achievements = list);
           break;
-        case 'xp':
-          final res = await api.getArenaXpHistory(page: _xpPage, limit: 15);
+        case 'lp':
+          final res = await api.getArenaLpHistory(
+            page: _lpPage,
+            limit: 20,
+            type: _lpFilter,
+          );
           if (!mounted) return;
           setState(() {
-            _xpHistory = res.transactions;
-            _xpPagination = res.pagination;
+            _lpHistory = res.transactions;
+            _lpPagination = res.pagination;
           });
+          if (res.wallet != null) {
+            context.read<AuthProvider>().updateWallet(res.wallet!);
+          }
           break;
       }
     } on ApiException catch (e) {
@@ -198,10 +210,7 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
     try {
       await api.acceptBattleInvitation(inv.id);
       if (!mounted) return;
-      final path = inv.battleMode == 'terminal_battle'
-          ? '/arena/terminal-battle/${inv.id}'
-          : '/arena/quick-battle/${inv.id}';
-      context.push(path);
+      context.push(battleRouteForMode(inv.battleMode, inv.id));
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } finally {
@@ -272,7 +281,7 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
                           ),
                         ),
                         Text(
-                          'Compete, climb leagues, and battle friends 1v1',
+                          'Compete 1v1, earn Learning Points, and sharpen DevOps skills',
                           style: AppTypography.bodySmall.copyWith(
                             color: AppColors.textMuted,
                           ),
@@ -361,11 +370,12 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
                       ),
                       ElevatedButton(
                         onPressed: () {
-                          final path =
-                              _activeBattle!.battleMode == 'terminal_battle'
-                              ? '/arena/terminal-battle/${_activeBattle!.id}'
-                              : '/arena/quick-battle/${_activeBattle!.id}';
-                          context.push(path);
+                          context.push(
+                            battleRouteForMode(
+                              _activeBattle!.battleMode,
+                              _activeBattle!.id,
+                            ),
+                          );
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFFF59E0B),
@@ -381,9 +391,7 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
               // Pending incoming invitations banner
               if (_receivedInvites.isNotEmpty) ...[
                 ..._receivedInvites.map((inv) {
-                  final modeLabel = inv.battleMode == 'terminal_battle'
-                      ? 'Terminal Battle'
-                      : 'Quick Battle';
+                  final modeLabel = battleModeDisplayName(inv.battleMode);
                   final isBusy = _busyInviteId == inv.id;
                   return Container(
                     margin: const EdgeInsets.only(bottom: 10),
@@ -454,7 +462,7 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
                     child: _ModeLauncherCard(
                       icon: Icons.bolt_rounded,
                       title: 'Quick Battle',
-                      subtitle: '10 Qs · 90s Sprint',
+                      subtitle: '10 Qs · 90s · +10 LP Win',
                       accent: const Color(0xFF0284C7),
                       onTap: () => context.push(RouteNames.quickBattleLobby),
                     ),
@@ -464,12 +472,20 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
                     child: _ModeLauncherCard(
                       icon: Icons.terminal_rounded,
                       title: 'Terminal Battle',
-                      subtitle: 'Live CLI · 5m',
+                      subtitle: 'Live CLI · 5m · Elo',
                       accent: AppColors.primary,
                       onTap: () => context.push(RouteNames.terminalBattleLobby),
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 12),
+              _ModeLauncherCard(
+                icon: Icons.health_and_safety_rounded,
+                title: 'Incident Response',
+                subtitle: '5-Stage Production Outage Investigation & Recovery · 5m · +10 LP Win',
+                accent: const Color(0xFF0D9488),
+                onTap: () => context.push(RouteNames.incidentResponseLobby),
               ),
               const SizedBox(height: 18),
 
@@ -511,10 +527,10 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
                       },
                     ),
                     _TabPill(
-                      label: 'XP History',
-                      selected: _activeTab == 'xp',
+                      label: 'LP History',
+                      selected: _activeTab == 'lp',
                       onTap: () {
-                        setState(() => _activeTab = 'xp');
+                        setState(() => _activeTab = 'lp');
                         _loadTabData();
                       },
                     ),
@@ -627,39 +643,57 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
                   ],
                 ),
               ),
-              LeagueBadgeChip(league: p.league, darkSurface: true),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF43F5E).withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: const Color(0xFFF43F5E).withValues(alpha: 0.5),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.stars_rounded,
+                      size: 14,
+                      color: Color(0xFFFBBF24),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${p.balance} LP',
+                      style: AppTypography.badgeText.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Level ${p.level} · ${p.totalXp} XP',
-                style: AppTypography.bodyMedium.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Text(
-                p.nextLevelXp != null
-                    ? '${p.xpRemainingForNextLevel} XP to Lvl ${p.level + 1}'
-                    : 'Max Level',
-                style: AppTypography.bodySmall.copyWith(color: Colors.white70),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: (p.progressPercent / 100).clamp(0.0, 1.0),
-              minHeight: 8,
-              backgroundColor: Colors.white12,
-              color: const Color(0xFFF43F5E),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white12),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _HeroMiniStat(label: 'Available LP', value: '${p.balance}'),
+                _HeroMiniStat(label: 'Total Earned', value: '${p.totalEarned}'),
+                _HeroMiniStat(label: 'Total Spent', value: '${p.totalSpent}'),
+              ],
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -683,6 +717,13 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Text(
+              'Ranked by total lifetime Learning Points earned. Spending LP on hints never lowers your rank.',
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textMuted,
+              ),
+            ),
+            const SizedBox(height: 8),
             Row(
               children: [
                 ChoiceChip(
@@ -730,7 +771,7 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
                       ),
                     ),
                     Text(
-                      '${_currentUserEntry!.xp} XP · Lvl ${_currentUserEntry!.level}',
+                      '${_currentUserEntry!.learningPoints} LP earned',
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w700,
@@ -740,8 +781,33 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
                 ),
               ),
             ],
+            if (_playerCard != null && _playerCard!.friendsCount == 0) ...[
+              Container(
+                padding: const EdgeInsets.all(12),
+                margin: const EdgeInsets.only(bottom: 10),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.primaryBorder),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        "You haven't added any friends yet. Invite friends to compete!",
+                        style: AppTypography.bodySmall,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => context.push(RouteNames.friends),
+                      child: const Text('Find Friends'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             if (_leaderboard.isEmpty)
-              _EmptyArenaBox(
+              const _EmptyArenaBox(
                 text: 'Add friends to see your Arena leaderboard standings!',
               )
             else
@@ -763,7 +829,7 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
                     onTap: entry.isCurrentUser
                         ? null
                         : () => context.push(
-                            '/arena/player/${Uri.encodeComponent(entry.userId)}',
+                            '/arena/player/${Uri.encodeComponent(entry.username ?? entry.userId)}',
                           ),
                     leading: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -794,12 +860,14 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
                       ),
                     ),
                     subtitle: Text(
-                      'Lvl ${entry.level} · ${entry.league}',
+                      entry.username != null
+                          ? '@${entry.username}'
+                          : (entry.friendId ?? ''),
                       style: AppTypography.bodySmall,
                     ),
                     trailing: Text(
-                      '${entry.xp} XP',
-                      style: AppTypography.bodyLarge.copyWith(
+                      '${entry.learningPoints} LP earned',
+                      style: AppTypography.bodyMedium.copyWith(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w700,
                       ),
@@ -858,9 +926,17 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
                     : isDraw
                     ? const Color(0xFFD97706)
                     : AppColors.error;
-                final routePath = b.battleMode == 'terminal_battle'
-                    ? '/arena/terminal-battle/${b.id}'
-                    : '/arena/quick-battle/${b.id}';
+                final routePath = battleRouteForMode(b.battleMode, b.id);
+                final modeShort = b.battleMode == 'incident_response'
+                    ? 'Incident${b.challengeTitle != null ? ' (${b.challengeTitle})' : ''}'
+                    : b.battleMode == 'terminal_battle'
+                    ? 'Terminal${b.challengeTitle != null ? ' (${b.challengeTitle})' : ''}'
+                    : 'Quick';
+                final modeIcon = b.battleMode == 'incident_response'
+                    ? Icons.health_and_safety_rounded
+                    : b.battleMode == 'terminal_battle'
+                    ? Icons.terminal_rounded
+                    : Icons.bolt_rounded;
                 return Card(
                   margin: const EdgeInsets.only(bottom: 8),
                   color: AppColors.surface,
@@ -868,12 +944,7 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
                     onTap: () => context.push(routePath),
                     leading: CircleAvatar(
                       backgroundColor: outcomeColor.withValues(alpha: 0.14),
-                      child: Icon(
-                        b.battleMode == 'terminal_battle'
-                            ? Icons.terminal_rounded
-                            : Icons.bolt_rounded,
-                        color: outcomeColor,
-                      ),
+                      child: Icon(modeIcon, color: outcomeColor),
                     ),
                     title: Text(
                       'vs ${b.opponent?.name ?? 'Opponent'}',
@@ -882,7 +953,7 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
                       ),
                     ),
                     subtitle: Text(
-                      '${b.battleMode == 'terminal_battle' ? 'Terminal${b.challengeTitle != null ? ' (${b.challengeTitle})' : ''}' : 'Quick'} · ${b.myScore}/${b.maxScore} – ${b.oppScore}/${b.maxScore} · ${b.myRatingDelta >= 0 ? '+${b.myRatingDelta}' : b.myRatingDelta} Elo · +${b.myXpAwarded} XP',
+                      '$modeShort · ${b.myScore}/${b.maxScore} – ${b.oppScore}/${b.maxScore} · ${b.myRatingDelta >= 0 ? '+${b.myRatingDelta}' : b.myRatingDelta} Elo · +${b.myLpAwarded} LP',
                       style: AppTypography.bodySmall,
                     ),
                     trailing: Container(
@@ -926,6 +997,11 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
                   margin: const EdgeInsets.only(bottom: 8),
                   color: AppColors.surface,
                   child: ListTile(
+                    onTap: act.user?.id.isNotEmpty == true
+                        ? () => context.push(
+                            '/arena/player/${Uri.encodeComponent(act.user!.username ?? act.user!.id)}',
+                          )
+                        : null,
                     leading: PlayerAvatarBadge(
                       name: act.user?.name ?? 'Player',
                       avatarUrl: act.user?.avatar ?? '',
@@ -941,6 +1017,25 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
                       formatRelativeTime(act.createdAt),
                       style: AppTypography.bodySmall,
                     ),
+                    trailing: act.lpEarned > 0
+                        ? Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.success.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              '+${act.lpEarned} LP',
+                              style: AppTypography.badgeText.copyWith(
+                                color: AppColors.success,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          )
+                        : null,
                   ),
                 ),
               ),
@@ -990,62 +1085,110 @@ class _ArenaHubScreenState extends State<ArenaHubScreen> {
                   ),
                 ),
                 subtitle: Text(ach.description, style: AppTypography.bodySmall),
-                trailing: ach.xpBonus > 0
-                    ? Text(
-                        '+${ach.xpBonus} XP',
-                        style: AppTypography.badgeText.copyWith(
-                          color: ach.earned
-                              ? AppColors.success
-                              : AppColors.textMuted,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      )
-                    : null,
+                trailing: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color:
+                        (ach.earned ? AppColors.success : AppColors.textMuted)
+                            .withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    ach.earned ? 'Unlocked' : 'Locked',
+                    style: AppTypography.badgeText.copyWith(
+                      color: ach.earned
+                          ? AppColors.success
+                          : AppColors.textMuted,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
               ),
             );
           }).toList(),
         );
 
-      case 'xp':
+      case 'lp':
         return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_xpHistory.isEmpty)
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: ['all', 'earned', 'spent'].map((f) {
+                  final label = f[0].toUpperCase() + f.substring(1);
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(label),
+                      selected: _lpFilter == f,
+                      onSelected: (_) {
+                        setState(() {
+                          _lpFilter = f;
+                          _lpPage = 1;
+                        });
+                        _loadTabData();
+                      },
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+            const SizedBox(height: 10),
+            if (_lpHistory.isEmpty)
               const _EmptyArenaBox(
-                text: 'Complete lessons or battles to earn Arena XP.',
+                text: 'No Learning Points transactions found for this filter yet.',
               )
             else
-              ..._xpHistory.map(
-                (tx) => Card(
+              ..._lpHistory.map((tx) {
+                final color = tx.isSpent ? AppColors.error : AppColors.success;
+                return Card(
                   margin: const EdgeInsets.only(bottom: 8),
                   color: AppColors.surface,
                   child: ListTile(
                     title: Text(
-                      tx.sourceLabel,
+                      tx.description.isNotEmpty ? tx.description : tx.source,
                       style: AppTypography.bodyMedium.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     subtitle: Text(
                       [
-                        if (tx.pathwayId.isNotEmpty) tx.pathwayId.toUpperCase(),
+                        tx.isSpent ? 'Spent' : 'Earned',
+                        if (tx.referenceId.isNotEmpty) tx.referenceId,
+                        if (tx.pathwayId != null && tx.pathwayId!.isNotEmpty)
+                          tx.pathwayId!.toUpperCase(),
                         formatRelativeTime(tx.createdAt),
                       ].join(' · '),
                       style: AppTypography.bodySmall,
                     ),
-                    trailing: Text(
-                      '+${tx.xp} XP',
-                      style: AppTypography.bodyLarge.copyWith(
-                        color: AppColors.success,
-                        fontWeight: FontWeight.w700,
+                    trailing: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        tx.formattedAmount,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: color,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
+                );
+              }),
             _PaginationRow(
-              pagination: _xpPagination,
+              pagination: _lpPagination,
               onPageChanged: (p) {
-                setState(() => _xpPage = p);
+                setState(() => _lpPage = p);
                 _loadTabData();
               },
             ),

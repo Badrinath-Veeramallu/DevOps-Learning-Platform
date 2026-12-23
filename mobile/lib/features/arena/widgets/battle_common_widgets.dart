@@ -1,7 +1,33 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/router/route_names.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+
+/// Resolves the canonical route path for any supported 1v1 Battle mode.
+String battleRouteForMode(String battleMode, [String? battleId]) {
+  final suffix = (battleId != null && battleId.isNotEmpty) ? '/$battleId' : '';
+  if (battleMode == 'incident_response') {
+    return '${RouteNames.incidentResponseLobby}$suffix';
+  }
+  if (battleMode == 'terminal_battle') {
+    return '${RouteNames.terminalBattleLobby}$suffix';
+  }
+  return '${RouteNames.quickBattleLobby}$suffix';
+}
+
+/// Human-friendly battle mode title shared across Arena, Friends & Notifications.
+String battleModeDisplayName(String battleMode) {
+  switch (battleMode) {
+    case 'incident_response':
+      return 'Incident Response';
+    case 'terminal_battle':
+      return 'Terminal Battle';
+    case 'quick_battle':
+    default:
+      return 'Quick Battle';
+  }
+}
 
 String formatClockMs(int ms) {
   final safeSec = (ms / 1000).ceil().clamp(0, 86400);

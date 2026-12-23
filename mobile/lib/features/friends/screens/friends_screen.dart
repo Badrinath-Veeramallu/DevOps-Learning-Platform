@@ -512,6 +512,12 @@ class _FriendsScreenState extends State<FriendsScreen>
                       if (val == 'quick') {
                         context.push(RouteNames.quickBattleLobby);
                       }
+                      if (val == 'terminal') {
+                        context.push(RouteNames.terminalBattleLobby);
+                      }
+                      if (val == 'incident') {
+                        context.push(RouteNames.incidentResponseLobby);
+                      }
                       if (val == 'remove') _removeFriend(f);
                     },
                     itemBuilder: (_) => const [
@@ -521,7 +527,15 @@ class _FriendsScreenState extends State<FriendsScreen>
                       ),
                       PopupMenuItem(
                         value: 'quick',
-                        child: Text('Challenge in Battle'),
+                        child: Text('Quick Battle'),
+                      ),
+                      PopupMenuItem(
+                        value: 'terminal',
+                        child: Text('Terminal Battle'),
+                      ),
+                      PopupMenuItem(
+                        value: 'incident',
+                        child: Text('Incident Response'),
                       ),
                       PopupMenuItem(
                         value: 'remove',
@@ -545,7 +559,7 @@ class _FriendsScreenState extends State<FriendsScreen>
           controller: _searchCtrl,
           onChanged: _onSearchChanged,
           decoration: InputDecoration(
-            hintText: 'Search by @username, Friend ID (DEV-...), or name',
+            hintText: 'Search by username or Friend ID',
             prefixIcon: const Icon(Icons.person_search_rounded),
             suffixIcon: _searching
                 ? const Padding(
@@ -568,7 +582,7 @@ class _FriendsScreenState extends State<FriendsScreen>
         const SizedBox(height: 14),
         if (_searchCtrl.text.trim().replaceFirst(RegExp(r'^@+'), '').length < 2)
           Text(
-            'Enter at least 2 characters to search learners across DevOps Arena.',
+            'Enter at least 2 characters of a username or permanent Friend ID (e.g. DEV-8K29XQ) to find learners.',
             style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
           )
         else if (!_searching && _searchResults.isEmpty)

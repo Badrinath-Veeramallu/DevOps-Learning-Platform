@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../models/arena_models.dart';
+import '../../models/learning_points_model.dart';
 import '../../models/user_model.dart';
 import '../config/app_config.dart';
 import '../storage/secure_storage_service.dart';
@@ -1256,12 +1257,22 @@ class ApiClient {
     }
   }
 
-  Future<({List<XpTransactionItem> transactions, PaginationInfo pagination})>
-  getArenaXpHistory({int page = 1, int limit = 20}) async {
+  Future<
+    ({
+      List<LpTransactionModel> transactions,
+      LpWalletModel? wallet,
+      PaginationInfo pagination,
+    })
+  >
+  getArenaLpHistory({int page = 1, int limit = 20, String type = 'all'}) async {
     try {
       final response = await _dio.get(
-        '/arena/xp-history',
-        queryParameters: {'page': page, 'limit': limit},
+        '/arena/lp-history',
+        queryParameters: {
+          'page': page,
+          'limit': limit,
+          if (type == 'earned' || type == 'spent') 'type': type,
+        },
       );
       final data = Map<String, dynamic>.from(response.data as Map);
       final raw = (data['transactions'] as List?) ?? const [];
@@ -1269,9 +1280,14 @@ class ApiClient {
         transactions: raw
             .whereType<Map>()
             .map(
-              (e) => XpTransactionItem.fromJson(Map<String, dynamic>.from(e)),
+              (e) => LpTransactionModel.fromJson(Map<String, dynamic>.from(e)),
             )
             .toList(),
+        wallet: data['wallet'] is Map
+            ? LpWalletModel.fromJson(
+                Map<String, dynamic>.from(data['wallet'] as Map),
+              )
+            : null,
         pagination: PaginationInfo.fromJson(
           data['pagination'] is Map
               ? Map<String, dynamic>.from(data['pagination'] as Map)
@@ -1511,6 +1527,100 @@ class ApiClient {
     try {
       final response = await _dio.post(
         '/battles/${Uri.encodeComponent(battleId)}/terminal/reset',
+      );
+      return Map<String, dynamic>.from(response.data as Map);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> inspectIncidentPanel({
+    required String battleId,
+    required String panelId,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/battles/${Uri.encodeComponent(battleId)}/incident/inspect',
+        data: {'panelId': panelId},
+      );
+      return Map<String, dynamic>.from(response.data as Map);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> investigateIncidentProbe({
+    required String battleId,
+    required String probeId,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/battles/${Uri.encodeComponent(battleId)}/incident/investigate',
+        data: {'probeId': probeId},
+      );
+      return Map<String, dynamic>.from(response.data as Map);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> submitIncidentDiagnosis({
+    required String battleId,
+    required String affectedComponent,
+    required String failureCategory,
+    required String rootCauseId,
+    required List<String> supportingProbeIds,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/battles/${Uri.encodeComponent(battleId)}/incident/diagnose',
+        data: {
+          'affectedComponent': affectedComponent,
+          'failureCategory': failureCategory,
+          'rootCauseId': rootCauseId,
+          'supportingProbeIds': supportingProbeIds,
+        },
+      );
+      return Map<String, dynamic>.from(response.data as Map);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> applyIncidentConfig({
+    required String battleId,
+    required String configText,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/battles/${Uri.encodeComponent(battleId)}/incident/config',
+        data: {'configText': configText},
+      );
+      return Map<String, dynamic>.from(response.data as Map);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> applyIncidentAction({
+    required String battleId,
+    required String actionId,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '/battles/${Uri.encodeComponent(battleId)}/incident/action',
+        data: {'actionId': actionId},
+      );
+      return Map<String, dynamic>.from(response.data as Map);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> verifyIncidentRecovery(String battleId) async {
+    try {
+      final response = await _dio.post(
+        '/battles/${Uri.encodeComponent(battleId)}/incident/verify',
       );
       return Map<String, dynamic>.from(response.data as Map);
     } on DioException catch (e) {

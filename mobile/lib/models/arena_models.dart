@@ -1,4 +1,6 @@
-// Data models for Friends, DevOps Arena, Quick Battle, and Terminal Battle.
+// Data models for Friends, DevOps Arena, Quick Battle, Terminal Battle, and Incident Response Battle.
+
+import 'learning_points_model.dart';
 
 class PaginationInfo {
   final int page;
@@ -158,6 +160,8 @@ class FriendPublicProfile {
   final String bio;
   final String relationshipStatus;
   final String? friendshipId;
+  final bool isBlockedByMe;
+  final int mutualFriendsCount;
   final DateTime? memberSince;
   final bool? canViewLearningProgress;
   final bool? canViewStreaks;
@@ -167,6 +171,10 @@ class FriendPublicProfile {
   final List<FriendProfilePathwayStat> pathways;
   final int? currentStreak;
   final int? longestStreak;
+  final int totalEarned;
+  final LpWalletModel? wallet;
+  final List<ArenaAchievementItem> achievements;
+  final int? learningPointsEarned;
   final int? totalXp;
   final int? level;
   final String? league;
@@ -180,6 +188,8 @@ class FriendPublicProfile {
     this.bio = '',
     this.relationshipStatus = 'none',
     this.friendshipId,
+    this.isBlockedByMe = false,
+    this.mutualFriendsCount = 0,
     this.memberSince,
     this.canViewLearningProgress,
     this.canViewStreaks,
@@ -189,6 +199,10 @@ class FriendPublicProfile {
     this.pathways = const [],
     this.currentStreak,
     this.longestStreak,
+    this.totalEarned = 0,
+    this.wallet,
+    this.achievements = const [],
+    this.learningPointsEarned,
     this.totalXp,
     this.level,
     this.league,
@@ -223,18 +237,12 @@ class FriendPublicProfile {
     final privacyMap = profile['privacy'] is Map
         ? Map<String, dynamic>.from(profile['privacy'] as Map)
         : null;
-    final st =
-        (profile['streak'] ??
-                profile['stats'] ??
-                json['streaks'] ??
-                json['stats'])
-            is Map
+    final statsMap = (profile['stats'] ?? json['stats']) is Map
+        ? Map<String, dynamic>.from((profile['stats'] ?? json['stats']) as Map)
+        : null;
+    final streakMap = (profile['streak'] ?? json['streaks'] ?? statsMap) is Map
         ? Map<String, dynamic>.from(
-            (profile['streak'] ??
-                    profile['stats'] ??
-                    json['streaks'] ??
-                    json['stats'])
-                as Map,
+            (profile['streak'] ?? json['streaks'] ?? statsMap) as Map,
           )
         : null;
 
@@ -245,7 +253,31 @@ class FriendPublicProfile {
               : (rawLp != null ? true : null));
     final bool? canViewSt = privacyMap != null
         ? privacyMap['showStreaksAndAchievements'] != false
-        : (st != null ? st['visible'] != false : null);
+        : (streakMap != null ? streakMap['visible'] != false : null);
+
+    final rawWallet = profile['wallet'];
+    final LpWalletModel? wallet = rawWallet is Map
+        ? LpWalletModel.fromJson(Map<String, dynamic>.from(rawWallet))
+        : null;
+
+    final rawAchievements = profile['achievements'];
+    final achievements = rawAchievements is List
+        ? rawAchievements
+              .whereType<Map>()
+              .map(
+                (e) =>
+                    ArenaAchievementItem.fromJson(Map<String, dynamic>.from(e)),
+              )
+              .toList()
+        : const <ArenaAchievementItem>[];
+
+    final int? lpEarnedFromStats = (statsMap?['learningPointsEarned'] as num?)
+        ?.toInt();
+    final int totalEarned =
+        (profile['totalEarned'] as num?)?.toInt() ??
+        wallet?.totalEarned ??
+        lpEarnedFromStats ??
+        0;
 
     return FriendPublicProfile(
       id: (profile['id'] ?? profile['_id'] ?? '').toString(),
@@ -261,6 +293,8 @@ class FriendPublicProfile {
               .toString(),
       friendshipId: (profile['friendshipId'] ?? json['friendshipId'])
           ?.toString(),
+      isBlockedByMe: profile['isBlockedByMe'] == true,
+      mutualFriendsCount: (profile['mutualFriendsCount'] as num?)?.toInt() ?? 0,
       memberSince:
           (profile['joinedAt'] ??
                   profile['memberSince'] ??
@@ -284,13 +318,17 @@ class FriendPublicProfile {
           (lpMap?['totalModules'] as num?)?.toInt() ??
           (rawPathwaysList != null ? sumTotal : null),
       pathways: pathways,
-      currentStreak: (st?['currentStreak'] as num?)?.toInt(),
-      longestStreak: (st?['longestStreak'] as num?)?.toInt(),
+      currentStreak: (streakMap?['currentStreak'] as num?)?.toInt(),
+      longestStreak: (streakMap?['longestStreak'] as num?)?.toInt(),
+      totalEarned: totalEarned,
+      wallet: wallet,
+      achievements: achievements,
+      learningPointsEarned: lpEarnedFromStats,
       totalXp:
           (profile['totalXp'] as num?)?.toInt() ??
           (profile['arena'] is Map
               ? (profile['arena']['totalXp'] as num?)?.toInt()
-              : (st?['xp'] as num?)?.toInt()),
+              : (statsMap?['xp'] as num?)?.toInt()),
       level:
           (profile['level'] as num?)?.toInt() ??
           (profile['arena'] is Map
@@ -311,6 +349,10 @@ class ArenaPlayerCard {
   final String? username;
   final String? friendId;
   final String avatar;
+  final LpWalletModel wallet;
+  final int balance;
+  final int totalEarned;
+  final int totalSpent;
   final int totalXp;
   final int level;
   final String league;
@@ -332,6 +374,10 @@ class ArenaPlayerCard {
     this.username,
     this.friendId,
     this.avatar = '',
+    this.wallet = const LpWalletModel(),
+    this.balance = 0,
+    this.totalEarned = 0,
+    this.totalSpent = 0,
     this.totalXp = 0,
     this.level = 1,
     this.league = 'Bronze',
@@ -349,13 +395,35 @@ class ArenaPlayerCard {
   });
 
   factory ArenaPlayerCard.fromJson(Map<String, dynamic> json) {
+    final walletRaw = json['wallet'] is Map
+        ? LpWalletModel.fromJson(
+            Map<String, dynamic>.from(json['wallet'] as Map),
+          )
+        : null;
+    final balance =
+        (json['balance'] as num?)?.toInt() ?? walletRaw?.balance ?? 0;
+    final totalEarned =
+        (json['totalEarned'] as num?)?.toInt() ?? walletRaw?.totalEarned ?? 0;
+    final totalSpent =
+        (json['totalSpent'] as num?)?.toInt() ?? walletRaw?.totalSpent ?? 0;
+
     return ArenaPlayerCard(
       userId: (json['userId'] ?? json['id'] ?? '').toString(),
       name: (json['name'] ?? '').toString(),
       username: json['username']?.toString(),
       friendId: json['friendId']?.toString(),
       avatar: (json['avatar'] ?? '').toString(),
-      totalXp: (json['totalXp'] as num?)?.toInt() ?? 0,
+      wallet:
+          walletRaw ??
+          LpWalletModel(
+            balance: balance,
+            totalEarned: totalEarned,
+            totalSpent: totalSpent,
+          ),
+      balance: balance,
+      totalEarned: totalEarned,
+      totalSpent: totalSpent,
+      totalXp: (json['totalXp'] as num?)?.toInt() ?? totalEarned,
       level: (json['level'] as num?)?.toInt() ?? 1,
       league: (json['league'] ?? 'Bronze').toString(),
       currentLevelMinXp: (json['currentLevelMinXp'] as num?)?.toInt() ?? 0,
@@ -381,6 +449,8 @@ class ArenaLeaderboardEntry {
   final String? username;
   final String? friendId;
   final String avatar;
+  final int learningPoints;
+  final int totalEarned;
   final int xp;
   final int totalXp;
   final int level;
@@ -394,6 +464,8 @@ class ArenaLeaderboardEntry {
     this.username,
     this.friendId,
     this.avatar = '',
+    this.learningPoints = 0,
+    this.totalEarned = 0,
     this.xp = 0,
     this.totalXp = 0,
     this.level = 1,
@@ -402,6 +474,15 @@ class ArenaLeaderboardEntry {
   });
 
   factory ArenaLeaderboardEntry.fromJson(Map<String, dynamic> json) {
+    final lp =
+        (json['learningPoints'] as num?)?.toInt() ??
+        (json['xp'] as num?)?.toInt() ??
+        (json['totalEarned'] as num?)?.toInt() ??
+        0;
+    final earned =
+        (json['totalEarned'] as num?)?.toInt() ??
+        (json['totalXp'] as num?)?.toInt() ??
+        lp;
     return ArenaLeaderboardEntry(
       rank: (json['rank'] as num?)?.toInt() ?? 0,
       userId: (json['userId'] ?? json['id'] ?? '').toString(),
@@ -409,8 +490,10 @@ class ArenaLeaderboardEntry {
       username: json['username']?.toString(),
       friendId: json['friendId']?.toString(),
       avatar: (json['avatar'] ?? '').toString(),
-      xp: (json['xp'] as num?)?.toInt() ?? 0,
-      totalXp: (json['totalXp'] as num?)?.toInt() ?? 0,
+      learningPoints: lp,
+      totalEarned: earned,
+      xp: (json['xp'] as num?)?.toInt() ?? lp,
+      totalXp: (json['totalXp'] as num?)?.toInt() ?? earned,
       level: (json['level'] as num?)?.toInt() ?? 1,
       league: (json['league'] ?? 'Bronze').toString(),
       isCurrentUser: json['isCurrentUser'] == true,
@@ -495,6 +578,8 @@ class ArenaActivityFeedItem {
     );
   }
 
+  int get lpEarned => (metadata['lpEarned'] as num?)?.toInt() ?? 0;
+
   String describeAction() {
     switch (activityType) {
       case 'module_completed':
@@ -512,19 +597,19 @@ class ArenaActivityFeedItem {
       case 'achievement_earned':
         final title = metadata['title'] ?? referenceId;
         return 'unlocked achievement "$title"';
-      case 'level_up':
-        return 'reached Level ${metadata['level'] ?? ''} (${metadata['league'] ?? 'Arena'})';
       case 'streak_milestone':
         return 'hit a ${metadata['days'] ?? ''}-day learning streak';
       case 'battle_completed':
-        final modeLabel = metadata['battleMode'] == 'terminal_battle'
+        final modeLabel = metadata['battleMode'] == 'incident_response'
+            ? 'Incident Response Battle'
+            : metadata['battleMode'] == 'terminal_battle'
             ? 'Terminal Battle'
             : 'Quick Battle';
         if (metadata['result'] == 'win') return 'won a 1v1 $modeLabel';
         if (metadata['result'] == 'draw') return 'drew a 1v1 $modeLabel';
         return 'completed a 1v1 $modeLabel';
       default:
-        return 'earned Arena progress';
+        return 'earned learning progress';
     }
   }
 }
@@ -582,6 +667,8 @@ class XpTransactionItem {
         return 'Terminal Battle Played';
       case 'terminal_battle_win':
         return 'Terminal Battle Victory';
+      case 'incident_response_win':
+        return 'Incident Response Victory';
       default:
         return sourceType;
     }
@@ -624,6 +711,7 @@ class BattleOpponentSummary {
   final String? username;
   final String? friendId;
   final String avatar;
+  final int totalEarned;
   final int level;
   final String league;
   final int rating;
@@ -640,6 +728,7 @@ class BattleOpponentSummary {
     this.username,
     this.friendId,
     this.avatar = '',
+    this.totalEarned = 0,
     this.level = 1,
     this.league = 'Bronze',
     this.rating = 1000,
@@ -658,6 +747,7 @@ class BattleOpponentSummary {
       username: json['username']?.toString(),
       friendId: json['friendId']?.toString(),
       avatar: (json['avatar'] ?? '').toString(),
+      totalEarned: (json['totalEarned'] as num?)?.toInt() ?? 0,
       level: (json['level'] as num?)?.toInt() ?? 1,
       league: (json['league'] ?? 'Bronze').toString(),
       rating: (json['rating'] as num?)?.toInt() ?? 1000,
@@ -677,6 +767,7 @@ class BattlePlayerInfo {
   final String? username;
   final String? friendId;
   final String avatar;
+  final int totalEarned;
   final int level;
   final String league;
   final int rating;
@@ -687,6 +778,7 @@ class BattlePlayerInfo {
     this.username,
     this.friendId,
     this.avatar = '',
+    this.totalEarned = 0,
     this.level = 1,
     this.league = 'Bronze',
     this.rating = 1000,
@@ -700,6 +792,7 @@ class BattlePlayerInfo {
       username: json['username']?.toString(),
       friendId: json['friendId']?.toString(),
       avatar: (json['avatar'] ?? '').toString(),
+      totalEarned: (json['totalEarned'] as num?)?.toInt() ?? 0,
       level: (json['level'] as num?)?.toInt() ?? 1,
       league: (json['league'] ?? 'Bronze').toString(),
       rating: (json['rating'] as num?)?.toInt() ?? 1000,
@@ -765,11 +858,14 @@ class BattleParticipantState {
   final int answeredCount;
   final int timeTakenMs;
   final int commandsExecuted;
+  final int actionsCount;
+  final bool recovered;
+  final String statusText;
   final int passedRulesCount;
   final int totalRulesCount;
   final int completionPct;
   final DateTime? completedAt;
-  final int xpAwarded;
+  final int lpAwarded;
   final int ratingBefore;
   final int ratingAfter;
   final int ratingDelta;
@@ -782,18 +878,29 @@ class BattleParticipantState {
     this.answeredCount = 0,
     this.timeTakenMs = 0,
     this.commandsExecuted = 0,
+    this.actionsCount = 0,
+    this.recovered = false,
+    this.statusText = 'Investigating',
     this.passedRulesCount = 0,
     this.totalRulesCount = 0,
     this.completionPct = 0,
     this.completedAt,
-    this.xpAwarded = 0,
+    this.lpAwarded = 0,
+    int? xpAwarded,
     this.ratingBefore = 1000,
     this.ratingAfter = 1000,
     this.ratingDelta = 0,
-  });
+  }) : _legacyXp = xpAwarded;
+
+  final int? _legacyXp;
+  int get xpAwarded => _legacyXp ?? lpAwarded;
 
   factory BattleParticipantState.fromJson(Map<String, dynamic>? json) {
     if (json == null) return const BattleParticipantState();
+    final lp =
+        (json['lpAwarded'] as num?)?.toInt() ??
+        (json['xpAwarded'] as num?)?.toInt() ??
+        0;
     return BattleParticipantState(
       score: (json['score'] as num?)?.toInt() ?? 0,
       correctCount: (json['correctCount'] as num?)?.toInt() ?? 0,
@@ -802,13 +909,16 @@ class BattleParticipantState {
       answeredCount: (json['answeredCount'] as num?)?.toInt() ?? 0,
       timeTakenMs: (json['timeTakenMs'] as num?)?.toInt() ?? 0,
       commandsExecuted: (json['commandsExecuted'] as num?)?.toInt() ?? 0,
+      actionsCount: (json['actionsCount'] as num?)?.toInt() ?? 0,
+      recovered: json['recovered'] == true,
+      statusText: (json['statusText'] ?? 'Investigating').toString(),
       passedRulesCount: (json['passedRulesCount'] as num?)?.toInt() ?? 0,
       totalRulesCount: (json['totalRulesCount'] as num?)?.toInt() ?? 0,
       completionPct: (json['completionPct'] as num?)?.toInt() ?? 0,
       completedAt: json['completedAt'] != null
           ? DateTime.tryParse(json['completedAt'].toString())
           : null,
-      xpAwarded: (json['xpAwarded'] as num?)?.toInt() ?? 0,
+      lpAwarded: lp,
       ratingBefore: (json['ratingBefore'] as num?)?.toInt() ?? 1000,
       ratingAfter: (json['ratingAfter'] as num?)?.toInt() ?? 1000,
       ratingDelta: (json['ratingDelta'] as num?)?.toInt() ?? 0,
@@ -1028,6 +1138,703 @@ class TerminalSessionState {
   }
 }
 
+// =============================================================================
+// Incident Response Battle (1v1 SRE 5-Stage Simulation) Models
+// =============================================================================
+
+class IncidentProbe {
+  final String id;
+  final String label;
+  final String description;
+  final String actionLabel;
+  final String command;
+  final String whyUseful;
+  final String whatToLookFor;
+  final String termExplanation;
+  final String category;
+  final int timeCostSec;
+
+  const IncidentProbe({
+    required this.id,
+    required this.label,
+    this.description = '',
+    this.actionLabel = '',
+    this.command = '',
+    this.whyUseful = '',
+    this.whatToLookFor = '',
+    this.termExplanation = '',
+    this.category = 'Telemetry',
+    this.timeCostSec = 4,
+  });
+
+  factory IncidentProbe.fromJson(Map<String, dynamic> json) {
+    final lbl = (json['label'] ?? '').toString();
+    return IncidentProbe(
+      id: (json['id'] ?? '').toString(),
+      label: lbl,
+      description: (json['description'] ?? json['whyUseful'] ?? '').toString(),
+      actionLabel: (json['actionLabel'] ?? 'Inspect $lbl').toString(),
+      command: (json['command'] ?? '').toString(),
+      whyUseful: (json['whyUseful'] ?? '').toString(),
+      whatToLookFor: (json['whatToLookFor'] ?? '').toString(),
+      termExplanation: (json['termExplanation'] ?? '').toString(),
+      category: (json['category'] ?? 'Telemetry').toString(),
+      timeCostSec: (json['timeCostSec'] as num?)?.toInt() ?? 4,
+    );
+  }
+}
+
+class IncidentRootCauseOption {
+  final String id;
+  final String label;
+
+  const IncidentRootCauseOption({required this.id, required this.label});
+
+  factory IncidentRootCauseOption.fromJson(Map<String, dynamic> json) {
+    return IncidentRootCauseOption(
+      id: (json['id'] ?? '').toString(),
+      label: (json['label'] ?? '').toString(),
+    );
+  }
+}
+
+class IncidentDiagnosisOptions {
+  final List<String> components;
+  final List<String> categories;
+  final List<IncidentRootCauseOption> rootCauses;
+
+  const IncidentDiagnosisOptions({
+    this.components = const [],
+    this.categories = const [],
+    this.rootCauses = const [],
+  });
+
+  factory IncidentDiagnosisOptions.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return const IncidentDiagnosisOptions();
+    return IncidentDiagnosisOptions(
+      components: (json['components'] is List)
+          ? (json['components'] as List).map((e) => e.toString()).toList()
+          : const [],
+      categories: (json['categories'] is List)
+          ? (json['categories'] as List).map((e) => e.toString()).toList()
+          : const [],
+      rootCauses: (json['rootCauses'] is List)
+          ? (json['rootCauses'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => IncidentRootCauseOption.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList()
+          : const [],
+    );
+  }
+}
+
+class IncidentConfigEditor {
+  final String filename;
+  final String language;
+  final String instructions;
+  final String initialContent;
+
+  const IncidentConfigEditor({
+    this.filename = 'config.yml',
+    this.language = 'yaml',
+    this.instructions = '',
+    this.initialContent = '',
+  });
+
+  factory IncidentConfigEditor.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return const IncidentConfigEditor();
+    return IncidentConfigEditor(
+      filename: (json['filename'] ?? 'config.yml').toString(),
+      language: (json['language'] ?? 'yaml').toString(),
+      instructions: (json['instructions'] ?? '').toString(),
+      initialContent: (json['initialContent'] ?? '').toString(),
+    );
+  }
+}
+
+class IncidentRecoveryAction {
+  final String id;
+  final String label;
+  final String description;
+
+  const IncidentRecoveryAction({
+    required this.id,
+    required this.label,
+    this.description = '',
+  });
+
+  factory IncidentRecoveryAction.fromJson(Map<String, dynamic> json) {
+    return IncidentRecoveryAction(
+      id: (json['id'] ?? '').toString(),
+      label: (json['label'] ?? '').toString(),
+      description: (json['description'] ?? '').toString(),
+    );
+  }
+}
+
+class IncidentVerificationCheck {
+  final String id;
+  final String label;
+  final bool passed;
+
+  const IncidentVerificationCheck({
+    required this.id,
+    required this.label,
+    this.passed = false,
+  });
+
+  factory IncidentVerificationCheck.fromJson(Map<String, dynamic> json) {
+    return IncidentVerificationCheck(
+      id: (json['id'] ?? '').toString(),
+      label: (json['label'] ?? '').toString(),
+      passed: json['passed'] == true,
+    );
+  }
+}
+
+class IncidentLearnedSummary {
+  final String cause;
+  final String evidenceUsed;
+  final String whyFixWorked;
+  final String prevention;
+
+  const IncidentLearnedSummary({
+    this.cause = '',
+    this.evidenceUsed = '',
+    this.whyFixWorked = '',
+    this.prevention = '',
+  });
+
+  factory IncidentLearnedSummary.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return const IncidentLearnedSummary();
+    return IncidentLearnedSummary(
+      cause: (json['cause'] ?? '').toString(),
+      evidenceUsed: (json['evidenceUsed'] ?? '').toString(),
+      whyFixWorked: (json['whyFixWorked'] ?? '').toString(),
+      prevention: (json['prevention'] ?? '').toString(),
+    );
+  }
+}
+
+class IncidentScenarioInfo {
+  final String challengeId;
+  final String incidentCode;
+  final String title;
+  final String category;
+  final String severity;
+  final String affectedService;
+  final String description;
+  final List<String> impact;
+  final List<String> symptoms;
+  final String objective;
+  final List<IncidentProbe> investigationProbes;
+  final IncidentDiagnosisOptions diagnosisOptions;
+  final IncidentConfigEditor configEditor;
+  final List<IncidentRecoveryAction> recoveryActions;
+  final List<IncidentVerificationCheck> verificationChecks;
+  final int maxScore;
+  final String? rootCauseSummary;
+  final List<String> correctProcedure;
+  final IncidentLearnedSummary? whatYouLearned;
+
+  const IncidentScenarioInfo({
+    this.challengeId = '',
+    this.incidentCode = 'INC',
+    this.title = '',
+    this.category = 'SRE',
+    this.severity = 'SEV-1',
+    this.affectedService = '',
+    this.description = '',
+    this.impact = const [],
+    this.symptoms = const [],
+    this.objective = '',
+    this.investigationProbes = const [],
+    this.diagnosisOptions = const IncidentDiagnosisOptions(),
+    this.configEditor = const IncidentConfigEditor(),
+    this.recoveryActions = const [],
+    this.verificationChecks = const [],
+    this.maxScore = 100,
+    this.rootCauseSummary,
+    this.correctProcedure = const [],
+    this.whatYouLearned,
+  });
+
+  factory IncidentScenarioInfo.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return const IncidentScenarioInfo();
+    return IncidentScenarioInfo(
+      challengeId: (json['challengeId'] ?? json['id'] ?? '').toString(),
+      incidentCode: (json['incidentCode'] ?? 'INC').toString(),
+      title: (json['title'] ?? '').toString(),
+      category: (json['category'] ?? 'SRE').toString(),
+      severity: (json['severity'] ?? 'SEV-1').toString(),
+      affectedService: (json['affectedService'] ?? '').toString(),
+      description: (json['description'] ?? json['summary'] ?? '').toString(),
+      impact: (json['impact'] is List)
+          ? (json['impact'] as List).map((e) => e.toString()).toList()
+          : const [],
+      symptoms: (json['symptoms'] is List)
+          ? (json['symptoms'] as List).map((e) => e.toString()).toList()
+          : const [],
+      objective: (json['objective'] ?? '').toString(),
+      investigationProbes: (json['investigationProbes'] is List)
+          ? (json['investigationProbes'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => IncidentProbe.fromJson(Map<String, dynamic>.from(e)),
+                )
+                .toList()
+          : const [],
+      diagnosisOptions: IncidentDiagnosisOptions.fromJson(
+        json['diagnosisOptions'] is Map
+            ? Map<String, dynamic>.from(json['diagnosisOptions'] as Map)
+            : null,
+      ),
+      configEditor: IncidentConfigEditor.fromJson(
+        json['configEditor'] is Map
+            ? Map<String, dynamic>.from(json['configEditor'] as Map)
+            : null,
+      ),
+      recoveryActions: (json['recoveryActions'] is List)
+          ? (json['recoveryActions'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => IncidentRecoveryAction.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList()
+          : const [],
+      verificationChecks: (json['verificationChecks'] is List)
+          ? (json['verificationChecks'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => IncidentVerificationCheck.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList()
+          : const [],
+      maxScore: (json['maxScore'] as num?)?.toInt() ?? 100,
+      rootCauseSummary: json['rootCauseSummary']?.toString(),
+      correctProcedure: (json['correctProcedure'] is List)
+          ? (json['correctProcedure'] as List).map((e) => e.toString()).toList()
+          : const [],
+      whatYouLearned: json['whatYouLearned'] is Map
+          ? IncidentLearnedSummary.fromJson(
+              Map<String, dynamic>.from(json['whatYouLearned'] as Map),
+            )
+          : null,
+    );
+  }
+}
+
+class IncidentMetrics {
+  final double cpuPct;
+  final double memoryPct;
+  final double requestRateRps;
+  final double errorRatePct;
+  final double availabilityPct;
+  final double latencyMs;
+
+  const IncidentMetrics({
+    this.cpuPct = 0,
+    this.memoryPct = 0,
+    this.requestRateRps = 0,
+    this.errorRatePct = 0,
+    this.availabilityPct = 0,
+    this.latencyMs = 0,
+  });
+
+  factory IncidentMetrics.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return const IncidentMetrics();
+    return IncidentMetrics(
+      cpuPct: (json['cpuPct'] as num?)?.toDouble() ?? 0,
+      memoryPct: (json['memoryPct'] as num?)?.toDouble() ?? 0,
+      requestRateRps: (json['requestRateRps'] as num?)?.toDouble() ?? 0,
+      errorRatePct: (json['errorRatePct'] as num?)?.toDouble() ?? 0,
+      availabilityPct: (json['availabilityPct'] as num?)?.toDouble() ?? 0,
+      latencyMs: (json['latencyMs'] as num?)?.toDouble() ?? 0,
+    );
+  }
+}
+
+class IncidentMetricsPoint {
+  final String ts;
+  final double cpuPct;
+  final double memoryPct;
+  final double errorRatePct;
+  final double availabilityPct;
+  final double latencyMs;
+
+  const IncidentMetricsPoint({
+    this.ts = '',
+    this.cpuPct = 0,
+    this.memoryPct = 0,
+    this.errorRatePct = 0,
+    this.availabilityPct = 0,
+    this.latencyMs = 0,
+  });
+
+  factory IncidentMetricsPoint.fromJson(Map<String, dynamic> json) {
+    return IncidentMetricsPoint(
+      ts: (json['ts'] ?? '').toString(),
+      cpuPct: (json['cpuPct'] as num?)?.toDouble() ?? 0,
+      memoryPct: (json['memoryPct'] as num?)?.toDouble() ?? 0,
+      errorRatePct: (json['errorRatePct'] as num?)?.toDouble() ?? 0,
+      availabilityPct: (json['availabilityPct'] as num?)?.toDouble() ?? 0,
+      latencyMs: (json['latencyMs'] as num?)?.toDouble() ?? 0,
+    );
+  }
+}
+
+class IncidentEvidenceItem {
+  final String probeId;
+  final String label;
+  final String category;
+  final bool isRelevant;
+  final int timeCostSec;
+  final String summary;
+  final Map<String, dynamic> details;
+
+  const IncidentEvidenceItem({
+    required this.probeId,
+    required this.label,
+    this.category = '',
+    this.isRelevant = true,
+    this.timeCostSec = 4,
+    this.summary = '',
+    this.details = const {},
+  });
+
+  factory IncidentEvidenceItem.fromJson(Map<String, dynamic> json) {
+    return IncidentEvidenceItem(
+      probeId: (json['probeId'] ?? '').toString(),
+      label: (json['label'] ?? '').toString(),
+      category: (json['category'] ?? '').toString(),
+      isRelevant: json['isRelevant'] != false,
+      timeCostSec: (json['timeCostSec'] as num?)?.toInt() ?? 4,
+      summary: (json['summary'] ?? '').toString(),
+      details: json['details'] is Map
+          ? Map<String, dynamic>.from(json['details'] as Map)
+          : const {},
+    );
+  }
+}
+
+class IncidentLogEntry {
+  final String ts;
+  final String level;
+  final String component;
+  final String msg;
+
+  const IncidentLogEntry({
+    this.ts = '',
+    this.level = 'INFO',
+    this.component = '',
+    this.msg = '',
+  });
+
+  factory IncidentLogEntry.fromJson(Map<String, dynamic> json) {
+    return IncidentLogEntry(
+      ts: (json['ts'] ?? '').toString(),
+      level: (json['level'] ?? 'INFO').toString(),
+      component: (json['component'] ?? '').toString(),
+      msg: (json['msg'] ?? '').toString(),
+    );
+  }
+}
+
+class IncidentGuidance {
+  final String objective;
+  final String recommendedStep;
+  final String tool;
+  final String actionType; // probe | stage | done
+  final String targetId;
+  final String buttonLabel;
+  final String whyUseful;
+  final String whatToLookFor;
+  final String nextAvailable;
+  final String contextualTip;
+  final String termExplanation;
+
+  const IncidentGuidance({
+    this.objective = '',
+    this.recommendedStep = '',
+    this.tool = '',
+    this.actionType = '',
+    this.targetId = '',
+    this.buttonLabel = '',
+    this.whyUseful = '',
+    this.whatToLookFor = '',
+    this.nextAvailable = '',
+    this.contextualTip = '',
+    this.termExplanation = '',
+  });
+
+  factory IncidentGuidance.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return const IncidentGuidance();
+    return IncidentGuidance(
+      objective: (json['objective'] ?? '').toString(),
+      recommendedStep: (json['recommendedStep'] ?? '').toString(),
+      tool: (json['tool'] ?? '').toString(),
+      actionType: (json['actionType'] ?? '').toString(),
+      targetId: (json['targetId'] ?? '').toString(),
+      buttonLabel: (json['buttonLabel'] ?? '').toString(),
+      whyUseful: (json['whyUseful'] ?? '').toString(),
+      whatToLookFor: (json['whatToLookFor'] ?? '').toString(),
+      nextAvailable: (json['nextAvailable'] ?? '').toString(),
+      contextualTip: (json['contextualTip'] ?? '').toString(),
+      termExplanation: (json['termExplanation'] ?? '').toString(),
+    );
+  }
+}
+
+class IncidentChecklistItem {
+  final String id;
+  final String label;
+  final bool completed;
+
+  const IncidentChecklistItem({
+    required this.id,
+    required this.label,
+    this.completed = false,
+  });
+
+  factory IncidentChecklistItem.fromJson(Map<String, dynamic> json) {
+    return IncidentChecklistItem(
+      id: (json['id'] ?? '').toString(),
+      label: (json['label'] ?? '').toString(),
+      completed: json['completed'] == true,
+    );
+  }
+}
+
+class IncidentSessionState {
+  final String scenarioId;
+  final String currentStage;
+  final String serviceHealth;
+  final IncidentMetrics metrics;
+  final List<IncidentMetricsPoint> metricsHistory;
+  final String statusText;
+  final List<IncidentEvidenceItem> collectedEvidence;
+  final int investigationTimePenaltySec;
+  final bool diagnosisSubmitted;
+  final int diagnosisAttempts;
+  final String configText;
+  final bool configFixed;
+  final List<String> actionsApplied;
+  final int actionsCount;
+  final List<IncidentLogEntry> runtimeLogs;
+  final List<IncidentVerificationCheck> verificationResults;
+  final int completionPct;
+  final int score;
+  final bool recovered;
+  final IncidentGuidance? guidance;
+  final List<IncidentChecklistItem> checklist;
+
+  const IncidentSessionState({
+    this.scenarioId = '',
+    this.currentStage = 'investigate',
+    this.serviceHealth = 'critical',
+    this.metrics = const IncidentMetrics(),
+    this.metricsHistory = const [],
+    this.statusText = 'Investigating',
+    this.collectedEvidence = const [],
+    this.investigationTimePenaltySec = 0,
+    this.diagnosisSubmitted = false,
+    this.diagnosisAttempts = 0,
+    this.configText = '',
+    this.configFixed = false,
+    this.actionsApplied = const [],
+    this.actionsCount = 0,
+    this.runtimeLogs = const [],
+    this.verificationResults = const [],
+    this.completionPct = 0,
+    this.score = 0,
+    this.recovered = false,
+    this.guidance,
+    this.checklist = const [],
+  });
+
+  factory IncidentSessionState.fromJson(Map<String, dynamic>? json) {
+    if (json == null) return const IncidentSessionState();
+    return IncidentSessionState(
+      scenarioId: (json['scenarioId'] ?? '').toString(),
+      currentStage: (json['currentStage'] ?? 'investigate').toString(),
+      serviceHealth: (json['serviceHealth'] ?? 'critical').toString(),
+      metrics: IncidentMetrics.fromJson(
+        json['metrics'] is Map
+            ? Map<String, dynamic>.from(json['metrics'] as Map)
+            : null,
+      ),
+      metricsHistory: (json['metricsHistory'] is List)
+          ? (json['metricsHistory'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => IncidentMetricsPoint.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList()
+          : const [],
+      statusText: (json['statusText'] ?? 'Investigating').toString(),
+      collectedEvidence: (json['collectedEvidence'] is List)
+          ? (json['collectedEvidence'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => IncidentEvidenceItem.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList()
+          : const [],
+      investigationTimePenaltySec:
+          (json['investigationTimePenaltySec'] as num?)?.toInt() ?? 0,
+      diagnosisSubmitted: json['diagnosisSubmitted'] == true,
+      diagnosisAttempts: (json['diagnosisAttempts'] as num?)?.toInt() ?? 0,
+      configText: (json['configText'] ?? '').toString(),
+      configFixed: json['configFixed'] == true,
+      actionsApplied: (json['actionsApplied'] is List)
+          ? (json['actionsApplied'] as List).map((e) => e.toString()).toList()
+          : const [],
+      actionsCount: (json['actionsCount'] as num?)?.toInt() ?? 0,
+      runtimeLogs: (json['runtimeLogs'] is List)
+          ? (json['runtimeLogs'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) =>
+                      IncidentLogEntry.fromJson(Map<String, dynamic>.from(e)),
+                )
+                .toList()
+          : const [],
+      verificationResults: (json['verificationResults'] is List)
+          ? (json['verificationResults'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => IncidentVerificationCheck.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList()
+          : const [],
+      completionPct: (json['completionPct'] as num?)?.toInt() ?? 0,
+      score: (json['score'] as num?)?.toInt() ?? 0,
+      recovered: json['recovered'] == true,
+      guidance: json['guidance'] is Map
+          ? IncidentGuidance.fromJson(
+              Map<String, dynamic>.from(json['guidance'] as Map),
+            )
+          : null,
+      checklist: (json['checklist'] is List)
+          ? (json['checklist'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => IncidentChecklistItem.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList()
+          : const [],
+    );
+  }
+
+  /// Merges a partial REST patch returned by `/incident/*` endpoints into this session.
+  IncidentSessionState applyPatch(Map<String, dynamic> inc) {
+    return IncidentSessionState(
+      scenarioId: scenarioId,
+      currentStage: (inc['currentStage'] ?? currentStage).toString(),
+      serviceHealth: (inc['serviceHealth'] ?? serviceHealth).toString(),
+      metrics: inc['metrics'] is Map
+          ? IncidentMetrics.fromJson(
+              Map<String, dynamic>.from(inc['metrics'] as Map),
+            )
+          : metrics,
+      metricsHistory: inc['metricsHistory'] is List
+          ? (inc['metricsHistory'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => IncidentMetricsPoint.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList()
+          : metricsHistory,
+      statusText: (inc['statusText'] ?? statusText).toString(),
+      collectedEvidence: inc['collectedEvidence'] is List
+          ? (inc['collectedEvidence'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => IncidentEvidenceItem.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList()
+          : collectedEvidence,
+      investigationTimePenaltySec:
+          (inc['investigationTimePenaltySec'] as num?)?.toInt() ??
+          investigationTimePenaltySec,
+      diagnosisSubmitted: inc['diagnosisSubmitted'] is bool
+          ? inc['diagnosisSubmitted'] == true
+          : diagnosisSubmitted,
+      diagnosisAttempts:
+          (inc['diagnosisAttempts'] as num?)?.toInt() ?? diagnosisAttempts,
+      configText: inc['configText'] is String
+          ? inc['configText'].toString()
+          : configText,
+      configFixed: inc['configFixed'] is bool
+          ? inc['configFixed'] == true
+          : configFixed,
+      actionsApplied: inc['actionsApplied'] is List
+          ? (inc['actionsApplied'] as List).map((e) => e.toString()).toList()
+          : actionsApplied,
+      actionsCount: (inc['actionsCount'] as num?)?.toInt() ?? actionsCount,
+      runtimeLogs: inc['runtimeLogs'] is List
+          ? (inc['runtimeLogs'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) =>
+                      IncidentLogEntry.fromJson(Map<String, dynamic>.from(e)),
+                )
+                .toList()
+          : runtimeLogs,
+      verificationResults: inc['verificationResults'] is List
+          ? (inc['verificationResults'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => IncidentVerificationCheck.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList()
+          : verificationResults,
+      completionPct: (inc['completionPct'] as num?)?.toInt() ?? completionPct,
+      score: (inc['score'] as num?)?.toInt() ?? score,
+      recovered: inc['recovered'] is bool
+          ? inc['recovered'] == true
+          : recovered,
+      guidance: inc['guidance'] is Map
+          ? IncidentGuidance.fromJson(
+              Map<String, dynamic>.from(inc['guidance'] as Map),
+            )
+          : guidance,
+      checklist: inc['checklist'] is List
+          ? (inc['checklist'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => IncidentChecklistItem.fromJson(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList()
+          : checklist,
+    );
+  }
+}
+
 class BattleStateModel {
   final String id;
   final String battleMode;
@@ -1050,6 +1857,9 @@ class BattleStateModel {
   final List<BattleQuestionModel> questions;
   final TerminalChallengeInfo? challenge;
   final TerminalSessionState? terminalSession;
+  final IncidentScenarioInfo? incidentChallenge;
+  final IncidentSessionState? incidentSession;
+  final int? myLpBalance;
 
   const BattleStateModel({
     required this.id,
@@ -1073,6 +1883,9 @@ class BattleStateModel {
     this.questions = const [],
     this.challenge,
     this.terminalSession,
+    this.incidentChallenge,
+    this.incidentSession,
+    this.myLpBalance,
   });
 
   BattleParticipantState get myState =>
@@ -1094,9 +1907,13 @@ class BattleStateModel {
           (role == 'opponent' && result == 'opponent_win'));
 
   factory BattleStateModel.fromJson(Map<String, dynamic> json) {
+    final mode = (json['battleMode'] ?? 'quick_battle').toString();
+    final rawChallenge = json['challenge'] is Map
+        ? Map<String, dynamic>.from(json['challenge'] as Map)
+        : null;
     return BattleStateModel(
       id: (json['id'] ?? json['_id'] ?? '').toString(),
-      battleMode: (json['battleMode'] ?? 'quick_battle').toString(),
+      battleMode: mode,
       invitationStatus: (json['invitationStatus'] ?? '').toString(),
       battleStatus: (json['battleStatus'] ?? '').toString(),
       eligibleModules: (json['eligibleModules'] is List)
@@ -1147,16 +1964,23 @@ class BattleStateModel {
                 )
                 .toList()
           : const [],
-      challenge: json['challenge'] is Map
-          ? TerminalChallengeInfo.fromJson(
-              Map<String, dynamic>.from(json['challenge'] as Map),
-            )
+      challenge: mode != 'incident_response' && rawChallenge != null
+          ? TerminalChallengeInfo.fromJson(rawChallenge)
           : null,
       terminalSession: json['terminalSession'] is Map
           ? TerminalSessionState.fromJson(
               Map<String, dynamic>.from(json['terminalSession'] as Map),
             )
           : null,
+      incidentChallenge: mode == 'incident_response' && rawChallenge != null
+          ? IncidentScenarioInfo.fromJson(rawChallenge)
+          : null,
+      incidentSession: json['incidentSession'] is Map
+          ? IncidentSessionState.fromJson(
+              Map<String, dynamic>.from(json['incidentSession'] as Map),
+            )
+          : null,
+      myLpBalance: (json['myLpBalance'] as num?)?.toInt(),
     );
   }
 
@@ -1165,6 +1989,8 @@ class BattleStateModel {
     BattleParticipantState? opponentState,
     List<BattleQuestionModel>? questions,
     TerminalSessionState? terminalSession,
+    IncidentSessionState? incidentSession,
+    int? myLpBalance,
   }) {
     return BattleStateModel(
       id: id,
@@ -1188,6 +2014,9 @@ class BattleStateModel {
       questions: questions ?? this.questions,
       challenge: challenge,
       terminalSession: terminalSession ?? this.terminalSession,
+      incidentChallenge: incidentChallenge,
+      incidentSession: incidentSession ?? this.incidentSession,
+      myLpBalance: myLpBalance ?? this.myLpBalance,
     );
   }
 }
@@ -1232,9 +2061,10 @@ class BattleHistoryItem {
   final int oppScore;
   final int maxScore;
   final String? challengeTitle;
+  final String? challengeCategory;
   final int myTimeTakenMs;
   final int myRatingDelta;
-  final int myXpAwarded;
+  final int myLpAwarded;
   final DateTime? finalizedAt;
   final DateTime? createdAt;
 
@@ -1248,15 +2078,20 @@ class BattleHistoryItem {
     this.oppScore = 0,
     this.maxScore = 10,
     this.challengeTitle,
+    this.challengeCategory,
     this.myTimeTakenMs = 0,
     this.myRatingDelta = 0,
-    this.myXpAwarded = 0,
+    this.myLpAwarded = 0,
     this.finalizedAt,
     this.createdAt,
   });
 
+  int get myXpAwarded => myLpAwarded;
+
   factory BattleHistoryItem.fromJson(Map<String, dynamic> json) {
     final mode = (json['battleMode'] ?? 'quick_battle').toString();
+    final isPointHundred =
+        mode == 'terminal_battle' || mode == 'incident_response';
     return BattleHistoryItem(
       id: (json['id'] ?? json['_id'] ?? '').toString(),
       battleMode: mode,
@@ -1271,14 +2106,18 @@ class BattleHistoryItem {
       oppScore:
           (json['opponentScore'] ?? json['oppScore'] as num?)?.toInt() ?? 0,
       maxScore:
-          (json['maxScore'] as num?)?.toInt() ??
-          (mode == 'terminal_battle' ? 100 : 10),
+          (json['maxScore'] as num?)?.toInt() ?? (isPointHundred ? 100 : 10),
       challengeTitle: json['challengeTitle']?.toString(),
+      challengeCategory: json['challengeCategory']?.toString(),
       myTimeTakenMs: (json['myTimeTakenMs'] as num?)?.toInt() ?? 0,
       myRatingDelta:
           (json['ratingDelta'] ?? json['myRatingDelta'] as num?)?.toInt() ?? 0,
-      myXpAwarded:
-          (json['xpAwarded'] ?? json['myXpAwarded'] as num?)?.toInt() ?? 0,
+      myLpAwarded:
+          (json['lpAwarded'] ??
+                  json['xpAwarded'] ??
+                  json['myXpAwarded'] as num?)
+              ?.toInt() ??
+          0,
       finalizedAt: json['finalizedAt'] != null
           ? DateTime.tryParse(json['finalizedAt'].toString())
           : null,

@@ -63,20 +63,19 @@ class _FriendProfileScreenState extends State<FriendProfileScreen> {
     }
   }
 
-  Future<void> _sendFriendRequest() async {
-    final p = _profile;
-    if (p == null) return;
+  Future<void> _runFriendAction(
+    Future<void> Function() fn,
+    String successMessage,
+  ) async {
     setState(() {
       _busy = true;
       _error = null;
+      _statusMsg = null;
     });
-    final api = context.read<AuthProvider>().apiClient;
     try {
-      final res = await api.sendFriendRequest(targetUserId: p.id);
+      await fn();
       if (!mounted) return;
-      setState(() {
-        _statusMsg = (res['message'] ?? 'Friend request sent.').toString();
-      });
+      setState(() => _statusMsg = successMessage);
       await _loadProfile();
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -99,37 +98,17 @@ class _FriendProfileScreenState extends State<FriendProfileScreen> {
         battleMode: battleMode,
       );
       if (!mounted) return;
+      final modeLabel = battleModeDisplayName(battleMode);
       setState(() {
-        _statusMsg =
-            '${battleMode == 'terminal_battle' ? 'Terminal Battle' : 'Quick Battle'} invitation sent to ${p.name}!';
+        _statusMsg = '$modeLabel invitation sent to ${p.name}!';
       });
       if (inv.id.isNotEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Challenge sent to ${p.name}!'),
+            content: Text('$modeLabel challenge sent to ${p.name}!'),
             backgroundColor: AppColors.primary,
           ),
         );
-      }
-    } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _blockUser() async {
-    final p = _profile;
-    if (p == null) return;
-    setState(() => _busy = true);
-    final api = context.read<AuthProvider>().apiClient;
-    try {
-      await api.blockUser(p.id);
-      if (!mounted) return;
-      if (context.canPop()) {
-        context.pop();
-      } else {
-        context.go(RouteNames.friends);
       }
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -255,86 +234,208 @@ class _FriendProfileScreenState extends State<FriendProfileScreen> {
                                     ],
                                   ),
                                 ),
-                                if (p.league != null)
-                                  LeagueBadgeChip(league: p.league!),
                               ],
                             ),
                             if (p.bio.isNotEmpty) ...[
                               const SizedBox(height: 12),
                               Text(p.bio, style: AppTypography.bodyMedium),
                             ],
+                            if (p.relationshipStatus != 'self' &&
+                                !p.isBlockedByMe &&
+                                !widget.isArenaProfile) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                '${p.mutualFriendsCount} mutual ${p.mutualFriendsCount == 1 ? 'friend' : 'friends'}',
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                            ],
                             const SizedBox(height: 16),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                if (p.relationshipStatus == 'friends') ...[
-                                  ElevatedButton.icon(
-                                    onPressed: _busy
-                                        ? null
-                                        : () =>
-                                              _challengeFriend('quick_battle'),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: AppColors.primary,
-                                      foregroundColor: Colors.white,
+                            if (p.id != currentUser?.id &&
+                                p.relationshipStatus != 'self')
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  if (p.relationshipStatus == 'friends') ...[
+                                    ElevatedButton.icon(
+                                      onPressed: _busy
+                                          ? null
+                                          : () => _challengeFriend(
+                                              'quick_battle',
+                                            ),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.primary,
+                                        foregroundColor: Colors.white,
+                                      ),
+                                      icon: const Icon(
+                                        Icons.bolt_rounded,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Quick Battle'),
                                     ),
-                                    icon: const Icon(
-                                      Icons.bolt_rounded,
-                                      size: 18,
+                                    OutlinedButton.icon(
+                                      onPressed: _busy
+                                          ? null
+                                          : () => _challengeFriend(
+                                              'terminal_battle',
+                                            ),
+                                      icon: const Icon(
+                                        Icons.terminal_rounded,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Terminal Battle'),
                                     ),
-                                    label: const Text('Quick Battle'),
-                                  ),
-                                  OutlinedButton.icon(
-                                    onPressed: _busy
-                                        ? null
-                                        : () => _challengeFriend(
-                                            'terminal_battle',
-                                          ),
-                                    icon: const Icon(
-                                      Icons.terminal_rounded,
-                                      size: 18,
+                                    OutlinedButton.icon(
+                                      onPressed: _busy
+                                          ? null
+                                          : () => _challengeFriend(
+                                              'incident_response',
+                                            ),
+                                      icon: const Icon(
+                                        Icons.health_and_safety_rounded,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Incident Response'),
                                     ),
-                                    label: const Text('Terminal Battle'),
-                                  ),
-                                ] else if (p.relationshipStatus == 'none') ...[
-                                  ElevatedButton.icon(
-                                    onPressed: _busy
-                                        ? null
-                                        : _sendFriendRequest,
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: AppColors.primary,
-                                      foregroundColor: Colors.white,
+                                    OutlinedButton(
+                                      onPressed: _busy
+                                          ? null
+                                          : () => _runFriendAction(
+                                              () => context
+                                                  .read<AuthProvider>()
+                                                  .apiClient
+                                                  .removeFriend(p.id),
+                                              'Friend removed.',
+                                            ),
+                                      child: const Text('Remove Friend'),
                                     ),
-                                    icon: const Icon(
-                                      Icons.person_add_alt_1_rounded,
-                                      size: 18,
+                                  ] else if (p.relationshipStatus ==
+                                      'none') ...[
+                                    ElevatedButton.icon(
+                                      onPressed: _busy
+                                          ? null
+                                          : () => _runFriendAction(
+                                              () => context
+                                                  .read<AuthProvider>()
+                                                  .apiClient
+                                                  .sendFriendRequest(
+                                                    targetUserId: p.id,
+                                                  ),
+                                              'Friend request sent.',
+                                            ),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.primary,
+                                        foregroundColor: Colors.white,
+                                      ),
+                                      icon: const Icon(
+                                        Icons.person_add_alt_1_rounded,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Add Friend'),
                                     ),
-                                    label: const Text('Add Friend'),
-                                  ),
-                                ] else if (p.relationshipStatus ==
-                                    'request_sent') ...[
-                                  const Chip(label: Text('Request Sent')),
+                                  ] else if (p.relationshipStatus ==
+                                      'request_sent') ...[
+                                    OutlinedButton(
+                                      onPressed: _busy || p.friendshipId == null
+                                          ? null
+                                          : () => _runFriendAction(
+                                              () => context
+                                                  .read<AuthProvider>()
+                                                  .apiClient
+                                                  .cancelFriendRequest(
+                                                    p.friendshipId!,
+                                                  ),
+                                              'Friend request cancelled.',
+                                            ),
+                                      child: const Text(
+                                        'Request Sent (Cancel)',
+                                      ),
+                                    ),
+                                  ] else if (p.relationshipStatus ==
+                                      'request_received') ...[
+                                    ElevatedButton(
+                                      onPressed: _busy || p.friendshipId == null
+                                          ? null
+                                          : () => _runFriendAction(
+                                              () => context
+                                                  .read<AuthProvider>()
+                                                  .apiClient
+                                                  .acceptFriendRequest(
+                                                    p.friendshipId!,
+                                                  ),
+                                              'Friend request accepted.',
+                                            ),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.primary,
+                                        foregroundColor: Colors.white,
+                                      ),
+                                      child: const Text('Accept Request'),
+                                    ),
+                                    OutlinedButton(
+                                      onPressed: _busy || p.friendshipId == null
+                                          ? null
+                                          : () => _runFriendAction(
+                                              () => context
+                                                  .read<AuthProvider>()
+                                                  .apiClient
+                                                  .rejectFriendRequest(
+                                                    p.friendshipId!,
+                                                  ),
+                                              'Friend request declined.',
+                                            ),
+                                      child: const Text('Reject'),
+                                    ),
+                                  ] else if (p.relationshipStatus ==
+                                      'rejected_cooldown') ...[
+                                    const Chip(
+                                      label: Text('Declined Recently'),
+                                    ),
+                                  ],
+                                  if (p.isBlockedByMe)
+                                    OutlinedButton(
+                                      onPressed: _busy
+                                          ? null
+                                          : () => _runFriendAction(
+                                              () => context
+                                                  .read<AuthProvider>()
+                                                  .apiClient
+                                                  .unblockUser(p.id),
+                                              'User unblocked.',
+                                            ),
+                                      child: const Text('Unblock'),
+                                    )
+                                  else
+                                    TextButton.icon(
+                                      onPressed: _busy
+                                          ? null
+                                          : () => _runFriendAction(
+                                              () => context
+                                                  .read<AuthProvider>()
+                                                  .apiClient
+                                                  .blockUser(p.id),
+                                              'User blocked.',
+                                            ),
+                                      icon: const Icon(
+                                        Icons.block_rounded,
+                                        size: 16,
+                                        color: AppColors.error,
+                                      ),
+                                      label: const Text(
+                                        'Block',
+                                        style: TextStyle(
+                                          color: AppColors.error,
+                                        ),
+                                      ),
+                                    ),
                                 ],
-                                if (p.id != currentUser?.id)
-                                  TextButton.icon(
-                                    onPressed: _busy ? null : _blockUser,
-                                    icon: const Icon(
-                                      Icons.block_rounded,
-                                      size: 16,
-                                      color: AppColors.error,
-                                    ),
-                                    label: const Text(
-                                      'Block',
-                                      style: TextStyle(color: AppColors.error),
-                                    ),
-                                  ),
-                              ],
-                            ),
+                              ),
                           ],
                         ),
                       ),
                       const SizedBox(height: 16),
-                      if (p.totalXp != null || p.level != null) ...[
+                      if (!p.isBlockedByMe) ...[
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
@@ -346,23 +447,36 @@ class _FriendProfileScreenState extends State<FriendProfileScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
                               _MetricColumn(
-                                label: 'Arena Level',
-                                value: 'Lvl ${p.level ?? 1}',
+                                label: 'Total LP Earned',
+                                value: '${p.totalEarned} LP',
                               ),
-                              _MetricColumn(
-                                label: 'Total XP',
-                                value: '${p.totalXp ?? 0} XP',
-                              ),
-                              _MetricColumn(
-                                label: 'League',
-                                value: p.league ?? 'Bronze',
-                              ),
+                              if (p.wallet != null) ...[
+                                _MetricColumn(
+                                  label: 'Available',
+                                  value: '${p.wallet!.balance} LP',
+                                ),
+                                _MetricColumn(
+                                  label: 'Spent',
+                                  value: '${p.wallet!.totalSpent} LP',
+                                ),
+                              ] else if (p.canViewStreaks == true) ...[
+                                _MetricColumn(
+                                  label: 'Current Streak',
+                                  value: '${p.currentStreak ?? 0} days',
+                                ),
+                                _MetricColumn(
+                                  label: 'Best Streak',
+                                  value: '${p.longestStreak ?? 0} days',
+                                ),
+                              ],
                             ],
                           ),
                         ),
                         const SizedBox(height: 16),
                       ],
-                      if (p.canViewStreaks == true) ...[
+                      if (!p.isBlockedByMe &&
+                          p.wallet != null &&
+                          p.canViewStreaks == true) ...[
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
@@ -385,7 +499,8 @@ class _FriendProfileScreenState extends State<FriendProfileScreen> {
                           ),
                         ),
                         const SizedBox(height: 16),
-                      ] else if (p.canViewStreaks == false) ...[
+                      ] else if (!p.isBlockedByMe &&
+                          p.canViewStreaks == false) ...[
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
@@ -398,6 +513,55 @@ class _FriendProfileScreenState extends State<FriendProfileScreen> {
                             style: AppTypography.bodySmall.copyWith(
                               color: AppColors.textMuted,
                             ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      if (!p.isBlockedByMe &&
+                          p.canViewStreaks == true &&
+                          p.achievements.isNotEmpty) ...[
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: AppColors.borderDefault),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Achievements (${p.achievements.length})',
+                                style: AppTypography.titleMedium.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              ...p.achievements.map(
+                                (ach) => Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.emoji_events_rounded,
+                                        size: 18,
+                                        color: AppColors.primary,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          ach.title,
+                                          style: AppTypography.bodySmall
+                                              .copyWith(
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(height: 16),

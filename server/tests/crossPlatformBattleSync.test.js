@@ -33,7 +33,9 @@ const { Battle } = require("../src/models/Battle");
 const BattleSubmission = require("../src/models/BattleSubmission");
 const BattleRating = require("../src/models/BattleRating");
 const { TerminalBattleSession } = require("../src/models/TerminalBattleSession");
+const IncidentResponseSession = require("../src/models/IncidentResponseSession");
 const { XPTransaction } = require("../src/models/XPTransaction");
+const { LearningPointTransaction } = require("../src/models/LearningPointTransaction");
 const { ArenaActivity } = require("../src/models/ArenaActivity");
 const Achievement = require("../src/models/Achievement");
 const UserAchievement = require("../src/models/UserAchievement");
@@ -300,6 +302,7 @@ class InMemoryCollection {
       return this._wrapDoc(this.docs[idx]);
     };
     return {
+      select() { return this; },
       lean: exec,
       exec,
       then(r, j) { return exec().then(r, j); },
@@ -428,6 +431,12 @@ async function runTests() {
     bio: "",
     avatar: "",
     privacy: { showLearningProgress: true, showStreaksAndAchievements: true, showArenaActivity: true },
+    learningPoints: {
+      balance: 0,
+      totalEarned: 0,
+      totalSpent: 0,
+      registrationBonusAwarded: false,
+    },
     arena: { totalXp: 0, level: 1, league: "Bronze" },
     ...d,
   }));
@@ -466,7 +475,13 @@ async function runTests() {
     score: 0,
     ruleProgress: [],
   }));
+  const incSessionsCol = new InMemoryCollection("incidentResponseSessions", () => ({}));
   const xpCol = new InMemoryCollection("xpTransactions");
+  const lpTxCol = new InMemoryCollection(
+    "learningPointTransactions",
+    () => ({}),
+    (docs, doc) => Boolean(doc.idempotencyKey) && docs.some((d) => d.idempotencyKey === doc.idempotencyKey)
+  );
   const arenaActCol = new InMemoryCollection("arenaActivities");
   const achievementsCol = new InMemoryCollection("achievements");
   const userAchCol = new InMemoryCollection("userAchievements");
@@ -491,7 +506,9 @@ async function runTests() {
   wireCollection(BattleSubmission, submissionsCol);
   wireCollection(BattleRating, ratingsCol);
   wireCollection(TerminalBattleSession, termSessionsCol);
+  wireCollection(IncidentResponseSession, incSessionsCol);
   wireCollection(XPTransaction, xpCol);
+  wireCollection(LearningPointTransaction, lpTxCol);
   wireCollection(ArenaActivity, arenaActCol);
   wireCollection(Achievement, achievementsCol);
   wireCollection(UserAchievement, userAchCol);
@@ -501,6 +518,7 @@ async function runTests() {
 
   // Mock aggregates for streak/leaderboard
   XPTransaction.aggregate = async () => [];
+  LearningPointTransaction.aggregate = async () => [];
   Activity.aggregate = async () => [];
 
   // Create Web user (User A), Flutter user (User B), Unauthorized User C
@@ -675,9 +693,11 @@ async function runTests() {
     assert.strictEqual(histA[0].outcome, "win");
     assert.strictEqual(histA[0].myScore, 7);
     assert.strictEqual(histA[0].opponentScore, 5);
+    assert.strictEqual(histA[0].lpAwarded, 10);
     assert.strictEqual(histB[0].outcome, "loss");
     assert.strictEqual(histB[0].myScore, 5);
     assert.strictEqual(histB[0].opponentScore, 7);
+    assert.strictEqual(histB[0].lpAwarded, 0);
     console.log("[PASS] Scenario A & C: Web -> Flutter Quick Battle end-to-end synchronized");
 
     // ------------------------------------------------------------------
