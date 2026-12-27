@@ -12,6 +12,7 @@ const {
   resolveAllowedOrigins,
 } = require("./config/corsConfig");
 const authRoutes = require("./routes/authRoutes");
+const mobileAuthRoutes = require("./routes/mobileAuthRoutes");
 const progressRoutes = require("./routes/progressRoutes");
 const activityRoutes = require("./routes/activityRoutes");
 const quizRoutes = require("./routes/quizRoutes");
@@ -57,6 +58,7 @@ app.use(express.urlencoded({ extended: false, limit: "64kb" }));
 
 // Routes
 app.use("/api/auth", authRoutes);
+app.use("/api/mobile/auth", mobileAuthRoutes);
 app.use("/api/progress", progressRoutes);
 app.use("/api/activity", activityRoutes);
 app.use("/api/quiz", quizRoutes);
@@ -204,18 +206,20 @@ async function startServer() {
     console.error("[Server] Unhandled promise rejection:", reason);
   });
 
-  // Run legacy user migrations in background so HTTP binds immediately
+  // Run legacy user migrations and seed approved testers in background so HTTP binds immediately
   setImmediate(async () => {
     try {
       const User = require("./models/User");
       const { backfillMissingFriendIds } = require("./utils/friendIdGenerator");
       const { ensureDefaultAchievements } = require("./services/arenaService");
+      const { seedApprovedTestersFromEnv } = require("./utils/seedApprovedTesters");
       await User.updateMany(
         { isEmailVerified: { $exists: false } },
         { $set: { isEmailVerified: true } }
       );
       await backfillMissingFriendIds(User);
       await ensureDefaultAchievements();
+      await seedApprovedTestersFromEnv();
     } catch (migErr) {
       console.error("Background migration error:", migErr);
     }

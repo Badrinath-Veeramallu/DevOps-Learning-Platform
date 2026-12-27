@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { GoogleSignInButton } from "../components/GoogleSignInButton";
+import { InviteAuthFlow } from "../components/InviteAuthFlow";
 import { Button } from "../components/Button";
 import { BackgroundGrid } from "../components/BackgroundGrid";
 import { PasswordStrength } from "../components/PasswordStrength";
@@ -30,7 +31,7 @@ export const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const { register, isAuthenticated } = useAuth();
+  const { register, isAuthenticated, isInviteOnly, authModeLoaded } = useAuth();
   const navigate = useNavigate();
 
   // Redirect if user is already logged in
@@ -173,6 +174,27 @@ export const Register = () => {
   const pwStrength = formData.password ? getPasswordStrength(formData.password) : null;
   const pwBorderClass = pwStrength ? `pw-border-${pwStrength}` : "";
   const pwErrorClass  = pwStrength ? `pw-error-${pwStrength}` : "field-error";
+
+  if (!authModeLoaded) {
+    return (
+      <BackgroundGrid className="auth-page-wrapper">
+        <div className="auth-card">
+          <div className="auth-header">
+            <h2>Loading...</h2>
+            <p>Preparing authentication options</p>
+          </div>
+        </div>
+      </BackgroundGrid>
+    );
+  }
+
+  if (isInviteOnly) {
+    return (
+      <BackgroundGrid className="auth-page-wrapper">
+        <InviteAuthFlow redirectTo="/dashboard" />
+      </BackgroundGrid>
+    );
+  }
 
   return (
     <BackgroundGrid className="auth-page-wrapper">

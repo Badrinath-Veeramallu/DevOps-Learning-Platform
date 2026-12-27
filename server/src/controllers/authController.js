@@ -1,7 +1,12 @@
 const jwt = require("jsonwebtoken");
 const { OAuth2Client } = require("google-auth-library");
 const User = require("../models/User");
+const ApprovedTester = require("../models/ApprovedTester");
 const OtpVerification = require("../models/OtpVerification");
+const {
+  isInviteOnlyMode,
+  getAllowedAndroidGoogleClientIds,
+} = require("../config/authMode");
 const {
   generateOtp,
   hashOtp,
@@ -66,6 +71,14 @@ const getGoogleOAuthClient = (clientId) => {
  */
 const register = async (req, res) => {
   try {
+    if (isInviteOnlyMode() && !req.isVerifiedMobileRoute) {
+      return res.status(403).json({
+        success: false,
+        code: "INVITE_ONLY_MODE",
+        message: "Open registration is currently disabled. LearnOps is in invite-only testing mode.",
+      });
+    }
+
     const { name, email, password, username: rawUsername } = req.body;
 
     // 1. Validate mandatory fields
@@ -494,10 +507,29 @@ const login = async (req, res) => {
     // 2. Normalize email
     const normalizedEmail = email.toLowerCase().trim();
 
-    // 3. Find user and explicitly include password
+    // 3. Enforce invite-only restriction unconditionally on shared /api/auth/login
+    const isInviteRestricted = isInviteOnlyMode() && !req.isVerifiedMobileRoute;
+
+    // 4. Find user and explicitly include password
     const user = await User.findOne({ email: normalizedEmail }).select("+password");
 
-    // 4. Generic 401 error if user not found (prevents account enumeration)
+    if (isInviteRestricted) {
+      const approvedDoc = await ApprovedTester.findOne({
+        email: normalizedEmail,
+        status: "active",
+      })
+        .select("_id")
+        .lean();
+      if (!approvedDoc && user?.role !== "admin") {
+        return res.status(403).json({
+          success: false,
+          code: "INVITE_ONLY_ACCESS_DENIED",
+          message: "Access is restricted to invited testers. Please use an invited email.",
+        });
+      }
+    }
+
+    // 5. Generic 401 error if user not found (prevents account enumeration)
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -619,6 +651,21 @@ const googleLogin = async (req, res) => {
         success: false,
         message: "Unable to retrieve user information from Google",
       });
+    }
+
+    // In invite_only mode, only allow cryptographically verified Android OAuth client tokens (azp)
+    if (isInviteOnlyMode()) {
+      const allowedAndroidIds = getAllowedAndroidGoogleClientIds();
+      const isVerifiedAndroidToken = Boolean(
+        payload.azp && allowedAndroidIds.includes(payload.azp)
+      );
+      if (!isVerifiedAndroidToken) {
+        return res.status(403).json({
+          success: false,
+          code: "INVITE_ONLY_MODE",
+          message: "Google Sign-In is disabled on the web during invite-only testing.",
+        });
+      }
     }
 
     if (!payload.email_verified) {
@@ -939,4 +986,6 @@ module.exports = {
   updateProfile,
   checkUsernameAvailability,
   setUsername,
+  buildSafeAuthUser,
+  generateToken,
 };

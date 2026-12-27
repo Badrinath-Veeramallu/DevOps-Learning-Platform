@@ -1,0 +1,642 @@
+const jwt = require("jsonwebtoken");
+const User = require("../models/User");
+const ApprovedTester = require("../models/ApprovedTester");
+const OtpVerification = require("../models/OtpVerification");
+const { getAuthMode, isInviteOnlyMode } = require("../config/authMode");
+const {
+  generateOtp,
+  hashOtp,
+  verifyOtpHash,
+  RESEND_COOLDOWN_MS,
+  MAX_ATTEMPTS,
+} = require("../utils/otpUtils");
+const { sendOtpEmail } = require("../utils/emailService");
+const {
+  ensureUserHasFriendId,
+  validateUsername,
+} = require("../utils/friendIdGenerator");
+const { awardRegistrationBonus } = require("../services/learningPointsService");
+const { buildSafeAuthUser, generateToken } = require("./authController");
+
+const INVITE_OTP_EXPIRY_MS = 5 * 60 * 1000; // 5 minutes
+const SETUP_TOKEN_EXPIRES_IN = "15m";
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const STRONG_PW_REGEX =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/;
+
+function normalizeEmail(email) {
+  return typeof email === "string" ? email.trim().toLowerCase() : "";
+}
+
+/**
+ * Checks whether an email is authorized for invite-only web access:
+ * either present in ApprovedTester with status "active", or an existing admin User.
+ */
+async function isEmailInviteAuthorized(normalizedEmail) {
+  if (!normalizedEmail || !EMAIL_REGEX.test(normalizedEmail)) {
+    return false;
+  }
+
+  const [approvedDoc, adminUser] = await Promise.all([
+    ApprovedTester.findOne({ email: normalizedEmail, status: "active" }).select("_id").lean(),
+    User.findOne({ email: normalizedEmail, role: "admin" }).select("_id").lean(),
+  ]);
+
+  return Boolean(approvedDoc || adminUser);
+}
+
+/**
+ * @desc    Return current web authentication mode without exposing allowlist data
+ * @route   GET /api/auth/mode
+ * @access  Public
+ */
+const getAuthModeConfig = async (req, res) => {
+  return res.status(200).json({
+    success: true,
+    authMode: getAuthMode(),
+  });
+};
+
+/**
+ * @desc    Check if email is on the invite allowlist and send a 6-digit OTP (5-min expiry)
+ * @route   POST /api/auth/invite/request-otp
+ * @access  Public (Invite-only web flow)
+ */
+const requestInviteOtp = async (req, res) => {
+  try {
+    if (!isInviteOnlyMode()) {
+      return res.status(400).json({
+        success: false,
+        message: "Invite-only authentication is not currently active.",
+      });
+    }
+
+    const normalizedEmail = normalizeEmail(req.body?.email);
+    if (!normalizedEmail || !EMAIL_REGEX.test(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid email address.",
+      });
+    }
+
+    const authorized = await isEmailInviteAuthorized(normalizedEmail);
+    if (!authorized) {
+      return res.status(403).json({
+        success: false,
+        code: "INVITE_ONLY_ACCESS_DENIED",
+        message:
+          "This email is not on the invited tester list. Please contact an administrator for access.",
+      });
+    }
+
+    // Enforce 60-second resend cooldown
+    const latestOtp = await OtpVerification.findOne({
+      email: normalizedEmail,
+      purpose: "invite_otp",
+    }).sort({ createdAt: -1 });
+
+    if (latestOtp && latestOtp.lastSentAt) {
+      const elapsedMs = Date.now() - latestOtp.lastSentAt.getTime();
+      if (elapsedMs < RESEND_COOLDOWN_MS) {
+        const retryAfterSeconds = Math.ceil((RESEND_COOLDOWN_MS - elapsedMs) / 1000);
+        return res.status(429).json({
+          success: false,
+          message: `Please wait ${retryAfterSeconds} seconds before requesting another verification code.`,
+          retryAfterSeconds,
+        });
+      }
+    }
+
+    const otp = generateOtp();
+    const otpHash = hashOtp(otp, normalizedEmail);
+
+    // Invalidate prior unconsumed invite OTPs for this email
+    await OtpVerification.updateMany(
+      { email: normalizedEmail, purpose: "invite_otp", isConsumed: false },
+      { $set: { isConsumed: true } }
+    );
+
+    const otpRecord = await OtpVerification.create({
+      email: normalizedEmail,
+      purpose: "invite_otp",
+      otpHash,
+      expiresAt: new Date(Date.now() + INVITE_OTP_EXPIRY_MS),
+      attempts: 0,
+      lastSentAt: new Date(),
+      isConsumed: false,
+    });
+
+    try {
+      await sendOtpEmail(normalizedEmail, otp);
+    } catch (mailError) {
+      await OtpVerification.deleteOne({ _id: otpRecord._id }).catch(() => {});
+      return res.status(503).json({
+        success: false,
+        code: mailError.code || "EMAIL_SEND_FAILED",
+        message:
+          "Unable to send verification email right now. Please try again in a moment.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Verification code sent to your email.",
+      email: normalizedEmail,
+      expiresInSeconds: Math.floor(INVITE_OTP_EXPIRY_MS / 1000),
+      resendCooldownSeconds: Math.floor(RESEND_COOLDOWN_MS / 1000),
+    });
+  } catch (error) {
+    console.error("Request invite OTP error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error while sending verification code.",
+    });
+  }
+};
+
+/**
+ * @desc    Verify 6-digit invite OTP; signs in existing password users or issues setupToken
+ * @route   POST /api/auth/invite/verify-otp
+ * @access  Public (Invite-only web flow)
+ */
+const verifyInviteOtp = async (req, res) => {
+  try {
+    if (!isInviteOnlyMode()) {
+      return res.status(400).json({
+        success: false,
+        message: "Invite-only authentication is not currently active.",
+      });
+    }
+
+    const normalizedEmail = normalizeEmail(req.body?.email);
+    const otp = typeof req.body?.otp === "string" ? req.body.otp.trim() : "";
+
+    if (!normalizedEmail || !EMAIL_REGEX.test(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid email address.",
+      });
+    }
+
+    if (!/^\d{6}$/.test(otp)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid 6-digit verification code.",
+      });
+    }
+
+    const authorized = await isEmailInviteAuthorized(normalizedEmail);
+    if (!authorized) {
+      return res.status(403).json({
+        success: false,
+        code: "INVITE_ONLY_ACCESS_DENIED",
+        message: "This email is no longer authorized for invite-only access.",
+      });
+    }
+
+    const otpRecord = await OtpVerification.findOne({
+      email: normalizedEmail,
+      purpose: "invite_otp",
+      isConsumed: false,
+    }).sort({ createdAt: -1 });
+
+    if (!otpRecord) {
+      return res.status(400).json({
+        success: false,
+        message: "No active verification code found. Please request a new code.",
+      });
+    }
+
+    if (Date.now() > otpRecord.expiresAt.getTime()) {
+      await OtpVerification.updateOne(
+        { _id: otpRecord._id },
+        { $set: { isConsumed: true } }
+      );
+      return res.status(400).json({
+        success: false,
+        message: "Verification code has expired. Please request a new code.",
+      });
+    }
+
+    if (otpRecord.attempts >= MAX_ATTEMPTS) {
+      return res.status(429).json({
+        success: false,
+        message: "Maximum verification attempts exceeded. Please request a new code.",
+      });
+    }
+
+    const isValidOtp = verifyOtpHash(otp, normalizedEmail, otpRecord.otpHash);
+    if (!isValidOtp) {
+      const updated = await OtpVerification.findByIdAndUpdate(
+        otpRecord._id,
+        { $inc: { attempts: 1 } },
+        { new: true }
+      );
+      const remaining = Math.max(0, MAX_ATTEMPTS - (updated?.attempts || 0));
+      return res.status(400).json({
+        success: false,
+        message:
+          remaining > 0
+            ? `Invalid verification code. ${remaining} attempt(s) remaining.`
+            : "Maximum verification attempts exceeded. Please request a new code.",
+        attemptsRemaining: remaining,
+      });
+    }
+
+    const consumedRecord = await OtpVerification.findOneAndUpdate(
+      { _id: otpRecord._id, isConsumed: false },
+      { $set: { isConsumed: true } },
+      { new: true }
+    );
+
+    if (!consumedRecord) {
+      return res.status(400).json({
+        success: false,
+        message: "Verification code has already been used. Please request a new code.",
+      });
+    }
+
+    await ApprovedTester.updateOne(
+      { email: normalizedEmail, status: "active" },
+      { $set: { lastVerifiedAt: new Date() } }
+    );
+
+    // Check if an account already exists for this email
+    const existingUser = await User.findOne({ email: normalizedEmail }).select("+password");
+
+    if (existingUser && !existingUser.isEmailVerified) {
+      return res.status(403).json({
+        success: false,
+        code: "EMAIL_NOT_VERIFIED",
+        isEmailVerified: false,
+        message: "This existing account is not email-verified. Please verify your account through the standard verification flow before signing in.",
+      });
+    }
+
+    if (existingUser && existingUser.password) {
+      // Existing verified user with a password: authenticate directly without altering password or data
+      await ensureUserHasFriendId(User, existingUser);
+      const token = generateToken(existingUser._id);
+
+      return res.status(200).json({
+        success: true,
+        verified: true,
+        requiresPasswordSetup: false,
+        message: "Verification successful. Welcome back!",
+        token,
+        user: buildSafeAuthUser(existingUser),
+      });
+    }
+
+    // New user OR existing Google-only user without a local password -> issue short-lived setup token
+    const setupToken = jwt.sign(
+      {
+        email: normalizedEmail,
+        purpose: "invite_password_setup",
+        isExistingUser: Boolean(existingUser),
+      },
+      process.env.JWT_SECRET,
+      {
+        algorithm: "HS256",
+        expiresIn: SETUP_TOKEN_EXPIRES_IN,
+      }
+    );
+
+    return res.status(200).json({
+      success: true,
+      verified: true,
+      requiresPasswordSetup: true,
+      isExistingUser: Boolean(existingUser),
+      email: normalizedEmail,
+      name: existingUser?.name || "",
+      username: existingUser?.username || "",
+      setupToken,
+      message: existingUser
+        ? "Email verified. Please create a password to complete your web access."
+        : "Email verified. Please create your password to finish setting up your account.",
+    });
+  } catch (error) {
+    console.error("Verify invite OTP error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error while verifying code.",
+    });
+  }
+};
+
+/**
+ * @desc    Complete invite-only onboarding by creating a password (new user or passwordless existing user)
+ * @route   POST /api/auth/invite/complete
+ * @access  Public (requires signed setupToken from verifyInviteOtp)
+ */
+const completeInviteAuth = async (req, res) => {
+  try {
+    if (!isInviteOnlyMode()) {
+      return res.status(400).json({
+        success: false,
+        message: "Invite-only authentication is not currently active.",
+      });
+    }
+
+    const setupToken = typeof req.body?.setupToken === "string" ? req.body.setupToken.trim() : "";
+    const password = typeof req.body?.password === "string" ? req.body.password : "";
+    const rawName = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+    const rawUsername = typeof req.body?.username === "string" ? req.body.username.trim().toLowerCase() : "";
+
+    if (!setupToken) {
+      return res.status(400).json({
+        success: false,
+        message: "Verification session token is required. Please verify your code again.",
+      });
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(setupToken, process.env.JWT_SECRET, {
+        algorithms: ["HS256"],
+      });
+    } catch {
+      return res.status(401).json({
+        success: false,
+        message: "Your verification session has expired. Please request a new code.",
+      });
+    }
+
+    if (!decoded || decoded.purpose !== "invite_password_setup" || !decoded.email) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid verification session token.",
+      });
+    }
+
+    const normalizedEmail = normalizeEmail(decoded.email);
+    const authorized = await isEmailInviteAuthorized(normalizedEmail);
+    if (!authorized) {
+      return res.status(403).json({
+        success: false,
+        code: "INVITE_ONLY_ACCESS_DENIED",
+        message: "This email is no longer authorized for invite-only access.",
+      });
+    }
+
+    if (!password || !STRONG_PW_REGEX.test(password)) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Password must be at least 8 characters long and include uppercase, lowercase, a number, and a special character.",
+      });
+    }
+
+    let user = await User.findOne({ email: normalizedEmail }).select("+password");
+    let isNewUser = false;
+
+    if (user) {
+      if (!user.isEmailVerified) {
+        return res.status(403).json({
+          success: false,
+          code: "EMAIL_NOT_VERIFIED",
+          isEmailVerified: false,
+          message: "This existing account is not email-verified. Access denied.",
+        });
+      }
+
+      // Never overwrite an existing password
+      if (user.password) {
+        return res.status(409).json({
+          success: false,
+          message:
+            "This account already has a password configured. Please sign in with OTP or your existing password.",
+        });
+      }
+
+      if (!user.username || (rawUsername && rawUsername !== user.username)) {
+        const usernameCheck = validateUsername(rawUsername);
+        if (!usernameCheck.valid) {
+          return res.status(400).json({
+            success: false,
+            code: "INVALID_USERNAME",
+            message: usernameCheck.message,
+          });
+        }
+
+        const taken = await User.findOne({
+          username: usernameCheck.username,
+          _id: { $ne: user._id },
+        })
+          .select("_id")
+          .lean();
+        if (taken) {
+          return res.status(409).json({
+            success: false,
+            code: "USERNAME_TAKEN",
+            message: "This username is already taken. Please choose another.",
+          });
+        }
+        user.username = usernameCheck.username;
+      }
+
+      user.password = password;
+      await user.save();
+      await ensureUserHasFriendId(User, user);
+    } else {
+      const usernameCheck = validateUsername(rawUsername);
+      if (!usernameCheck.valid) {
+        return res.status(400).json({
+          success: false,
+          code: "INVALID_USERNAME",
+          message: usernameCheck.message,
+        });
+      }
+
+      const taken = await User.findOne({ username: usernameCheck.username })
+        .select("_id")
+        .lean();
+      if (taken) {
+        return res.status(409).json({
+          success: false,
+          code: "USERNAME_TAKEN",
+          message: "This username is already taken. Please choose another.",
+        });
+      }
+
+      const derivedName = rawName || normalizedEmail.split("@")[0].slice(0, 50);
+      if (derivedName.length < 2 || derivedName.length > 50) {
+        return res.status(400).json({
+          success: false,
+          message: "Name must be between 2 and 50 characters.",
+        });
+      }
+
+      user = await User.create({
+        name: derivedName,
+        email: normalizedEmail,
+        username: usernameCheck.username,
+        password,
+        authProvider: "local",
+        isEmailVerified: true,
+      });
+
+      await ensureUserHasFriendId(User, user);
+      await awardRegistrationBonus(user._id);
+      isNewUser = true;
+    }
+
+    const token = generateToken(user._id);
+
+    return res.status(isNewUser ? 201 : 200).json({
+      success: true,
+      message: isNewUser
+        ? "Account created successfully. Welcome to LearnOps!"
+        : "Password set successfully. Welcome back!",
+      token,
+      user: buildSafeAuthUser(user),
+    });
+  } catch (error) {
+    console.error("Complete invite auth error:", error);
+    if (error.code === 11000) {
+      const isUsernameDup = error.keyPattern && error.keyPattern.username;
+      return res.status(409).json({
+        success: false,
+        code: isUsernameDup ? "USERNAME_TAKEN" : "DUPLICATE_ACCOUNT",
+        message: isUsernameDup
+          ? "This username is already taken. Please choose another."
+          : "An account with this email already exists.",
+      });
+    }
+    if (error.name === "ValidationError") {
+      const firstMsg = Object.values(error.errors).map((e) => e.message)[0];
+      return res.status(400).json({
+        success: false,
+        message: firstMsg || "Invalid account details provided.",
+      });
+    }
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error while completing account setup.",
+    });
+  }
+};
+
+/**
+ * @desc    List all approved/revoked testers (Admin only)
+ * @route   GET /api/auth/approved-testers
+ * @access  Private (Admin)
+ */
+const listApprovedTesters = async (req, res) => {
+  try {
+    const testers = await ApprovedTester.find({})
+      .sort({ createdAt: -1 })
+      .populate("addedBy", "name email")
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      testers,
+    });
+  } catch (error) {
+    console.error("List approved testers error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch approved testers.",
+    });
+  }
+};
+
+/**
+ * @desc    Add or re-activate an approved tester email (Admin only)
+ * @route   POST /api/auth/approved-testers
+ * @access  Private (Admin)
+ */
+const addApprovedTester = async (req, res) => {
+  try {
+    const normalizedEmail = normalizeEmail(req.body?.email);
+    const notes = typeof req.body?.notes === "string" ? req.body.notes.trim().slice(0, 200) : "";
+
+    if (!normalizedEmail || !EMAIL_REGEX.test(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid email address.",
+      });
+    }
+
+    const tester = await ApprovedTester.findOneAndUpdate(
+      { email: normalizedEmail },
+      {
+        $set: {
+          email: normalizedEmail,
+          status: "active",
+          notes,
+          addedBy: req.user._id,
+        },
+      },
+      { upsert: true, new: true, runValidators: true }
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: `${normalizedEmail} has been approved for invite-only access.`,
+      tester,
+    });
+  } catch (error) {
+    console.error("Add approved tester error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to add approved tester.",
+    });
+  }
+};
+
+/**
+ * @desc    Revoke an approved tester email (Admin only)
+ * @route   DELETE /api/auth/approved-testers/:email
+ * @access  Private (Admin)
+ */
+const revokeApprovedTester = async (req, res) => {
+  try {
+    const normalizedEmail = normalizeEmail(decodeURIComponent(req.params.email || ""));
+
+    if (!normalizedEmail || !EMAIL_REGEX.test(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid email address.",
+      });
+    }
+
+    const tester = await ApprovedTester.findOneAndUpdate(
+      { email: normalizedEmail },
+      { $set: { status: "revoked" } },
+      { new: true }
+    );
+
+    if (!tester) {
+      return res.status(404).json({
+        success: false,
+        message: "Tester email not found in allowlist.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Access revoked for ${normalizedEmail}.`,
+      tester,
+    });
+  } catch (error) {
+    console.error("Revoke approved tester error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to revoke tester access.",
+    });
+  }
+};
+
+module.exports = {
+  INVITE_OTP_EXPIRY_MS,
+  isEmailInviteAuthorized,
+  getAuthModeConfig,
+  requestInviteOtp,
+  verifyInviteOtp,
+  completeInviteAuth,
+  listApprovedTesters,
+  addApprovedTester,
+  revokeApprovedTester,
+};

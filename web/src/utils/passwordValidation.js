@@ -26,8 +26,8 @@ export const PASSWORD_RULES = [
   },
   {
     id: 'special',
-    label: 'One special character (e.g. @, #, $, !)',
-    test: (p) => /[@#$!%&*^()_+=\-{}[\]|\\:;"'<>,.?/~`]/.test(p),
+    label: 'At least one special character (e.g. !, @, #, $, %)',
+    test: (p) => /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(p),
   },
 ];
 
