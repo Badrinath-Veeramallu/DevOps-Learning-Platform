@@ -40,6 +40,29 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Run stateless backend verification tests
+        working-directory: server
+        env:
+          NODE_ENV: test
+          JWT_SECRET: github-actions-ci-test-secret
+        run: |
+          node test_cors_policy_suite.js
+          node test_production_readiness_suite.js
+          node test_token_revocation_suite.js
+          node test_quiz_suite.js
+          node tests/battleAuditFixes.test.js
+
       - name: Configure AWS credentials using GitHub OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -60,7 +83,7 @@ jobs:
       - name: Build and push Docker image
         id: image
         env:
-          IMAGE_TAG: ${{ github.sha }}-${{ github.run_number }}
+          IMAGE_TAG: ${{ github.sha }}-${{ github.run_number }}-${{ github.run_attempt }}
         run: |
           IMAGE_URI="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY:$IMAGE_TAG"
 
@@ -141,7 +164,18 @@ jobs:
             --environment-name "$EB_ENVIRONMENT" \
             --region "$AWS_REGION"
 
-      - name: Verify production health
+      - name: Dump Elastic Beanstalk events on failure
+        if: failure()
+        run: |
+          aws elasticbeanstalk describe-events \
+            --application-name "$EB_APPLICATION" \
+            --environment-name "$EB_ENVIRONMENT" \
+            --region "$AWS_REGION" \
+            --max-items 25 \
+            --query 'Events[*].[EventDate,Severity,Message]' \
+            --output table
+
+      - name: Verify production health and Socket.IO
         run: |
           aws elasticbeanstalk describe-environments \
             --application-name "$EB_APPLICATION" \
@@ -150,5 +184,45 @@ jobs:
             --query 'Environments[0].[Status,Health,HealthStatus,VersionLabel]' \
             --output table
 
-          curl --fail --silent --show-error \
-            https://api.learnops.co.in/api/health/ready
+          HEALTH_OK=false
+          for i in $(seq 1 12); do
+            if HEALTH_BODY=$(curl --fail --silent --show-error https://api.learnops.co.in/api/health/ready); then
+              echo "Health check attempt $i succeeded: $HEALTH_BODY"
+              HEALTH_OK=true
+              break
+            fi
+            echo "Health check attempt $i failed; retrying in 5s..."
+            sleep 5
+          done
+          if [ "$HEALTH_OK" != "true" ]; then
+            echo "Production /api/health/ready check failed after 12 attempts."
+            exit 1
+          fi
+
+          SOCKET_OK=false
+          for i in $(seq 1 6); do
+            if SOCKET_BODY=$(curl --fail --silent --show-error "https://api.learnops.co.in/socket.io/?EIO=4&transport=polling") && node -e '
+              const packets = (process.argv[1] || "").split("\x1e");
+              const ok = packets.some((pkt) => {
+                const start = pkt.indexOf("{");
+                if (start === -1) return false;
+                try {
+                  const data = JSON.parse(pkt.slice(start));
+                  return Array.isArray(data.upgrades) && data.upgrades.includes("websocket");
+                } catch {
+                  return false;
+                }
+              });
+              process.exit(ok ? 0 : 1);
+            ' "$SOCKET_BODY"; then
+              echo "Socket.IO handshake attempt $i succeeded."
+              SOCKET_OK=true
+              break
+            fi
+            echo "Socket.IO handshake attempt $i failed; retrying in 5s..."
+            sleep 5
+          done
+          if [ "$SOCKET_OK" != "true" ]; then
+            echo "Production Socket.IO polling handshake check failed."
+            exit 1
+          fi
