@@ -78,7 +78,7 @@ jobs:
         env:
           IMAGE_URI: ${{ steps.image.outputs.uri }}
         run: |
-          VERSION_LABEL="gha-${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}"
+          VERSION_LABEL="gha-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}-${GITHUB_SHA::7}"
           BUNDLE_DIR="$RUNNER_TEMP/eb-bundle"
 
           mkdir -p "$BUNDLE_DIR"
