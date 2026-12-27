@@ -3,15 +3,14 @@ import 'package:flutter/foundation.dart';
 /// Configuration for backend API connectivity across mobile environments.
 ///
 /// Networking & Base URLs:
-/// - Default production deployed backend: `https://devops-learning-platform-a4yy.onrender.com/api`
+/// - Default production deployed backend: `https://api.learnops.co.in/api`
 /// - You can override this at compile-time for local development using:
 ///   `flutter run -d <DEVICE_ID> --dart-define=API_URL=http://<YOUR_IP>:5000/api`
 class AppConfig {
   AppConfig._();
 
-  /// Production deployed backend URL on Render
-  static const String defaultProductionUrl =
-      'https://devops-learning-platform-a4yy.onrender.com/api';
+  /// Production deployed backend URL on AWS Elastic Beanstalk
+  static const String defaultProductionUrl = 'https://api.learnops.co.in/api';
 
   /// Legacy local development LAN URL fallback (never used automatically in release builds)
   static const String defaultLanBaseUrl = 'http://172.16.4.29:5000/api';

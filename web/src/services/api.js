@@ -10,6 +10,7 @@
  */
 
 const DEV_DEFAULT_API_URL = "http://localhost:5000/api";
+const PROD_DEFAULT_API_URL = "https://api.learnops.co.in/api";
 
 function isLocalhostUrl(rawUrl) {
   return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(
@@ -25,18 +26,15 @@ export function resolveApiBaseUrl() {
   if (configured) {
     if (import.meta.env.PROD && isLocalhostUrl(configured)) {
       console.error(
-        "[Config] Production build cannot use a localhost VITE_API_URL; API requests are disabled."
+        "[Config] Production build cannot use a localhost VITE_API_URL; falling back to production API."
       );
-      return "";
+      return PROD_DEFAULT_API_URL;
     }
     return configured;
   }
 
   if (import.meta.env.PROD) {
-    console.error(
-      "[Config] VITE_API_URL is not configured for production build; API requests are disabled."
-    );
-    return "";
+    return PROD_DEFAULT_API_URL;
   }
 
   return DEV_DEFAULT_API_URL;

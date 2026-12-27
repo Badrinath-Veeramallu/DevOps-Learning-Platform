@@ -26,3 +26,19 @@ powershell.bat
 
 # Firebase Admin credentials
 server/firebase-service-account.json
+
+# Terraform configuration and local-state protection
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform_backup_24Dec/
+terraform-state*.json
+*.backup
+
+# Local deployment artifacts
+*.zip
+
+# Local accidental artifacts
+/node
+/server@1.0.0

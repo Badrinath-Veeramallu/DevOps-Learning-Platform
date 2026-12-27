@@ -928,6 +928,24 @@ const logout = async (req, res) => {
   }
 };
 
+/**
+ * @desc    Return non-sensitive public auth configuration (Google OAuth Client ID)
+ * @route   GET /api/auth/public-config
+ * @access  Public
+ */
+const getPublicAuthConfig = (req, res) => {
+  const rawClientId = String(process.env.GOOGLE_CLIENT_ID || "").trim();
+  const googleClientId =
+    rawClientId && !rawClientId.includes("your_google_client_id")
+      ? rawClientId
+      : null;
+
+  return res.status(200).json({
+    success: true,
+    googleClientId,
+  });
+};
+
 module.exports = {
   register,
   verifyEmail,
@@ -939,4 +957,5 @@ module.exports = {
   updateProfile,
   checkUsernameAvailability,
   setUsername,
+  getPublicAuthConfig,
 };

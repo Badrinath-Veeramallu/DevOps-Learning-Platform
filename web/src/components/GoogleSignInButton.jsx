@@ -1,11 +1,35 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../context/useAuth";
 import { useNavigate, useLocation } from "react-router-dom";
+import { resolveApiBaseUrl } from "../services/api";
 import {
   clearGoogleCredentialHandler,
   ensureGoogleIdentityInitialized,
   loadGoogleGsiScript,
 } from "../services/googleGsi";
+
+let cachedPublicGoogleClientId = null;
+let pendingPublicConfigFetch = null;
+
+async function fetchPublicGoogleClientId() {
+  if (cachedPublicGoogleClientId) return cachedPublicGoogleClientId;
+  const apiBase = resolveApiBaseUrl();
+  if (!apiBase) return null;
+  if (!pendingPublicConfigFetch) {
+    pendingPublicConfigFetch = fetch(`${apiBase}/auth/public-config`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const id = String(data?.googleClientId || "").trim();
+        cachedPublicGoogleClientId = id || null;
+        return cachedPublicGoogleClientId;
+      })
+      .catch(() => null)
+      .finally(() => {
+        pendingPublicConfigFetch = null;
+      });
+  }
+  return pendingPublicConfigFetch;
+}
 
 /**
  * Google Sign-In Component using Google Identity Services (GIS)
@@ -21,8 +45,25 @@ export const GoogleSignInButton = ({ text = "continue_with" }) => {
   const [loading, setLoading] = useState(false);
   const [isWakingUp, setIsWakingUp] = useState(false);
 
-  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  const envGoogleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  const hasBuildClientId =
+    Boolean(envGoogleClientId) && !envGoogleClientId.includes("your_google_client_id");
+  const [resolvedClientId, setResolvedClientId] = useState(() =>
+    hasBuildClientId ? envGoogleClientId : cachedPublicGoogleClientId || ""
+  );
+  const googleClientId = hasBuildClientId ? envGoogleClientId : resolvedClientId;
   const from = location.state?.from?.pathname || "/dashboard";
+
+  useEffect(() => {
+    if (hasBuildClientId || !import.meta.env.PROD || resolvedClientId) return;
+    let active = true;
+    fetchPublicGoogleClientId().then((id) => {
+      if (active && id) setResolvedClientId(id);
+    });
+    return () => {
+      active = false;
+    };
+  }, [hasBuildClientId, resolvedClientId]);
 
   useEffect(() => {
     authActionsRef.current = { googleLogin, navigate, from };

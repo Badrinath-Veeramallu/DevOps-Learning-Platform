@@ -1,0 +1,154 @@
+name: Deploy Backend to AWS Elastic Beanstalk
+
+on:
+  push:
+    branches:
+      - aws-deployment
+    paths:
+      - "server/**"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "Dockerrun.aws.json"
+      - ".ebextensions/**"
+      - ".platform/**"
+      - ".github/workflows/backend-deploy.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: backend-production
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-south-1
+  AWS_ACCOUNT_ID: "190170293161"
+  ECR_REPOSITORY: devops-backend
+  EB_APPLICATION: devops-learning-platform
+  EB_ENVIRONMENT: devops-learning-platform-prod
+  EB_BUCKET: devops-learning-platform-eb-bundles-190170293161-ap-south-1
+
+jobs:
+  deploy:
+    name: Build, Push and Deploy Backend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials using GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::190170293161:role/GitHubActions-DevOpsDeploymentRole
+          aws-region: ap-south-1
+
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
+
+      - name: Login to Amazon ECR
+        run: |
+          aws ecr get-login-password --region "$AWS_REGION" |
+            docker login \
+              --username AWS \
+              --password-stdin \
+              "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+
+      - name: Build and push Docker image
+        id: image
+        env:
+          IMAGE_TAG: ${{ github.sha }}-${{ github.run_number }}
+        run: |
+          IMAGE_URI="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY:$IMAGE_TAG"
+
+          docker build \
+            --pull \
+            -t "$IMAGE_URI" \
+            .
+
+          docker push "$IMAGE_URI"
+
+          echo "uri=$IMAGE_URI" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare Elastic Beanstalk deployment bundle
+        id: bundle
+        env:
+          IMAGE_URI: ${{ steps.image.outputs.uri }}
+        run: |
+          VERSION_LABEL="gha-${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}"
+          BUNDLE_DIR="$RUNNER_TEMP/eb-bundle"
+
+          mkdir -p "$BUNDLE_DIR"
+
+          cp -R .ebextensions "$BUNDLE_DIR/"
+          cp -R .platform "$BUNDLE_DIR/"
+
+          jq -n \
+            --arg image "$IMAGE_URI" \
+            '{
+              AWSEBDockerrunVersion: "1",
+              Image: {
+                Name: $image,
+                Update: "true"
+              },
+              Ports: [
+                {
+                  ContainerPort: 5000
+                }
+              ]
+            }' > "$BUNDLE_DIR/Dockerrun.aws.json"
+
+          cd "$BUNDLE_DIR"
+          zip -r "$RUNNER_TEMP/backend-deployment.zip" .
+
+          echo "version=$VERSION_LABEL" >> "$GITHUB_OUTPUT"
+
+      - name: Upload deployment bundle to S3
+        env:
+          VERSION_LABEL: ${{ steps.bundle.outputs.version }}
+        run: |
+          aws s3 cp \
+            "$RUNNER_TEMP/backend-deployment.zip" \
+            "s3://$EB_BUCKET/deployments/$VERSION_LABEL.zip"
+
+      - name: Create Elastic Beanstalk application version
+        env:
+          VERSION_LABEL: ${{ steps.bundle.outputs.version }}
+        run: |
+          aws elasticbeanstalk create-application-version \
+            --application-name "$EB_APPLICATION" \
+            --version-label "$VERSION_LABEL" \
+            --source-bundle \
+              S3Bucket="$EB_BUCKET",S3Key="deployments/$VERSION_LABEL.zip" \
+            --region "$AWS_REGION"
+
+      - name: Deploy to production environment
+        env:
+          VERSION_LABEL: ${{ steps.bundle.outputs.version }}
+        run: |
+          aws elasticbeanstalk update-environment \
+            --application-name "$EB_APPLICATION" \
+            --environment-name "$EB_ENVIRONMENT" \
+            --version-label "$VERSION_LABEL" \
+            --region "$AWS_REGION"
+
+      - name: Wait for deployment to finish
+        run: |
+          aws elasticbeanstalk wait environment-updated \
+            --environment-name "$EB_ENVIRONMENT" \
+            --region "$AWS_REGION"
+
+      - name: Verify production health
+        run: |
+          aws elasticbeanstalk describe-environments \
+            --application-name "$EB_APPLICATION" \
+            --environment-names "$EB_ENVIRONMENT" \
+            --region "$AWS_REGION" \
+            --query 'Environments[0].[Status,Health,HealthStatus,VersionLabel]' \
+            --output table
+
+          curl --fail --silent --show-error \
+            https://api.learnops.co.in/api/health/ready

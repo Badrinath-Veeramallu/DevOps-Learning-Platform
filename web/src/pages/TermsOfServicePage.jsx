@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 
 const LAST_UPDATED = "December 23, 2026";
-const PLATFORM_URL = "https://dev-ops-learning-platform-360.vercel.app";
-const CONTACT_EMAIL = "[legal-contact@your-domain.example]";
+const PLATFORM_URL = "https://learnops.co.in";
+const CONTACT_EMAIL = "devopslearningplatform@gmail.com";
 
 export const TermsOfServicePage = () => {
   return (

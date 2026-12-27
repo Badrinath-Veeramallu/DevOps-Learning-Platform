@@ -1,0 +1,70 @@
+name: Deploy Frontend to AWS
+
+on:
+  push:
+    branches:
+      - aws-deployment
+    paths:
+      - "web/**"
+      - ".github/workflows/frontend-deploy.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: frontend-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build and Deploy Frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Run frontend lint
+        working-directory: web
+        run: npm run lint
+
+      - name: Build frontend
+        working-directory: web
+        env:
+          VITE_API_URL: https://api.learnops.co.in/api
+        run: npm run build
+
+      - name: Configure AWS credentials using GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::190170293161:role/GitHubActions-DevOpsDeploymentRole
+          aws-region: ap-south-1
+
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
+
+      - name: Deploy frontend to S3
+        run: |
+          aws s3 sync web/dist \
+            s3://devops-learning-platform-frontend-190170293161-ap-south-1 \
+            --delete
+
+      - name: Invalidate CloudFront cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id E1FYSGTKH3TH61 \
+            --paths "/*"

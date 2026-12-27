@@ -11,6 +11,7 @@ const {
   updateProfile,
   checkUsernameAvailability,
   setUsername,
+  getPublicAuthConfig,
 } = require("../controllers/authController");
 const { protect } = require("../middleware/authMiddleware");
 const { createRateLimiter } = require("../middleware/rateLimiter");
@@ -53,6 +54,7 @@ const usernameCheckLimiter = createRateLimiter({
 });
 
 // Public routes
+router.get("/public-config", getPublicAuthConfig);
 router.get("/username-available", usernameCheckLimiter, checkUsernameAvailability);
 router.post("/register", registerLimiter, register);
 router.post("/verify-email", verifyLimiter, verifyEmail);

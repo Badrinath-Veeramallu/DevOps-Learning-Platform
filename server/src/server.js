@@ -1,11 +1,14 @@
 const express = require("express");
 const http = require("http");
+const path = require("path");
+const fs = require("fs");
 const cors = require("cors");
 const mongoose = require("mongoose");
 require("dotenv").config();
 
 const connectDB = require("./config/db");
 const { getDatabaseHealth } = require("./config/db");
+const { loadSecretsFromAws } = require("./config/secretsManager");
 const {
   buildCorsOptions,
   corsErrorHandler,
@@ -50,7 +53,19 @@ app.use((req, res, next) => {
   return next();
 });
 
-app.use(cors(buildCorsOptions()));
+let cachedCorsKey = null;
+let cachedCorsMiddleware = null;
+
+function dynamicCorsMiddleware(req, res, next) {
+  const key = `${process.env.NODE_ENV || ""}::${process.env.CORS_ORIGINS || ""}`;
+  if (!cachedCorsMiddleware || cachedCorsKey !== key) {
+    cachedCorsKey = key;
+    cachedCorsMiddleware = cors(buildCorsOptions());
+  }
+  return cachedCorsMiddleware(req, res, next);
+}
+
+app.use(dynamicCorsMiddleware);
 app.use(corsErrorHandler);
 app.use(express.json({ limit: "256kb" }));
 app.use(express.urlencoded({ extended: false, limit: "64kb" }));
@@ -89,6 +104,65 @@ app.get("/api/health/ready", (req, res) => {
   });
 });
 
+// Return JSON 404 for unknown API paths so they never fall through to SPA HTML
+app.use("/api", (req, res) => {
+  return res.status(404).json({
+    success: false,
+    message: "API endpoint not found.",
+  });
+});
+
+function resolveFrontendDistDir() {
+  const candidates = [
+    process.env.FRONTEND_DIST_DIR,
+    path.resolve(__dirname, "../public"),
+    path.resolve(__dirname, "../../web/dist"),
+  ].filter(Boolean);
+
+  for (const dir of candidates) {
+    const resolved = path.resolve(dir);
+    if (fs.existsSync(path.join(resolved, "index.html"))) {
+      return resolved;
+    }
+  }
+  return null;
+}
+
+const shouldServeFrontend =
+  process.env.NODE_ENV !== "test" || process.env.ENABLE_STATIC_IN_TEST === "true";
+const frontendDistDir = shouldServeFrontend ? resolveFrontendDistDir() : null;
+
+if (frontendDistDir) {
+  const frontendIndexPath = path.join(frontendDistDir, "index.html");
+  app.use(
+    express.static(frontendDistDir, {
+      index: false,
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith(".html")) {
+          res.setHeader("Cache-Control", "no-cache");
+        } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        }
+      },
+    })
+  );
+
+  // React Router SPA fallback (never intercept /api, /socket.io, or missing hashed /assets/)
+  app.use((req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    if (
+      req.path === "/api" ||
+      req.path.startsWith("/api/") ||
+      req.path.startsWith("/socket.io") ||
+      req.path.startsWith("/assets/")
+    ) {
+      return next();
+    }
+    res.setHeader("Cache-Control", "no-cache");
+    return res.sendFile(frontendIndexPath);
+  });
+}
+
 // Safe global error handler (prevents leaking stack traces or malformed JSON parse internals)
 app.use((err, req, res, next) => {
   if (!err) return next();
@@ -112,6 +186,8 @@ app.use((err, req, res, next) => {
 });
 
 async function startServer() {
+  await loadSecretsFromAws();
+
   if (
     process.env.NODE_ENV === "production" &&
     (!process.env.JWT_SECRET || !process.env.JWT_SECRET.trim())

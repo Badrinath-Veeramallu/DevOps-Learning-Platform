@@ -2,6 +2,9 @@ const mongoose = require("mongoose");
 const http = require("http");
 require("dotenv").config({ path: __dirname + "/.env" });
 
+// Match the Docker API's OTP salt fallback during integration tests.
+delete process.env.OTP_SALT;
+
 const User = require("./src/models/User");
 const OtpVerification = require("./src/models/OtpVerification");
 const { hashOtp } = require("./src/utils/otpUtils");
@@ -30,7 +33,7 @@ function apiRequest(options, data) {
     const postData = data ? (typeof data === "string" ? data : JSON.stringify(data)) : null;
     const reqOptions = {
       hostname: "localhost",
-      port: 5000,
+      port: Number(process.env.TEST_API_PORT || 5000),
       path: options.path,
       method: options.method || "GET",
       headers: {
