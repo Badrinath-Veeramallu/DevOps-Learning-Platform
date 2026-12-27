@@ -8,6 +8,30 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(null);
+  const [authMode, setAuthMode] = useState("normal");
+  const [authModeLoaded, setAuthModeLoaded] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+    authAPI
+      .getMode()
+      .then((res) => {
+        if (isMounted && res?.authMode) {
+          setAuthMode(res.authMode === "invite_only" ? "invite_only" : "normal");
+        }
+      })
+      .catch(() => {
+        // Fallback to normal if mode endpoint is unreachable
+      })
+      .finally(() => {
+        if (isMounted) {
+          setAuthModeLoaded(true);
+        }
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Restore authenticated session on application startup
   const checkAuthStatus = useCallback(async () => {
@@ -206,11 +230,59 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
+  // Invite-only OTP actions
+  const requestInviteOtp = useCallback(async (email) => {
+    setAuthError(null);
+    try {
+      return await authAPI.requestInviteOtp(email);
+    } catch (err) {
+      const message = err.message || "Failed to request verification code";
+      setAuthError(message);
+      throw err;
+    }
+  }, []);
+
+  const verifyInviteOtp = useCallback(async (email, otp) => {
+    setAuthError(null);
+    try {
+      const response = await authAPI.verifyInviteOtp(email, otp);
+      if (!response.requiresPasswordSetup && response.token && response.user) {
+        tokenStorage.set(response.token);
+        setUser(response.user);
+      }
+      return response;
+    } catch (err) {
+      const message = err.message || "Verification failed";
+      setAuthError(message);
+      throw err;
+    }
+  }, []);
+
+  const completeInviteAuth = useCallback(async (payload) => {
+    setAuthError(null);
+    try {
+      const response = await authAPI.completeInviteAuth(payload);
+      if (response.token && response.user) {
+        tokenStorage.set(response.token);
+        setUser(response.user);
+        return response;
+      }
+      throw new Error("Invalid response from server");
+    } catch (err) {
+      const message = err.message || "Failed to complete account setup";
+      setAuthError(message);
+      throw err;
+    }
+  }, []);
+
   const value = useMemo(
     () => ({
       user,
       loading,
       authError,
+      authMode,
+      authModeLoaded,
+      isInviteOnly: authMode === "invite_only",
       isAuthenticated: !!user,
       login,
       register,
@@ -221,11 +293,16 @@ export const AuthProvider = ({ children }) => {
       updateProfile,
       setUsername,
       checkAuthStatus,
+      requestInviteOtp,
+      verifyInviteOtp,
+      completeInviteAuth,
     }),
     [
       user,
       loading,
       authError,
+      authMode,
+      authModeLoaded,
       login,
       register,
       verifyEmail,
@@ -235,6 +312,9 @@ export const AuthProvider = ({ children }) => {
       updateProfile,
       setUsername,
       checkAuthStatus,
+      requestInviteOtp,
+      verifyInviteOtp,
+      completeInviteAuth,
     ]
   );
 

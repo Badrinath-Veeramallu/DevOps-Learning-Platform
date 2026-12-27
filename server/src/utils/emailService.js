@@ -179,7 +179,7 @@ function buildOtpEmailTemplate(otp) {
                   ${otp}
                 </div>
                 <div style="margin-top: 10px; color: #94a3b8; font-size: 13px;">
-                  This code expires in <strong style="color: #f8fafc;">10 minutes</strong>
+                  This code expires in <strong style="color: #f8fafc;">5 minutes</strong>
                 </div>
               </div>
               <div style="border-left: 3px solid #82535d; padding-left: 14px; margin-bottom: 24px;">
@@ -205,7 +205,7 @@ DevOps Learning Platform - Email Verification
 
 Your 6-digit verification code is: ${otp}
 
-This code will expire in 10 minutes.
+This code will expire in 5 minutes.
 
 Security Notice: Never share this code with anyone. Platform administrators will never ask for your verification code.
 
