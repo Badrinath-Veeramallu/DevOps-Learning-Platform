@@ -138,19 +138,30 @@ jobs:
             "s3://$EB_BUCKET/deployments/$VERSION_LABEL.zip"
 
       - name: Create Elastic Beanstalk application version
+        id: create_version
         env:
           VERSION_LABEL: ${{ steps.bundle.outputs.version }}
         run: |
-          aws elasticbeanstalk create-application-version \
+          CREATED_VERSION=$(aws elasticbeanstalk create-application-version \
             --application-name "$EB_APPLICATION" \
             --version-label "$VERSION_LABEL" \
             --source-bundle \
               S3Bucket="$EB_BUCKET",S3Key="deployments/$VERSION_LABEL.zip" \
-            --region "$AWS_REGION"
+            --region "$AWS_REGION" \
+            --query 'ApplicationVersion.VersionLabel' \
+            --output text)
+
+          if [ "$CREATED_VERSION" != "$VERSION_LABEL" ]; then
+            echo "Mismatch between requested ($VERSION_LABEL) and created ($CREATED_VERSION) version label."
+            exit 1
+          fi
+
+          echo "Created Elastic Beanstalk application version: $CREATED_VERSION"
+          echo "version_label=$CREATED_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Deploy to production environment
         env:
-          VERSION_LABEL: ${{ steps.bundle.outputs.version }}
+          VERSION_LABEL: ${{ steps.create_version.outputs.version_label }}
         run: |
           aws elasticbeanstalk update-environment \
             --application-name "$EB_APPLICATION" \
@@ -158,11 +169,76 @@ jobs:
             --version-label "$VERSION_LABEL" \
             --region "$AWS_REGION"
 
-      - name: Wait for deployment to finish
+      - name: Wait for deployment and verify Elastic Beanstalk version and health
+        env:
+          EXPECTED_VERSION: ${{ steps.create_version.outputs.version_label }}
         run: |
-          aws elasticbeanstalk wait environment-updated \
+          echo "Waiting for Elastic Beanstalk update to finish for version: $EXPECTED_VERSION"
+          if ! aws elasticbeanstalk wait environment-updated \
             --environment-name "$EB_ENVIRONMENT" \
-            --region "$AWS_REGION"
+            --region "$AWS_REGION"; then
+            echo "Elastic Beanstalk waiter failed or timed out for version $EXPECTED_VERSION."
+            aws elasticbeanstalk describe-events \
+              --application-name "$EB_APPLICATION" \
+              --environment-name "$EB_ENVIRONMENT" \
+              --region "$AWS_REGION" \
+              --max-items 25 \
+              --query 'Events[*].[EventDate,Severity,Message]' \
+              --output table || true
+            exit 1
+          fi
+
+          DEPLOY_VERIFIED=false
+          STALE_READY_COUNT=0
+          for i in $(seq 1 30); do
+            ENV_JSON=$(aws elasticbeanstalk describe-environments \
+              --application-name "$EB_APPLICATION" \
+              --environment-names "$EB_ENVIRONMENT" \
+              --region "$AWS_REGION" \
+              --query 'Environments[0]' \
+              --output json)
+
+            STATUS=$(echo "$ENV_JSON" | jq -r '.Status // ""')
+            HEALTH=$(echo "$ENV_JSON" | jq -r '.Health // ""')
+            HEALTH_STATUS=$(echo "$ENV_JSON" | jq -r '.HealthStatus // ""')
+            ACTUAL_VERSION=$(echo "$ENV_JSON" | jq -r '.VersionLabel // ""')
+
+            echo "[Poll $i/30] Status=$STATUS Health=$HEALTH HealthStatus=$HEALTH_STATUS VersionLabel=$ACTUAL_VERSION ExpectedVersion=$EXPECTED_VERSION"
+
+            if [ "$STATUS" = "Ready" ] && [ "$HEALTH" = "Green" ] && [ "$HEALTH_STATUS" = "Ok" ] && [ "$ACTUAL_VERSION" = "$EXPECTED_VERSION" ]; then
+              DEPLOY_VERIFIED=true
+              break
+            fi
+
+            if [ "$STATUS" = "Terminated" ] || [ "$STATUS" = "Terminating" ]; then
+              echo "Environment entered invalid status: $STATUS"
+              break
+            fi
+
+            if [ "$STATUS" = "Ready" ] && [ "$ACTUAL_VERSION" != "$EXPECTED_VERSION" ]; then
+              STALE_READY_COUNT=$((STALE_READY_COUNT + 1))
+              if [ "$STALE_READY_COUNT" -ge 3 ]; then
+                echo "Environment is Ready on stale version '$ACTUAL_VERSION' instead of expected '$EXPECTED_VERSION'."
+                break
+              fi
+            else
+              STALE_READY_COUNT=0
+            fi
+
+            sleep 10
+          done
+
+          if [ "$DEPLOY_VERIFIED" != "true" ]; then
+            echo "Deployment verification failed: expected Status=Ready, Health=Green, HealthStatus=Ok, VersionLabel=$EXPECTED_VERSION"
+            aws elasticbeanstalk describe-events \
+              --application-name "$EB_APPLICATION" \
+              --environment-name "$EB_ENVIRONMENT" \
+              --region "$AWS_REGION" \
+              --max-items 25 \
+              --query 'Events[*].[EventDate,Severity,Message]' \
+              --output table || true
+            exit 1
+          fi
 
       - name: Dump Elastic Beanstalk events on failure
         if: failure()
@@ -176,13 +252,32 @@ jobs:
             --output table
 
       - name: Verify production health and Socket.IO
+        env:
+          EXPECTED_VERSION: ${{ steps.create_version.outputs.version_label }}
         run: |
+          ENV_JSON=$(aws elasticbeanstalk describe-environments \
+            --application-name "$EB_APPLICATION" \
+            --environment-names "$EB_ENVIRONMENT" \
+            --region "$AWS_REGION" \
+            --query 'Environments[0]' \
+            --output json)
+
           aws elasticbeanstalk describe-environments \
             --application-name "$EB_APPLICATION" \
             --environment-names "$EB_ENVIRONMENT" \
             --region "$AWS_REGION" \
             --query 'Environments[0].[Status,Health,HealthStatus,VersionLabel]' \
             --output table
+
+          STATUS=$(echo "$ENV_JSON" | jq -r '.Status // ""')
+          HEALTH=$(echo "$ENV_JSON" | jq -r '.Health // ""')
+          HEALTH_STATUS=$(echo "$ENV_JSON" | jq -r '.HealthStatus // ""')
+          ACTUAL_VERSION=$(echo "$ENV_JSON" | jq -r '.VersionLabel // ""')
+
+          if [ "$STATUS" != "Ready" ] || [ "$HEALTH" != "Green" ] || [ "$HEALTH_STATUS" != "Ok" ] || [ "$ACTUAL_VERSION" != "$EXPECTED_VERSION" ]; then
+            echo "Final EB state check failed: Status=$STATUS Health=$HEALTH HealthStatus=$HEALTH_STATUS VersionLabel=$ACTUAL_VERSION ExpectedVersion=$EXPECTED_VERSION"
+            exit 1
+          fi
 
           HEALTH_OK=false
           for i in $(seq 1 12); do
