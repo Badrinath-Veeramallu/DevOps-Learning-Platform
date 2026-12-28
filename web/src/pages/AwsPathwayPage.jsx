@@ -9,6 +9,7 @@ import {
   isPathwayUnlocked,
   isPathwayCompleted,
   getPathwayLockReason,
+  LOCKED_MODULE_PREREQUISITE_MESSAGE,
 } from "../services/progressService";
 
 export const AwsPathwayPage = () => {
@@ -141,7 +142,7 @@ export const AwsPathwayPage = () => {
               <span className="badge-pill badge-locked">Pathway Locked</span>
               <h1 className="locked-card-title">AWS Essentials for Docker Pathway</h1>
               <p className="locked-card-desc">
-                {lockReason || "Complete the CI/CD modules to unlock this module."}
+                {lockReason || LOCKED_MODULE_PREREQUISITE_MESSAGE}
               </p>
               <div className="locked-card-actions">
                 <Link to={targetLink} className="btn-locked-action-primary">

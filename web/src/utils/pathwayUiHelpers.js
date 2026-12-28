@@ -4,6 +4,8 @@
  * direct Node regression testing.
  */
 
+import { LOCKED_MODULE_PREREQUISITE_MESSAGE } from "../services/progressService";
+
 export function resolveCicdLockedTarget({
   isGitDone = false,
   isLinuxDone = false,
@@ -23,30 +25,8 @@ export function resolveCicdLockedTarget({
 
 export function resolveTerraformLockMessage({
   lockReason = null,
-  isGitDone = false,
-  isLinuxDone = false,
-  isDockerDone = false,
-  isCicdDone = false,
-  isAwsDone = false,
-  isKubernetesDone = false,
 } = {}) {
-  const earlierMissing = !isGitDone || !isLinuxDone || !isDockerDone || !isCicdDone;
-  if (earlierMissing && lockReason) {
-    return lockReason;
-  }
-  if (!isAwsDone && !isKubernetesDone) {
-    return "Complete the AWS and Kubernetes modules to unlock this module.";
-  }
-  if (!isAwsDone) {
-    return "Complete the AWS modules to unlock this module.";
-  }
-  if (!isKubernetesDone) {
-    return "Complete the Kubernetes modules to unlock this module.";
-  }
-  return (
-    lockReason ||
-    "Complete the AWS and Kubernetes modules to unlock this module."
-  );
+  return lockReason || LOCKED_MODULE_PREREQUISITE_MESSAGE;
 }
 
 export const KAGE_LEARNING_PATHS = [

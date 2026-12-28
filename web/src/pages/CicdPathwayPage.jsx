@@ -9,6 +9,7 @@ import {
   isPathwayUnlocked,
   isPathwayCompleted,
   getPathwayLockReason,
+  LOCKED_MODULE_PREREQUISITE_MESSAGE,
 } from "../services/progressService";
 import { resolveCicdLockedTarget } from "../utils/pathwayUiHelpers";
 
@@ -130,7 +131,7 @@ export const CicdPathwayPage = () => {
               <span className="badge-pill badge-locked">Pathway Locked</span>
               <h1 className="locked-card-title">CI/CD & GitOps Delivery Pathway</h1>
               <p className="locked-card-desc">
-                {lockReason || "Complete the Docker modules to unlock this module."}
+                {lockReason || LOCKED_MODULE_PREREQUISITE_MESSAGE}
               </p>
               <div className="locked-card-actions">
                 <Link to={targetLink} className="btn-locked-action-primary">
