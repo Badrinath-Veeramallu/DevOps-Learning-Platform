@@ -3,7 +3,7 @@ name: Deploy Backend to AWS Elastic Beanstalk
 on:
   push:
     branches:
-      - aws-deployment
+      - main
     paths:
       - "server/**"
       - "Dockerfile"
@@ -62,6 +62,7 @@ jobs:
           node test_token_revocation_suite.js
           node test_quiz_suite.js
           node tests/battleAuditFixes.test.js
+          node tests/authModeSecurity.test.js
 
       - name: Configure AWS credentials using GitHub OIDC
         uses: aws-actions/configure-aws-credentials@v4

@@ -1,7 +1,12 @@
 const jwt = require("jsonwebtoken");
 const { OAuth2Client } = require("google-auth-library");
 const User = require("../models/User");
+const ApprovedTester = require("../models/ApprovedTester");
 const OtpVerification = require("../models/OtpVerification");
+const {
+  isInviteOnlyMode,
+  getAllowedAndroidGoogleClientIds,
+} = require("../config/authMode");
 const {
   generateOtp,
   hashOtp,
@@ -66,6 +71,14 @@ const getGoogleOAuthClient = (clientId) => {
  */
 const register = async (req, res) => {
   try {
+    if (isInviteOnlyMode()) {
+      return res.status(403).json({
+        success: false,
+        code: "INVITE_ONLY_MODE",
+        message: "Open registration is currently disabled. LearnOps is in invite-only testing mode.",
+      });
+    }
+
     const { name, email, password, username: rawUsername } = req.body;
 
     // 1. Validate mandatory fields
@@ -146,14 +159,15 @@ const register = async (req, res) => {
     const otp = generateOtp();
     const otpHash = hashOtp(otp, normalizedEmail);
 
-    // Invalidate previous unconsumed OTPs for this email
+    // Invalidate previous unconsumed email-verification OTPs for this email
     await OtpVerification.updateMany(
-      { email: normalizedEmail, isConsumed: false },
+      { email: normalizedEmail, purpose: "email_verify", isConsumed: false },
       { $set: { isConsumed: true } }
     );
 
     const otpRecord = await OtpVerification.create({
       email: normalizedEmail,
+      purpose: "email_verify",
       otpHash,
       expiresAt: new Date(Date.now() + OTP_EXPIRY_MS),
       attempts: 0,
@@ -247,6 +261,24 @@ const verifyEmail = async (req, res) => {
 
     // 1. Locate user
     const user = await User.findOne({ email: normalizedEmail });
+
+    // In invite_only mode, legacy email verification is restricted to active approved testers and admins
+    if (isInviteOnlyMode()) {
+      const approvedDoc = await ApprovedTester.findOne({
+        email: normalizedEmail,
+        status: "active",
+      })
+        .select("_id")
+        .lean();
+      if (!approvedDoc && user?.role !== "admin") {
+        return res.status(403).json({
+          success: false,
+          code: "INVITE_ONLY_ACCESS_DENIED",
+          message: "Access is restricted to invited testers. Please use an invited email.",
+        });
+      }
+    }
+
     if (!user) {
       return res.status(404).json({
         success: false,
@@ -262,9 +294,10 @@ const verifyEmail = async (req, res) => {
       });
     }
 
-    // 2. Find active, unconsumed OTP record
+    // 2. Find active, unconsumed email-verification OTP record (never accept invite_otp)
     const otpRecord = await OtpVerification.findOne({
       email: normalizedEmail,
+      purpose: "email_verify",
       isConsumed: false,
     }).sort({ createdAt: -1 });
 
@@ -295,16 +328,32 @@ const verifyEmail = async (req, res) => {
     const isValid = verifyOtpHash(cleanOtp, normalizedEmail, otpRecord.otpHash);
 
     if (!isValid) {
-      // Increment attempt counter atomically
-      const updatedRecord = await OtpVerification.findByIdAndUpdate(
-        otpRecord._id,
+      // Increment attempt counter atomically with conditional cap
+      const updatedRecord = await OtpVerification.findOneAndUpdate(
+        {
+          _id: otpRecord._id,
+          purpose: "email_verify",
+          isConsumed: false,
+          attempts: { $lt: MAX_ATTEMPTS },
+        },
         { $inc: { attempts: 1 } },
         { returnDocument: "after" }
       );
 
+      if (!updatedRecord) {
+        return res.status(400).json({
+          success: false,
+          message: "Too many failed attempts. This code is invalidated. Please request a new code.",
+        });
+      }
+
       const attemptsRemaining = Math.max(0, MAX_ATTEMPTS - updatedRecord.attempts);
 
       if (attemptsRemaining === 0) {
+        await OtpVerification.updateOne(
+          { _id: otpRecord._id, isConsumed: false },
+          { $set: { isConsumed: true } }
+        );
         return res.status(400).json({
           success: false,
           message: "Too many failed attempts. This code is invalidated. Please request a new code.",
@@ -319,7 +368,13 @@ const verifyEmail = async (req, res) => {
 
     // 6. Atomically mark OTP as consumed to prevent concurrent race conditions
     const consumed = await OtpVerification.findOneAndUpdate(
-      { _id: otpRecord._id, isConsumed: false },
+      {
+        _id: otpRecord._id,
+        purpose: "email_verify",
+        isConsumed: false,
+        attempts: { $lt: MAX_ATTEMPTS },
+        expiresAt: { $gt: new Date() },
+      },
       { $set: { isConsumed: true } },
       { returnDocument: "after" }
     );
@@ -351,9 +406,9 @@ const verifyEmail = async (req, res) => {
       console.error("[LP] Registration bonus error on verifyEmail:", lpErr.message);
     }
 
-    // 8. Invalidate any remaining OTP records for this email
+    // 8. Invalidate any remaining email-verification OTP records for this email
     await OtpVerification.updateMany(
-      { email: normalizedEmail, isConsumed: false },
+      { email: normalizedEmail, purpose: "email_verify", isConsumed: false },
       { $set: { isConsumed: true } }
     );
 
@@ -395,6 +450,23 @@ const resendOtp = async (req, res) => {
 
     // 1. Locate user
     const user = await User.findOne({ email: normalizedEmail });
+
+    if (isInviteOnlyMode()) {
+      const approvedDoc = await ApprovedTester.findOne({
+        email: normalizedEmail,
+        status: "active",
+      })
+        .select("_id")
+        .lean();
+      if (!approvedDoc && user?.role !== "admin") {
+        return res.status(403).json({
+          success: false,
+          code: "INVITE_ONLY_ACCESS_DENIED",
+          message: "Access is restricted to invited testers. Please use an invited email.",
+        });
+      }
+    }
+
     if (!user) {
       // Safe generic message to reduce account enumeration
       return res.status(200).json({
@@ -413,6 +485,7 @@ const resendOtp = async (req, res) => {
     // 2. Check 60-second resend cooldown
     const latestOtp = await OtpVerification.findOne({
       email: normalizedEmail,
+      purpose: "email_verify",
     }).sort({ createdAt: -1 });
 
     if (latestOtp && latestOtp.lastSentAt) {
@@ -445,15 +518,16 @@ const resendOtp = async (req, res) => {
       });
     }
 
-    // 5. Invalidate previous codes
+    // 5. Invalidate previous email-verification codes
     await OtpVerification.updateMany(
-      { email: normalizedEmail, isConsumed: false },
+      { email: normalizedEmail, purpose: "email_verify", isConsumed: false },
       { $set: { isConsumed: true } }
     );
 
-    // 6. Create new active OTP record
+    // 6. Create new active email-verification OTP record
     await OtpVerification.create({
       email: normalizedEmail,
+      purpose: "email_verify",
       otpHash,
       expiresAt: new Date(Date.now() + OTP_EXPIRY_MS),
       attempts: 0,
@@ -494,10 +568,29 @@ const login = async (req, res) => {
     // 2. Normalize email
     const normalizedEmail = email.toLowerCase().trim();
 
-    // 3. Find user and explicitly include password
+    // 3. Enforce invite-only restriction unconditionally on all /login endpoints
+    const isInviteRestricted = isInviteOnlyMode();
+
+    // 4. Find user and explicitly include password
     const user = await User.findOne({ email: normalizedEmail }).select("+password");
 
-    // 4. Generic 401 error if user not found (prevents account enumeration)
+    if (isInviteRestricted) {
+      const approvedDoc = await ApprovedTester.findOne({
+        email: normalizedEmail,
+        status: "active",
+      })
+        .select("_id")
+        .lean();
+      if (!approvedDoc && user?.role !== "admin") {
+        return res.status(403).json({
+          success: false,
+          code: "INVITE_ONLY_ACCESS_DENIED",
+          message: "Access is restricted to invited testers. Please use an invited email.",
+        });
+      }
+    }
+
+    // 5. Generic 401 error if user not found (prevents account enumeration)
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -621,6 +714,21 @@ const googleLogin = async (req, res) => {
       });
     }
 
+    // In invite_only mode, only allow cryptographically verified Android OAuth client tokens (azp)
+    if (isInviteOnlyMode()) {
+      const allowedAndroidIds = getAllowedAndroidGoogleClientIds();
+      const isVerifiedAndroidToken = Boolean(
+        payload.azp && allowedAndroidIds.includes(payload.azp)
+      );
+      if (!isVerifiedAndroidToken) {
+        return res.status(403).json({
+          success: false,
+          code: "INVITE_ONLY_MODE",
+          message: "Google Sign-In is disabled on the web during invite-only testing.",
+        });
+      }
+    }
+
     if (!payload.email_verified) {
       return res.status(401).json({
         success: false,
@@ -632,6 +740,24 @@ const googleLogin = async (req, res) => {
 
     // Find existing user by verified email
     let user = await User.findOne({ email: normalizedEmail });
+
+    // In invite_only mode, even verified Android Google Sign-In tokens must belong to
+    // an approved tester or admin account.
+    if (isInviteOnlyMode()) {
+      const approvedDoc = await ApprovedTester.findOne({
+        email: normalizedEmail,
+        status: "active",
+      })
+        .select("_id")
+        .lean();
+      if (!approvedDoc && user?.role !== "admin") {
+        return res.status(403).json({
+          success: false,
+          code: "INVITE_ONLY_ACCESS_DENIED",
+          message: "Access is restricted to invited testers. Please use an invited email.",
+        });
+      }
+    }
 
     if (user) {
       let needsSave = false;
@@ -958,4 +1084,6 @@ module.exports = {
   checkUsernameAvailability,
   setUsername,
   getPublicAuthConfig,
+  buildSafeAuthUser,
+  generateToken,
 };

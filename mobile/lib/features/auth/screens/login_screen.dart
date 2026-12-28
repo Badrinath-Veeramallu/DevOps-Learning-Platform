@@ -12,6 +12,7 @@ import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/cyber_background.dart';
 import '../../../core/widgets/google_sign_in_button.dart';
 import '../../../providers/auth_provider.dart';
+import '../widgets/invite_auth_flow.dart';
 
 /// Minimal, focused Login Screen.
 ///
@@ -33,6 +34,18 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _obscurePassword = true;
   String? _localError;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final authProvider = context.read<AuthProvider>();
+      if (!authProvider.authModeLoaded) {
+        authProvider.refreshAuthMode();
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -136,6 +149,32 @@ class _LoginScreenState extends State<LoginScreen> {
     final authProvider = context.watch<AuthProvider>();
     final isLoading = authProvider.isLoading;
     final errorMessage = _localError ?? authProvider.errorMessage;
+
+    if (authProvider.isInviteOnly) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Invite Sign In'),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go(RouteNames.welcome);
+              }
+            },
+          ),
+        ),
+        body: const CyberBackground(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+              child: InviteAuthFlow(),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(

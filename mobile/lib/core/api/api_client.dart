@@ -158,6 +158,136 @@ class ApiClient {
     }
   }
 
+  /// Fetch the server's active authentication mode (`GET /api/auth/mode`).
+  ///
+  /// Returns `'invite_only'` or `'normal'`.
+  Future<String> getAuthMode() async {
+    try {
+      final response = await _dio.get(
+        '/auth/mode',
+        options: Options(
+          sendTimeout: const Duration(seconds: 5),
+          receiveTimeout: const Duration(seconds: 5),
+        ),
+      );
+      final data = response.data as Map<String, dynamic>;
+      final mode = (data['authMode'] ?? 'normal')
+          .toString()
+          .trim()
+          .toLowerCase();
+      return mode == 'invite_only' ? 'invite_only' : 'normal';
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Request a 6-digit invite-only login/onboarding OTP (`POST /api/auth/invite/request-otp`).
+  Future<
+    ({
+      String message,
+      String email,
+      int expiresInSeconds,
+      int resendCooldownSeconds,
+    })
+  >
+  requestInviteOtp(String email) async {
+    try {
+      final response = await _dio.post(
+        '/auth/invite/request-otp',
+        data: {'email': email.trim().toLowerCase()},
+      );
+      final data = response.data as Map<String, dynamic>;
+      return (
+        message: (data['message'] ?? 'Verification code sent to your email.')
+            .toString(),
+        email: (data['email'] ?? email.trim().toLowerCase()).toString(),
+        expiresInSeconds: (data['expiresInSeconds'] as num?)?.toInt() ?? 300,
+        resendCooldownSeconds:
+            (data['resendCooldownSeconds'] as num?)?.toInt() ?? 60,
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Verify a 6-digit invite OTP (`POST /api/auth/invite/verify-otp`).
+  Future<
+    ({
+      bool verified,
+      bool requiresPasswordSetup,
+      bool isExistingUser,
+      String? token,
+      UserModel? user,
+      String? setupToken,
+      String? email,
+      String? name,
+      String? username,
+      String message,
+    })
+  >
+  verifyInviteOtp({required String email, required String otp}) async {
+    try {
+      final response = await _dio.post(
+        '/auth/invite/verify-otp',
+        data: {'email': email.trim().toLowerCase(), 'otp': otp.trim()},
+      );
+      final data = response.data as Map<String, dynamic>;
+      final requiresSetup = data['requiresPasswordSetup'] == true;
+      final token = data['token']?.toString();
+      final userJson = data['user'] is Map
+          ? Map<String, dynamic>.from(data['user'] as Map)
+          : null;
+      return (
+        verified: data['verified'] == true,
+        requiresPasswordSetup: requiresSetup,
+        isExistingUser: data['isExistingUser'] == true,
+        token: token,
+        user: userJson != null ? UserModel.fromJson(userJson) : null,
+        setupToken: data['setupToken']?.toString(),
+        email: data['email']?.toString(),
+        name: data['name']?.toString(),
+        username: data['username']?.toString(),
+        message: (data['message'] ?? 'Email verified.').toString(),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  /// Complete invite-only onboarding with username and strong password (`POST /api/auth/invite/complete`).
+  Future<({String token, UserModel user, String message})> completeInviteAuth({
+    required String setupToken,
+    required String password,
+    String? name,
+    String? username,
+  }) async {
+    try {
+      final payload = <String, dynamic>{
+        'setupToken': setupToken,
+        'password': password,
+      };
+      final cleanName = name?.trim();
+      if (cleanName != null && cleanName.isNotEmpty) {
+        payload['name'] = cleanName;
+      }
+      final cleanUsername = username?.trim().toLowerCase();
+      if (cleanUsername != null && cleanUsername.isNotEmpty) {
+        payload['username'] = cleanUsername;
+      }
+      final response = await _dio.post('/auth/invite/complete', data: payload);
+      final data = response.data as Map<String, dynamic>;
+      final token = data['token'] as String;
+      final userJson = Map<String, dynamic>.from(data['user'] as Map);
+      return (
+        token: token,
+        user: UserModel.fromJson(userJson),
+        message: (data['message'] ?? 'Account setup completed.').toString(),
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
   /// Authenticate user with email and password.
   ///
   /// Calls `POST /api/auth/login`.

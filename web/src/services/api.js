@@ -185,6 +185,29 @@ export const authAPI = {
       method: "POST",
       body: JSON.stringify({ username }),
     }),
+
+  getMode: () =>
+    request("/auth/mode", {
+      method: "GET",
+    }),
+
+  requestInviteOtp: (email) =>
+    request("/auth/invite/request-otp", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+
+  verifyInviteOtp: (email, otp) =>
+    request("/auth/invite/verify-otp", {
+      method: "POST",
+      body: JSON.stringify({ email, otp }),
+    }),
+
+  completeInviteAuth: (data) =>
+    request("/auth/invite/complete", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
 };
 
 export const activityAPI = {

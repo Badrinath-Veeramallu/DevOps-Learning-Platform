@@ -23,6 +23,8 @@ class AuthProvider extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
   bool _isInitialized = false;
+  String _authMode = 'normal';
+  bool _authModeLoaded = false;
 
   AuthProvider({
     required this.apiClient,
@@ -36,6 +38,25 @@ class AuthProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   bool get isInitialized => _isInitialized || _user != null;
+  String get authMode => _authMode;
+  bool get authModeLoaded => _authModeLoaded;
+  bool get isInviteOnly => _authMode == 'invite_only';
+
+  /// Fetch active backend authentication mode (`normal` or `invite_only`).
+  Future<String> refreshAuthMode({bool notify = true}) async {
+    try {
+      final mode = await apiClient.getAuthMode();
+      _authMode = mode == 'invite_only' ? 'invite_only' : 'normal';
+    } catch (_) {
+      // Keep current mode if unreachable; server always enforces invite_only authoritatively.
+    } finally {
+      _authModeLoaded = true;
+      if (notify) {
+        notifyListeners();
+      }
+    }
+    return _authMode;
+  }
 
   /// Check whether an authenticated session exists on app startup.
   Future<void> checkAuthStatus() async {
@@ -44,6 +65,7 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      await refreshAuthMode(notify: false);
       final hasToken = await storageService.hasToken();
       if (!hasToken) {
         _user = null;
@@ -203,6 +225,120 @@ class AuthProvider extends ChangeNotifier {
     } on ApiException catch (e) {
       _errorMessage = e.message;
       rethrow;
+    }
+  }
+
+  /// Request a 6-digit invite-only verification OTP (`POST /api/auth/invite/request-otp`).
+  Future<
+    ({
+      String message,
+      String email,
+      int expiresInSeconds,
+      int resendCooldownSeconds,
+    })
+  >
+  requestInviteOtp(String email) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      return await apiClient.requestInviteOtp(email);
+    } on ApiException catch (e) {
+      _errorMessage = e.message;
+      rethrow;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Verify a 6-digit invite OTP (`POST /api/auth/invite/verify-otp`).
+  Future<
+    ({
+      bool verified,
+      bool requiresPasswordSetup,
+      bool isExistingUser,
+      UserModel? user,
+      String? setupToken,
+      String? email,
+      String? name,
+      String? username,
+      String message,
+    })
+  >
+  verifyInviteOtp({required String email, required String otp}) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final result = await apiClient.verifyInviteOtp(email: email, otp: otp);
+      if (!result.requiresPasswordSetup &&
+          result.token != null &&
+          result.user != null) {
+        if (_user == null || _user!.id != result.user!.id) {
+          ProgressService().clearCache();
+          ActivityService().clearCache();
+        }
+        await storageService.saveToken(result.token!);
+        _user = result.user;
+        _isInitialized = true;
+      }
+      _errorMessage = null;
+      return (
+        verified: result.verified,
+        requiresPasswordSetup: result.requiresPasswordSetup,
+        isExistingUser: result.isExistingUser,
+        user: result.user,
+        setupToken: result.setupToken,
+        email: result.email,
+        name: result.name,
+        username: result.username,
+        message: result.message,
+      );
+    } on ApiException catch (e) {
+      _errorMessage = e.message;
+      rethrow;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Complete invite-only username + strong password setup (`POST /api/auth/invite/complete`).
+  Future<UserModel> completeInviteAuth({
+    required String setupToken,
+    required String password,
+    String? name,
+    String? username,
+  }) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final result = await apiClient.completeInviteAuth(
+        setupToken: setupToken,
+        password: password,
+        name: name,
+        username: username,
+      );
+      if (_user == null || _user!.id != result.user.id) {
+        ProgressService().clearCache();
+        ActivityService().clearCache();
+      }
+      await storageService.saveToken(result.token);
+      _user = result.user;
+      _isInitialized = true;
+      _errorMessage = null;
+      return result.user;
+    } on ApiException catch (e) {
+      _errorMessage = e.message;
+      rethrow;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 

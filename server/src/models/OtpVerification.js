@@ -9,6 +9,12 @@ const otpVerificationSchema = new mongoose.Schema(
       trim: true,
       index: true,
     },
+    purpose: {
+      type: String,
+      enum: ["email_verify", "invite_otp"],
+      default: "email_verify",
+      index: true,
+    },
     otpHash: {
       type: String,
       required: true,
@@ -33,6 +39,10 @@ const otpVerificationSchema = new mongoose.Schema(
       default: false,
       index: true,
     },
+    setupCompletedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -40,7 +50,7 @@ const otpVerificationSchema = new mongoose.Schema(
 );
 
 // Compound index to quickly find active, unconsumed OTPs for an email
-otpVerificationSchema.index({ email: 1, isConsumed: 1 });
+otpVerificationSchema.index({ email: 1, purpose: 1, isConsumed: 1 });
 
 const OtpVerification = mongoose.model(
   "OtpVerification",

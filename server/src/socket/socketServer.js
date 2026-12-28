@@ -8,6 +8,8 @@ const {
   isTokenRevokedInMemory,
 } = require("../utils/tokenRevocation");
 const User = require("../models/User");
+const ApprovedTester = require("../models/ApprovedTester");
+const { isInviteOnlyMode } = require("../config/authMode");
 const { Battle } = require("../models/Battle");
 const {
   finalizeBattleIfReady,
@@ -124,11 +126,24 @@ function initSocketServer(httpServer) {
         return next(new Error("Authentication token has been revoked"));
       }
       const user = await User.findById(decoded.id)
-        .select("_id name username isEmailVerified")
+        .select("_id name username email role isEmailVerified")
         .lean();
 
       if (!user || !user.isEmailVerified) {
         return next(new Error("Unauthorized user"));
+      }
+
+      if (isInviteOnlyMode() && user.role !== "admin") {
+        const normalizedEmail = String(user.email || "").toLowerCase().trim();
+        const isApproved =
+          normalizedEmail &&
+          (await ApprovedTester.exists({
+            email: normalizedEmail,
+            status: "active",
+          }));
+        if (!isApproved) {
+          return next(new Error("Invite access has been revoked"));
+        }
       }
 
       if (isTokenRevokedInMemory(rawToken)) {
@@ -210,6 +225,19 @@ function disconnectSocketsByTokenHash(tokenHash) {
   return disconnected;
 }
 
+function disconnectSocketsByUserId(userId) {
+  if (!ioInstance || !userId) return 0;
+  const targetId = String(userId);
+  let disconnected = 0;
+  for (const sock of ioInstance.sockets.sockets.values()) {
+    if (sock?.user?.id === targetId) {
+      sock.disconnect(true);
+      disconnected += 1;
+    }
+  }
+  return disconnected;
+}
+
 function closeSocketServer() {
   if (deadlineSweepHandle) {
     clearInterval(deadlineSweepHandle);
@@ -226,6 +254,7 @@ module.exports = {
   initSocketServer,
   closeSocketServer,
   disconnectSocketsByTokenHash,
+  disconnectSocketsByUserId,
   isUserOnline,
   getIO,
   emitToUser,

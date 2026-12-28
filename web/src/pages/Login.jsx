@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { systemAPI } from "../services/api";
 import { GoogleSignInButton } from "../components/GoogleSignInButton";
+import { InviteAuthFlow } from "../components/InviteAuthFlow";
 import { Button } from "../components/Button";
 import { BackgroundGrid } from "../components/BackgroundGrid";
 
@@ -18,7 +19,7 @@ export const Login = () => {
   const [serverError, setServerError] = useState("");
   const [unverifiedEmail, setUnverifiedEmail] = useState(null);
 
-  const { login, isAuthenticated } = useAuth();
+  const { login, isAuthenticated, isInviteOnly, authModeLoaded } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -102,6 +103,27 @@ export const Login = () => {
       setIsWakingUp(false);
     }
   };
+
+  if (!authModeLoaded) {
+    return (
+      <BackgroundGrid className="auth-page-wrapper">
+        <div className="auth-card">
+          <div className="auth-header">
+            <h2>Loading...</h2>
+            <p>Preparing authentication options</p>
+          </div>
+        </div>
+      </BackgroundGrid>
+    );
+  }
+
+  if (isInviteOnly) {
+    return (
+      <BackgroundGrid className="auth-page-wrapper">
+        <InviteAuthFlow redirectTo={from} />
+      </BackgroundGrid>
+    );
+  }
 
   return (
     <BackgroundGrid className="auth-page-wrapper">

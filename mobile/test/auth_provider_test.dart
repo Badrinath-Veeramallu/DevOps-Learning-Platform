@@ -81,7 +81,127 @@ class FakeApiClient extends ApiClient {
   bool shouldThrowGoogleLogin = false;
   ApiException? googleLoginException;
 
+  String mockAuthMode = 'normal';
+  bool inviteRequiresSetup = true;
+  bool inviteIsExistingUser = false;
+
   FakeApiClient({required super.storageService});
+
+  @override
+  Future<String> getAuthMode() async => mockAuthMode;
+
+  @override
+  Future<({bool available, String username, String message})>
+  checkUsernameAvailability(String username) async {
+    return (
+      available: username != 'taken_user',
+      username: username,
+      message: username == 'taken_user'
+          ? 'This username is already taken.'
+          : 'Username is available',
+    );
+  }
+
+  @override
+  Future<
+    ({
+      String message,
+      String email,
+      int expiresInSeconds,
+      int resendCooldownSeconds,
+    })
+  >
+  requestInviteOtp(String email) async {
+    if (email.contains('unapproved')) {
+      throw const ApiException(
+        message: 'Access is restricted to invited testers. Please use an invited email.',
+        statusCode: 403,
+        code: 'INVITE_ONLY_ACCESS_DENIED',
+      );
+    }
+    return (
+      message: 'Verification code sent.',
+      email: email.trim().toLowerCase(),
+      expiresInSeconds: 300,
+      resendCooldownSeconds: 60,
+    );
+  }
+
+  @override
+  Future<
+    ({
+      bool verified,
+      bool requiresPasswordSetup,
+      bool isExistingUser,
+      String? token,
+      UserModel? user,
+      String? setupToken,
+      String? email,
+      String? name,
+      String? username,
+      String message,
+    })
+  >
+  verifyInviteOtp({required String email, required String otp}) async {
+    if (otp == '000000') {
+      throw const ApiException(
+        message: 'Invalid verification code.',
+        statusCode: 400,
+      );
+    }
+    if (!inviteRequiresSetup) {
+      final user =
+          mockUser ??
+          UserModel(
+            id: 'usr_invite_existing',
+            name: 'Existing Tester',
+            email: email,
+            username: 'existing_tester',
+            isEmailVerified: true,
+          );
+      return (
+        verified: true,
+        requiresPasswordSetup: false,
+        isExistingUser: true,
+        token: mockToken,
+        user: user,
+        setupToken: null,
+        email: email,
+        name: user.name,
+        username: user.username,
+        message: 'Signed in.',
+      );
+    }
+    return (
+      verified: true,
+      requiresPasswordSetup: true,
+      isExistingUser: inviteIsExistingUser,
+      token: null,
+      user: null,
+      setupToken: 'signed_setup_token_abc',
+      email: email,
+      name: inviteIsExistingUser ? 'Google Tester' : null,
+      username: null,
+      message: 'Email verified. Complete setup.',
+    );
+  }
+
+  @override
+  Future<({String token, UserModel user, String message})> completeInviteAuth({
+    required String setupToken,
+    required String password,
+    String? name,
+    String? username,
+  }) async {
+    final user = UserModel(
+      id: 'usr_invite_completed',
+      name: name ?? 'Invited Tester',
+      email: 'invited@example.com',
+      username: username ?? 'invited_tester',
+      isEmailVerified: true,
+    );
+    return (token: mockToken, user: user, message: 'Account created.');
+  }
 
   @override
   Future<void> logout() async {}
@@ -464,5 +584,62 @@ void main() {
       expect(authProvider.user?.name, 'New Name');
       expect(authProvider.errorMessage, isNull);
     });
+
+    test('refreshAuthMode updates invite_only state accurately', () async {
+      fakeApi.mockAuthMode = 'invite_only';
+      final mode = await authProvider.refreshAuthMode();
+      expect(mode, 'invite_only');
+      expect(authProvider.isInviteOnly, isTrue);
+      expect(authProvider.authModeLoaded, isTrue);
+    });
+
+    test(
+      'invite OTP onboarding completes profile and persists session token',
+      () async {
+        fakeApi.mockAuthMode = 'invite_only';
+        fakeApi.inviteRequiresSetup = true;
+        await authProvider.refreshAuthMode();
+
+        final otpReq = await authProvider.requestInviteOtp(
+          'tester@example.com',
+        );
+        expect(otpReq.expiresInSeconds, 300);
+
+        final verifyRes = await authProvider.verifyInviteOtp(
+          email: 'tester@example.com',
+          otp: '123456',
+        );
+        expect(verifyRes.requiresPasswordSetup, isTrue);
+        expect(verifyRes.setupToken, 'signed_setup_token_abc');
+        expect(authProvider.isAuthenticated, isFalse);
+
+        final createdUser = await authProvider.completeInviteAuth(
+          setupToken: verifyRes.setupToken!,
+          password: 'StrongPass!123',
+          name: 'Alex Tester',
+          username: 'alex_tester',
+        );
+        expect(createdUser.username, 'alex_tester');
+        expect(authProvider.isAuthenticated, isTrue);
+        expect(await storageService.getToken(), fakeApi.mockToken);
+      },
+    );
+
+    test(
+      'invite OTP directly signs in existing verified password user',
+      () async {
+        fakeApi.mockAuthMode = 'invite_only';
+        fakeApi.inviteRequiresSetup = false;
+
+        final verifyRes = await authProvider.verifyInviteOtp(
+          email: 'returning@example.com',
+          otp: '654321',
+        );
+        expect(verifyRes.requiresPasswordSetup, isFalse);
+        expect(authProvider.isAuthenticated, isTrue);
+        expect(authProvider.user?.username, 'existing_tester');
+        expect(await storageService.getToken(), fakeApi.mockToken);
+      },
+    );
   });
 }

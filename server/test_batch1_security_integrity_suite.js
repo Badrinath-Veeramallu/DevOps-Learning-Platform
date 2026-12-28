@@ -611,7 +611,9 @@ async function runTests() {
     //     quizRoutes & activityRoutes over TCP 127.0.0.1)
     // ------------------------------------------------------------------
     const origJwt = process.env.JWT_SECRET;
+    const origAuthModeHttp = process.env.AUTH_MODE;
     process.env.NODE_ENV = "production";
+    process.env.AUTH_MODE = "normal";
     process.env.JWT_SECRET = origJwt || "local-express-integration-secret-32c";
 
     // Reset clean isolated in-process store for HTTP server test
@@ -847,6 +849,8 @@ async function runTests() {
       QuizProgress.find = origQuizProgFind;
       if (origJwt !== undefined) process.env.JWT_SECRET = origJwt;
       else delete process.env.JWT_SECRET;
+      if (origAuthModeHttp !== undefined) process.env.AUTH_MODE = origAuthModeHttp;
+      else delete process.env.AUTH_MODE;
     }
 
     console.log("=== ALL BATCH 1 AUDIT TESTS PASSED ===");

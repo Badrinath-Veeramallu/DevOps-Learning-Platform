@@ -1,6 +1,8 @@
 const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
 const User = require("../models/User");
+const ApprovedTester = require("../models/ApprovedTester");
+const { isInviteOnlyMode } = require("../config/authMode");
 const {
   RevocationStoreError,
   isTokenRevoked,
@@ -64,6 +66,25 @@ const protect = async (req, res, next) => {
         });
       }
 
+      // Enforce immediate invite revocation for non-admin users in invite_only mode
+      if (isInviteOnlyMode() && user.role !== "admin") {
+        const normalizedEmail = String(user.email || "").trim().toLowerCase();
+        const activeInvite = await ApprovedTester.findOne({
+          email: normalizedEmail,
+          status: "active",
+        })
+          .select("_id")
+          .lean();
+
+        if (!activeInvite) {
+          return res.status(403).json({
+            success: false,
+            code: "INVITE_ACCESS_REVOKED",
+            message: "Your invite-only access has been revoked or is not active.",
+          });
+        }
+      }
+
       // Close concurrency window: reject if logout revoked this token while User lookup awaited I/O
       if (isTokenRevokedInMemory(token)) {
         return res.status(401).json({
@@ -106,4 +127,18 @@ const protect = async (req, res, next) => {
   }
 };
 
-module.exports = { protect };
+/**
+ * Middleware to restrict access to platform administrators.
+ * Must be used after `protect`.
+ */
+const requireAdmin = (req, res, next) => {
+  if (!req.user || req.user.role !== "admin") {
+    return res.status(403).json({
+      success: false,
+      message: "Administrator privileges are required for this action.",
+    });
+  }
+  return next();
+};
+
+module.exports = { protect, requireAdmin };

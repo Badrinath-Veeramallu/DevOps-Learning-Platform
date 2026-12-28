@@ -210,5 +210,23 @@ void main() {
         expect(find.text('OR'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'LoginScreen switches cleanly to Invite-Only Email OTP UI when AUTH_MODE=invite_only',
+      (WidgetTester tester) async {
+        fakeApi.mockAuthMode = 'invite_only';
+        await authProvider.refreshAuthMode();
+
+        await tester.pumpWidget(
+          _wrapWithProvider(const LoginScreen(), authProvider),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Invite-Only Beta Access'), findsOneWidget);
+        expect(find.text('Tester Sign In'), findsOneWidget);
+        expect(find.text('Continue with Email OTP'), findsOneWidget);
+        expect(find.text('Continue with Google'), findsOneWidget);
+      },
+    );
   });
 }
