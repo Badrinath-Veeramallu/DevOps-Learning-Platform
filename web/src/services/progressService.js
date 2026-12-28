@@ -7,11 +7,12 @@
  */
 
 import { progressAPI, tokenStorage } from "./api";
+import { LOCKED_MODULE_PREREQUISITE_MESSAGE } from "../utils/pathwayUiHelpers.js";
 
 const STORAGE_PREFIX = "devops_progress_";
 const META_STORAGE_PREFIX = "devops_pathway_meta_";
 export const SUPPORTED_PATHWAYS = ["git", "linux", "docker", "kubernetes", "cicd", "aws", "terraform"];
-export const LOCKED_MODULE_PREREQUISITE_MESSAGE = "Complete the Git modules to unlock this module.";
+export { LOCKED_MODULE_PREREQUISITE_MESSAGE };
 
 /**
  * Authoritative module sequences for DevOps pathways

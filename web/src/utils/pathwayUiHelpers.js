@@ -4,7 +4,8 @@
  * direct Node regression testing.
  */
 
-import { LOCKED_MODULE_PREREQUISITE_MESSAGE } from "../services/progressService";
+export const LOCKED_MODULE_PREREQUISITE_MESSAGE =
+  "Complete the Git modules to unlock this module.";
 
 export function resolveCicdLockedTarget({
   isGitDone = false,
