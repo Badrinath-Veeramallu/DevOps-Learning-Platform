@@ -42,6 +42,7 @@ import { TerraformModulePage } from "./pages/TerraformModulePage";
 import { TerraformAssignmentPage } from "./pages/TerraformAssignmentPage";
 import { PathwayQuizPage } from "./pages/PathwayQuizPage";
 import "./App.css";
+import "./styles/lesson-redesign.css";
 
 /**
  * Redirects legacy /pathway/:pathwayId/quiz to /pathways/:pathwayId/quiz
