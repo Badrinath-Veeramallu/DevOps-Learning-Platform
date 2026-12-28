@@ -119,7 +119,7 @@ export const LinuxPathwayPage = () => {
               <span className="badge-pill badge-locked">Pathway Locked</span>
               <h1 className="locked-card-title">Linux Essentials Pathway</h1>
               <p className="locked-card-desc">
-                {lockReason || "Complete all 7 Git modules to unlock the Linux pathway."}
+                {lockReason || "Complete the Git modules to unlock this module."}
               </p>
               <div className="locked-card-actions">
                 <Link

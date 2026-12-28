@@ -12,6 +12,7 @@ import {
   getPathwayProgressSummary,
   recordPathwayActivity,
 } from "../services/progressService";
+import "../styles/dashboard-welcome.css";
 
 export const Dashboard = () => {
   const { user } = useAuth();
@@ -21,6 +22,10 @@ export const Dashboard = () => {
   const [, setProgressRevision] = useState(0);
   const [streak, setStreak] = useState(null);
   const [loadingStreak, setLoadingStreak] = useState(true);
+  const [syncingProgress, setSyncingProgress] = useState(
+    () => Boolean(userId && userId !== "guest")
+  );
+  const [syncError, setSyncError] = useState("");
 
   const fetchStreak = useCallback(async () => {
     try {
@@ -42,8 +47,17 @@ export const Dashboard = () => {
   const syncDashboardData = useCallback(async () => {
     fetchStreak();
     if (userId && userId !== "guest") {
-      await fetchAllPathwaysStatus(userId);
-      setProgressRevision((v) => v + 1);
+      try {
+        setSyncError("");
+        await fetchAllPathwaysStatus(userId);
+      } catch {
+        setSyncError("Unable to sync latest learning progress. Showing cached data.");
+      } finally {
+        setSyncingProgress(false);
+        setProgressRevision((v) => v + 1);
+      }
+    } else {
+      setSyncingProgress(false);
     }
   }, [fetchStreak, userId]);
 
@@ -197,133 +211,200 @@ export const Dashboard = () => {
   };
 
   const recommendation = getContinueLearningRecommendation(userId);
+  const hasStreakActivity = Boolean(
+    streak && (streak.currentStreak > 0 || streak.totalActiveDays > 0)
+  );
+  const isNewUser =
+    recommendation.state === "not_started" && !hasStreakActivity;
+
   const activeTrackId =
-    recommendation.state === "all_completed" ? null : recommendation.pathwayId;
-  const activePath = learningPaths.find((p) => p.id === recommendation.pathwayId) || learningPaths[0];
-  const isActivePathUnlocked = activePath ? isPathwayUnlocked(userId, activePath.id) : false;
+    isNewUser || recommendation.state === "all_completed"
+      ? null
+      : recommendation.pathwayId;
+  const activePath =
+    learningPaths.find((p) => p.id === recommendation.pathwayId) ||
+    learningPaths[0];
+  const isActivePathUnlocked = activePath
+    ? isPathwayUnlocked(userId, activePath.id)
+    : false;
+
+  const handleStartFirstLearning = () => {
+    navigate("/pathways/git");
+  };
 
   return (
     <div className="dashboard-wrapper">
       <div className="dashboard-content-container">
-        {/* Welcome Section */}
-        <header className="dashboard-welcome-header">
-          <div className="dashboard-welcome-content">
-            <h1>Welcome back, {firstName}</h1>
-            <p className="dashboard-subtitle">
-              Continue learning or choose a learning path to get started.
-            </p>
+        {syncError && (
+          <div className="dashboard-sync-banner" role="alert">
+            {syncError}
           </div>
-          <LearningStreak
-            streak={streak}
-            loading={loadingStreak}
-            variant="pill"
-          />
-        </header>
+        )}
 
-        {/* Continue Learning Section */}
-        <section className="dashboard-continue-section" aria-label="Current Learning Progress">
-          <h2 className="section-heading">Continue Learning</h2>
+        {syncingProgress && isNewUser ? (
+          <header className="dashboard-welcome-header">
+            <div className="dashboard-welcome-content">
+              <h1>Welcome, {firstName}!</h1>
+              <p className="dashboard-subtitle">Loading your learning progress...</p>
+            </div>
+          </header>
+        ) : isNewUser ? (
+          /* New User Experience: zero completed modules and zero learning activity */
+          <>
+            <header className="dashboard-welcome-header">
+              <div className="dashboard-welcome-content">
+                <h1>Welcome, {firstName}!</h1>
+              </div>
+            </header>
 
-          {recommendation.state === "all_completed" ? (
-            <div className="continue-learning-card">
-              <div className="continue-card-body">
-                <div className="continue-card-meta">
-                  <span className="badge-pill badge-advanced">All Core Pathways Completed</span>
-                  <span className="continue-module-label">100% Mastered</span>
+            <section className="dashboard-new-hero" aria-label="Start your DevOps journey">
+              <div className="dashboard-new-hero-copy">
+                <p className="dashboard-new-hero-greeting">Get Started</p>
+                <h2 className="dashboard-new-hero-title">
+                  Ready to start your DevOps journey?
+                </h2>
+                <p className="dashboard-new-hero-desc">
+                  Explore practical learning paths, build real-world skills and progress one step at a time.
+                </p>
+                <div className="dashboard-new-hero-actions">
+                  <button
+                    type="button"
+                    className="btn-dashboard-start"
+                    onClick={handleStartFirstLearning}
+                  >
+                    <span>Start Learning</span>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      aria-hidden="true"
+                    >
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </button>
+                  <a href="#available-paths" className="btn-dashboard-browse">
+                    Browse Learning Paths
+                  </a>
                 </div>
-                <h3 className="continue-track-title">All Interactive Pathways Completed!</h3>
-                <p className="continue-track-desc">
-                  You have completed every module across Git, Linux, Docker, CI/CD, AWS, Kubernetes, and Terraform. Revisit any pathway below to review concepts or animations.
+              </div>
+            </section>
+          </>
+        ) : (
+          /* Returning User Experience */
+          <>
+            <header className="dashboard-welcome-header">
+              <div className="dashboard-welcome-content">
+                <h1>Welcome back, {firstName}!</h1>
+                <p className="dashboard-subtitle">
+                  Continue learning or choose a learning path to get started.
                 </p>
               </div>
-              <div className="continue-card-actions">
-                <button
-                  type="button"
-                  className="btn-continue-primary"
-                  onClick={() => handleContinue(activePath)}
-                >
-                  <span>Review {activePath?.title || "Terraform"} Pathway</span>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                    <polyline points="9 18 15 12 9 6" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          ) : activePath ? (
-            <div className={`continue-learning-card ${!isActivePathUnlocked ? "path-card-locked" : ""}`}>
-              <div className="continue-card-body">
-                <div className="continue-card-meta">
-                  <span className={`badge-pill badge-${activePath.level.toLowerCase()}`}>
-                    {activePath.level}
-                  </span>
-                  {!isActivePathUnlocked ? (
-                    <span className="badge-pill badge-locked">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                      </svg>
-                      Locked
-                    </span>
-                  ) : recommendation.state === "not_started" ? (
-                    <span className="continue-module-label">Start Learning · 0% complete</span>
-                  ) : (
-                    <span className="continue-module-label">
-                      {recommendation.completedCount}/{recommendation.totalModules} Modules ({recommendation.percentage}%)
-                      {recommendation.nextModuleNumber ? ` · Next: Stop ${recommendation.nextModuleNumber}` : ""}
-                    </span>
-                  )}
-                </div>
-                <h3 className="continue-track-title">{activePath.title}</h3>
-                <p className="continue-track-desc">{activePath.description}</p>
-                {!isActivePathUnlocked && (
-                  <div className="path-card-lock-hint">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="10" />
-                      <line x1="12" y1="8" x2="12" y2="12" />
-                      <line x1="12" y1="16" x2="12.01" y2="16" />
-                    </svg>
-                    <span>{getPathwayLockReason(userId, activePath.id)}</span>
-                  </div>
-                )}
-              </div>
+              <LearningStreak
+                streak={streak}
+                loading={loadingStreak}
+                variant="pill"
+              />
+            </header>
 
-              <div className="continue-card-actions">
-                <button
-                  type="button"
-                  className={isActivePathUnlocked ? "btn-continue-primary" : "btn-continue-primary btn-path-locked"}
-                  onClick={() => handleContinue(activePath, recommendation.nextModuleId)}
-                >
-                  <span>
-                    {!isActivePathUnlocked
-                      ? "Locked"
-                      : recommendation.state === "not_started"
-                      ? "Start Learning"
-                      : activePath.hasPathway
-                      ? "Continue Pathway"
-                      : "Continue"}
-                  </span>
-                  {isActivePathUnlocked ? (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                      <polyline points="9 18 15 12 9 6" />
-                    </svg>
-                  ) : (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                    </svg>
-                  )}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="empty-learning-prompt">
-              <p>You haven't started a learning path yet.</p>
-              <a href="#available-paths" className="btn-select-path">
-                Choose a learning path below
-              </a>
-            </div>
-          )}
-        </section>
+            {/* Continue Learning Section */}
+            <section className="dashboard-continue-section" aria-label="Current Learning Progress">
+              <h2 className="section-heading">Continue Learning</h2>
+
+              {recommendation.state === "all_completed" ? (
+                <div className="continue-learning-card">
+                  <div className="continue-card-body">
+                    <div className="continue-card-meta">
+                      <span className="badge-pill badge-advanced">All Core Pathways Completed</span>
+                      <span className="continue-module-label">100% Mastered</span>
+                    </div>
+                    <h3 className="continue-track-title">All Interactive Pathways Completed!</h3>
+                    <p className="continue-track-desc">
+                      You have completed every module across Git, Linux, Docker, CI/CD, AWS, Kubernetes, and Terraform. Revisit any pathway below to review concepts or animations.
+                    </p>
+                  </div>
+                  <div className="continue-card-actions">
+                    <button
+                      type="button"
+                      className="btn-continue-primary"
+                      onClick={() => handleContinue(activePath)}
+                    >
+                      <span>Review {activePath?.title || "Terraform"} Pathway</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              ) : activePath ? (
+                <div className={`continue-learning-card ${!isActivePathUnlocked ? "path-card-locked" : ""}`}>
+                  <div className="continue-card-body">
+                    <div className="continue-card-meta">
+                      <span className={`badge-pill badge-${activePath.level.toLowerCase()}`}>
+                        {activePath.level}
+                      </span>
+                      {!isActivePathUnlocked ? (
+                        <span className="badge-pill badge-locked">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                          </svg>
+                          Locked
+                        </span>
+                      ) : (
+                        <span className="continue-module-label">
+                          {recommendation.completedCount}/{recommendation.totalModules} Modules ({recommendation.percentage}%)
+                          {recommendation.nextModuleNumber ? ` · Next: Stop ${recommendation.nextModuleNumber}` : ""}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="continue-track-title">{activePath.title}</h3>
+                    <p className="continue-track-desc">{activePath.description}</p>
+                    {!isActivePathUnlocked && (
+                      <div className="path-card-lock-hint">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="12" y1="8" x2="12" y2="12" />
+                          <line x1="12" y1="16" x2="12.01" y2="16" />
+                        </svg>
+                        <span>{getPathwayLockReason(userId, activePath.id)}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="continue-card-actions">
+                    <button
+                      type="button"
+                      className={isActivePathUnlocked ? "btn-continue-primary" : "btn-continue-primary btn-path-locked"}
+                      onClick={() => handleContinue(activePath, recommendation.nextModuleId)}
+                    >
+                      <span>
+                        {!isActivePathUnlocked
+                          ? "Locked"
+                          : activePath.hasPathway
+                          ? "Continue Pathway"
+                          : "Continue"}
+                      </span>
+                      {isActivePathUnlocked ? (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                          <polyline points="9 18 15 12 9 6" />
+                        </svg>
+                      ) : (
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </section>
+          </>
+        )}
 
         {/* Available Learning Paths */}
         <section className="dashboard-tracks-section" id="available-paths" aria-label="Available Learning Paths">

@@ -35,17 +35,17 @@ export function resolveTerraformLockMessage({
     return lockReason;
   }
   if (!isAwsDone && !isKubernetesDone) {
-    return "Complete all 9 AWS modules and all 7 Kubernetes modules to unlock the Terraform pathway.";
+    return "Complete the AWS and Kubernetes modules to unlock this module.";
   }
   if (!isAwsDone) {
-    return "Complete all 9 AWS modules to unlock the Terraform pathway.";
+    return "Complete the AWS modules to unlock this module.";
   }
   if (!isKubernetesDone) {
-    return "Complete all 7 Kubernetes modules to unlock the Terraform pathway.";
+    return "Complete the Kubernetes modules to unlock this module.";
   }
   return (
     lockReason ||
-    "Complete all 9 AWS modules and all 7 Kubernetes modules to unlock the Terraform pathway."
+    "Complete the AWS and Kubernetes modules to unlock this module."
   );
 }
 

@@ -121,7 +121,7 @@ export const DockerPathwayPage = () => {
               <span className="badge-pill badge-locked">Pathway Locked</span>
               <h1 className="locked-card-title">Docker & Containerization Pathway</h1>
               <p className="locked-card-desc">
-                {lockReason || "Complete all prerequisite pathways to unlock Docker."}
+                {lockReason || "Complete the prerequisite modules to unlock this module."}
               </p>
               <div className="locked-card-actions">
                 <Link

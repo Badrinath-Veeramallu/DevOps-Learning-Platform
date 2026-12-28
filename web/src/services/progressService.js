@@ -257,80 +257,80 @@ export const getPathwayLockReason = (userId = "guest", pathway = "git") => {
   if (pathway === "git") return null;
   if (pathway === "linux") {
     if (!isPathwayCompleted(userId, "git")) {
-      return "Complete all 7 Git modules to unlock the Linux pathway.";
+      return "Complete the Git modules to unlock this module.";
     }
     return null;
   }
   if (pathway === "docker") {
     if (!isPathwayCompleted(userId, "git")) {
-      return "Complete all 7 Git modules first.";
+      return "Finish the Git modules first.";
     }
     if (!isPathwayCompleted(userId, "linux")) {
-      return "Complete the Linux module to unlock the Docker module.";
+      return "Complete the Linux modules to unlock this module.";
     }
     return null;
   }
   if (pathway === "cicd") {
     if (!isPathwayCompleted(userId, "git")) {
-      return "Complete all Git modules first.";
+      return "Finish the Git modules first.";
     }
     if (!isPathwayCompleted(userId, "linux")) {
-      return "Complete all Linux lessons first.";
+      return "Finish the Linux modules first.";
     }
     if (!isPathwayCompleted(userId, "docker")) {
-      return "Complete all 7 Docker modules to unlock the CI/CD pathway.";
+      return "Complete the Docker modules to unlock this module.";
     }
     return null;
   }
   if (pathway === "aws") {
     if (!isPathwayCompleted(userId, "git")) {
-      return "Complete all Git modules first.";
+      return "Finish the Git modules first.";
     }
     if (!isPathwayCompleted(userId, "linux")) {
-      return "Complete all Linux lessons first.";
+      return "Finish the Linux modules first.";
     }
     if (!isPathwayCompleted(userId, "docker")) {
-      return "Complete all Docker modules first.";
+      return "Finish the Docker modules first.";
     }
     if (!isPathwayCompleted(userId, "cicd")) {
-      return "Complete all 7 CI/CD modules to unlock the AWS pathway.";
+      return "Complete the CI/CD modules to unlock this module.";
     }
     return null;
   }
   if (pathway === "kubernetes") {
     if (!isPathwayCompleted(userId, "git")) {
-      return "Complete all Git modules first.";
+      return "Finish the Git modules first.";
     }
     if (!isPathwayCompleted(userId, "linux")) {
-      return "Complete all Linux lessons first.";
+      return "Finish the Linux modules first.";
     }
     if (!isPathwayCompleted(userId, "docker")) {
-      return "Complete all 7 Docker modules to unlock the Kubernetes pathway.";
+      return "Complete the Docker modules to unlock this module.";
     }
     return null;
   }
   if (pathway === "terraform") {
     if (!isPathwayCompleted(userId, "git")) {
-      return "Complete all Git modules first.";
+      return "Finish the Git modules first.";
     }
     if (!isPathwayCompleted(userId, "linux")) {
-      return "Complete all Linux lessons first.";
+      return "Finish the Linux modules first.";
     }
     if (!isPathwayCompleted(userId, "docker")) {
-      return "Complete all Docker modules first.";
+      return "Finish the Docker modules first.";
     }
     if (!isPathwayCompleted(userId, "kubernetes")) {
-      return "Complete all Kubernetes modules first.";
+      return "Finish the Kubernetes modules first.";
     }
     if (!isPathwayCompleted(userId, "cicd")) {
-      return "Complete all CI/CD modules first.";
+      return "Finish the CI/CD modules first.";
     }
     if (!isPathwayCompleted(userId, "aws")) {
-      return "Complete all AWS modules to unlock the Terraform pathway.";
+      return "Complete the AWS modules to unlock this module.";
     }
     return null;
   }
-  return "Pathway coming soon.";
+  return "Module coming soon.";
 };
 
 /**

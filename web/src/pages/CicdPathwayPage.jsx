@@ -130,7 +130,7 @@ export const CicdPathwayPage = () => {
               <span className="badge-pill badge-locked">Pathway Locked</span>
               <h1 className="locked-card-title">CI/CD & GitOps Delivery Pathway</h1>
               <p className="locked-card-desc">
-                {lockReason || "Complete all Docker modules to unlock the CI/CD pathway."}
+                {lockReason || "Complete the Docker modules to unlock this module."}
               </p>
               <div className="locked-card-actions">
                 <Link to={targetLink} className="btn-locked-action-primary">

@@ -133,7 +133,7 @@ export const KubernetesPathwayPage = () => {
               <span className="badge-pill badge-locked">Pathway Locked</span>
               <h1 className="locked-card-title">Kubernetes Pathway</h1>
               <p className="locked-card-desc">
-                {lockReason || "Complete all 7 Docker modules to unlock the Kubernetes pathway."}
+                {lockReason || "Complete the Docker modules to unlock this module."}
               </p>
               <div className="locked-card-actions">
                 <Link to={targetLink} className="btn-locked-action-primary">
