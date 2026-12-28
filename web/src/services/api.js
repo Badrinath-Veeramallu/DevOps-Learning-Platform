@@ -210,6 +210,35 @@ export const authAPI = {
     }),
 };
 
+export const adminAPI = {
+  getApprovedTesters: () =>
+    request("/auth/approved-testers", {
+      method: "GET",
+    }),
+
+  addApprovedTester: (email, notes = "") =>
+    request("/auth/approved-testers", {
+      method: "POST",
+      body: JSON.stringify({ email, notes }),
+    }),
+
+  bulkImportApprovedTesters: (emails, { notes = "", reactivateRevoked = false } = {}) =>
+    request("/auth/approved-testers/bulk", {
+      method: "POST",
+      body: JSON.stringify({ emails, notes, reactivateRevoked }),
+    }),
+
+  revokeApprovedTester: (email) =>
+    request(`/auth/approved-testers/${encodeURIComponent(email)}`, {
+      method: "DELETE",
+    }),
+
+  restoreApprovedTester: (email) =>
+    request(`/auth/approved-testers/${encodeURIComponent(email)}/restore`, {
+      method: "PATCH",
+    }),
+};
+
 export const activityAPI = {
   getActivity: (tz = "UTC") =>
     request(`/activity?tz=${encodeURIComponent(tz)}`, {

@@ -20,6 +20,8 @@ const {
   completeInviteAuth,
   listApprovedTesters,
   addApprovedTester,
+  bulkAddApprovedTesters,
+  restoreApprovedTester,
   revokeApprovedTester,
 } = require("../controllers/inviteAuthController");
 const { protect, requireAdmin } = require("../middleware/authMiddleware");
@@ -97,7 +99,9 @@ router.post("/username", protect, setUsername);
 
 // Admin-only invite allowlist management
 router.get("/approved-testers", protect, requireAdmin, listApprovedTesters);
+router.post("/approved-testers/bulk", protect, requireAdmin, bulkAddApprovedTesters);
 router.post("/approved-testers", protect, requireAdmin, addApprovedTester);
+router.patch("/approved-testers/:email/restore", protect, requireAdmin, restoreApprovedTester);
 router.delete("/approved-testers/:email", protect, requireAdmin, revokeApprovedTester);
 
 module.exports = router;

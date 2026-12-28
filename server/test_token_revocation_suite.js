@@ -14,6 +14,7 @@
  */
 process.env.JWT_SECRET = process.env.JWT_SECRET || "phase6a-token-revocation-test-secret";
 process.env.NODE_ENV = "test";
+process.env.AUTH_MODE = "normal";
 
 const assert = require("assert");
 const http = require("http");

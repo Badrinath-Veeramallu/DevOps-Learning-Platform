@@ -674,9 +674,31 @@ const listApprovedTesters = async (req, res) => {
       .populate("addedBy", "name email")
       .lean();
 
+    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    let active = 0;
+    let revoked = 0;
+    let recentCount = 0;
+
+    for (const item of testers) {
+      if (item.status === "revoked") {
+        revoked += 1;
+      } else {
+        active += 1;
+      }
+      if (item.createdAt && new Date(item.createdAt).getTime() >= sevenDaysAgo) {
+        recentCount += 1;
+      }
+    }
+
     return res.status(200).json({
       success: true,
       testers,
+      stats: {
+        total: testers.length,
+        active,
+        revoked,
+        recentCount,
+      },
     });
   } catch (error) {
     console.error("List approved testers error:", error);
@@ -695,7 +717,324 @@ const listApprovedTesters = async (req, res) => {
 const addApprovedTester = async (req, res) => {
   try {
     const normalizedEmail = normalizeEmail(req.body?.email);
-    const notes = typeof req.body?.notes === "string" ? req.body.notes.trim().slice(0, 200) : "";
+    const hasNotes = typeof req.body?.notes === "string";
+    const notes = hasNotes ? req.body.notes.trim().slice(0, 200) : "";
+
+    if (!normalizedEmail || !EMAIL_REGEX.test(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        code: "INVALID_EMAIL",
+        message: "Please provide a valid email address.",
+      });
+    }
+
+    const existing = await ApprovedTester.findOne({ email: normalizedEmail });
+
+    if (existing && existing.status === "active") {
+      return res.status(409).json({
+        success: false,
+        code: "TESTER_ALREADY_APPROVED",
+        message: `${normalizedEmail} is already on the approved testers list.`,
+        tester: existing,
+      });
+    }
+
+    if (existing && existing.status === "revoked") {
+      const updateSet = {
+        status: "active",
+        addedBy: req.user._id,
+      };
+      if (hasNotes && notes) {
+        updateSet.notes = notes;
+      }
+      const restored = await ApprovedTester.findOneAndUpdate(
+        { _id: existing._id, status: "revoked" },
+        { $set: updateSet },
+        { returnDocument: "after", runValidators: true }
+      );
+      return res.status(200).json({
+        success: true,
+        restored: true,
+        message: `${normalizedEmail} has been restored for invite-only access.`,
+        tester: restored,
+      });
+    }
+
+    const tester = await ApprovedTester.create({
+      email: normalizedEmail,
+      status: "active",
+      notes,
+      addedBy: req.user._id,
+    });
+
+    return res.status(201).json({
+      success: true,
+      restored: false,
+      message: `${normalizedEmail} has been approved for invite-only access.`,
+      tester,
+    });
+  } catch (error) {
+    if (error && error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        code: "TESTER_ALREADY_APPROVED",
+        message: "This email is already on the approved testers list.",
+      });
+    }
+    console.error("Add approved tester error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to add approved tester.",
+    });
+  }
+};
+
+/**
+ * @desc    Bulk import approved tester emails (Admin only)
+ * @route   POST /api/auth/approved-testers/bulk
+ * @access  Private (Admin)
+ */
+const bulkAddApprovedTesters = async (req, res) => {
+  try {
+    const rawEmails = req.body?.emails;
+    const hasNotes = typeof req.body?.notes === "string" && req.body.notes.trim().length > 0;
+    const bulkNotes = hasNotes
+      ? req.body.notes.trim().slice(0, 200)
+      : "Bulk imported by administrator";
+    const reactivateRevoked = req.body?.reactivateRevoked === true;
+
+    let rawEntries = [];
+    if (Array.isArray(rawEmails)) {
+      rawEntries = rawEmails.map((entry) => String(entry ?? ""));
+    } else if (typeof rawEmails === "string") {
+      rawEntries = rawEmails.split(/[\r\n,;]+/);
+    } else {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide an array or delimited string of email addresses.",
+      });
+    }
+
+    if (rawEntries.length > 5000) {
+      return res.status(400).json({
+        success: false,
+        message: "Bulk import supports up to 5,000 entries per batch.",
+      });
+    }
+
+    const seen = new Set();
+    const uniqueValidEmails = [];
+    const invalid = [];
+    let duplicatesRemoved = 0;
+
+    for (let idx = 0; idx < rawEntries.length; idx += 1) {
+      const rawValue = String(rawEntries[idx] || "").trim().replace(/^["']|["']$/g, "");
+      if (!rawValue) continue;
+      const lowered = rawValue.toLowerCase();
+      if (idx === 0 && (lowered === "email" || lowered === "email address")) {
+        continue;
+      }
+      if (!EMAIL_REGEX.test(lowered)) {
+        invalid.push({ value: rawValue, reason: "Invalid email format" });
+        continue;
+      }
+      if (seen.has(lowered)) {
+        duplicatesRemoved += 1;
+        continue;
+      }
+      seen.add(lowered);
+      uniqueValidEmails.push(lowered);
+    }
+
+    if (uniqueValidEmails.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message:
+          invalid.length > 0
+            ? "No valid email addresses found in import batch."
+            : "Please provide at least one valid email address.",
+        summary: {
+          submittedCount: rawEntries.filter((x) => String(x || "").trim()).length,
+          uniqueValidCount: 0,
+          duplicatesRemoved,
+          invalidCount: invalid.length,
+          insertedCount: 0,
+          restoredCount: 0,
+          skippedActiveCount: 0,
+          skippedRevokedCount: 0,
+          failedCount: 0,
+        },
+        added: [],
+        restored: [],
+        skippedActive: [],
+        skippedRevoked: [],
+        invalid,
+        failed: [],
+      });
+    }
+
+    const existingDocs = await ApprovedTester.find({
+      email: { $in: uniqueValidEmails },
+    })
+      .select("email status")
+      .lean();
+
+    const existingMap = new Map(existingDocs.map((d) => [d.email, d.status]));
+    const toInsert = [];
+    const toRestore = [];
+    const skippedActive = [];
+    const skippedRevoked = [];
+
+    for (const email of uniqueValidEmails) {
+      const status = existingMap.get(email);
+      if (!status) {
+        toInsert.push(email);
+      } else if (status === "active") {
+        skippedActive.push(email);
+      } else if (status === "revoked") {
+        if (reactivateRevoked) {
+          toRestore.push(email);
+        } else {
+          skippedRevoked.push(email);
+        }
+      }
+    }
+
+    const bulkOps = [];
+    const bulkOpMeta = [];
+    for (const email of toInsert) {
+      bulkOps.push({
+        updateOne: {
+          filter: { email },
+          update: {
+            $setOnInsert: {
+              email,
+              status: "active",
+              notes: bulkNotes,
+              addedBy: req.user._id,
+            },
+          },
+          upsert: true,
+        },
+      });
+      bulkOpMeta.push({ email, action: "insert" });
+    }
+    for (const email of toRestore) {
+      bulkOps.push({
+        updateOne: {
+          filter: { email, status: "revoked" },
+          update: {
+            $set: {
+              status: "active",
+              addedBy: req.user._id,
+            },
+          },
+        },
+      });
+      bulkOpMeta.push({ email, action: "restore" });
+    }
+
+    const failed = [];
+    const failedIndices = new Set();
+
+    if (bulkOps.length > 0) {
+      try {
+        await ApprovedTester.bulkWrite(bulkOps, { ordered: false });
+      } catch (bulkErr) {
+        const rawWriteErrors = Array.isArray(bulkErr?.writeErrors)
+          ? bulkErr.writeErrors
+          : Array.isArray(bulkErr?.result?.result?.writeErrors)
+          ? bulkErr.result.result.writeErrors
+          : [];
+
+        if (rawWriteErrors.length === 0) {
+          throw bulkErr;
+        }
+
+        for (const writeErr of rawWriteErrors) {
+          const opIndex = Number.isInteger(writeErr?.index)
+            ? writeErr.index
+            : Number.isInteger(writeErr?.err?.index)
+            ? writeErr.err.index
+            : -1;
+
+          if (opIndex < 0 || opIndex >= bulkOpMeta.length || failedIndices.has(opIndex)) {
+            continue;
+          }
+
+          failedIndices.add(opIndex);
+          const meta = bulkOpMeta[opIndex];
+          const code = writeErr?.code ?? writeErr?.err?.code;
+          let reason = "Database write failed for this entry";
+          if (code === 11000) {
+            reason = "Duplicate record conflict during import";
+          } else if (code === 121) {
+            reason = "Tester record failed database validation";
+          }
+
+          failed.push({
+            email: meta.email,
+            action: meta.action,
+            reason,
+          });
+        }
+      }
+    }
+
+    const added = [];
+    const restored = [];
+    for (let idx = 0; idx < bulkOpMeta.length; idx += 1) {
+      if (failedIndices.has(idx)) continue;
+      if (bulkOpMeta[idx].action === "insert") {
+        added.push(bulkOpMeta[idx].email);
+      } else {
+        restored.push(bulkOpMeta[idx].email);
+      }
+    }
+
+    const partialFailure = failed.length > 0;
+    const statusCode = partialFailure ? 207 : added.length > 0 ? 201 : 200;
+
+    return res.status(statusCode).json({
+      success: !partialFailure || added.length > 0 || restored.length > 0,
+      message: partialFailure
+        ? `Bulk import partially completed: ${added.length} added, ${restored.length} restored, ${skippedActive.length + skippedRevoked.length} skipped, ${invalid.length} invalid, ${failed.length} failed.`
+        : `Bulk import completed: ${added.length} added, ${restored.length} restored, ${skippedActive.length + skippedRevoked.length} skipped, ${invalid.length} invalid.`,
+      summary: {
+        submittedCount: rawEntries.filter((x) => String(x || "").trim()).length,
+        uniqueValidCount: uniqueValidEmails.length,
+        duplicatesRemoved,
+        invalidCount: invalid.length,
+        insertedCount: added.length,
+        restoredCount: restored.length,
+        skippedActiveCount: skippedActive.length,
+        skippedRevokedCount: skippedRevoked.length,
+        failedCount: failed.length,
+      },
+      added,
+      restored,
+      skippedActive,
+      skippedRevoked,
+      invalid,
+      failed,
+    });
+  } catch (error) {
+    console.error("Bulk add approved testers error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to bulk import approved testers.",
+    });
+  }
+};
+
+/**
+ * @desc    Restore a previously revoked tester email (Admin only)
+ * @route   PATCH /api/auth/approved-testers/:email/restore
+ * @access  Private (Admin)
+ */
+const restoreApprovedTester = async (req, res) => {
+  try {
+    const normalizedEmail = normalizeEmail(decodeURIComponent(req.params.email || ""));
 
     if (!normalizedEmail || !EMAIL_REGEX.test(normalizedEmail)) {
       return res.status(400).json({
@@ -704,29 +1043,40 @@ const addApprovedTester = async (req, res) => {
       });
     }
 
+    const existing = await ApprovedTester.findOne({ email: normalizedEmail });
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        message: "Tester email not found in allowlist.",
+      });
+    }
+
+    if (existing.status === "active") {
+      return res.status(200).json({
+        success: true,
+        alreadyActive: true,
+        message: `${normalizedEmail} is already active.`,
+        tester: existing,
+      });
+    }
+
     const tester = await ApprovedTester.findOneAndUpdate(
-      { email: normalizedEmail },
-      {
-        $set: {
-          email: normalizedEmail,
-          status: "active",
-          notes,
-          addedBy: req.user._id,
-        },
-      },
-      { upsert: true, new: true, runValidators: true }
+      { _id: existing._id, status: "revoked" },
+      { $set: { status: "active", addedBy: req.user._id } },
+      { returnDocument: "after", runValidators: true }
     );
 
-    return res.status(201).json({
+    return res.status(200).json({
       success: true,
-      message: `${normalizedEmail} has been approved for invite-only access.`,
+      alreadyActive: false,
+      message: `Access restored for ${normalizedEmail}.`,
       tester,
     });
   } catch (error) {
-    console.error("Add approved tester error:", error);
+    console.error("Restore approved tester error:", error);
     return res.status(500).json({
       success: false,
-      message: "Failed to add approved tester.",
+      message: "Failed to restore tester access.",
     });
   }
 };
@@ -795,5 +1145,7 @@ module.exports = {
   completeInviteAuth,
   listApprovedTesters,
   addApprovedTester,
+  bulkAddApprovedTesters,
+  restoreApprovedTester,
   revokeApprovedTester,
 };

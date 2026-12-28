@@ -3,7 +3,8 @@ import { useAuth } from "../context/useAuth";
 import { UserProfileMenu } from "./UserProfileMenu";
 
 export const Navbar = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const location = useLocation();
 
   const isActive = (path) => location.pathname === path;
@@ -82,6 +83,17 @@ export const Navbar = () => {
               >
                 Practical Assignments
               </Link>
+
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  className={`nav-item ${
+                    location.pathname.startsWith("/admin") ? "nav-item-active" : ""
+                  }`}
+                >
+                  Admin
+                </Link>
+              )}
 
               {/* User Profile Control with Dropdown (My Profile & Sign Out) */}
               <UserProfileMenu />

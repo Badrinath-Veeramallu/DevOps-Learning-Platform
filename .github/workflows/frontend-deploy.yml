@@ -51,6 +51,7 @@ jobs:
       - name: Run frontend regression tests
         working-directory: web
         run: |
+          node tests/adminDashboard.test.mjs
           node tests/battleArenaFixes.test.mjs
           node tests/googleGsi.test.mjs
           node tests/pathwayUiConsistency.test.mjs
