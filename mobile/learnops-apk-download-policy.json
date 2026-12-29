@@ -1,0 +1,13 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadLearnOpsAPKRelease",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::learnops-private-apk-releases-190170293161/releases/1.0.0/learnops-1.0.0.apk"
+    }
+  ]
+}

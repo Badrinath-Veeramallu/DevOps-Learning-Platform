@@ -31,7 +31,14 @@ export const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const { register, isAuthenticated, isInviteOnly, authModeLoaded } = useAuth();
+  const {
+    register,
+    isAuthenticated,
+    isInviteOnly,
+    authModeLoaded,
+    authModeError,
+    refreshAuthMode,
+  } = useAuth();
   const navigate = useNavigate();
 
   // Redirect if user is already logged in
@@ -223,6 +230,14 @@ export const Register = () => {
         </div>
 
         {/* Server Alert */}
+        {authModeError && !serverError && (
+          <div className="alert-error" role="status" style={{ justifyContent: "space-between", gap: "10px" }}>
+            <span>{authModeError}</span>
+            <button type="button" className="auth-link" onClick={refreshAuthMode}>
+              Retry
+            </button>
+          </div>
+        )}
         {serverError && (
           <div className="alert-error" role="alert">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

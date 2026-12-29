@@ -10,7 +10,6 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/cyber_background.dart';
-import '../../../core/widgets/google_sign_in_button.dart';
 import '../../../providers/auth_provider.dart';
 import '../widgets/invite_auth_flow.dart';
 
@@ -104,46 +103,6 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _handleGoogleSignIn() async {
-    debugPrint('[LoginScreen] Continue with Google button pressed');
-    setState(() => _localError = null);
-    final authProvider = context.read<AuthProvider>();
-
-    try {
-      final success = await authProvider.loginWithGoogle();
-      debugPrint(
-        '[LoginScreen] loginWithGoogle returned: success=$success, mounted=$mounted',
-      );
-      if (success && mounted) {
-        debugPrint('[LoginScreen] Auth successful. Routing...');
-        final target = authProvider.user?.hasUsername == false
-            ? RouteNames.usernameSetup
-            : RouteNames.dashboard;
-        context.go(target);
-      } else if (!success && mounted) {
-        debugPrint(
-          '[LoginScreen] Google Sign-In dismissed by user without selecting account.',
-        );
-      }
-    } on ApiException catch (e) {
-      debugPrint('[LoginScreen] Caught ApiException: ${e.message}');
-      if (mounted) {
-        setState(() {
-          _localError = e.message;
-        });
-      }
-    } catch (e, stack) {
-      debugPrint(
-        '[LoginScreen] Caught generic error during Google sign-in: $e\n$stack',
-      );
-      if (mounted) {
-        setState(() {
-          _localError = 'Google sign-in was interrupted. Please try again.';
-        });
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
@@ -165,11 +124,53 @@ class _LoginScreenState extends State<LoginScreen> {
             },
           ),
         ),
-        body: const CyberBackground(
+        body: CyberBackground(
           child: Center(
             child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-              child: InviteAuthFlow(),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!authProvider.authModeReachable &&
+                      authProvider.authModeError != null) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.warningBg,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.warningBorder),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.wifi_off_rounded,
+                            color: AppColors.warning,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              authProvider.authModeError!,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppColors.warningText,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => authProvider.refreshAuthMode(),
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  const InviteAuthFlow(),
+                ],
+              ),
             ),
           ),
         ),
@@ -313,17 +314,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           variant: ButtonVariant.primary,
                           isLoading: isLoading,
                           onPressed: isLoading ? null : _handleLogin,
-                        ),
-                        const SizedBox(height: 18),
-
-                        // Divider
-                        const AuthDivider(),
-                        const SizedBox(height: 18),
-
-                        // Google Sign-In Button
-                        GoogleSignInButton(
-                          isLoading: isLoading,
-                          onPressed: isLoading ? null : _handleGoogleSignIn,
                         ),
                       ],
                     ),

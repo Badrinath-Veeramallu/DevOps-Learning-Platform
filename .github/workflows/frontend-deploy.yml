@@ -54,6 +54,7 @@ jobs:
           node tests/battleArenaFixes.test.mjs
           node tests/googleGsi.test.mjs
           node tests/pathwayUiConsistency.test.mjs
+          node tests/apkInvitationPage.test.mjs
 
       - name: Configure AWS credentials using GitHub OIDC
         uses: aws-actions/configure-aws-credentials@v4

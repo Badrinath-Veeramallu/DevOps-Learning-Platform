@@ -29,12 +29,50 @@ const learningPointsRoutes = require("./routes/learningPointsRoutes");
 const { initSocketServer } = require("./socket/socketServer");
 const { startNotificationScheduler } = require("./services/notificationScheduler");
 
+function normalizeProxyIp(rawIp) {
+  const clean = String(rawIp || "").trim();
+  return clean.startsWith("::ffff:") ? clean.slice(7) : clean;
+}
+
+function parseIpv4Octets(ip) {
+  const parts = ip.split(".");
+  if (parts.length !== 4) return null;
+  const octets = parts.map((p) => (/^\d+$/.test(p) ? Number(p) : -1));
+  return octets.every((n) => n >= 0 && n <= 255) ? octets : null;
+}
+
+function isTrustedProxyHop(rawIp, hopIndex) {
+  if (hopIndex >= 2) return false;
+  const ip = normalizeProxyIp(rawIp);
+  if (ip === "::1") return true;
+  const octets = parseIpv4Octets(ip);
+  if (!octets) return false;
+  const isLoopback = octets[0] === 127;
+  if (hopIndex === 0) {
+    // Immediate TCP peer: local loopback or Docker bridge -> NGINX (172.16.0.0/12)
+    const isDockerBridge = octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31;
+    return isLoopback || isDockerBridge;
+  }
+  // Second hop: AWS Elastic Beanstalk ALB inside VPC 10.0.0.0/16 (or chained loopback in tests)
+  const isAwsVpcAlb = octets[0] === 10 && octets[1] === 0;
+  return isLoopback || isAwsVpcAlb;
+}
+
+function resolveTrustProxySetting() {
+  const configuredHops = Number(process.env.TRUST_PROXY_HOPS);
+  if (Number.isInteger(configuredHops) && configuredHops >= 1 && configuredHops <= 5) {
+    return configuredHops;
+  }
+  return isTrustedProxyHop;
+}
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Render terminates TLS at a single reverse proxy hop; trust 1 hop so req.ip
-// reflects the real client IP without blindly trusting spoofed X-Forwarded-For chains.
-app.set("trust proxy", 1);
+// AWS Elastic Beanstalk routes Client -> ALB (10.0.0.0/16) -> NGINX -> Express.
+// Trust only local NGINX/Docker at hop 0 and VPC ALB at hop 1 so spoofed X-Forwarded-For
+// entries cannot bypass IP rate limiting.
+app.set("trust proxy", resolveTrustProxySetting());
 app.disable("x-powered-by");
 
 // Baseline HTTP security headers without external dependencies
@@ -216,6 +254,7 @@ async function startServer() {
   try {
     const User = require("./models/User");
     const ApprovedTester = require("./models/ApprovedTester");
+    const DownloadToken = require("./models/DownloadToken");
     const OtpVerification = require("./models/OtpVerification");
     const RevokedToken = require("./models/RevokedToken");
     const Friendship = require("./models/Friendship");
@@ -236,6 +275,7 @@ async function startServer() {
     await Promise.all([
       User.createIndexes(),
       ApprovedTester.createIndexes(),
+      DownloadToken.createIndexes(),
       OtpVerification.createIndexes(),
       RevokedToken.createIndexes(),
       Friendship.createIndexes(),

@@ -55,7 +55,6 @@ resource "aws_elastic_beanstalk_application" "main" {
   description = "DevOps Learning Platform unified React frontend and Node.js backend"
 
   tags = {
-    Name        = var.project_name
     Environment = var.environment
   }
 }
@@ -189,18 +188,6 @@ resource "aws_elastic_beanstalk_environment" "main" {
     namespace = "aws:elbv2:loadbalancer"
     name      = "SecurityGroups"
     value     = aws_security_group.eb_alb.id
-  }
-
-  setting {
-    namespace = "aws:elbv2:listener:80"
-    name      = "ListenerEnabled"
-    value     = "true"
-  }
-
-  setting {
-    namespace = "aws:elbv2:listener:80"
-    name      = "Protocol"
-    value     = "HTTP"
   }
 
   # EB natively accepts one primary certificate under SSLCertificateArns.
@@ -358,8 +345,12 @@ resource "aws_elastic_beanstalk_environment" "main" {
   }
 
   tags = {
-    Name        = "${var.project_name}-eb-env"
     Environment = var.environment
+  }
+  lifecycle {
+    ignore_changes = [
+      version_label
+    ]
   }
 }
 

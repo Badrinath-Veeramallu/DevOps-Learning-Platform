@@ -20,7 +20,9 @@ const {
   completeInviteAuth,
   listApprovedTesters,
   addApprovedTester,
+  resendTesterInvitation,
   revokeApprovedTester,
+  redeemApkInvitation,
 } = require("../controllers/inviteAuthController");
 const { protect, requireAdmin } = require("../middleware/authMiddleware");
 const { createRateLimiter } = require("../middleware/rateLimiter");
@@ -74,6 +76,12 @@ const inviteOtpVerifyLimiter = createRateLimiter({
   message: "Too many verification attempts. Please try again in 15 minutes.",
 });
 
+const apkInviteRedeemLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: "Too many APK invitation redemption attempts. Please try again in 15 minutes.",
+});
+
 // Public routes
 router.get("/public-config", getPublicAuthConfig);
 router.get("/mode", getAuthModeConfig);
@@ -89,15 +97,24 @@ router.post("/invite/request-otp", inviteOtpRequestLimiter, requestInviteOtp);
 router.post("/invite/verify-otp", inviteOtpVerifyLimiter, verifyInviteOtp);
 router.post("/invite/complete", inviteOtpVerifyLimiter, completeInviteAuth);
 
+// Public private-APK invitation redemption route (rate-limited, atomic single-use)
+router.post("/apk-invitations/redeem", apkInviteRedeemLimiter, redeemApkInvitation);
+
 // Protected routes
 router.get("/me", protect, getMe);
 router.post("/logout", protect, logout);
 router.put("/profile", protect, updateProfile);
 router.post("/username", protect, setUsername);
 
-// Admin-only invite allowlist management
+// Admin-only invite allowlist & APK invitation management
 router.get("/approved-testers", protect, requireAdmin, listApprovedTesters);
 router.post("/approved-testers", protect, requireAdmin, addApprovedTester);
+router.post(
+  "/approved-testers/:email/resend-invitation",
+  protect,
+  requireAdmin,
+  resendTesterInvitation
+);
 router.delete("/approved-testers/:email", protect, requireAdmin, revokeApprovedTester);
 
 module.exports = router;

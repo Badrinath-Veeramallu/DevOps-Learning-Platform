@@ -208,6 +208,12 @@ export const authAPI = {
       method: "POST",
       body: JSON.stringify(data),
     }),
+
+  redeemApkInvitation: (token) =>
+    request("/auth/apk-invitations/redeem", {
+      method: "POST",
+      body: JSON.stringify({ token }),
+    }),
 };
 
 export const activityAPI = {

@@ -186,33 +186,38 @@ void main() {
     );
 
     testWidgets(
-      'LoginScreen renders Continue with Google button and OR divider',
+      'LoginScreen does not render Google Sign-In button or OR divider',
       (WidgetTester tester) async {
         await tester.pumpWidget(
           _wrapWithProvider(const LoginScreen(), authProvider),
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Continue with Google'), findsOneWidget);
-        expect(find.text('OR'), findsOneWidget);
+        expect(find.text('Continue with Google'), findsNothing);
+        expect(find.text('OR'), findsNothing);
+        expect(find.widgetWithText(ElevatedButton, 'Sign In'), findsOneWidget);
       },
     );
 
     testWidgets(
-      'RegisterScreen renders Continue with Google button and OR divider',
+      'RegisterScreen does not render Google Sign-In button or OR divider',
       (WidgetTester tester) async {
         await tester.pumpWidget(
           _wrapWithProvider(const RegisterScreen(), authProvider),
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Continue with Google'), findsOneWidget);
-        expect(find.text('OR'), findsOneWidget);
+        expect(find.text('Continue with Google'), findsNothing);
+        expect(find.text('OR'), findsNothing);
+        expect(
+          find.widgetWithText(ElevatedButton, 'Create Account'),
+          findsOneWidget,
+        );
       },
     );
 
     testWidgets(
-      'LoginScreen switches cleanly to Invite-Only Email OTP UI when AUTH_MODE=invite_only',
+      'LoginScreen switches cleanly to Invite-Only Email OTP UI without Google Sign-In',
       (WidgetTester tester) async {
         fakeApi.mockAuthMode = 'invite_only';
         await authProvider.refreshAuthMode();
@@ -225,7 +230,8 @@ void main() {
         expect(find.text('Invite-Only Beta Access'), findsOneWidget);
         expect(find.text('Tester Sign In'), findsOneWidget);
         expect(find.text('Continue with Email OTP'), findsOneWidget);
-        expect(find.text('Continue with Google'), findsOneWidget);
+        expect(find.text('Continue with Google'), findsNothing);
+        expect(find.text('OR'), findsNothing);
       },
     );
   });

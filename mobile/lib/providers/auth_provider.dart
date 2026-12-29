@@ -19,12 +19,28 @@ class AuthProvider extends ChangeNotifier {
   final ISecureStorageService storageService;
   final IGoogleAuthService googleAuthService;
 
+  static const String _envAuthMode = String.fromEnvironment(
+    'AUTH_MODE',
+    defaultValue: '',
+  );
+
+  static String _resolveDefaultAuthMode() {
+    final configured = _envAuthMode.trim().toLowerCase();
+    if (configured == 'invite_only' || configured == 'normal') {
+      return configured;
+    }
+    // Fail closed in release builds when the backend mode has not been verified.
+    return kReleaseMode ? 'invite_only' : 'normal';
+  }
+
   UserModel? _user;
   bool _isLoading = false;
   String? _errorMessage;
   bool _isInitialized = false;
-  String _authMode = 'normal';
+  String _authMode = _resolveDefaultAuthMode();
   bool _authModeLoaded = false;
+  bool _authModeReachable = true;
+  String? _authModeError;
 
   AuthProvider({
     required this.apiClient,
@@ -40,6 +56,8 @@ class AuthProvider extends ChangeNotifier {
   bool get isInitialized => _isInitialized || _user != null;
   String get authMode => _authMode;
   bool get authModeLoaded => _authModeLoaded;
+  bool get authModeReachable => _authModeReachable;
+  String? get authModeError => _authModeError;
   bool get isInviteOnly => _authMode == 'invite_only';
 
   /// Fetch active backend authentication mode (`normal` or `invite_only`).
@@ -47,8 +65,15 @@ class AuthProvider extends ChangeNotifier {
     try {
       final mode = await apiClient.getAuthMode();
       _authMode = mode == 'invite_only' ? 'invite_only' : 'normal';
+      _authModeReachable = true;
+      _authModeError = null;
     } catch (_) {
-      // Keep current mode if unreachable; server always enforces invite_only authoritatively.
+      _authModeReachable = false;
+      _authModeError = 'Unable to connect to the LearnOps server. Check your internet connection and tap Retry.';
+      // Never downgrade an invite-only or release session back to open registration while offline.
+      if (kReleaseMode || _authMode == 'invite_only') {
+        _authMode = 'invite_only';
+      }
     } finally {
       _authModeLoaded = true;
       if (notify) {
