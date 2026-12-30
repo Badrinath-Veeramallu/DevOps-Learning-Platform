@@ -83,17 +83,25 @@ void main() {
 
         final textFields = find.byType(TextFormField);
 
-        // Name
+        // Name (index 0); Username (optional) is index 1
         await tester.enterText(textFields.at(0), 'Alex Mercer');
-        // Email
-        await tester.enterText(textFields.at(1), 'alex@example.com');
-        // Password (too short, < 8 chars)
-        await tester.enterText(textFields.at(2), 'short');
-        // Confirm Password (mismatch)
-        await tester.enterText(textFields.at(3), 'mismatch123');
+        // Email (index 2)
+        await tester.enterText(textFields.at(2), 'alex@example.com');
+        // Password (index 3, too short < 8 chars)
+        await tester.enterText(textFields.at(3), 'short');
+        // Confirm Password (index 4, mismatch)
+        await tester.enterText(textFields.at(4), 'mismatch123');
+
+        // Scroll button into viewport (5-field form exceeds default 800x600 test height)
+        final createButton = find.widgetWithText(
+          ElevatedButton,
+          'Create Account',
+        );
+        await tester.ensureVisible(createButton);
+        await tester.pumpAndSettle();
 
         // Submit
-        await tester.tap(find.widgetWithText(ElevatedButton, 'Create Account'));
+        await tester.tap(createButton);
         await tester.pumpAndSettle();
 
         expect(
