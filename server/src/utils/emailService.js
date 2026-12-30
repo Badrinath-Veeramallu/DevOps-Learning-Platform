@@ -145,50 +145,101 @@ async function verifySmtpConnection() {
 }
 
 
+const DEFAULT_LOGO_URL = "https://learnops.co.in/assets/learnops-logo.png";
+const DEFAULT_APP_URL = "https://learnops.co.in";
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[char]);
+}
+
+function resolveSafeBrandingUrl(rawValue, fallback) {
+  try {
+    const parsed = new URL(String(rawValue || "").trim());
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.toString();
+    }
+  } catch {
+    // Fall back to official LearnOps HTTPS URL
+  }
+  return fallback;
+}
+
 /**
- * Generate the existing verification email template.
+ * Generate the LearnOps OTP verification email template.
  */
 function buildOtpEmailTemplate(otp) {
+  const logoUrl = escapeHtml(
+    resolveSafeBrandingUrl(process.env.EMAIL_LOGO_URL, DEFAULT_LOGO_URL)
+  );
+  const appUrl = escapeHtml(
+    resolveSafeBrandingUrl(process.env.APP_BASE_URL, DEFAULT_APP_URL)
+  );
+  const safeOtp = escapeHtml(otp);
+
   const html = `
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Your Verification Code - DevOps Learning Platform</title>
+  <title>Your Verification Code - LearnOps</title>
 </head>
-<body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #090d16; color: #f8fafc;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #090d16; padding: 40px 20px;">
+<body style="margin:0;padding:0;background-color:#f4f1f2;color:#30232a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f1f2;padding:32px 16px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" style="max-width: 520px; background-color: #0f172a; border: 1px solid #1e293b; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.6);">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#ffffff;border:1px solid #e6dcde;border-radius:12px;overflow:hidden;">
           <tr>
-            <td style="background: linear-gradient(135deg, #82535D 0%, #60343D 100%); padding: 32px 30px; text-align: center;">
-              <h1 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 700; letter-spacing: -0.5px;">DevOps Learning Platform</h1>
-              <p style="margin: 8px 0 0 0; color: #e7d4d7; font-size: 14px;">Master CI/CD, Kubernetes, and Cloud Architecture</p>
+            <td style="background-color:#ffffff;border-top:4px solid #60343D;border-bottom:1px solid #eee4e6;padding:20px 28px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td valign="middle" align="left" style="padding-right:16px;">
+                    <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#60343D;">
+                      Email Verification
+                    </div>
+                    <div style="margin-top:4px;font-size:18px;font-weight:700;color:#30232a;line-height:1.3;">
+                      Confirm your email address
+                    </div>
+                  </td>
+                  <td valign="middle" align="right" width="144" style="width:144px;">
+                    <a href="${appUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-block;">
+                      <img src="${logoUrl}" alt="LearnOps" width="136" style="display:block;width:136px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none;" />
+                    </a>
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
           <tr>
-            <td style="padding: 36px 32px;">
-              <h2 style="margin: 0 0 16px 0; color: #f8fafc; font-size: 20px; font-weight: 600;">Confirm your email address</h2>
-              <p style="margin: 0 0 24px 0; color: #94a3b8; font-size: 15px; line-height: 1.6;">
-                Thank you for creating an account. Please use the following 6-digit confirmation code to complete your registration:
+            <td style="padding:28px 28px 24px 28px;">
+              <p style="margin:0 0 20px 0;color:#55464a;font-size:15px;line-height:1.6;">
+                Please use the following 6-digit verification code to continue signing in to <strong>LearnOps</strong>:
               </p>
-              <div style="background-color: #1e293b; border: 1.5px solid #60343d; border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 24px;">
-                <div style="font-family: 'Courier New', Courier, monospace; font-size: 38px; font-weight: 700; letter-spacing: 12px; color: #e7d4d7; text-shadow: 0 0 14px rgba(184, 138, 145, 0.4);">
-                  ${otp}
-                </div>
-                <div style="margin-top: 10px; color: #94a3b8; font-size: 13px;">
-                  This code expires in <strong style="color: #f8fafc;">5 minutes</strong>
-                </div>
-              </div>
-              <div style="border-left: 3px solid #82535d; padding-left: 14px; margin-bottom: 24px;">
-                <p style="margin: 0; color: #94a3b8; font-size: 13px; line-height: 1.5;">
-                  <strong style="color: #b88a91;">Security Notice:</strong> Never share this verification code with anyone. Platform support will never request your code. If you did not request this registration, please disregard this email.
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#faf7f8;border:1.5px solid #d9c7cb;border-radius:10px;margin-bottom:22px;">
+                <tr>
+                  <td align="center" style="padding:22px 16px;">
+                    <div style="font-family:'Courier New',Courier,monospace;font-size:36px;font-weight:700;letter-spacing:10px;color:#60343D;">
+                      ${safeOtp}
+                    </div>
+                    <div style="margin-top:10px;color:#76686b;font-size:13px;">
+                      This code expires in <strong style="color:#30232a;">5 minutes</strong>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+              <div style="border-left:3px solid #60343D;padding-left:14px;margin-bottom:20px;">
+                <p style="margin:0;color:#55464a;font-size:13px;line-height:1.55;">
+                  <strong style="color:#60343D;">Security Notice:</strong> Never share this verification code with anyone. LearnOps administrators will never request your code. If you did not request this email, you can safely disregard it.
                 </p>
               </div>
-              <p style="margin: 0; color: #64748b; font-size: 12px; line-height: 1.5; border-top: 1px solid #1e293b; padding-top: 20px;">
-                Automated security notification from DevOps Learning Platform.
+              <p style="margin:0;border-top:1px solid #eee4e6;padding-top:16px;color:#76686b;font-size:12px;line-height:1.5;">
+                Automated security notification from LearnOps &middot; <a href="${appUrl}" target="_blank" rel="noopener noreferrer" style="color:#60343D;text-decoration:underline;">${appUrl}</a>
               </p>
             </td>
           </tr>
@@ -201,15 +252,15 @@ function buildOtpEmailTemplate(otp) {
   `.trim();
 
   const text = `
-DevOps Learning Platform - Email Verification
+LearnOps - Email Verification
 
 Your 6-digit verification code is: ${otp}
 
 This code will expire in 5 minutes.
 
-Security Notice: Never share this code with anyone. Platform administrators will never ask for your verification code.
+Security Notice: Never share this code with anyone. LearnOps administrators will never ask for your verification code.
 
-If you did not attempt to register on the DevOps Learning Platform, please disregard this email.
+If you did not request this verification code on LearnOps, please disregard this email.
   `.trim();
 
   return { html, text };
@@ -224,9 +275,9 @@ async function sendOtpEmail(recipientEmail, otp) {
   const mailOptions = {
     from:
       process.env.EMAIL_FROM ||
-      "DevOps Learning Platform",
+      "LearnOps",
     to: recipientEmail,
-    subject: "Your Verification Code - DevOps Learning Platform",
+    subject: "Your Verification Code - LearnOps",
     text,
     html,
   };
@@ -288,16 +339,19 @@ async function sendApkInvitationEmail(
 
   invitationUrl.searchParams.set("token", token);
 
-  const safeVersion = String(apkVersion).replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[char]);
+  const safeVersion = escapeHtml(apkVersion);
+  const logoUrl = escapeHtml(
+    resolveSafeBrandingUrl(process.env.EMAIL_LOGO_URL, DEFAULT_LOGO_URL)
+  );
+  const appUrl = escapeHtml(
+    resolveSafeBrandingUrl(process.env.APP_BASE_URL, DEFAULT_APP_URL)
+  );
+  const rawAppUrl = resolveSafeBrandingUrl(process.env.APP_BASE_URL, DEFAULT_APP_URL);
 
   const expiryText = new Date(expiresAt).toUTCString();
+  const safeExpiryText = escapeHtml(expiryText);
   const downloadPageUrl = invitationUrl.toString();
+  const safeDownloadPageUrl = escapeHtml(downloadPageUrl);
 
   const text = `
 LearnOps - Your private Android app invitation
@@ -307,9 +361,12 @@ You have been invited to access LearnOps Android app version ${apkVersion}.
 Open this link to review your invitation and continue:
 ${downloadPageUrl}
 
+OPEN LEARNOPS: ${rawAppUrl}
+
 This invitation expires at ${expiryText}.
 
 The invitation is for your email address only. Do not forward this link.
+For security, opening this email link does not start the download. You must confirm on the invitation page.
 If you did not expect this invitation, you can ignore this email.
 
 LearnOps
@@ -323,39 +380,69 @@ LearnOps
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Your LearnOps app invitation</title>
 </head>
-<body style="margin:0;padding:0;background:#f4f1f2;font-family:Arial,Helvetica,sans-serif;color:#30232a;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:36px 16px;background:#f4f1f2;">
+<body style="margin:0;padding:0;background-color:#f4f1f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#30232a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="padding:32px 16px;background-color:#f4f1f2;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#ffffff;border-radius:14px;overflow:hidden;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#ffffff;border:1px solid #e6dcde;border-radius:12px;overflow:hidden;">
           <tr>
-            <td style="background:#60343D;padding:30px;text-align:center;">
-              <h1 style="margin:0;color:#ffffff;font-size:25px;">LearnOps</h1>
-              <p style="margin:9px 0 0;color:#eadde0;font-size:14px;">Your learning journey starts here</p>
+            <td style="background-color:#ffffff;border-top:4px solid #60343D;border-bottom:1px solid #eee4e6;padding:20px 28px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td valign="middle" align="left" style="padding-right:16px;">
+                    <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#60343D;">
+                      Beta Invitation
+                    </div>
+                    <div style="margin-top:4px;font-size:18px;font-weight:700;color:#30232a;line-height:1.3;">
+                      You're invited to LearnOps
+                    </div>
+                  </td>
+                  <td valign="middle" align="right" width="144" style="width:144px;">
+                    <a href="${appUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-block;">
+                      <img src="${logoUrl}" alt="LearnOps" width="136" style="display:block;width:136px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none;" />
+                    </a>
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
           <tr>
-            <td style="padding:32px;">
-              <h2 style="margin:0 0 14px;color:#30232a;font-size:21px;">You're invited!</h2>
-              <p style="color:#55464a;font-size:15px;line-height:1.7;">
-                You have been approved to access the LearnOps Android application.
+            <td style="padding:28px 28px 24px 28px;">
+              <p style="margin:0 0 14px 0;color:#30232a;font-size:15px;font-weight:600;line-height:1.6;">
+                Hello,
               </p>
-              <p style="color:#55464a;font-size:15px;line-height:1.7;">
-                App version: <strong>${safeVersion}</strong>
+              <p style="margin:0 0 14px 0;color:#55464a;font-size:15px;line-height:1.65;">
+                You have been approved to access the <strong>LearnOps</strong> Android application.
               </p>
-              <p style="margin:28px 0;text-align:center;">
-                <a href="${downloadPageUrl}" style="display:inline-block;background:#60343D;color:#ffffff;text-decoration:none;padding:14px 25px;border-radius:8px;font-weight:bold;">
-                  Review invitation
-                </a>
+              <p style="margin:0 0 24px 0;color:#55464a;font-size:14px;line-height:1.6;">
+                App version: <strong style="color:#30232a;">${safeVersion}</strong>
               </p>
-              <p style="color:#76686b;font-size:13px;line-height:1.6;">
-                This invitation expires at ${expiryText}. The link is intended only for the invited email address. Do not forward it.
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 16px 0;">
+                <tr>
+                  <td align="center" bgcolor="#60343D" style="background-color:#60343D;border-radius:8px;">
+                    <a href="${safeDownloadPageUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:13px 26px;font-size:14px;font-weight:700;letter-spacing:0.02em;color:#ffffff;text-decoration:none;border-radius:8px;">
+                      Review invitation
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0 0 22px 0;font-size:13px;line-height:1.5;">
+                Or visit the web platform: <a href="${appUrl}" target="_blank" rel="noopener noreferrer" style="color:#60343D;font-weight:700;text-decoration:underline;">OPEN LEARNOPS</a>
               </p>
-              <p style="color:#76686b;font-size:13px;line-height:1.6;">
-                For security, opening this email link does not start the download. You must confirm on the invitation page.
-              </p>
-              <p style="border-top:1px solid #eee4e6;padding-top:18px;color:#94878a;font-size:12px;">
-                Automated notification from LearnOps.
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#faf7f8;border:1px solid #e6dcde;border-radius:8px;margin-bottom:20px;">
+                <tr>
+                  <td style="padding:14px 18px;">
+                    <p style="margin:0 0 8px 0;color:#55464a;font-size:13px;line-height:1.55;">
+                      This invitation expires at <strong style="color:#30232a;">${safeExpiryText}</strong>. The link is intended only for the invited email address. Do not forward it.
+                    </p>
+                    <p style="margin:0;color:#76686b;font-size:12px;line-height:1.5;">
+                      For security, opening this email link does not start the download. You must confirm on the invitation page.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0;border-top:1px solid #eee4e6;padding-top:16px;color:#76686b;font-size:12px;line-height:1.5;">
+                Automated notification from LearnOps &middot; <a href="${appUrl}" target="_blank" rel="noopener noreferrer" style="color:#60343D;text-decoration:underline;">${appUrl}</a>
               </p>
             </td>
           </tr>
