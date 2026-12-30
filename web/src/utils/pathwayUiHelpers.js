@@ -4,6 +4,9 @@
  * direct Node regression testing.
  */
 
+export const LOCKED_MODULE_PREREQUISITE_MESSAGE =
+  "Complete the Git modules to unlock this module.";
+
 export function resolveCicdLockedTarget({
   isGitDone = false,
   isLinuxDone = false,
@@ -23,30 +26,8 @@ export function resolveCicdLockedTarget({
 
 export function resolveTerraformLockMessage({
   lockReason = null,
-  isGitDone = false,
-  isLinuxDone = false,
-  isDockerDone = false,
-  isCicdDone = false,
-  isAwsDone = false,
-  isKubernetesDone = false,
 } = {}) {
-  const earlierMissing = !isGitDone || !isLinuxDone || !isDockerDone || !isCicdDone;
-  if (earlierMissing && lockReason) {
-    return lockReason;
-  }
-  if (!isAwsDone && !isKubernetesDone) {
-    return "Complete all 9 AWS modules and all 7 Kubernetes modules to unlock the Terraform pathway.";
-  }
-  if (!isAwsDone) {
-    return "Complete all 9 AWS modules to unlock the Terraform pathway.";
-  }
-  if (!isKubernetesDone) {
-    return "Complete all 7 Kubernetes modules to unlock the Terraform pathway.";
-  }
-  return (
-    lockReason ||
-    "Complete all 9 AWS modules and all 7 Kubernetes modules to unlock the Terraform pathway."
-  );
+  return lockReason || LOCKED_MODULE_PREREQUISITE_MESSAGE;
 }
 
 export const KAGE_LEARNING_PATHS = [

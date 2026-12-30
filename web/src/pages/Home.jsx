@@ -225,11 +225,6 @@ export const Home = () => {
           <div className="hp-container hp-hero-inner">
             {/* Hero Left Copy */}
             <div className="hp-hero-copy">
-              <div className="hp-hero-pill">
-                <span className="hp-live-dot" aria-hidden="true" />
-                <span>Hands-On DevOps Learning Platform</span>
-              </div>
-
               <h1 className="hp-hero-title">
                 Build Your DevOps Skills.{" "}
                 <span className="hp-hero-accent">One Step at a Time.</span>

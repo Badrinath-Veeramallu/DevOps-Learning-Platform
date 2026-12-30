@@ -104,7 +104,7 @@
    ========================================================= */
 .hp-hero {
   position: relative;
-  padding: 4.5rem 0 4.5rem;
+  padding: 5.25rem 0 4.75rem;
   overflow: hidden;
   border-bottom: 1px solid #f5ecef;
 }
@@ -196,12 +196,12 @@
 
 .hp-hero-title {
   font-family: var(--font-heading);
-  font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+  font-size: clamp(2.25rem, 4.4vw, 3.6rem);
   font-weight: 800;
-  line-height: 1.13;
+  line-height: 1.12;
   letter-spacing: -0.035em;
   color: #171521;
-  margin: 0 0 1.25rem;
+  margin: 0 0 1.15rem;
 }
 
 .hp-hero-accent {
@@ -214,7 +214,7 @@
   line-height: 1.7;
   color: #454252;
   max-width: 540px;
-  margin: 0 0 2rem;
+  margin: 0 0 1.85rem;
 }
 
 .hp-hero-actions {

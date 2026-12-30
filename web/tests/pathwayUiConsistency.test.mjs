@@ -44,11 +44,12 @@ console.log("=== RUNNING WEB UI CONSISTENCY REGRESSION TESTS ===");
   assert.match(afterLinux.targetLabel, /Docker Pathway/);
 }
 
-// 2. Terraform dual & single prerequisite fallback messaging
+// 2. Terraform dual & single prerequisite fallback messaging (unified across all locked cards)
 {
-  // Earlier pathway missing preserves dynamic lockReason
+  const expectedMessage = "Complete the Git modules to unlock this module.";
+
   const gitLocked = resolveTerraformLockMessage({
-    lockReason: "Complete all Git modules first.",
+    lockReason: expectedMessage,
     isGitDone: false,
     isLinuxDone: false,
     isDockerDone: false,
@@ -56,11 +57,10 @@ console.log("=== RUNNING WEB UI CONSISTENCY REGRESSION TESTS ===");
     isAwsDone: false,
     isKubernetesDone: false,
   });
-  assert.equal(gitLocked, "Complete all Git modules first.");
+  assert.equal(gitLocked, expectedMessage);
 
-  // Earlier pathways done, both AWS and Kubernetes incomplete
   const bothMissing = resolveTerraformLockMessage({
-    lockReason: "Complete all Kubernetes modules first.",
+    lockReason: expectedMessage,
     isGitDone: true,
     isLinuxDone: true,
     isDockerDone: true,
@@ -68,14 +68,10 @@ console.log("=== RUNNING WEB UI CONSISTENCY REGRESSION TESTS ===");
     isAwsDone: false,
     isKubernetesDone: false,
   });
-  assert.equal(
-    bothMissing,
-    "Complete all 9 AWS modules and all 7 Kubernetes modules to unlock the Terraform pathway."
-  );
+  assert.equal(bothMissing, expectedMessage);
 
-  // Only AWS incomplete (Kubernetes complete)
   const onlyAws = resolveTerraformLockMessage({
-    lockReason: "Complete all AWS modules to unlock the Terraform pathway.",
+    lockReason: expectedMessage,
     isGitDone: true,
     isLinuxDone: true,
     isDockerDone: true,
@@ -83,14 +79,10 @@ console.log("=== RUNNING WEB UI CONSISTENCY REGRESSION TESTS ===");
     isAwsDone: false,
     isKubernetesDone: true,
   });
-  assert.equal(
-    onlyAws,
-    "Complete all 9 AWS modules to unlock the Terraform pathway."
-  );
+  assert.equal(onlyAws, expectedMessage);
 
-  // Only Kubernetes incomplete (AWS complete)
   const onlyK8s = resolveTerraformLockMessage({
-    lockReason: "Complete all Kubernetes modules first.",
+    lockReason: expectedMessage,
     isGitDone: true,
     isLinuxDone: true,
     isDockerDone: true,
@@ -98,17 +90,10 @@ console.log("=== RUNNING WEB UI CONSISTENCY REGRESSION TESTS ===");
     isAwsDone: true,
     isKubernetesDone: false,
   });
-  assert.equal(
-    onlyK8s,
-    "Complete all 7 Kubernetes modules to unlock the Terraform pathway."
-  );
+  assert.equal(onlyK8s, expectedMessage);
 
-  // Null fallback when lockReason is unavailable
   const nullFallback = resolveTerraformLockMessage({ lockReason: null });
-  assert.equal(
-    nullFallback,
-    "Complete all 9 AWS modules and all 7 Kubernetes modules to unlock the Terraform pathway."
-  );
+  assert.equal(nullFallback, expectedMessage);
 }
 
 // 3. Kage landing page curriculum counts accuracy

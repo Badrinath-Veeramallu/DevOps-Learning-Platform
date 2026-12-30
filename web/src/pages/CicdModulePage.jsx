@@ -1,14 +1,16 @@
-import React, { useState, useEffect } from "react";
-import { useParams, Link, Navigate } from "react-router-dom";
+import React, { useState, useEffect, useCallback } from "react";
+import { useParams, Navigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { cicdCurriculum } from "../data/cicdCurriculum";
 import {
   isModuleCompleted,
-  toggleModuleCompletion,
   isPathwayUnlocked,
   fetchUserProgress,
 } from "../services/progressService";
 import { activityAPI } from "../services/api";
+import { useLessonCompletion } from "../hooks/useLessonCompletion";
+import { LessonHeader } from "../components/pathway/LessonHeader";
+import { LessonFooter } from "../components/pathway/LessonFooter";
 import CicdAnimation from "../components/animations/CicdAnimation";
 
 export const CicdModulePage = () => {
@@ -87,11 +89,6 @@ export const CicdModulePage = () => {
       );
   }, []);
 
-  const handleToggleComplete = () => {
-    toggleModuleCompletion(userId, "cicd", currentModule.id, cicdCurriculum);
-    setProgressVersion((v) => v + 1);
-  };
-
   const handleCopyCode = (text, id) => {
     navigator.clipboard.writeText(text);
     setCopiedSnippet(id);
@@ -105,6 +102,18 @@ export const CicdModulePage = () => {
       ? cicdCurriculum[validIndex + 1]
       : null;
 
+  const refreshProgress = useCallback(() => setProgressVersion((v) => v + 1), []);
+  const { isSaving, toggleError, handleToggleComplete, handleCompleteAndContinue } =
+    useLessonCompletion({
+      userId,
+      pathwayId: "cicd",
+      moduleId: currentModule.id,
+      curriculum: cicdCurriculum,
+      nextModule,
+      completed,
+      onProgressChange: refreshProgress,
+    });
+
   if (isPathwayLocked || isLocked) {
     return <Navigate to="/pathways/cicd" replace />;
   }
@@ -112,95 +121,17 @@ export const CicdModulePage = () => {
   return (
     <div className="module-page-wrapper" key={currentModule.id}>
       <div className="module-page-container">
-        {/* Top Breadcrumb & Quick Actions */}
-        <div className="module-top-nav">
-          <Link to="/pathways/cicd" className="back-link">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              aria-hidden="true"
-            >
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-            <span>Back to Pathway</span>
-          </Link>
-        </div>
-
-        {/* Module Title & Metadata Header */}
-        <header className="module-header-card">
-          <div className="module-meta-row">
-            <span className="stop-number-badge">
-              Stop {currentModule.order} of 7
-            </span>
-            {completed && (
-              <span className="status-badge-verified">
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  aria-hidden="true"
-                >
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-                Done
-              </span>
-            )}
-          </div>
-
-          <h1 className="module-title">{currentModule.title}</h1>
-          <p className="module-summary">{currentModule.summary}</p>
-        </header>
-
-        {/* Learning Objectives Box */}
-        <section
-          className="module-objectives-card"
-          aria-label="Learning Objectives"
-        >
-          <div className="objectives-header">
-            <div className="objectives-icon-wrap" aria-hidden="true">
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-              >
-                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-              </svg>
-            </div>
-            <h2 className="objectives-title">Objectives</h2>
-          </div>
-          <ul className="objectives-list">
-            {currentModule.objectives.map((obj, i) => (
-              <li key={i} className="objective-item">
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  aria-hidden="true"
-                >
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-                <span>{obj}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <LessonHeader
+          pathwayId="cicd"
+          pathwayLabel="CI/CD Pipelines"
+          currentModule={currentModule}
+          curriculum={cicdCurriculum}
+          userId={userId}
+          completed={completed}
+        />
 
         {/* Module Content Sections */}
         <main className="module-content-article">
-          <div className="content-badge-title">Content</div>
 
           {currentModule.sections.map((section) => {
             const sectionKey = `${currentModule.id}-sec-${section.number}`;
@@ -573,203 +504,20 @@ export const CicdModulePage = () => {
           })}
         </main>
 
-        {/* Bottom Completion & Module Navigation Footer */}
-        <footer className="module-footer-nav">
-          <div className="module-footer-completion">
-            <div className="completion-info">
-              <h4>Ready to advance?</h4>
-              <p>
-                {completed
-                  ? "You have completed this stop! Proceed to the next module or return to the pathway."
-                  : "Mark this module as completed to record your progress along the learning pathway."}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleToggleComplete}
-              title={completed ? "Click to undo completion" : undefined}
-              aria-label={completed ? "Click to undo completion" : "Mark stop as completed"}
-              className={`btn-completion-large ${
-                completed ? "btn-completed-large" : "btn-mark-large"
-              }`}
-            >
-              {completed ? (
-                <>
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="10" />
-                    <polyline points="16 10 11 15 8 12" />
-                  </svg>
-                  <span>Completed</span>
-                </>
-              ) : (
-                <>
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    aria-hidden="true"
-                  >
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  <span>Mark Stop as Completed</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          {/* Subtopic Practical Assignment Card */}
-          <div className="module-practice-card">
-            <div className="module-practice-info">
-              <span className="badge-pill badge-foundational">
-                Practical Assignment {currentModule.number}
-              </span>
-              <h4>Practice: {currentModule.shortTitle}</h4>
-              <p>
-                Apply what you learned in this subtopic using interactive ShopSphere CI/CD cells.
-              </p>
-            </div>
-            <Link
-              to={`/pathways/cicd/assignments/cicd-assignment-${currentModule.number}`}
-              className="btn-stop-action btn-stop-primary"
-            >
-              <span>Practice Assignment</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
-            </Link>
-          </div>
-
-          <div className="module-navigation-buttons">
-            {prevModule ? (
-              <Link
-                to={`/pathways/cicd/${prevModule.id}`}
-                className="btn-nav-module btn-prev-module"
-              >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  aria-hidden="true"
-                >
-                  <polyline points="15 18 9 12 15 6" />
-                </svg>
-                <div className="nav-module-text">
-                  <span className="nav-sub">Previous Stop</span>
-                  <span className="nav-title">{prevModule.shortTitle}</span>
-                </div>
-              </Link>
-            ) : null}
-
-            <Link to="/pathways/cicd" className="btn-return-pathway">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
-              >
-                <rect width="7" height="7" x="3" y="3" rx="1" />
-                <rect width="7" height="7" x="14" y="3" rx="1" />
-                <rect width="7" height="7" x="14" y="14" rx="1" />
-                <rect width="7" height="7" x="3" y="14" rx="1" />
-              </svg>
-              <span>Pathway Overview</span>
-            </Link>
-
-            {nextModule ? (
-              completed ? (
-                <Link
-                  to={`/pathways/cicd/${nextModule.id}`}
-                  className="btn-nav-module btn-next-module"
-                >
-                  <div className="nav-module-text">
-                    <span className="nav-sub">Next Stop</span>
-                    <span className="nav-title">{nextModule.shortTitle}</span>
-                  </div>
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polyline points="9 18 15 12 9 6" />
-                  </svg>
-                </Link>
-              ) : (
-                <div
-                  className="btn-nav-module btn-next-module btn-next-locked"
-                  title="Complete this module to unlock the next stop"
-                  style={{ opacity: 0.55, cursor: "not-allowed" }}
-                >
-                  <div className="nav-module-text">
-                    <span className="nav-sub">Next Stop (Locked)</span>
-                    <span className="nav-title">{nextModule.shortTitle}</span>
-                  </div>
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                  </svg>
-                </div>
-              )
-            ) : (
-              <Link
-                to="/pathways/cicd/quiz"
-                className="btn-nav-module btn-finish-pathway"
-                style={{
-                  background: "#15803d",
-                  borderColor: "#15803d",
-                  color: "#ffffff",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "0.5rem",
-                  padding: "0.75rem 1.25rem",
-                  borderRadius: "10px",
-                  textDecoration: "none",
-                  fontWeight: 700,
-                }}
-              >
-                <span>Take Final Quiz</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <polyline points="9 18 15 12 9 6" />
-                </svg>
-              </Link>
-            )}
-          </div>
-        </footer>
+        <LessonFooter
+          pathwayId="cicd"
+          pathwayLabel="CI/CD Pipelines"
+          currentModule={currentModule}
+          totalStops={cicdCurriculum.length}
+          prevModule={prevModule}
+          nextModule={nextModule}
+          completed={completed}
+          isSaving={isSaving}
+          toggleError={toggleError}
+          assignmentSubtitle="Apply what you learned in this subtopic using interactive ShopSphere CI/CD cells."
+          onCompleteAndContinue={handleCompleteAndContinue}
+          onToggleComplete={handleToggleComplete}
+        />
       </div>
     </div>
   );
