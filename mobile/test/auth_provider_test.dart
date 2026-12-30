@@ -82,13 +82,22 @@ class FakeApiClient extends ApiClient {
   ApiException? googleLoginException;
 
   String mockAuthMode = 'normal';
+  bool shouldThrowAuthMode = false;
   bool inviteRequiresSetup = true;
   bool inviteIsExistingUser = false;
 
   FakeApiClient({required super.storageService});
 
   @override
-  Future<String> getAuthMode() async => mockAuthMode;
+  Future<String> getAuthMode() async {
+    if (shouldThrowAuthMode) {
+      throw const ApiException(
+        message: 'Unable to reach server.',
+        statusCode: 503,
+      );
+    }
+    return mockAuthMode;
+  }
 
   @override
   Future<({bool available, String username, String message})>
@@ -591,6 +600,21 @@ void main() {
       expect(mode, 'invite_only');
       expect(authProvider.isInviteOnly, isTrue);
       expect(authProvider.authModeLoaded, isTrue);
+      expect(authProvider.authModeReachable, isTrue);
+      expect(authProvider.authModeError, isNull);
+    });
+
+    test('refreshAuthMode preserves invite_only and surfaces offline state when server is unreachable', () async {
+      fakeApi.mockAuthMode = 'invite_only';
+      await authProvider.refreshAuthMode();
+      expect(authProvider.isInviteOnly, isTrue);
+
+      fakeApi.shouldThrowAuthMode = true;
+      final mode = await authProvider.refreshAuthMode();
+      expect(mode, 'invite_only');
+      expect(authProvider.isInviteOnly, isTrue);
+      expect(authProvider.authModeReachable, isFalse);
+      expect(authProvider.authModeError, isNotNull);
     });
 
     test(

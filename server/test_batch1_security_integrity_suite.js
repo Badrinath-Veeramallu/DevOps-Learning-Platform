@@ -122,7 +122,11 @@ async function runTests() {
     assert.strictEqual(testEnvSkipped, true);
 
     const serverSrc = fs.readFileSync(path.join(__dirname, "src/server.js"), "utf8");
-    assert.ok(serverSrc.includes('app.set("trust proxy", 1)'), "Render single-hop trust proxy must be enabled");
+    assert.ok(
+      serverSrc.includes('app.set("trust proxy", resolveTrustProxySetting())') &&
+        serverSrc.includes("isTrustedProxyHop"),
+      "Bounded trust proxy configuration must be enabled"
+    );
     assert.ok(serverSrc.includes("JWT_SECRET environment variable must be configured"), "server.js must validate JWT_SECRET in production");
     const authRoutesSrc = fs.readFileSync(path.join(__dirname, "src/routes/authRoutes.js"), "utf8");
     assert.ok(authRoutesSrc.includes("googleLimiter"));

@@ -66,7 +66,14 @@ function EyeIcon({ open }) {
  * Also includes an optional password sign-in toggle for returning approved testers / admins.
  */
 export const InviteAuthFlow = ({ redirectTo = "/dashboard" }) => {
-  const { requestInviteOtp, verifyInviteOtp, completeInviteAuth, login } = useAuth();
+  const {
+    requestInviteOtp,
+    verifyInviteOtp,
+    completeInviteAuth,
+    login,
+    authModeError,
+    refreshAuthMode,
+  } = useAuth();
   const navigate = useNavigate();
 
   const [step, setStep] = useState("email"); // "email" | "otp" | "password" | "password_login"
@@ -337,6 +344,45 @@ export const InviteAuthFlow = ({ redirectTo = "/dashboard" }) => {
           {step === "password_login" && "Sign in with your invited tester or administrator password."}
         </p>
       </div>
+
+      {authModeError && (
+        <div
+          role="status"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "12px",
+            padding: "10px 14px",
+            borderRadius: "8px",
+            marginBottom: "16px",
+            fontSize: "13px",
+            lineHeight: 1.45,
+            background: "rgba(245, 158, 11, 0.12)",
+            border: "1px solid rgba(245, 158, 11, 0.35)",
+            color: "#fcd34d",
+          }}
+        >
+          <span>{authModeError}</span>
+          <button
+            type="button"
+            onClick={refreshAuthMode}
+            style={{
+              background: "transparent",
+              border: "1px solid rgba(252, 211, 77, 0.5)",
+              color: "#fde68a",
+              borderRadius: "6px",
+              padding: "4px 10px",
+              fontSize: "12px",
+              fontWeight: 600,
+              cursor: "pointer",
+              whiteSpace: "nowrap",
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {error && (
         <div className="alert-error" role="alert">

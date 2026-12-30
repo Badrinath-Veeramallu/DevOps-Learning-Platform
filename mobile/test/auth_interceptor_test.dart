@@ -66,6 +66,7 @@ class ControllableHttpClientAdapter implements HttpClientAdapter {
   final List<RequestOptions> executedRequests = [];
   Completer<void>? fetchStartedCompleter;
   Completer<void>? responseDelayCompleter;
+  bool Function(RequestOptions options)? shouldDelayRequest;
   ResponseBody Function(RequestOptions options)? onFetch;
 
   @override
@@ -75,10 +76,14 @@ class ControllableHttpClientAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     executedRequests.add(options);
-    if (fetchStartedCompleter != null && !fetchStartedCompleter!.isCompleted) {
+    final delayThisRequest =
+        shouldDelayRequest == null || shouldDelayRequest!(options);
+    if (delayThisRequest &&
+        fetchStartedCompleter != null &&
+        !fetchStartedCompleter!.isCompleted) {
       fetchStartedCompleter!.complete();
     }
-    if (responseDelayCompleter != null) {
+    if (delayThisRequest && responseDelayCompleter != null) {
       await responseDelayCompleter!.future;
     }
     if (onFetch != null) {
@@ -274,8 +279,30 @@ void main() {
 
       final fetchStarted = Completer<void>();
       final responseDelay = Completer<void>();
+      final toggleResponseSent = Completer<void>();
       adapter.fetchStartedCompleter = fetchStarted;
       adapter.responseDelayCompleter = responseDelay;
+      // Delay only User A's in-flight progress mutation so /auth/logout is not blocked by the test adapter.
+      adapter.shouldDelayRequest = (opts) => opts.path.contains('/progress/');
+      adapter.onFetch = (opts) {
+        if (opts.path.contains('/progress/') &&
+            !toggleResponseSent.isCompleted) {
+          toggleResponseSent.complete();
+        }
+        return ResponseBody.fromString(
+          jsonEncode({
+            'success': true,
+            'pathwayId': 'git',
+            'moduleId': 'git-01',
+            'isCompleted': true,
+            'completedModules': ['git-01'],
+          }),
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        );
+      };
 
       final progressService = ProgressService();
       progressService.init(apiClient: apiClient, storageService: storage);
@@ -299,7 +326,7 @@ void main() {
         equals('Bearer token_user_A'),
       );
 
-      // 3. User A logs out via AuthProvider (invalidates session, clears caches, deletes token)
+      // 3. User A logs out via AuthProvider (revokes server token, clears caches, deletes local token)
       await authProvider.logout();
 
       // User A's active caller is immediately cancelled
@@ -313,20 +340,8 @@ void main() {
       expect(await progressService.getCompletedModules('user_B'), isEmpty);
 
       // 5. User A's delayed server response finally arrives
-      adapter.onFetch = (opts) => ResponseBody.fromString(
-        jsonEncode({
-          'success': true,
-          'pathwayId': 'git',
-          'moduleId': 'git-01',
-          'isCompleted': true,
-          'completedModules': ['git-01'],
-        }),
-        200,
-        headers: {
-          Headers.contentTypeHeader: [Headers.jsonContentType],
-        },
-      );
       responseDelay.complete();
+      await toggleResponseSent.future;
 
       // Allow any microtasks and event loops to settle
       await Future.delayed(const Duration(milliseconds: 15));

@@ -13,6 +13,9 @@ const {
   MAX_ATTEMPTS,
 } = require("../utils/otpUtils");
 const { sendOtpEmail } = require("../utils/emailService");
+const emailService = require("../utils/emailService");
+const apkDownloadService = require("../services/apkDownloadService");
+const apkStorageService = require("../services/apkStorageService");
 const {
   ensureUserHasFriendId,
   validateUsername,
@@ -28,6 +31,82 @@ const STRONG_PW_REGEX =
 
 function normalizeEmail(email) {
   return typeof email === "string" ? email.trim().toLowerCase() : "";
+}
+
+function resolveApkVersion() {
+  return apkStorageService.resolveApkVersion();
+}
+
+function formatSafeInvitationEmailError(err) {
+  if (!err) return "Failed to send APK invitation email.";
+  if (err.code === "SMTP_NOT_CONFIGURED") {
+    return "Email delivery service is not configured on the server.";
+  }
+  if (
+    err.code === "APK_INVITATION_URL_NOT_CONFIGURED" ||
+    err.code === "INVALID_APK_INVITATION_URL"
+  ) {
+    return err.message;
+  }
+  return "Invitation email could not be delivered right now. Tester approval was preserved.";
+}
+
+async function issueAndSendApkInvitation({ email, createdBy = null }) {
+  const apkVersion = resolveApkVersion();
+  let invitation;
+  try {
+    invitation = await apkDownloadService.createDownloadInvitation({
+      email,
+      apkVersion,
+      createdBy,
+    });
+  } catch (createError) {
+    if (createError?.code === "INVITATION_CONFLICT" || createError?.code === 11000) {
+      return {
+        sent: false,
+        errorCode: "INVITATION_CONFLICT",
+        message:
+          "Another invitation update was already in progress. Please resend the invitation.",
+        apkVersion,
+      };
+    }
+    throw createError;
+  }
+
+  try {
+    await emailService.sendApkInvitationEmail(
+      email,
+      invitation.token,
+      invitation.expiresAt,
+      invitation.apkVersion
+    );
+    return {
+      sent: true,
+      expiresAt: invitation.expiresAt,
+      apkVersion: invitation.apkVersion,
+    };
+  } catch (mailError) {
+    console.error("APK invitation email delivery failed:", mailError.message);
+    await apkDownloadService
+      .revokeInvitation(
+        {
+          invitationId: invitation.id,
+          tokenHash:
+            invitation.tokenHash ||
+            (invitation.token
+              ? apkDownloadService.hashToken(invitation.token)
+              : null),
+        },
+        "email_delivery_failed"
+      )
+      .catch(() => {});
+    return {
+      sent: false,
+      errorCode: mailError.code || "EMAIL_DELIVERY_FAILED",
+      message: formatSafeInvitationEmailError(mailError),
+      apkVersion: invitation.apkVersion,
+    };
+  }
 }
 
 /**
@@ -717,10 +796,18 @@ const addApprovedTester = async (req, res) => {
       { upsert: true, new: true, runValidators: true }
     );
 
+    const invitation = await issueAndSendApkInvitation({
+      email: normalizedEmail,
+      createdBy: req.user._id,
+    });
+
     return res.status(201).json({
       success: true,
-      message: `${normalizedEmail} has been approved for invite-only access.`,
+      message: invitation.sent
+        ? `${normalizedEmail} has been approved and an APK invitation email has been sent.`
+        : `${normalizedEmail} has been approved, but the APK invitation email could not be delivered.`,
       tester,
+      invitation,
     });
   } catch (error) {
     console.error("Add approved tester error:", error);
@@ -732,7 +819,78 @@ const addApprovedTester = async (req, res) => {
 };
 
 /**
- * @desc    Revoke an approved tester email (Admin only)
+ * @desc    Resend private APK invitation email for an active approved tester (Admin only)
+ * @route   POST /api/auth/approved-testers/:email/resend-invitation
+ * @access  Private (Admin)
+ */
+const resendTesterInvitation = async (req, res) => {
+  try {
+    const normalizedEmail = normalizeEmail(decodeURIComponent(req.params.email || ""));
+
+    if (!normalizedEmail || !EMAIL_REGEX.test(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid email address.",
+      });
+    }
+
+    const tester = await ApprovedTester.findOne({ email: normalizedEmail });
+    if (!tester) {
+      return res.status(404).json({
+        success: false,
+        message: "Tester email not found in allowlist.",
+      });
+    }
+
+    if (tester.status !== "active") {
+      return res.status(409).json({
+        success: false,
+        code: "TESTER_REVOKED",
+        message: "Cannot send an invitation to a revoked tester. Re-approve the tester first.",
+      });
+    }
+
+    const invitation = await issueAndSendApkInvitation({
+      email: normalizedEmail,
+      createdBy: req.user._id,
+    });
+
+    if (!invitation.sent) {
+      const status =
+        invitation.errorCode === "INVITATION_CONFLICT"
+          ? 409
+          : invitation.errorCode === "SMTP_NOT_CONFIGURED" ||
+              invitation.errorCode === "APK_INVITATION_URL_NOT_CONFIGURED" ||
+              invitation.errorCode === "INVALID_APK_INVITATION_URL"
+            ? 503
+            : 502;
+      return res.status(status).json({
+        success: false,
+        approvalPreserved: true,
+        code: invitation.errorCode,
+        message: invitation.message,
+        tester,
+        invitation,
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `A fresh APK invitation email has been sent to ${normalizedEmail}.`,
+      tester,
+      invitation,
+    });
+  } catch (error) {
+    console.error("Resend tester invitation error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to resend invitation email.",
+    });
+  }
+};
+
+/**
+ * @desc    Revoke an approved tester email and invalidate active APK invitations (Admin only)
  * @route   DELETE /api/auth/approved-testers/:email
  * @access  Private (Admin)
  */
@@ -760,6 +918,10 @@ const revokeApprovedTester = async (req, res) => {
       });
     }
 
+    const revokeResult = await apkDownloadService
+      .revokeActiveInvitations(normalizedEmail, "tester_revoked")
+      .catch(() => ({ modifiedCount: 0 }));
+
     try {
       const revokedUser = await User.findOne({ email: normalizedEmail })
         .select("_id role")
@@ -776,12 +938,182 @@ const revokeApprovedTester = async (req, res) => {
       success: true,
       message: `Access revoked for ${normalizedEmail}.`,
       tester,
+      revokedInvitationsCount: revokeResult?.modifiedCount || 0,
     });
   } catch (error) {
     console.error("Revoke approved tester error:", error);
     return res.status(500).json({
       success: false,
       message: "Failed to revoke tester access.",
+    });
+  }
+};
+
+function classifyUnavailableInvitation(record) {
+  if (!record) {
+    return {
+      status: 404,
+      code: "INVITATION_INVALID",
+      message: "This invitation link is invalid or could not be found.",
+    };
+  }
+  if (record.status === "revoked") {
+    return {
+      status: 403,
+      code: "INVITATION_REVOKED",
+      message: "This invitation link has been revoked.",
+    };
+  }
+  if (record.status === "redeemed") {
+    return {
+      status: 409,
+      code: "INVITATION_ALREADY_USED",
+      message:
+        "This invitation link has already been used. Private invitations are single-use.",
+    };
+  }
+  if (record.expiresAt && new Date(record.expiresAt).getTime() <= Date.now()) {
+    return {
+      status: 410,
+      code: "INVITATION_EXPIRED",
+      message:
+        "This invitation link has expired. Please ask an administrator to send a fresh invitation.",
+    };
+  }
+  return {
+    status: 400,
+    code: "INVITATION_INVALID",
+    message: "This invitation link is no longer valid.",
+  };
+}
+
+/**
+ * @desc    Atomically redeem a one-time APK invitation token and issue a private presigned S3 URL
+ * @route   POST /api/auth/apk-invitations/redeem
+ * @access  Public (Rate-limited; token + active ApprovedTester required)
+ */
+const redeemApkInvitation = async (req, res) => {
+  try {
+    const rawToken = typeof req.body?.token === "string" ? req.body.token.trim() : "";
+
+    if (!rawToken || rawToken.length < 20 || rawToken.length > 200) {
+      return res.status(400).json({
+        success: false,
+        code: "INVITATION_INVALID",
+        message: "This invitation link is invalid.",
+      });
+    }
+
+    const preCheck = await apkDownloadService.getInvitationByToken(rawToken);
+    if (!preCheck) {
+      return res.status(404).json({
+        success: false,
+        code: "INVITATION_INVALID",
+        message: "This invitation link is invalid or could not be found.",
+      });
+    }
+
+    if (preCheck.status !== "active" || new Date(preCheck.expiresAt).getTime() <= Date.now()) {
+      const failure = classifyUnavailableInvitation(preCheck);
+      return res.status(failure.status).json({
+        success: false,
+        code: failure.code,
+        message: failure.message,
+      });
+    }
+
+    const activeTester = await ApprovedTester.findOne({
+      email: preCheck.email,
+      status: "active",
+    })
+      .select("_id")
+      .lean();
+
+    if (!activeTester) {
+      await apkDownloadService
+        .revokeActiveInvitations(preCheck.email, "tester_not_active")
+        .catch(() => {});
+      return res.status(403).json({
+        success: false,
+        code: "INVITATION_REVOKED",
+        message: "Access for this invited email has been revoked or is no longer active.",
+      });
+    }
+
+    // Verify S3 configuration and APK object availability before consuming the token.
+    try {
+      await apkStorageService.verifyApkObject();
+    } catch (storageError) {
+      console.error(
+        "Private APK S3 preflight failed:",
+        storageError?.code || storageError?.name || "S3_PREFLIGHT_FAILED"
+      );
+      return res.status(503).json({
+        success: false,
+        code: "APK_DOWNLOAD_UNAVAILABLE",
+        message:
+          "Private APK download is temporarily unavailable. Please try again shortly.",
+      });
+    }
+
+    const redeemed = await apkDownloadService.redeemDownloadInvitation(rawToken);
+    if (!redeemed) {
+      const current = await apkDownloadService.getInvitationByToken(rawToken);
+      const failure = classifyUnavailableInvitation(current);
+      return res.status(failure.status).json({
+        success: false,
+        code: failure.code,
+        message: failure.message,
+      });
+    }
+
+    // Close TOCTOU window if tester was revoked concurrently
+    const stillActive = await ApprovedTester.findOne({
+      email: redeemed.email,
+      status: "active",
+    })
+      .select("_id")
+      .lean();
+
+    if (!stillActive) {
+      await apkDownloadService
+        .markInvitationRevoked(redeemed._id, "tester_revoked")
+        .catch(() => {});
+      return res.status(403).json({
+        success: false,
+        code: "INVITATION_REVOKED",
+        message: "Access for this invited email has been revoked or is no longer active.",
+      });
+    }
+
+    let presigned;
+    try {
+      presigned = await apkStorageService.createPresignedApkUrl();
+    } catch (storageError) {
+      console.error(
+        "Failed to generate private APK download URL:",
+        storageError?.code || storageError?.name || "S3_PRESIGN_FAILED"
+      );
+      return res.status(503).json({
+        success: false,
+        code: "APK_DOWNLOAD_UNAVAILABLE",
+        message:
+          "Private APK download is temporarily unavailable. Please try again shortly.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      downloadUrl: presigned.url,
+      expiresInSeconds: presigned.expiresIn,
+      apkVersion: redeemed.apkVersion,
+      message: "Invitation verified. Your private download link is ready.",
+    });
+  } catch (error) {
+    console.error("Redeem APK invitation error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error while redeeming invitation.",
     });
   }
 };
@@ -795,5 +1127,7 @@ module.exports = {
   completeInviteAuth,
   listApprovedTesters,
   addApprovedTester,
+  resendTesterInvitation,
   revokeApprovedTester,
+  redeemApkInvitation,
 };

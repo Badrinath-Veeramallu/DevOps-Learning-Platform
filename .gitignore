@@ -35,6 +35,7 @@ server/firebase-service-account.json
 terraform_backup_24Dec/
 terraform-state*.json
 *.backup
+terraform/*.before-*
 
 # Local deployment artifacts
 *.zip

@@ -11,7 +11,6 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_text_field.dart';
-import '../../../core/widgets/google_sign_in_button.dart';
 import '../../../providers/auth_provider.dart';
 
 enum _InviteStep { email, otp, password, passwordLogin }
@@ -410,27 +409,6 @@ class _InviteAuthFlowState extends State<InviteAuthFlow> {
     }
   }
 
-  Future<void> _handleGoogleSignIn() async {
-    setState(() => _error = null);
-    final authProvider = context.read<AuthProvider>();
-    try {
-      final success = await authProvider.loginWithGoogle();
-      if (success) {
-        _navigatePostAuth(authProvider);
-      }
-    } on ApiException catch (e) {
-      if (mounted) {
-        setState(() => _error = e.message);
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(
-          () => _error = 'Google sign-in was interrupted. Please try again.',
-        );
-      }
-    }
-  }
-
   String _stepTitle() {
     switch (_step) {
       case _InviteStep.email:
@@ -605,13 +583,6 @@ class _InviteAuthFlowState extends State<InviteAuthFlow> {
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                const AuthDivider(),
-                const SizedBox(height: 14),
-                GoogleSignInButton(
-                  isLoading: isLoading,
-                  onPressed: isLoading ? null : _handleGoogleSignIn,
                 ),
               ],
 
@@ -943,13 +914,6 @@ class _InviteAuthFlowState extends State<InviteAuthFlow> {
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                const AuthDivider(),
-                const SizedBox(height: 14),
-                GoogleSignInButton(
-                  isLoading: isLoading,
-                  onPressed: isLoading ? null : _handleGoogleSignIn,
                 ),
               ],
             ],

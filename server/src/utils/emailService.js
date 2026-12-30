@@ -242,7 +242,145 @@ async function sendOtpEmail(recipientEmail, otp) {
   return transporter.sendMail(mailOptions);
 }
 
+
+/**
+ * Send a private APK invitation through Brevo SMTP.
+ * The email link opens a confirmation page; it does not redeem the token.
+ */
+async function sendApkInvitationEmail(
+  recipientEmail,
+  token,
+  expiresAt,
+  apkVersion
+) {
+  if (!recipientEmail || !token || !expiresAt || !apkVersion) {
+    throw new Error("Recipient, invitation token, expiry, and APK version are required.");
+  }
+
+  const baseUrl = process.env.APK_INVITATION_BASE_URL?.trim();
+
+  if (!baseUrl) {
+    const error = new Error("APK_INVITATION_BASE_URL is not configured.");
+    error.code = "APK_INVITATION_URL_NOT_CONFIGURED";
+    throw error;
+  }
+
+  let invitationUrl;
+
+  try {
+    invitationUrl = new URL(baseUrl);
+
+    if (!["https:", "http:"].includes(invitationUrl.protocol)) {
+      throw new Error("Unsupported URL protocol.");
+    }
+
+    if (
+      process.env.NODE_ENV === "production" &&
+      invitationUrl.protocol !== "https:"
+    ) {
+      throw new Error("Production APK invitation URLs must use HTTPS.");
+    }
+  } catch {
+    const error = new Error("APK_INVITATION_BASE_URL must be a valid HTTP(S) URL.");
+    error.code = "INVALID_APK_INVITATION_URL";
+    throw error;
+  }
+
+  invitationUrl.searchParams.set("token", token);
+
+  const safeVersion = String(apkVersion).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[char]);
+
+  const expiryText = new Date(expiresAt).toUTCString();
+  const downloadPageUrl = invitationUrl.toString();
+
+  const text = `
+LearnOps - Your private Android app invitation
+
+You have been invited to access LearnOps Android app version ${apkVersion}.
+
+Open this link to review your invitation and continue:
+${downloadPageUrl}
+
+This invitation expires at ${expiryText}.
+
+The invitation is for your email address only. Do not forward this link.
+If you did not expect this invitation, you can ignore this email.
+
+LearnOps
+  `.trim();
+
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your LearnOps app invitation</title>
+</head>
+<body style="margin:0;padding:0;background:#f4f1f2;font-family:Arial,Helvetica,sans-serif;color:#30232a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:36px 16px;background:#f4f1f2;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#ffffff;border-radius:14px;overflow:hidden;">
+          <tr>
+            <td style="background:#60343D;padding:30px;text-align:center;">
+              <h1 style="margin:0;color:#ffffff;font-size:25px;">LearnOps</h1>
+              <p style="margin:9px 0 0;color:#eadde0;font-size:14px;">Your learning journey starts here</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:32px;">
+              <h2 style="margin:0 0 14px;color:#30232a;font-size:21px;">You're invited!</h2>
+              <p style="color:#55464a;font-size:15px;line-height:1.7;">
+                You have been approved to access the LearnOps Android application.
+              </p>
+              <p style="color:#55464a;font-size:15px;line-height:1.7;">
+                App version: <strong>${safeVersion}</strong>
+              </p>
+              <p style="margin:28px 0;text-align:center;">
+                <a href="${downloadPageUrl}" style="display:inline-block;background:#60343D;color:#ffffff;text-decoration:none;padding:14px 25px;border-radius:8px;font-weight:bold;">
+                  Review invitation
+                </a>
+              </p>
+              <p style="color:#76686b;font-size:13px;line-height:1.6;">
+                This invitation expires at ${expiryText}. The link is intended only for the invited email address. Do not forward it.
+              </p>
+              <p style="color:#76686b;font-size:13px;line-height:1.6;">
+                For security, opening this email link does not start the download. You must confirm on the invitation page.
+              </p>
+              <p style="border-top:1px solid #eee4e6;padding-top:18px;color:#94878a;font-size:12px;">
+                Automated notification from LearnOps.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `.trim();
+
+  const mailOptions = {
+    from: process.env.EMAIL_FROM || "LearnOps",
+    to: recipientEmail,
+    subject: "You're invited to LearnOps Android",
+    text,
+    html,
+  };
+
+  const transporter = getTransporter();
+  return transporter.sendMail(mailOptions);
+}
+
 module.exports = {
+  sendApkInvitationEmail,
   sendOtpEmail,
   getTransporter,
   getSmtpStatus,

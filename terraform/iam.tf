@@ -114,3 +114,23 @@ resource "aws_iam_instance_profile" "eb_ec2" {
   name = "${var.project_name}-eb-ec2-profile"
   role = aws_iam_role.eb_ec2.name
 }
+# Private APK download access for LearnOps testers
+resource "aws_iam_role_policy" "apk_download" {
+  name = "LearnOpsPrivateAPKDownloadAccess"
+  role = aws_iam_role.eb_ec2.name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+
+    Statement = [{
+      Sid    = "ReadLearnOpsAPKRelease"
+      Effect = "Allow"
+
+      Action = [
+        "s3:GetObject"
+      ]
+
+      Resource = "arn:aws:s3:::learnops-private-apk-releases-190170293161/releases/1.0.0/learnops-1.0.0.apk"
+    }]
+  })
+}

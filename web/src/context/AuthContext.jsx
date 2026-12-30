@@ -4,12 +4,46 @@ import { disconnectBattleSocket } from "../services/socket";
 import { AuthContext } from "./authContextInstance";
 
 
+function resolveDefaultAuthMode() {
+  const configured = String(import.meta.env.VITE_AUTH_MODE || "")
+    .trim()
+    .toLowerCase();
+  if (configured === "invite_only" || configured === "normal") {
+    return configured;
+  }
+  // Fail closed in production so offline/unreachable /api/auth/mode never exposes open signup
+  return import.meta.env.PROD ? "invite_only" : "normal";
+}
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(null);
-  const [authMode, setAuthMode] = useState("normal");
+  const [authMode, setAuthMode] = useState(resolveDefaultAuthMode);
   const [authModeLoaded, setAuthModeLoaded] = useState(false);
+  const [authModeError, setAuthModeError] = useState(null);
+
+  const refreshAuthMode = useCallback(async () => {
+    try {
+      const res = await authAPI.getMode();
+      if (res?.authMode) {
+        setAuthMode(res.authMode === "invite_only" ? "invite_only" : "normal");
+      }
+      setAuthModeError(null);
+      return res?.authMode || resolveDefaultAuthMode();
+    } catch {
+      // Fail closed to invite_only in production or once invite_only was observed
+      setAuthMode((prev) =>
+        import.meta.env.PROD || prev === "invite_only" ? "invite_only" : prev
+      );
+      setAuthModeError(
+        "Unable to reach the LearnOps server. Check your internet connection and retry."
+      );
+      return null;
+    } finally {
+      setAuthModeLoaded(true);
+    }
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -18,10 +52,18 @@ export const AuthProvider = ({ children }) => {
       .then((res) => {
         if (isMounted && res?.authMode) {
           setAuthMode(res.authMode === "invite_only" ? "invite_only" : "normal");
+          setAuthModeError(null);
         }
       })
       .catch(() => {
-        // Fallback to normal if mode endpoint is unreachable
+        if (isMounted) {
+          setAuthMode((prev) =>
+            import.meta.env.PROD || prev === "invite_only" ? "invite_only" : prev
+          );
+          setAuthModeError(
+            "Unable to reach the LearnOps server. Check your internet connection and retry."
+          );
+        }
       })
       .finally(() => {
         if (isMounted) {
@@ -282,6 +324,8 @@ export const AuthProvider = ({ children }) => {
       authError,
       authMode,
       authModeLoaded,
+      authModeError,
+      refreshAuthMode,
       isInviteOnly: authMode === "invite_only",
       isAuthenticated: !!user,
       login,
@@ -303,6 +347,8 @@ export const AuthProvider = ({ children }) => {
       authError,
       authMode,
       authModeLoaded,
+      authModeError,
+      refreshAuthMode,
       login,
       register,
       verifyEmail,

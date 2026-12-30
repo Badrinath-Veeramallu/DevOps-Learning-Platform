@@ -10,6 +10,8 @@
  */
 process.env.JWT_SECRET = process.env.JWT_SECRET || "phase6-prod-readiness-test-secret";
 process.env.NODE_ENV = "test";
+// Isolate this test suite from any local .env AUTH_MODE=invite_only setting without altering prod behavior
+process.env.AUTH_MODE = "normal";
 
 const assert = require("assert");
 const http = require("http");
@@ -237,6 +239,32 @@ async function runTests() {
     assert(
       !String(battleErrRes.json.message).includes("INTERNAL_DB_SECRET_LEAK_TEST"),
       "Unexpected 500 error must not expose raw internal error message"
+    );
+
+    // 7. Express trust proxy resolves AWS EB ALB -> NGINX -> Express without XFF spoofing
+    const proxyAddr = require("proxy-addr");
+    const trustFn = app.get("trust proxy fn");
+    assert.strictEqual(
+      proxyAddr(
+        {
+          headers: { "x-forwarded-for": "198.51.100.99, 203.0.113.50, 10.0.1.42" },
+          socket: { remoteAddress: "172.17.0.2" },
+        },
+        trustFn
+      ),
+      "203.0.113.50",
+      "Two trusted hops (NGINX + VPC ALB) must extract real client IP and reject spoofed left XFF"
+    );
+    assert.strictEqual(
+      proxyAddr(
+        {
+          headers: { "x-forwarded-for": "198.51.100.1, 203.0.113.77" },
+          socket: { remoteAddress: "127.0.0.1" },
+        },
+        trustFn
+      ),
+      "203.0.113.77",
+      "Single trusted loopback hop must stop at public client IP and reject spoofed left XFF"
     );
 
     console.log("ALL PHASE 6 PRODUCTION READINESS TESTS PASSED");
