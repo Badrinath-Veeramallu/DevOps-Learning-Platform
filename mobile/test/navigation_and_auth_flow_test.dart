@@ -217,10 +217,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Shows WelcomeScreen with branding and actions
+      // Shows WelcomeScreen with LearnOps branding and actions
       expect(find.byType(WelcomeScreen), findsOneWidget);
-      expect(find.text('DevOps Learning Platform'), findsOneWidget);
-      expect(find.text('Master DevOps from code to cloud.'), findsOneWidget);
+      expect(find.text('Welcome to LearnOps'), findsOneWidget);
+      expect(
+        find.text('Build practical skills. Grow with every step.'),
+        findsOneWidget,
+      );
       expect(find.byType(DashboardScreen), findsNothing);
     });
 

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { UserProfileMenu } from "../components/UserProfileMenu";
 import { HeroDevOpsIllustration } from "../components/home/HeroDevOpsIllustration";
+import learnOpsLogo from "../assets/learnops-logo.png";
 import { LearningPathsBento } from "../components/home/LearningPathsBento";
 import {
   FinalCtaSection,
@@ -61,17 +62,12 @@ export const Home = () => {
           ======================================================== */}
       <header className="devops-navbar">
         <div className="devops-nav-container">
-          <Link to="/" className="devops-brand" aria-label="DevOps Learning Platform Home">
-            <div className="devops-logo-badge" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="4 17 10 11 4 5" />
-                <line x1="12" y1="19" x2="20" y2="19" />
-              </svg>
-            </div>
-            <div className="devops-brand-text">
-              <span className="brand-primary-text">DevOps</span>
-              <span className="brand-secondary-text">Platform</span>
-            </div>
+          <Link to="/" className="devops-brand" aria-label="LearnOps Home">
+            <img
+              src={learnOpsLogo}
+              alt="LearnOps"
+              className="navbar-brand-logo"
+            />
           </Link>
 
           <nav className="devops-nav-links" aria-label="Primary Navigation">

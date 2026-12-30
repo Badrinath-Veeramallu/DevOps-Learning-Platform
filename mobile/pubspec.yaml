@@ -44,6 +44,7 @@ dependencies:
   flutter_local_notifications: ^23.2.0
   flutter_timezone: ^5.1.1
   socket_io_client: ^3.1.6
+  flutter_svg: ^2.5.1
 
 dev_dependencies:
   flutter_test:
@@ -56,6 +57,14 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: false
+  image_path: "assets/images/learnops-icon.png"
+  adaptive_icon_background: "assets/images/learnops-icon-background.png"
+  adaptive_icon_foreground: "assets/images/learnops-icon-foreground.png"
+  min_sdk_android: 21
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -70,6 +79,7 @@ flutter:
 
   assets:
     - assets/data/
+    - assets/images/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

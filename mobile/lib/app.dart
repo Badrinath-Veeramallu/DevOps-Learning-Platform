@@ -42,6 +42,7 @@ class _DevOpsLearningAppState extends State<DevOpsLearningApp> {
   late final ApiClient _apiClient;
   late final AuthProvider _authProvider;
   late final GoRouter _router;
+  final ValueNotifier<bool> _introCompleted = ValueNotifier<bool>(false);
   String? _lastSyncedUserId;
 
   @override
@@ -60,7 +61,15 @@ class _DevOpsLearningAppState extends State<DevOpsLearningApp> {
     _authProvider =
         widget.authProvider ??
         AuthProvider(apiClient: _apiClient, storageService: _storageService);
-    _router = AppRouter.createRouter(_authProvider);
+    _router = AppRouter.createRouter(
+      _authProvider,
+      introCompleted: _introCompleted,
+      onIntroComplete: () {
+        if (!_introCompleted.value) {
+          _introCompleted.value = true;
+        }
+      },
+    );
     _authProvider.addListener(_onAuthStateChanged);
 
     // Asynchronously restore previous session if token exists in KeyStore
@@ -97,6 +106,7 @@ class _DevOpsLearningAppState extends State<DevOpsLearningApp> {
 
   @override
   void dispose() {
+    _introCompleted.dispose();
     _authProvider.removeListener(_onAuthStateChanged);
     super.dispose();
   }

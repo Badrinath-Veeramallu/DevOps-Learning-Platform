@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { UserProfileMenu } from "./UserProfileMenu";
+import learnOpsLogo from "../assets/learnops-logo.png";
 
 export const Navbar = () => {
   const { isAuthenticated } = useAuth();
@@ -14,24 +15,12 @@ export const Navbar = () => {
     <header className="navbar-wrapper">
       <div className="navbar-container">
         {/* Brand Logo */}
-        <Link to="/" className="navbar-brand" aria-label="DevOps Learning Platform Home">
-          <div className="brand-logo-icon" aria-hidden="true">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="4 17 10 11 4 5" />
-              <line x1="12" y1="19" x2="20" y2="19" />
-            </svg>
-          </div>
-          <span className="brand-title">DevOps</span>
-          <span className="brand-subtitle">Platform</span>
+        <Link to="/" className="navbar-brand" aria-label="LearnOps Home">
+          <img
+            src={learnOpsLogo}
+            alt="LearnOps"
+            className="navbar-brand-logo"
+          />
         </Link>
 
         {/* Navigation Links */}

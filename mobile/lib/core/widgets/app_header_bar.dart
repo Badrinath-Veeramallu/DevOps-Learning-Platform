@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../router/route_names.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import 'learnops_logo.dart';
 import '../../models/user_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../features/profile/widgets/user_profile_sheet.dart';
@@ -42,50 +43,12 @@ class AppHeaderBar extends StatelessWidget implements PreferredSizeWidget {
       scrolledUnderElevation: 0,
       titleSpacing: 16,
       toolbarHeight: 60,
-      title: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(7),
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.primaryBorder, width: 1),
-            ),
-            child: const Icon(
-              Icons.terminal_rounded,
-              color: Colors.white,
-              size: 18,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: RichText(
-                text: TextSpan(
-                  children: [
-                    TextSpan(
-                      text: 'DevOps ',
-                      style: AppTypography.titleLarge.copyWith(
-                        color: AppColors.textMain,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    TextSpan(
-                      text: 'Platform',
-                      style: AppTypography.titleLarge.copyWith(
-                        color: AppColors.secondary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
+      title: Align(
+        alignment: Alignment.centerLeft,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 34, maxWidth: 168),
+          child: const LearnOpsLogo.horizontal(height: 32),
+        ),
       ),
       actions: [
         if (user != null) ...[

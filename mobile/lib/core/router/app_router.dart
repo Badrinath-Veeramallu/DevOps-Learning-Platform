@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -48,28 +49,65 @@ import 'route_names.dart';
 class AppRouter {
   AppRouter._();
 
-  static GoRouter createRouter(AuthProvider authProvider) {
+  static CustomTransitionPage<void> _buildFadeSlidePage({
+    required GoRouterState state,
+    required Widget child,
+  }) {
+    return CustomTransitionPage<void>(
+      key: state.pageKey,
+      transitionDuration: const Duration(milliseconds: 380),
+      reverseTransitionDuration: const Duration(milliseconds: 280),
+      child: child,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.03),
+              end: Offset.zero,
+            ).animate(curved),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+
+  static GoRouter createRouter(
+    AuthProvider authProvider, {
+    ValueListenable<bool>? introCompleted,
+    VoidCallback? onIntroComplete,
+  }) {
+    final refreshListenable = introCompleted != null
+        ? Listenable.merge([authProvider, introCompleted])
+        : authProvider;
+
     return GoRouter(
       initialLocation: RouteNames.splash,
-      refreshListenable: authProvider,
+      refreshListenable: refreshListenable,
       redirect: (BuildContext context, GoRouterState state) {
         final isInitialized = authProvider.isInitialized;
+        final isIntroDone = introCompleted?.value ?? true;
         final isAuthenticated = authProvider.isAuthenticated;
         final location = state.matchedLocation;
 
         debugPrint(
-          '[AppRouter] redirect check: location=$location, isInit=$isInitialized, isAuth=$isAuthenticated, user=${authProvider.user?.name}',
+          '[AppRouter] redirect check: location=$location, isInit=$isInitialized, isIntroDone=$isIntroDone, isAuth=$isAuthenticated, user=${authProvider.user?.name}',
         );
 
-        // 1. While auth status is being checked on startup, stay on Splash
-        if (!isInitialized) {
+        // 1. While auth status is being checked or intro animation is playing, stay on Splash
+        if (!isInitialized || !isIntroDone) {
           if (location != RouteNames.splash) {
             return RouteNames.splash;
           }
           return null;
         }
 
-        // 2. Once initialized, redirect away from Splash
+        // 2. Once initialized and intro animation completed, redirect away from Splash
         if (location == RouteNames.splash) {
           return isAuthenticated ? RouteNames.dashboard : RouteNames.welcome;
         }
@@ -144,28 +182,37 @@ class AppRouter {
           path: RouteNames.splash,
           name: 'splash',
           builder: (BuildContext context, GoRouterState state) {
-            return const SplashScreen();
+            return SplashScreen(onAnimationComplete: onIntroComplete);
           },
         ),
         GoRoute(
           path: RouteNames.welcome,
           name: 'welcome',
-          builder: (BuildContext context, GoRouterState state) {
-            return const WelcomeScreen();
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            return _buildFadeSlidePage(
+              state: state,
+              child: const WelcomeScreen(),
+            );
           },
         ),
         GoRoute(
           path: RouteNames.login,
           name: 'login',
-          builder: (BuildContext context, GoRouterState state) {
-            return const LoginScreen();
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            return _buildFadeSlidePage(
+              state: state,
+              child: const LoginScreen(),
+            );
           },
         ),
         GoRoute(
           path: RouteNames.register,
           name: 'register',
-          builder: (BuildContext context, GoRouterState state) {
-            return const RegisterScreen();
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            return _buildFadeSlidePage(
+              state: state,
+              child: const RegisterScreen(),
+            );
           },
         ),
         GoRoute(
@@ -264,8 +311,11 @@ class AppRouter {
         GoRoute(
           path: RouteNames.dashboard,
           name: 'dashboard',
-          builder: (BuildContext context, GoRouterState state) {
-            return const DashboardScreen();
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            return _buildFadeSlidePage(
+              state: state,
+              child: const DashboardScreen(),
+            );
           },
         ),
         GoRoute(

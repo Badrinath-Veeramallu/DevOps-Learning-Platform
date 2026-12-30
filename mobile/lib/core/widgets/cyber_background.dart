@@ -7,13 +7,18 @@ import '../theme/app_colors.dart';
 /// Matches the web application's `BackgroundGrid` component.
 class CyberBackground extends StatelessWidget {
   final Widget child;
+  final bool warmSurface;
 
-  const CyberBackground({super.key, required this.child});
+  const CyberBackground({
+    super.key,
+    required this.child,
+    this.warmSurface = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.background,
+      color: warmSurface ? AppColors.surfaceAlt : AppColors.background,
       child: Stack(
         children: [
           // Ambient Radial Gradient - Top Right (Pale blush glow matching Web)
@@ -27,7 +32,7 @@ class CyberBackground extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    AppColors.paleBlush.withValues(alpha: 0.45),
+                    AppColors.paleBlush.withValues(alpha: warmSurface ? 0.6 : 0.45),
                     Colors.transparent,
                   ],
                 ),
@@ -46,13 +51,53 @@ class CyberBackground extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    AppColors.gridLine.withValues(alpha: 0.65),
+                    (warmSurface ? AppColors.paleBlush : AppColors.gridLine)
+                        .withValues(alpha: warmSurface ? 0.45 : 0.65),
                     Colors.transparent,
                   ],
                 ),
               ),
             ),
           ),
+
+          if (warmSurface) ...[
+            Positioned(
+              top: 72,
+              left: -36,
+              child: Transform.rotate(
+                angle: 0.25,
+                child: Container(
+                  width: 112,
+                  height: 112,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(28),
+                    color: AppColors.paleBlush.withValues(alpha: 0.22),
+                    border: Border.all(
+                      color: AppColors.primaryBorder.withValues(alpha: 0.4),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: 96,
+              right: -28,
+              child: Transform.rotate(
+                angle: -0.2,
+                child: Container(
+                  width: 96,
+                  height: 96,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(24),
+                    color: AppColors.lightAccent.withValues(alpha: 0.14),
+                    border: Border.all(
+                      color: AppColors.primaryBorder.withValues(alpha: 0.35),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
 
           // Subtle Blush Architectural Grid Overlay
           Positioned.fill(child: CustomPaint(painter: _GridPainter())),
@@ -69,7 +114,7 @@ class _GridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.gridLine
+      ..color = AppColors.gridLine.withValues(alpha: 0.55)
       ..strokeWidth = 1.0;
 
     const double step = 32.0;

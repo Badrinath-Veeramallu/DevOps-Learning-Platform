@@ -21,7 +21,6 @@ export const LessonFooter = ({
   completed,
   isSaving = false,
   toggleError = null,
-  assignmentSubtitle,
   onCompleteAndContinue,
   onToggleComplete,
 }) => {
@@ -31,38 +30,7 @@ export const LessonFooter = ({
 
   return (
     <footer className="lesson-footer">
-      {/* 1. Integrated Hands-On Practice Strip */}
-      <div className="lesson-practice-strip">
-        <div className="lesson-practice-copy">
-          <div className="lesson-practice-eyebrow">
-            HANDS-ON LAB {currentModule.number}
-          </div>
-          <h3 className="lesson-practice-title">
-            Practice: {currentModule.shortTitle}
-          </h3>
-          <p className="lesson-practice-desc">
-            {assignmentSubtitle ||
-              "Apply what you learned in this lesson using interactive hands-on exercises."}
-          </p>
-        </div>
-        <Link to={assignmentUrl} className="lesson-btn-secondary">
-          <span>Start Hands-on Lab</span>
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.3"
-            aria-hidden="true"
-          >
-            <line x1="5" y1="12" x2="19" y2="12" />
-            <polyline points="12 5 19 12 12 19" />
-          </svg>
-        </Link>
-      </div>
-
-      {/* 2. Primary Progression & Completion Action */}
+      {/* Primary Progression & Completion Action */}
       <div
         className={`lesson-advance-bar ${
           completed ? "lesson-advance-completed" : ""
@@ -87,21 +55,14 @@ export const LessonFooter = ({
                     </svg>
                     Lesson completed
                   </span>
-                  <button
-                    type="button"
-                    onClick={onToggleComplete}
-                    disabled={isSaving}
-                    className="lesson-undo-link"
-                    title="Click to undo completion"
-                  >
-                    Undo
-                  </button>
                 </div>
               ) : (
                 <span className="lesson-next-eyebrow">Up Next</span>
               )}
               <div className="lesson-next-label">
-                Lesson {nextModule.order}: {nextModule.shortTitle}
+                {completed
+                  ? `Lesson ${currentModule.order}: ${currentModule.shortTitle}`
+                  : `Lesson ${nextModule.order}: ${nextModule.shortTitle}`}
               </div>
             </div>
 
@@ -115,7 +76,7 @@ export const LessonFooter = ({
                 {isSaving
                   ? "Saving progress..."
                   : completed
-                  ? "Continue to next lesson"
+                  ? "Continue to Next Lesson"
                   : "Complete & continue to next lesson"}
               </span>
               <svg
@@ -152,15 +113,6 @@ export const LessonFooter = ({
                       </svg>
                       All {totalStops} lessons completed
                     </span>
-                    <button
-                      type="button"
-                      onClick={onToggleComplete}
-                      disabled={isSaving}
-                      className="lesson-undo-link"
-                      title="Click to undo completion"
-                    >
-                      Undo
-                    </button>
                   </div>
                   <div className="lesson-next-label">
                     You&apos;ve finished every lesson in {pathwayLabel}. Take the final assessment to test your mastery.
@@ -232,7 +184,35 @@ export const LessonFooter = ({
         </div>
       )}
 
-      {/* 3. Secondary Navigation Row (Left-Aligned directly below completion panel) */}
+      {/* Separate Practice Assignment Section */}
+      <section
+        className="lesson-assignment-card"
+        aria-label="Practice Assignment"
+      >
+        <div className="lesson-assignment-info">
+          <div className="lesson-assignment-eyebrow">Practice Assignment</div>
+          <div className="lesson-assignment-title">
+            Lesson {currentModule.order}: {currentModule.shortTitle}
+          </div>
+        </div>
+        <Link to={assignmentUrl} className="lesson-btn-assignment">
+          <span>Practice Assignment</span>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.3"
+            aria-hidden="true"
+          >
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </Link>
+      </section>
+
+      {/* Secondary Navigation Row (Left-Aligned directly below completion panel) */}
       <nav className="lesson-subnav" aria-label="Lesson navigation">
         <Link to={pathwayUrl} className="lesson-btn-overview">
           <svg
