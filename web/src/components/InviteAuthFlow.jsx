@@ -296,7 +296,7 @@ export const InviteAuthFlow = ({ redirectTo = "/dashboard" }) => {
 
     setIsSubmitting(true);
     try {
-      await login({ email: cleanEmail, password });
+      await login(cleanEmail, password);
       navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err.message || "Invalid credentials or access restricted.");
