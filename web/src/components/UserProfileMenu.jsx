@@ -80,6 +80,21 @@ export const UserProfileMenu = () => {
             <span>My Profile</span>
           </Link>
 
+          {user.role === "admin" && (
+            <Link
+              to="/admin/invitations"
+              className="dropdown-item"
+              role="menuitem"
+              onClick={() => setDropdownOpen(false)}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <polyline points="22,6 12,13 2,6" />
+              </svg>
+              <span>Invitations</span>
+            </Link>
+          )}
+
           <button
             type="button"
             className="dropdown-item dropdown-item-danger"

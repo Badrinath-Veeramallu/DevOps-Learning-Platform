@@ -2,11 +2,13 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParam
 import { AuthProvider } from "./context/AuthContext";
 import { Navbar } from "./components/Navbar";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { AdminRoute } from "./components/AdminRoute";
 import { Home } from "./pages/Home";
 import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
 import { VerifyEmail } from "./pages/VerifyEmail";
 import { ApkInvitationPage } from "./pages/ApkInvitationPage";
+import { AdminInvitationsPage } from "./pages/AdminInvitationsPage";
 import { Dashboard } from "./pages/Dashboard";
 import { Profile } from "./pages/Profile";
 import { FriendsPage } from "./pages/FriendsPage";
@@ -100,6 +102,14 @@ function AppLayout() {
               <ProtectedRoute>
                 <Profile />
               </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/invitations"
+            element={
+              <AdminRoute>
+                <AdminInvitationsPage />
+              </AdminRoute>
             }
           />
           <Route

@@ -222,6 +222,22 @@ export const authAPI = {
     }
     return String(redeemResponse?.downloadUrl || "").trim();
   },
+
+  getApprovedTesters: () =>
+    request("/auth/approved-testers", {
+      method: "GET",
+    }),
+
+  addApprovedTester: (email, notes = "") =>
+    request("/auth/approved-testers", {
+      method: "POST",
+      body: JSON.stringify({ email, notes }),
+    }),
+
+  resendTesterInvitation: (email) =>
+    request(`/auth/approved-testers/${encodeURIComponent(email)}/resend-invitation`, {
+      method: "POST",
+    }),
 };
 
 export const activityAPI = {

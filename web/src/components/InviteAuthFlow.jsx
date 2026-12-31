@@ -357,20 +357,39 @@ export const InviteAuthFlow = ({ redirectTo = "/dashboard" }) => {
             borderRadius: "8px",
             marginBottom: "16px",
             fontSize: "13px",
+            fontWeight: 500,
             lineHeight: 1.45,
-            background: "rgba(245, 158, 11, 0.12)",
-            border: "1px solid rgba(245, 158, 11, 0.35)",
-            color: "#fcd34d",
+            background: "#FAF3F4",
+            border: "1px solid #C9A9B0",
+            color: "#4A242B",
           }}
         >
-          <span>{authModeError}</span>
+          <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#60343D"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{ flexShrink: 0 }}
+              aria-hidden="true"
+            >
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              <line x1="12" y1="9" x2="12" y2="13" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+            <span>{authModeError}</span>
+          </span>
           <button
             type="button"
             onClick={refreshAuthMode}
             style={{
               background: "transparent",
-              border: "1px solid rgba(252, 211, 77, 0.5)",
-              color: "#fde68a",
+              border: "1px solid #60343D",
+              color: "#60343D",
               borderRadius: "6px",
               padding: "4px 10px",
               fontSize: "12px",
@@ -385,14 +404,24 @@ export const InviteAuthFlow = ({ redirectTo = "/dashboard" }) => {
       )}
 
       {error && (
-        <div className="alert-error" role="alert">
+        <div
+          className="alert-error"
+          role="alert"
+          style={{
+            background: "#F5ECEE",
+            border: "1px solid #B88A91",
+            color: "#3B1F24",
+            fontWeight: 500,
+          }}
+        >
           <svg
             width="18"
             height="18"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="currentColor"
+            stroke="#60343D"
             strokeWidth="2"
+            style={{ flexShrink: 0, marginTop: "1px" }}
             aria-hidden="true"
           >
             <circle cx="12" cy="12" r="10" />
@@ -405,18 +434,38 @@ export const InviteAuthFlow = ({ redirectTo = "/dashboard" }) => {
 
       {infoMessage && !error && (
         <div
+          role="status"
           style={{
-            padding: "10px 14px",
+            display: "flex",
+            alignItems: "flex-start",
+            gap: "10px",
+            padding: "11px 14px",
             borderRadius: "8px",
             marginBottom: "16px",
             fontSize: "13px",
+            fontWeight: 500,
             lineHeight: 1.5,
-            background: "rgba(34, 197, 94, 0.1)",
-            border: "1px solid rgba(34, 197, 94, 0.3)",
-            color: "#86efac",
+            background: "#F5ECEE",
+            border: "1px solid #D9C2C7",
+            color: "#60343D",
           }}
         >
-          {infoMessage}
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#60343D"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ flexShrink: 0, marginTop: "1px" }}
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="9 12 11 14 15 10" />
+          </svg>
+          <span>{infoMessage}</span>
         </div>
       )}
 
