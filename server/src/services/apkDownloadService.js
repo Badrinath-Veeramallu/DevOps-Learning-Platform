@@ -52,6 +52,25 @@ function getExpiryHours() {
   return configured;
 }
 
+function isInvitationUniqueConflict(err) {
+  if (!err || err.code !== 11000) return false;
+  const keyPattern = err.keyPattern || {};
+  const msg = String(err.message || "");
+  if (keyPattern.downloadTicketHash || msg.includes("downloadTicketHash")) {
+    return false;
+  }
+  if (
+    keyPattern.email ||
+    keyPattern.tokenHash ||
+    msg.includes("unique_active_download_token_per_email") ||
+    msg.includes("tokenHash")
+  ) {
+    return true;
+  }
+  // Fall back to conflict only when MongoDB didn't report a different index name.
+  return Object.keys(keyPattern).length === 0 && !msg.includes("index:");
+}
+
 /**
  * Creates a new invitation atomically per normalized email.
  * Only the hash is stored in MongoDB.
@@ -99,10 +118,10 @@ async function createDownloadInvitation({
           apkVersion: version,
         };
       } catch (err) {
-        if (err && err.code === 11000 && attempt < MAX_CREATE_ATTEMPTS) {
+        if (isInvitationUniqueConflict(err) && attempt < MAX_CREATE_ATTEMPTS) {
           continue;
         }
-        if (err && err.code === 11000) {
+        if (isInvitationUniqueConflict(err)) {
           const conflictError = new Error(
             "Unable to create a unique active APK invitation due to concurrent updates."
           );

@@ -1045,6 +1045,58 @@ async function run() {
     assert.strictEqual(toctouDoc.revokeReason, "tester_revoked");
     console.log("PASS 12: Concurrent revocation sets token status=revoked, revokedAt, and revokeReason=tester_revoked");
 
+    // 13. Regression: downloadTicketHash index uses partialFilterExpression (never sparse: true)
+    // so multiple unredeemed tokens with downloadTicketHash: null never collide with E11000.
+    const schemaIndexes = DownloadToken.schema.indexes();
+    const ticketIndexEntry = schemaIndexes.find(
+      ([keys]) => keys && keys.downloadTicketHash === 1
+    );
+    assert(ticketIndexEntry, "Expected downloadTicketHash index in DownloadToken schema");
+    const ticketIndexOpts = ticketIndexEntry[1] || {};
+    assert.strictEqual(ticketIndexOpts.unique, true, "downloadTicketHash index must be unique");
+    assert.strictEqual(
+      ticketIndexOpts.sparse,
+      undefined,
+      "downloadTicketHash index must NOT use sparse: true (null values collide in MongoDB)"
+    );
+    assert.deepStrictEqual(
+      ticketIndexOpts.partialFilterExpression,
+      { downloadTicketHash: { $type: "string" } },
+      "downloadTicketHash index must use partialFilterExpression matching only string hashes"
+    );
+    console.log("PASS 13: downloadTicketHash index uses partialFilterExpression (null-safe)");
+
+    // 14. Regression: unrelated E11000 is not misclassified as INVITATION_CONFLICT
+    // and mutex is released cleanly so subsequent invitations succeed.
+    const workingTokenCreateForTicket = DownloadToken.create;
+    const lockTestEmail = "mutex-recovery@example.com";
+    DownloadToken.create = async () => {
+      const err = new Error(
+        "E11000 duplicate key error collection: test.downloadtokens index: downloadTicketHash_1 dup key: { downloadTicketHash: null }"
+      );
+      err.code = 11000;
+      err.keyPattern = { downloadTicketHash: 1 };
+      throw err;
+    };
+    await assert.rejects(
+      () =>
+        apkDownloadService.createDownloadInvitation({
+          email: lockTestEmail,
+          apkVersion: "1.0.0",
+          createdBy: adminId,
+        }),
+      (err) => err.code === 11000 && err.code !== "INVITATION_CONFLICT"
+    );
+    DownloadToken.create = workingTokenCreateForTicket;
+
+    const mutexRecoveredInvite = await apkDownloadService.createDownloadInvitation({
+      email: lockTestEmail,
+      apkVersion: "1.0.0",
+      createdBy: adminId,
+    });
+    assert(mutexRecoveredInvite && mutexRecoveredInvite.token, "Expected invitation after mutex release");
+    console.log("PASS 14: Unrelated E11000 not masked as INVITATION_CONFLICT & mutex released");
+
     console.log("\nALL PRIVATE APK DISTRIBUTION TESTS PASSED.");
   } finally {
     if (origAuthMode !== undefined) process.env.AUTH_MODE = origAuthMode;

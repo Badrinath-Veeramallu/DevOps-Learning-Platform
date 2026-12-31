@@ -107,11 +107,14 @@ downloadTokenSchema.index(
 );
 
 // Lookup redeemed one-time download tickets cleanly without scanning collection.
+// Use a partial unique index instead of `sparse: true` because MongoDB sparse indexes
+// still index explicit `null` values (causing E11000 collisions on multiple unredeemed tokens).
 downloadTokenSchema.index(
   { downloadTicketHash: 1 },
   {
+    name: "unique_download_ticket_hash",
     unique: true,
-    sparse: true,
+    partialFilterExpression: { downloadTicketHash: { $type: "string" } },
   }
 );
 

@@ -250,11 +250,33 @@ async function startServer() {
 
   await connectDB();
 
+  // Critical migration: replace legacy sparse downloadTicketHash_1 index with the
+  // null-safe partial unique index before accepting any HTTP traffic. Fail fast on error.
+  const DownloadToken = require("./models/DownloadToken");
+  try {
+    await DownloadToken.collection.dropIndex("downloadTicketHash_1");
+  } catch (dropErr) {
+    const isIgnorable =
+      dropErr?.code === 27 ||
+      dropErr?.codeName === "IndexNotFound" ||
+      dropErr?.code === 26 ||
+      dropErr?.codeName === "NamespaceNotFound";
+    if (!isIgnorable) {
+      console.error("[Indexes] Failed to drop legacy downloadTicketHash_1 index:", dropErr);
+      throw dropErr;
+    }
+  }
+  try {
+    await DownloadToken.createIndexes();
+  } catch (dtIdxErr) {
+    console.error("[Indexes] Fatal DownloadToken index initialization error:", dtIdxErr);
+    throw dtIdxErr;
+  }
+
   // Ensure additive indexes exist in deployment
   try {
     const User = require("./models/User");
     const ApprovedTester = require("./models/ApprovedTester");
-    const DownloadToken = require("./models/DownloadToken");
     const OtpVerification = require("./models/OtpVerification");
     const RevokedToken = require("./models/RevokedToken");
     const Friendship = require("./models/Friendship");
@@ -275,7 +297,6 @@ async function startServer() {
     await Promise.all([
       User.createIndexes(),
       ApprovedTester.createIndexes(),
-      DownloadToken.createIndexes(),
       OtpVerification.createIndexes(),
       RevokedToken.createIndexes(),
       Friendship.createIndexes(),
