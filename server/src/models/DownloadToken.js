@@ -40,6 +40,21 @@ const downloadTokenSchema = new mongoose.Schema(
       default: null,
     },
 
+    downloadTicketHash: {
+      type: String,
+      default: null,
+    },
+
+    downloadTicketExpiresAt: {
+      type: Date,
+      default: null,
+    },
+
+    downloadedAt: {
+      type: Date,
+      default: null,
+    },
+
     revokedAt: {
       type: Date,
       default: null,
@@ -88,6 +103,15 @@ downloadTokenSchema.index(
     name: "unique_active_download_token_per_email",
     unique: true,
     partialFilterExpression: { status: "active" },
+  }
+);
+
+// Lookup redeemed one-time download tickets cleanly without scanning collection.
+downloadTokenSchema.index(
+  { downloadTicketHash: 1 },
+  {
+    unique: true,
+    sparse: true,
   }
 );
 

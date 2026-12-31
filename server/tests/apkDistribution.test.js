@@ -15,6 +15,7 @@
 const assert = require("assert");
 const crypto = require("crypto");
 const http = require("http");
+const { PassThrough, Readable } = require("stream");
 const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
 
@@ -29,7 +30,6 @@ const emailService = require("../src/utils/emailService");
 const apkStorageService = require("../src/services/apkStorageService");
 const apkDownloadService = require("../src/services/apkDownloadService");
 const { S3Client, GetObjectCommand } = require("@aws-sdk/client-s3");
-const s3Presigner = require("@aws-sdk/s3-request-presigner");
 const { app } = require("../src/server");
 
 function makeQuery(resolveFn) {
@@ -69,7 +69,7 @@ function matchesFilter(doc, filter = {}) {
   });
 }
 
-function httpRequest(port, method, urlPath, { body, token } = {}) {
+function httpRequest(port, method, urlPath, { body, token, binary = false } = {}) {
   return new Promise((resolve, reject) => {
     const payload = body !== undefined ? JSON.stringify(body) : null;
     const req = http.request(
@@ -89,13 +89,31 @@ function httpRequest(port, method, urlPath, { body, token } = {}) {
         },
       },
       (res) => {
-        let raw = "";
-        res.on("data", (chunk) => (raw += chunk));
+        let ended = false;
+        const chunks = [];
+        res.on("data", (chunk) => chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)));
+        res.on("error", reject);
+        res.on("aborted", () => {
+          if (!ended) reject(new Error("Response stream aborted"));
+        });
+        res.on("close", () => {
+          if (!ended) reject(new Error("Response stream closed prematurely"));
+        });
         res.on("end", () => {
+          ended = true;
+          const buffer = Buffer.concat(chunks);
+          if (binary) {
+            return resolve({
+              status: res.statusCode,
+              headers: res.headers,
+              buffer,
+            });
+          }
+          const raw = buffer.toString("utf8");
           try {
-            resolve({ status: res.statusCode, body: JSON.parse(raw) });
+            resolve({ status: res.statusCode, headers: res.headers, body: JSON.parse(raw) });
           } catch {
-            resolve({ status: res.statusCode, raw });
+            resolve({ status: res.statusCode, headers: res.headers, raw });
           }
         });
       }
@@ -171,10 +189,9 @@ async function run() {
   const origOtpFindOne = OtpVerification.findOne;
   const origOtpUpdateMany = OtpVerification.updateMany;
   const origOtpCreate = OtpVerification.create;
-  const origCreatePresignedApkUrl = apkStorageService.createPresignedApkUrl;
+  const origOpenApkObjectStream = apkStorageService.openApkObjectStream;
   const origVerifyApkObject = apkStorageService.verifyApkObject;
   const origSendApkEmail = emailService.sendApkInvitationEmail;
-  const origGetSignedUrl = s3Presigner.getSignedUrl;
 
   User.findById = (id) =>
     makeQuery(() => usersStore.find((u) => String(u._id) === String(id)) || null);
@@ -215,6 +232,9 @@ async function run() {
       _id: new mongoose.Types.ObjectId(),
       createdAt: new Date(),
       redeemedAt: null,
+      downloadTicketHash: null,
+      downloadTicketExpiresAt: null,
+      downloadedAt: null,
       revokedAt: null,
       revokeReason: null,
       ...doc,
@@ -258,7 +278,8 @@ async function run() {
     return rec;
   };
 
-  let presignCallCount = 0;
+  const sampleApkBytes = Buffer.from("PK\x03\x04MOCK_ANDROID_APK_BINARY_PAYLOAD_STREAM_DATA");
+  let openStreamCallCount = 0;
   let preflightCallCount = 0;
   apkStorageService.verifyApkObject = async () => {
     preflightCallCount += 1;
@@ -266,13 +287,23 @@ async function run() {
       bucket: process.env.APK_S3_BUCKET,
       key: process.env.APK_S3_KEY,
       exists: true,
+      contentLength: sampleApkBytes.length,
+      contentType: "application/vnd.android.package-archive",
+      filename: apkStorageService.resolveApkFilename(),
     };
   };
-  apkStorageService.createPresignedApkUrl = async () => {
-    presignCallCount += 1;
+  apkStorageService.openApkObjectStream = async () => {
+    openStreamCallCount += 1;
+    const chunk1 = sampleApkBytes.subarray(0, 12);
+    const chunk2 = sampleApkBytes.subarray(12);
     return {
-      url: `https://learnops-private-apk-releases-190170293161.s3.ap-south-1.amazonaws.com/releases/1.0.0/learnops-1.0.0.apk?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=60&X-Amz-Signature=mock${presignCallCount}`,
-      expiresIn: 60,
+      stream: Readable.from([chunk1, chunk2]),
+      bucket: process.env.APK_S3_BUCKET,
+      key: process.env.APK_S3_KEY,
+      contentLength: sampleApkBytes.length,
+      contentType: "application/vnd.android.package-archive",
+      filename: apkStorageService.resolveApkFilename(),
+      etag: '"mock-etag"',
     };
   };
 
@@ -290,46 +321,45 @@ async function run() {
   const { port } = server.address();
 
   try {
-    // 1. S3 presigner unit verification: uses configured bucket, key, region, bounded expiry (60..300)
+    // 1. S3 storage service verification: direct GetObjectCommand streaming & filename/TTL checks
     const freshStoragePath = require.resolve("../src/services/apkStorageService");
     delete require.cache[freshStoragePath];
-    let capturedCommandInput = null;
-    let capturedSignOpts = null;
-    s3Presigner.getSignedUrl = async (_client, command, opts) => {
-      assert(command instanceof GetObjectCommand);
-      capturedCommandInput = command.input;
-      capturedSignOpts = opts;
-      return "https://learnops-private-apk-releases-190170293161.s3.ap-south-1.amazonaws.com/releases/1.0.0/learnops-1.0.0.apk?X-Amz-Signature=verified";
+    const origProtoSend = S3Client.prototype.send;
+    let capturedCommand = null;
+    S3Client.prototype.send = async function mockSend(command) {
+      capturedCommand = command;
+      if (command instanceof GetObjectCommand) {
+        return {
+          Body: Readable.from([Buffer.from("apk-bytes")]),
+          ContentLength: 9,
+          ETag: '"etag-test"',
+        };
+      }
+      return { ContentLength: 9 };
     };
     const realStorageModule = require("../src/services/apkStorageService");
-    const signedRes = await realStorageModule.createPresignedApkUrl();
-    assert.strictEqual(capturedCommandInput.Bucket, "learnops-private-apk-releases-190170293161");
-    assert.strictEqual(capturedCommandInput.Key, "releases/1.0.0/learnops-1.0.0.apk");
-    assert.strictEqual(
-      capturedCommandInput.ResponseContentDisposition,
-      'attachment; filename="learnops-1.0.0.apk"'
-    );
-    assert.strictEqual(capturedSignOpts.expiresIn, 60);
-    assert(signedRes.url.includes("X-Amz-Signature="));
+    const streamRes = await realStorageModule.openApkObjectStream();
+    assert(capturedCommand instanceof GetObjectCommand);
+    assert.strictEqual(capturedCommand.input.Bucket, "learnops-private-apk-releases-190170293161");
+    assert.strictEqual(capturedCommand.input.Key, "releases/1.0.0/learnops-1.0.0.apk");
+    assert.strictEqual(streamRes.filename, "learnops-1.0.0.apk");
+    assert.strictEqual(streamRes.contentType, "application/vnd.android.package-archive");
+    assert.strictEqual(realStorageModule.createPresignedApkUrl, undefined);
 
     process.env.APK_S3_KEY = "releases/1.2.3/learnops-1.2.3.apk";
     assert.strictEqual(realStorageModule.resolveApkVersion(), "1.2.3");
-    await realStorageModule.createPresignedApkUrl();
-    assert.strictEqual(
-      capturedCommandInput.ResponseContentDisposition,
-      'attachment; filename="learnops-1.2.3.apk"'
-    );
+    assert.strictEqual(realStorageModule.resolveApkFilename(), "learnops-1.2.3.apk");
     process.env.APK_S3_KEY = "releases/1.0.0/learnops-1.0.0.apk";
 
     process.env.APK_DOWNLOAD_URL_TTL_SECONDS = "301";
     await assert.rejects(
-      () => realStorageModule.createPresignedApkUrl(),
+      () => realStorageModule.openApkObjectStream(),
       /between 1 and 300/
     );
     process.env.APK_DOWNLOAD_URL_TTL_SECONDS = "60";
+    S3Client.prototype.send = origProtoSend;
     delete require.cache[freshStoragePath];
-    assert(S3Client);
-    console.log("PASS 1: S3 presigner uses private bucket, exact key, 60s default, and enforces <=300s max");
+    console.log("PASS 1: S3 streaming service uses private bucket, exact key, 60s default, <=300s max, and no presigned URLs");
 
     // 2. Non-admin gets 403 on resend-invitation
     const unauthResend = await httpRequest(
@@ -417,7 +447,6 @@ async function run() {
     console.log("PASS 4: Resend invalidates previous active invitation cleanly");
 
     // 6. Concurrent redemption allows strictly ONE success; replay after redeem fails
-    presignCallCount = 0;
     const concurrentRedeems = await Promise.all(
       Array.from({ length: 6 }, () =>
         httpRequest(port, "POST", "/api/auth/apk-invitations/redeem", {
@@ -427,8 +456,12 @@ async function run() {
     );
     const successes = concurrentRedeems.filter((r) => r.status === 200);
     assert.strictEqual(successes.length, 1, "Only one concurrent redemption may succeed");
-    assert.strictEqual(presignCallCount, 1, "Presigned URL may only be generated once");
-    assert(successes[0].body.downloadUrl.includes("X-Amz-Signature="));
+    const shortDownloadUrl = successes[0].body.downloadUrl;
+    const downloadPath = successes[0].body.downloadPath;
+    assert(shortDownloadUrl.length <= 256, "Originating downloadUrl must remain well under 2048 chars");
+    assert(downloadPath.startsWith("/auth/apk-invitations/download/"));
+    assert(!shortDownloadUrl.includes("X-Amz-"));
+    assert(!shortDownloadUrl.includes("amazonaws.com"));
     assert.strictEqual(successes[0].body.expiresInSeconds, 60);
 
     for (const loser of concurrentRedeems.filter((r) => r.status !== 200)) {
@@ -441,7 +474,49 @@ async function run() {
     });
     assert.strictEqual(replayRedeem.status, 409);
     assert.strictEqual(replayRedeem.body.code, "INVITATION_ALREADY_USED");
-    console.log("PASS 5: Concurrent redemption strictly single-use; reuse rejected");
+
+    // 6b. HEAD probe returns APK metadata without burning single-use download ticket;
+    // concurrent GET download requests allow strictly ONE S3 stream
+    const apiDownloadPath = `/api${downloadPath}`;
+    const headProbeRes = await httpRequest(port, "HEAD", apiDownloadPath);
+    assert.strictEqual(headProbeRes.status, 200);
+    assert.strictEqual(headProbeRes.headers["content-type"], "application/vnd.android.package-archive");
+    assert.strictEqual(
+      headProbeRes.headers["content-disposition"],
+      'attachment; filename="learnops-1.0.0.apk"'
+    );
+
+    openStreamCallCount = 0;
+    const concurrentDownloads = await Promise.all(
+      Array.from({ length: 4 }, () =>
+        httpRequest(port, "GET", apiDownloadPath, { binary: true })
+      )
+    );
+    const streamSuccesses = concurrentDownloads.filter((r) => r.status === 200);
+    assert.strictEqual(streamSuccesses.length, 1, "Only one concurrent GET download may stream APK");
+    assert.strictEqual(openStreamCallCount, 1, "S3 GetObject stream may only open once");
+    assert.strictEqual(
+      streamSuccesses[0].headers["content-type"],
+      "application/vnd.android.package-archive"
+    );
+    assert.strictEqual(
+      streamSuccesses[0].headers["content-disposition"],
+      'attachment; filename="learnops-1.0.0.apk"'
+    );
+    assert.strictEqual(
+      streamSuccesses[0].headers["content-length"],
+      String(sampleApkBytes.length)
+    );
+    assert.strictEqual(streamSuccesses[0].headers["cache-control"], "no-store");
+    assert.strictEqual(streamSuccesses[0].headers["x-content-type-options"], "nosniff");
+    assert(Buffer.compare(streamSuccesses[0].buffer, sampleApkBytes) === 0);
+
+    for (const loser of concurrentDownloads.filter((r) => r.status !== 200)) {
+      assert.strictEqual(loser.status, 409);
+      const parsedLoser = JSON.parse(loser.buffer.toString("utf8"));
+      assert.strictEqual(parsedLoser.code, "INVITATION_ALREADY_USED");
+    }
+    console.log("PASS 5: Short download URL issues streamed binary APK cleanly with single-use concurrency protection");
 
     // 7. Revoking tester invalidates outstanding invitations; unapproved email cannot redeem
     const freshInvite = await apkDownloadService.createDownloadInvitation({
@@ -540,45 +615,268 @@ async function run() {
       body: { token: preflightInvite.token },
     });
     assert.strictEqual(recoveredRedeem.status, 200);
-    assert(recoveredRedeem.body.downloadUrl.includes("X-Amz-Signature="));
-    console.log("PASS 8: S3 preflight failure preserves token and sanitizes errors");
+    assert(recoveredRedeem.body.downloadPath.startsWith("/auth/apk-invitations/download/"));
+    assert(!recoveredRedeem.body.downloadUrl.includes("X-Amz-Signature="));
 
-    // 10. S3 presigning failure cannot restore a concurrently revoked token to active
-    const workingPresign = apkStorageService.createPresignedApkUrl;
-    const presignFailInvite = await apkDownloadService.createDownloadInvitation({
+    // Also verify S3 preflight failure on GET /download/:ticket preserves the ticket
+    apkStorageService.verifyApkObject = async () => {
+      const err = new Error("TransientHeadFailure");
+      err.code = "ServiceUnavailable";
+      throw err;
+    };
+    const downloadPreflightFail = await httpRequest(
+      port,
+      "GET",
+      `/api${recoveredRedeem.body.downloadPath}`
+    );
+    assert.strictEqual(downloadPreflightFail.status, 503);
+    assert.strictEqual(downloadPreflightFail.body.code, "APK_DOWNLOAD_UNAVAILABLE");
+
+    apkStorageService.verifyApkObject = workingPreflight;
+    const recoveredDownload = await httpRequest(
+      port,
+      "GET",
+      `/api${recoveredRedeem.body.downloadPath}`,
+      { binary: true }
+    );
+    assert.strictEqual(recoveredDownload.status, 200);
+    assert(Buffer.compare(recoveredDownload.buffer, sampleApkBytes) === 0);
+    console.log("PASS 8: S3 preflight failure preserves token/ticket and sanitizes errors");
+
+    // 10. S3 GetObject failure never reactivates consumed/revoked tickets; invalid/expired/revoked download tickets rejected
+    const workingOpenStream = apkStorageService.openApkObjectStream;
+    const streamFailInvite = await apkDownloadService.createDownloadInvitation({
       email: testerEmail,
       apkVersion: "1.0.0",
       createdBy: adminId,
     });
-    const presignFailHash = apkDownloadService.hashToken(presignFailInvite.token);
-    apkStorageService.createPresignedApkUrl = async () => {
+    const streamFailHash = apkDownloadService.hashToken(streamFailInvite.token);
+    const streamFailRedeem = await httpRequest(port, "POST", "/api/auth/apk-invitations/redeem", {
+      body: { token: streamFailInvite.token },
+    });
+    assert.strictEqual(streamFailRedeem.status, 200);
+
+    apkStorageService.openApkObjectStream = async () => {
       const testerRec = testersStore.find((t) => t.email === testerEmail);
       testerRec.status = "revoked";
-      throw new Error("Simulated EC2 IAM presigning outage");
+      throw new Error("Simulated EC2 IAM GetObject outage");
     };
-    const presignFailRes = await httpRequest(port, "POST", "/api/auth/apk-invitations/redeem", {
-      body: { token: presignFailInvite.token },
-    });
-    assert.strictEqual(presignFailRes.status, 503);
-    assert.strictEqual(presignFailRes.body.code, "APK_DOWNLOAD_UNAVAILABLE");
-    assert.strictEqual(presignFailRes.body.downloadUrl, undefined);
-
-    const presignFailDoc = tokensStore.find((t) => t.tokenHash === presignFailHash);
-    assert.notStrictEqual(presignFailDoc.status, "active");
-    assert.strictEqual(presignFailDoc.status, "redeemed");
-
-    // Even if tester is reactivated later without a new invite, failed token cannot redeem
-    testersStore.find((t) => t.email === testerEmail).status = "active";
-    const postPresignFailRedeem = await httpRequest(
+    const streamFailRes = await httpRequest(
       port,
-      "POST",
-      "/api/auth/apk-invitations/redeem",
-      { body: { token: presignFailInvite.token } }
+      "GET",
+      `/api${streamFailRedeem.body.downloadPath}`
     );
-    assert.strictEqual(postPresignFailRedeem.status, 409);
-    assert.strictEqual(postPresignFailRedeem.body.code, "INVITATION_ALREADY_USED");
-    apkStorageService.createPresignedApkUrl = workingPresign;
-    console.log("PASS 9: S3 presigning failure never reactivates revoked or consumed tokens");
+    assert.strictEqual(streamFailRes.status, 503);
+    assert.strictEqual(streamFailRes.body.code, "APK_DOWNLOAD_UNAVAILABLE");
+
+    const streamFailDoc = tokensStore.find((t) => t.tokenHash === streamFailHash);
+    assert.notStrictEqual(streamFailDoc.status, "active");
+    assert(streamFailDoc.downloadedAt instanceof Date);
+
+    // Even if tester is reactivated later without a new invite, consumed ticket cannot download again
+    testersStore.find((t) => t.email === testerEmail).status = "active";
+    const postStreamFailDownload = await httpRequest(
+      port,
+      "GET",
+      `/api${streamFailRedeem.body.downloadPath}`
+    );
+    assert.strictEqual(postStreamFailDownload.status, 409);
+    assert.strictEqual(postStreamFailDownload.body.code, "INVITATION_ALREADY_USED");
+
+    // Expired download ticket rejected (410) and invalid ticket rejected (404/400)
+    const expiredTicketInvite = await apkDownloadService.createDownloadInvitation({
+      email: testerEmail,
+      apkVersion: "1.0.0",
+      createdBy: adminId,
+    });
+    const expiredTicketRedeem = await httpRequest(port, "POST", "/api/auth/apk-invitations/redeem", {
+      body: { token: expiredTicketInvite.token },
+    });
+    assert.strictEqual(expiredTicketRedeem.status, 200);
+    const expiredTicketDoc = tokensStore.find(
+      (t) => t.tokenHash === apkDownloadService.hashToken(expiredTicketInvite.token)
+    );
+    expiredTicketDoc.downloadTicketExpiresAt = new Date(Date.now() - 1000);
+    const expiredDownloadRes = await httpRequest(
+      port,
+      "GET",
+      `/api${expiredTicketRedeem.body.downloadPath}`
+    );
+    assert.strictEqual(expiredDownloadRes.status, 410);
+    assert.strictEqual(expiredDownloadRes.body.code, "INVITATION_EXPIRED");
+
+    const unknownDownloadRes = await httpRequest(
+      port,
+      "GET",
+      `/api/auth/apk-invitations/download/${"A".repeat(32)}`
+    );
+    assert.strictEqual(unknownDownloadRes.status, 404);
+    assert.strictEqual(unknownDownloadRes.body.code, "INVITATION_INVALID");
+
+    // Revoking tester after /redeem also blocks /download/:ticket immediately
+    const postRedeemRevokeInvite = await apkDownloadService.createDownloadInvitation({
+      email: testerEmail,
+      apkVersion: "1.0.0",
+      createdBy: adminId,
+    });
+    const postRedeemRevokeRes = await httpRequest(port, "POST", "/api/auth/apk-invitations/redeem", {
+      body: { token: postRedeemRevokeInvite.token },
+    });
+    assert.strictEqual(postRedeemRevokeRes.status, 200);
+    await httpRequest(
+      port,
+      "DELETE",
+      `/api/auth/approved-testers/${encodeURIComponent(testerEmail)}`,
+      { token: adminToken }
+    );
+    const blockedAfterRevokeDownload = await httpRequest(
+      port,
+      "GET",
+      `/api${postRedeemRevokeRes.body.downloadPath}`
+    );
+    assert.strictEqual(blockedAfterRevokeDownload.status, 403);
+    assert.strictEqual(blockedAfterRevokeDownload.body.code, "INVITATION_REVOKED");
+
+    // Client disconnect destroys S3 stream cleanly without crashing
+    await ApprovedTester.findOneAndUpdate(
+      { email: testerEmail },
+      { $set: { status: "active" } },
+      { upsert: true }
+    );
+    const abortInvite = await apkDownloadService.createDownloadInvitation({
+      email: testerEmail,
+      apkVersion: "1.0.0",
+      createdBy: adminId,
+    });
+    const abortRedeem = await httpRequest(port, "POST", "/api/auth/apk-invitations/redeem", {
+      body: { token: abortInvite.token },
+    });
+    assert.strictEqual(abortRedeem.status, 200);
+    let activeS3PassThrough = null;
+    let streamDestroyedOnAbort = false;
+    apkStorageService.openApkObjectStream = async () => {
+      activeS3PassThrough = new PassThrough();
+      const origDestroy = activeS3PassThrough.destroy.bind(activeS3PassThrough);
+      activeS3PassThrough.destroy = (...args) => {
+        streamDestroyedOnAbort = true;
+        return origDestroy(...args);
+      };
+      activeS3PassThrough.write(Buffer.from("PARTIAL_CHUNK"));
+      return {
+        stream: activeS3PassThrough,
+        bucket: process.env.APK_S3_BUCKET,
+        key: process.env.APK_S3_KEY,
+        contentLength: 1024 * 1024,
+        contentType: "application/vnd.android.package-archive",
+        filename: "learnops-1.0.0.apk",
+      };
+    };
+    await new Promise((resolve) => {
+      const abortReq = http.request(
+        {
+          hostname: "127.0.0.1",
+          port,
+          path: `/api${abortRedeem.body.downloadPath}`,
+          method: "GET",
+        },
+        (res) => {
+          res.once("data", () => {
+            abortReq.destroy();
+            setTimeout(resolve, 40);
+          });
+        }
+      );
+      abortReq.on("error", () => {});
+      abortReq.end();
+    });
+    assert.strictEqual(streamDestroyedOnAbort, true, "Client abort must destroy underlying S3 stream");
+    const postAbortReplay = await httpRequest(port, "GET", `/api${abortRedeem.body.downloadPath}`);
+    assert.strictEqual(postAbortReplay.status, 409);
+    assert.strictEqual(postAbortReplay.body.code, "INVITATION_ALREADY_USED");
+
+    // Pre-header S3 stream error emits sanitized 503 JSON cleanly & ticket remains consumed
+    const preHeaderErrInvite = await apkDownloadService.createDownloadInvitation({
+      email: testerEmail,
+      apkVersion: "1.0.0",
+      createdBy: adminId,
+    });
+    const preHeaderErrRedeem = await httpRequest(port, "POST", "/api/auth/apk-invitations/redeem", {
+      body: { token: preHeaderErrInvite.token },
+    });
+    assert.strictEqual(preHeaderErrRedeem.status, 200);
+    apkStorageService.openApkObjectStream = async () => {
+      const failingStream = new PassThrough();
+      setImmediate(() => {
+        const s3ReadErr = new Error("InternalS3StreamReadError SecretAccessKey");
+        s3ReadErr.code = "S3ReadTimeout";
+        failingStream.destroy(s3ReadErr);
+      });
+      return {
+        stream: failingStream,
+        bucket: process.env.APK_S3_BUCKET,
+        key: process.env.APK_S3_KEY,
+        contentLength: 1024,
+        contentType: "application/vnd.android.package-archive",
+        filename: "learnops-1.0.0.apk",
+      };
+    };
+    const preHeaderErrRes = await httpRequest(
+      port,
+      "GET",
+      `/api${preHeaderErrRedeem.body.downloadPath}`
+    );
+    assert.strictEqual(preHeaderErrRes.status, 503);
+    assert.strictEqual(preHeaderErrRes.body.code, "APK_DOWNLOAD_UNAVAILABLE");
+    assert(!JSON.stringify(preHeaderErrRes.body).includes("SecretAccessKey"));
+    const postPreHeaderReplay = await httpRequest(
+      port,
+      "GET",
+      `/api${preHeaderErrRedeem.body.downloadPath}`
+    );
+    assert.strictEqual(postPreHeaderReplay.status, 409);
+    assert.strictEqual(postPreHeaderReplay.body.code, "INVITATION_ALREADY_USED");
+
+    // Mid-stream S3 error destroys stream/response cleanly via pipeline & ticket remains consumed
+    const midStreamErrInvite = await apkDownloadService.createDownloadInvitation({
+      email: testerEmail,
+      apkVersion: "1.0.0",
+      createdBy: adminId,
+    });
+    const midStreamErrRedeem = await httpRequest(port, "POST", "/api/auth/apk-invitations/redeem", {
+      body: { token: midStreamErrInvite.token },
+    });
+    assert.strictEqual(midStreamErrRedeem.status, 200);
+    apkStorageService.openApkObjectStream = async () => {
+      const partialFailStream = new PassThrough();
+      partialFailStream.write(Buffer.from("PK\x03\x04PARTIAL"));
+      setTimeout(() => {
+        const midErr = new Error("MidStreamS3Reset");
+        midErr.code = "ECONNRESET";
+        partialFailStream.destroy(midErr);
+      }, 15);
+      return {
+        stream: partialFailStream,
+        bucket: process.env.APK_S3_BUCKET,
+        key: process.env.APK_S3_KEY,
+        contentLength: 4096,
+        contentType: "application/vnd.android.package-archive",
+        filename: "learnops-1.0.0.apk",
+      };
+    };
+    await assert.rejects(
+      () => httpRequest(port, "GET", `/api${midStreamErrRedeem.body.downloadPath}`, { binary: true }),
+      /.*/
+    );
+    const postMidErrReplay = await httpRequest(
+      port,
+      "GET",
+      `/api${midStreamErrRedeem.body.downloadPath}`
+    );
+    assert.strictEqual(postMidErrReplay.status, 409);
+    assert.strictEqual(postMidErrReplay.body.code, "INVITATION_ALREADY_USED");
+
+    apkStorageService.openApkObjectStream = workingOpenStream;
+    console.log("PASS 9: S3 GetObject errors, expired/revoked tickets, and client disconnects handled safely");
 
     // 11. SMTP failure revokes ONLY its own invitation and leaves newer active invitations intact
     const smtpRaceEmail = "smtp.race@example.com";
@@ -776,9 +1074,8 @@ async function run() {
     OtpVerification.updateMany = origOtpUpdateMany;
     OtpVerification.create = origOtpCreate;
     apkStorageService.verifyApkObject = origVerifyApkObject;
-    apkStorageService.createPresignedApkUrl = origCreatePresignedApkUrl;
+    apkStorageService.openApkObjectStream = origOpenApkObjectStream;
     emailService.sendApkInvitationEmail = origSendApkEmail;
-    s3Presigner.getSignedUrl = origGetSignedUrl;
     await new Promise((resolve) => server.close(resolve));
   }
 }

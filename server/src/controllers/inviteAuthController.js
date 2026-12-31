@@ -1,3 +1,4 @@
+const { pipeline } = require("stream");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const mongoose = require("mongoose");
@@ -987,8 +988,108 @@ function classifyUnavailableInvitation(record) {
   };
 }
 
+function classifyUnavailableDownloadTicket(record) {
+  if (!record) {
+    return {
+      status: 404,
+      code: "INVITATION_INVALID",
+      message: "This download link is invalid or could not be found.",
+    };
+  }
+  if (record.status === "revoked") {
+    return {
+      status: 403,
+      code: "INVITATION_REVOKED",
+      message: "This download link has been revoked.",
+    };
+  }
+  if (record.status !== "redeemed") {
+    return {
+      status: 403,
+      code: "INVITATION_INVALID",
+      message: "This download link is not active.",
+    };
+  }
+  if (record.downloadedAt) {
+    return {
+      status: 409,
+      code: "INVITATION_ALREADY_USED",
+      message:
+        "This download link has already been used. Private APK downloads are single-use.",
+    };
+  }
+  if (
+    !record.downloadTicketExpiresAt ||
+    new Date(record.downloadTicketExpiresAt).getTime() <= Date.now()
+  ) {
+    return {
+      status: 410,
+      code: "INVITATION_EXPIRED",
+      message:
+        "This temporary download link has expired. Please ask an administrator to send a fresh invitation.",
+    };
+  }
+  return {
+    status: 400,
+    code: "INVITATION_INVALID",
+    message: "This download link is no longer valid.",
+  };
+}
+
+function buildShortApkDownloadPath(downloadTicket) {
+  return `/auth/apk-invitations/download/${encodeURIComponent(downloadTicket)}`;
+}
+
+function buildPublicApkDownloadUrl(req, downloadPath) {
+  const explicitBase = String(
+    process.env.APK_DOWNLOAD_PUBLIC_BASE_URL || process.env.API_PUBLIC_URL || ""
+  )
+    .trim()
+    .replace(/\/+$/, "");
+
+  if (explicitBase) {
+    const apiBase = explicitBase.endsWith("/api")
+      ? explicitBase
+      : `${explicitBase}/api`;
+    return `${apiBase}${downloadPath}`;
+  }
+
+  if (String(process.env.NODE_ENV || "").toLowerCase() === "production") {
+    return `https://api.learnops.co.in/api${downloadPath}`;
+  }
+
+  const host = typeof req.get === "function" ? req.get("host") : "";
+  const protocol = req.protocol === "https" ? "https" : "http";
+  if (host) {
+    return `${protocol}://${host}/api${downloadPath}`;
+  }
+
+  return `/api${downloadPath}`;
+}
+
+function applyApkDownloadHeaders(res, { filename, contentType, contentLength }) {
+  const safeFilename = String(filename || apkStorageService.resolveApkFilename())
+    .replace(/["\\\r\n]/g, "")
+    .trim() || "learnops-1.0.0.apk";
+
+  res.setHeader(
+    "Content-Type",
+    contentType || "application/vnd.android.package-archive"
+  );
+  res.setHeader(
+    "Content-Disposition",
+    `attachment; filename="${safeFilename}"`
+  );
+  if (Number.isFinite(contentLength) && contentLength > 0) {
+    res.setHeader("Content-Length", String(contentLength));
+  }
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Accel-Buffering", "no");
+}
+
 /**
- * @desc    Atomically redeem a one-time APK invitation token and issue a private presigned S3 URL
+ * @desc    Atomically redeem a one-time APK invitation token and issue a short single-use API download URL
  * @route   POST /api/auth/apk-invitations/redeem
  * @access  Public (Rate-limited; token + active ApprovedTester required)
  */
@@ -1086,26 +1187,14 @@ const redeemApkInvitation = async (req, res) => {
       });
     }
 
-    let presigned;
-    try {
-      presigned = await apkStorageService.createPresignedApkUrl();
-    } catch (storageError) {
-      console.error(
-        "Failed to generate private APK download URL:",
-        storageError?.code || storageError?.name || "S3_PRESIGN_FAILED"
-      );
-      return res.status(503).json({
-        success: false,
-        code: "APK_DOWNLOAD_UNAVAILABLE",
-        message:
-          "Private APK download is temporarily unavailable. Please try again shortly.",
-      });
-    }
+    const downloadPath = buildShortApkDownloadPath(redeemed.downloadTicket);
+    const downloadUrl = buildPublicApkDownloadUrl(req, downloadPath);
 
     return res.status(200).json({
       success: true,
-      downloadUrl: presigned.url,
-      expiresInSeconds: presigned.expiresIn,
+      downloadUrl,
+      downloadPath,
+      expiresInSeconds: redeemed.downloadExpiresInSeconds,
       apkVersion: redeemed.apkVersion,
       message: "Invitation verified. Your private download link is ready.",
     });
@@ -1115,6 +1204,242 @@ const redeemApkInvitation = async (req, res) => {
       success: false,
       message: "Internal server error while redeeming invitation.",
     });
+  }
+};
+
+/**
+ * @desc    Stream the private APK directly from S3 using a short single-use download ticket
+ * @route   GET /api/auth/apk-invitations/download/:ticket
+ * @access  Public (Rate-limited; valid short download ticket + active ApprovedTester required)
+ */
+const downloadRedeemedApk = async (req, res) => {
+  try {
+    const rawTicket =
+      typeof req.params?.ticket === "string" ? req.params.ticket.trim() : "";
+
+    if (
+      !rawTicket ||
+      rawTicket.length < 20 ||
+      rawTicket.length > 200 ||
+      !/^[A-Za-z0-9_-]+$/.test(rawTicket)
+    ) {
+      return res.status(400).json({
+        success: false,
+        code: "INVITATION_INVALID",
+        message: "This download link is invalid.",
+      });
+    }
+
+    const preCheck = await apkDownloadService.getInvitationByDownloadTicket(rawTicket);
+    if (!preCheck) {
+      return res.status(404).json({
+        success: false,
+        code: "INVITATION_INVALID",
+        message: "This download link is invalid or could not be found.",
+      });
+    }
+
+    if (
+      preCheck.status !== "redeemed" ||
+      preCheck.downloadedAt ||
+      !preCheck.downloadTicketExpiresAt ||
+      new Date(preCheck.downloadTicketExpiresAt).getTime() <= Date.now()
+    ) {
+      const failure = classifyUnavailableDownloadTicket(preCheck);
+      return res.status(failure.status).json({
+        success: false,
+        code: failure.code,
+        message: failure.message,
+      });
+    }
+
+    const activeTester = await ApprovedTester.findOne({
+      email: preCheck.email,
+      status: "active",
+    })
+      .select("_id")
+      .lean();
+
+    if (!activeTester) {
+      await apkDownloadService
+        .markInvitationRevoked(preCheck._id, "tester_not_active")
+        .catch(() => {});
+      return res.status(403).json({
+        success: false,
+        code: "INVITATION_REVOKED",
+        message: "Access for this invited email has been revoked or is no longer active.",
+      });
+    }
+
+    let headMeta;
+    try {
+      headMeta = await apkStorageService.verifyApkObject();
+    } catch (storageError) {
+      console.error(
+        "Private APK download S3 preflight failed:",
+        storageError?.code || storageError?.name || "S3_PREFLIGHT_FAILED"
+      );
+      return res.status(503).json({
+        success: false,
+        code: "APK_DOWNLOAD_UNAVAILABLE",
+        message:
+          "Private APK download is temporarily unavailable. Please try again shortly.",
+      });
+    }
+
+    // Do not burn the single-use download ticket on browser/DownloadManager HEAD probes.
+    if (req.method === "HEAD") {
+      applyApkDownloadHeaders(res, headMeta);
+      return res.status(200).end();
+    }
+
+    const consumed = await apkDownloadService.consumeDownloadTicket(rawTicket);
+    if (!consumed) {
+      const current = await apkDownloadService.getInvitationByDownloadTicket(rawTicket);
+      const failure = classifyUnavailableDownloadTicket(current);
+      return res.status(failure.status).json({
+        success: false,
+        code: failure.code,
+        message: failure.message,
+      });
+    }
+
+    const stillActive = await ApprovedTester.findOne({
+      email: consumed.email,
+      status: "active",
+    })
+      .select("_id")
+      .lean();
+
+    if (!stillActive) {
+      await apkDownloadService
+        .markInvitationRevoked(consumed._id, "tester_revoked")
+        .catch(() => {});
+      return res.status(403).json({
+        success: false,
+        code: "INVITATION_REVOKED",
+        message: "Access for this invited email has been revoked or is no longer active.",
+      });
+    }
+
+    let apkObject;
+    try {
+      apkObject = await apkStorageService.openApkObjectStream();
+    } catch (storageError) {
+      console.error(
+        "Failed to open private APK S3 stream:",
+        storageError?.code || storageError?.name || "S3_GET_OBJECT_FAILED"
+      );
+      return res.status(503).json({
+        success: false,
+        code: "APK_DOWNLOAD_UNAVAILABLE",
+        message:
+          "Private APK download is temporarily unavailable. Please try again shortly.",
+      });
+    }
+
+    const s3Stream = apkObject.stream;
+    const destroyS3Stream = () => {
+      if (s3Stream && typeof s3Stream.destroy === "function" && !s3Stream.destroyed) {
+        s3Stream.destroy();
+      }
+    };
+
+    // Wait for first readable chunk/end before committing binary download headers so S3 stream
+    // errors prior to byte 0 can return sanitized 503 JSON, then use stream.pipeline() cleanly.
+    const readyState = await new Promise((resolve) => {
+      if (!s3Stream || s3Stream.destroyed) {
+        return resolve({ ok: false, reason: "stream_destroyed" });
+      }
+      if (s3Stream.errored) {
+        return resolve({ ok: false, reason: "stream_error", err: s3Stream.errored });
+      }
+
+      let settled = false;
+      const settle = (result) => {
+        if (settled) return;
+        settled = true;
+        s3Stream.off("readable", onReadable);
+        s3Stream.off("end", onEnd);
+        s3Stream.off("error", onPreError);
+        req.off("aborted", onPreAbort);
+        res.off("close", onPreAbort);
+        resolve(result);
+      };
+
+      const onReadable = () => settle({ ok: true });
+      const onEnd = () => settle({ ok: true, empty: true });
+      const onPreError = (err) => settle({ ok: false, reason: "stream_error", err });
+      const onPreAbort = () => settle({ ok: false, reason: "client_aborted" });
+
+      s3Stream.once("readable", onReadable);
+      s3Stream.once("end", onEnd);
+      s3Stream.once("error", onPreError);
+      req.once("aborted", onPreAbort);
+      res.once("close", onPreAbort);
+    });
+
+    if (!readyState.ok) {
+      destroyS3Stream();
+      if (readyState.reason === "client_aborted") {
+        return;
+      }
+      console.error(
+        "Private APK S3 stream failed before start:",
+        readyState.err?.code || readyState.err?.name || "S3_STREAM_FAILED"
+      );
+      if (!res.headersSent) {
+        return res.status(503).json({
+          success: false,
+          code: "APK_DOWNLOAD_UNAVAILABLE",
+          message:
+            "Private APK download is temporarily unavailable. Please try again shortly.",
+        });
+      }
+      return;
+    }
+
+    applyApkDownloadHeaders(res, apkObject);
+    if (typeof res.setTimeout === "function") {
+      res.setTimeout(10 * 60 * 1000);
+    }
+
+    if (readyState.empty) {
+      return res.status(200).end();
+    }
+
+    const onClientDisconnect = () => {
+      if (!res.writableFinished) {
+        destroyS3Stream();
+      }
+    };
+
+    req.on("aborted", onClientDisconnect);
+    res.on("close", onClientDisconnect);
+    res.status(200);
+
+    pipeline(s3Stream, res, (pipelineErr) => {
+      req.off("aborted", onClientDisconnect);
+      res.off("close", onClientDisconnect);
+      if (pipelineErr) {
+        const errCode = pipelineErr?.code || pipelineErr?.name || "S3_PIPELINE_FAILED";
+        if (errCode !== "ERR_STREAM_PREMATURE_CLOSE") {
+          console.error("Private APK S3 stream pipeline interrupted:", errCode);
+        }
+        destroyS3Stream();
+      }
+    });
+  } catch (error) {
+    console.error("Download redeemed APK error:", error);
+    if (!res.headersSent) {
+      return res.status(500).json({
+        success: false,
+        message: "Internal server error while streaming APK download.",
+      });
+    }
+    if (!res.destroyed) {
+      res.destroy();
+    }
   }
 };
 
@@ -1130,4 +1455,5 @@ module.exports = {
   resendTesterInvitation,
   revokeApprovedTester,
   redeemApkInvitation,
+  downloadRedeemedApk,
 };

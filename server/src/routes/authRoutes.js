@@ -23,6 +23,7 @@ const {
   resendTesterInvitation,
   revokeApprovedTester,
   redeemApkInvitation,
+  downloadRedeemedApk,
 } = require("../controllers/inviteAuthController");
 const { protect, requireAdmin } = require("../middleware/authMiddleware");
 const { createRateLimiter } = require("../middleware/rateLimiter");
@@ -82,6 +83,12 @@ const apkInviteRedeemLimiter = createRateLimiter({
   message: "Too many APK invitation redemption attempts. Please try again in 15 minutes.",
 });
 
+const apkInviteDownloadLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: "Too many APK download attempts. Please try again in 15 minutes.",
+});
+
 // Public routes
 router.get("/public-config", getPublicAuthConfig);
 router.get("/mode", getAuthModeConfig);
@@ -97,8 +104,9 @@ router.post("/invite/request-otp", inviteOtpRequestLimiter, requestInviteOtp);
 router.post("/invite/verify-otp", inviteOtpVerifyLimiter, verifyInviteOtp);
 router.post("/invite/complete", inviteOtpVerifyLimiter, completeInviteAuth);
 
-// Public private-APK invitation redemption route (rate-limited, atomic single-use)
+// Public private-APK invitation redemption & direct stream routes (rate-limited, atomic single-use)
 router.post("/apk-invitations/redeem", apkInviteRedeemLimiter, redeemApkInvitation);
+router.get("/apk-invitations/download/:ticket", apkInviteDownloadLimiter, downloadRedeemedApk);
 
 // Protected routes
 router.get("/me", protect, getMe);

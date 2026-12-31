@@ -1,9 +1,18 @@
 const crypto = require("crypto");
 const DownloadToken = require("../models/DownloadToken");
+const { getUrlExpirySeconds } = require("./apkStorageService");
 
 const DEFAULT_EXPIRY_HOURS = 72;
 const MAX_CREATE_ATTEMPTS = 3;
 const inFlightByEmail = new Map();
+
+function isValidRawCredential(rawValue) {
+  return (
+    typeof rawValue === "string" &&
+    rawValue.length >= 20 &&
+    rawValue.length <= 200
+  );
+}
 
 function normalizeEmail(email) {
   return String(email || "").trim().toLowerCase();
@@ -110,7 +119,7 @@ async function createDownloadInvitation({
 }
 
 /**
- * Revokes all active invitations for an email address.
+ * Revokes all active invitations (and any unconsumed short download tickets) for an email address.
  */
 async function revokeActiveInvitations(email, reason = "revoked") {
   const normalizedEmail = normalizeEmail(email);
@@ -119,7 +128,10 @@ async function revokeActiveInvitations(email, reason = "revoked") {
     return { modifiedCount: 0 };
   }
 
-  return DownloadToken.updateMany(
+  const now = new Date();
+  const cleanReason = String(reason).slice(0, 100);
+
+  const activeResult = await DownloadToken.updateMany(
     {
       email: normalizedEmail,
       status: "active",
@@ -127,11 +139,29 @@ async function revokeActiveInvitations(email, reason = "revoked") {
     {
       $set: {
         status: "revoked",
-        revokedAt: new Date(),
-        revokeReason: String(reason).slice(0, 100),
+        revokedAt: now,
+        revokeReason: cleanReason,
       },
     }
   );
+
+  // Also invalidate any redeemed invitation whose one-time download ticket has not been consumed yet.
+  await DownloadToken.updateMany(
+    {
+      email: normalizedEmail,
+      status: "redeemed",
+      downloadedAt: null,
+    },
+    {
+      $set: {
+        status: "revoked",
+        revokedAt: now,
+        revokeReason: cleanReason,
+      },
+    }
+  );
+
+  return activeResult;
 }
 
 /**
@@ -181,23 +211,23 @@ async function markInvitationRevoked(tokenId, reason = "tester_revoked") {
 }
 
 /**
- * Atomically redeems an invitation.
+ * Atomically redeems an invitation and issues a short single-use download ticket.
  * Only one request can successfully change an active token to redeemed.
  * Returns null for invalid, expired, revoked, or already-used tokens.
  */
 async function redeemDownloadInvitation(rawToken) {
-  if (
-    typeof rawToken !== "string" ||
-    rawToken.length < 20 ||
-    rawToken.length > 200
-  ) {
+  if (!isValidRawCredential(rawToken)) {
     return null;
   }
 
   const tokenHash = hashToken(rawToken);
   const now = new Date();
+  const downloadTicket = crypto.randomBytes(24).toString("base64url");
+  const downloadTicketHash = hashToken(downloadTicket);
+  const downloadTtlSeconds = getUrlExpirySeconds();
+  const downloadTicketExpiresAt = new Date(now.getTime() + downloadTtlSeconds * 1000);
 
-  return DownloadToken.findOneAndUpdate(
+  const updated = await DownloadToken.findOneAndUpdate(
     {
       tokenHash,
       status: "active",
@@ -207,26 +237,73 @@ async function redeemDownloadInvitation(rawToken) {
       $set: {
         status: "redeemed",
         redeemedAt: now,
+        downloadTicketHash,
+        downloadTicketExpiresAt,
+        downloadedAt: null,
       },
     },
     {
       new: true,
     }
   );
+
+  if (!updated) {
+    return null;
+  }
+
+  const record = typeof updated.toObject === "function" ? updated.toObject() : { ...updated };
+  return {
+    ...record,
+    downloadTicket,
+    downloadTicketExpiresAt,
+    downloadExpiresInSeconds: downloadTtlSeconds,
+  };
 }
 
 async function getInvitationByToken(rawToken) {
-  if (
-    typeof rawToken !== "string" ||
-    rawToken.length < 20 ||
-    rawToken.length > 200
-  ) {
+  if (!isValidRawCredential(rawToken)) {
     return null;
   }
 
   return DownloadToken.findOne({ tokenHash: hashToken(rawToken) })
     .select("email status expiresAt apkVersion")
     .lean();
+}
+
+async function getInvitationByDownloadTicket(rawTicket) {
+  if (!isValidRawCredential(rawTicket)) {
+    return null;
+  }
+
+  return DownloadToken.findOne({ downloadTicketHash: hashToken(rawTicket) })
+    .select("email status expiresAt downloadTicketExpiresAt downloadedAt apkVersion")
+    .lean();
+}
+
+/**
+ * Atomically consumes a redeemed download ticket so each issued download link
+ * streams the private APK strictly once.
+ */
+async function consumeDownloadTicket(rawTicket) {
+  if (!isValidRawCredential(rawTicket)) {
+    return null;
+  }
+
+  const now = new Date();
+  return DownloadToken.findOneAndUpdate(
+    {
+      downloadTicketHash: hashToken(rawTicket),
+      status: "redeemed",
+      downloadedAt: null,
+      downloadTicketExpiresAt: { $gt: now },
+    },
+    {
+      $set: {
+        downloadedAt: now,
+      },
+    },
+    { new: true }
+  );
 }
 
 module.exports = {
@@ -236,6 +313,8 @@ module.exports = {
   markInvitationRevoked,
   redeemDownloadInvitation,
   getInvitationByToken,
+  getInvitationByDownloadTicket,
+  consumeDownloadTicket,
   hashToken,
   normalizeEmail,
 };

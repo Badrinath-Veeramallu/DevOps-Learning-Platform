@@ -1,11 +1,10 @@
 const path = require("path");
+const { Readable } = require("stream");
 const {
   S3Client,
   GetObjectCommand,
   HeadObjectCommand,
 } = require("@aws-sdk/client-s3");
-
-const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 
 let s3Client;
 
@@ -75,45 +74,68 @@ async function verifyApkObject() {
   const { bucket, key } = getApkObjectConfig();
   getUrlExpirySeconds();
 
-  await getS3Client().send(
+  const head = await getS3Client().send(
     new HeadObjectCommand({
       Bucket: bucket,
       Key: key,
     })
   );
 
-  return { bucket, key, exists: true };
+  return {
+    bucket,
+    key,
+    exists: true,
+    contentLength: Number.isFinite(head?.ContentLength) ? head.ContentLength : null,
+    contentType: "application/vnd.android.package-archive",
+    filename: resolveApkFilename(),
+  };
 }
 
 /**
- * Creates a short-lived presigned URL for the private APK.
- * The caller must authorize the tester before calling this function.
+ * Opens a direct readable stream for the private APK object in S3.
+ * Callers must authorize the tester and consume single-use credentials first.
  */
-async function createPresignedApkUrl() {
+async function openApkObjectStream() {
   const { bucket, key } = getApkObjectConfig();
-  const expiresIn = getUrlExpirySeconds();
-  const downloadFilename = resolveApkFilename();
+  getUrlExpirySeconds();
 
-  const command = new GetObjectCommand({
-    Bucket: bucket,
-    Key: key,
-    ResponseContentType: "application/vnd.android.package-archive",
-    ResponseContentDisposition: `attachment; filename="${downloadFilename}"`,
-  });
+  const response = await getS3Client().send(
+    new GetObjectCommand({
+      Bucket: bucket,
+      Key: key,
+    })
+  );
 
-  const url = await getSignedUrl(getS3Client(), command, {
-    expiresIn,
-  });
+  let stream = null;
+  if (response?.Body && typeof response.Body.pipe === "function") {
+    stream = response.Body;
+  } else if (response?.Body && typeof response.Body.getReader === "function") {
+    stream = Readable.fromWeb(response.Body);
+  }
+
+  if (!stream) {
+    const error = new Error("Private APK S3 response did not return a readable stream.");
+    error.code = "APK_STREAM_INVALID";
+    throw error;
+  }
 
   return {
-    url,
-    expiresIn,
+    stream,
+    bucket,
+    key,
+    contentLength: Number.isFinite(response?.ContentLength)
+      ? response.ContentLength
+      : null,
+    contentType: "application/vnd.android.package-archive",
+    filename: resolveApkFilename(),
+    etag: response?.ETag || null,
   };
 }
 
 module.exports = {
-  createPresignedApkUrl,
+  openApkObjectStream,
   verifyApkObject,
+  getUrlExpirySeconds,
   getApkObjectConfig,
   resolveApkVersion,
   resolveApkFilename,

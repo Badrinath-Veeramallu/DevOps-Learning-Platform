@@ -214,6 +214,14 @@ export const authAPI = {
       method: "POST",
       body: JSON.stringify({ token }),
     }),
+
+  resolveApkDownloadUrl: (redeemResponse) => {
+    const rawPath = String(redeemResponse?.downloadPath || "").trim();
+    if (rawPath.startsWith("/")) {
+      return `${API_BASE_URL}${rawPath}`;
+    }
+    return String(redeemResponse?.downloadUrl || "").trim();
+  },
 };
 
 export const activityAPI = {

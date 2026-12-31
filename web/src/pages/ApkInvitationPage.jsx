@@ -73,17 +73,18 @@ export const ApkInvitationPage = () => {
 
     try {
       const res = await authAPI.redeemApkInvitation(rawToken);
-      if (!res?.downloadUrl) {
-        throw new Error("Download URL was not returned by the server.");
+      const downloadUrl = authAPI.resolveApkDownloadUrl(res);
+      if (!downloadUrl || downloadUrl.length > 1024) {
+        throw new Error("A valid short download URL was not returned by the server.");
       }
 
       setRedeemed({
-        downloadUrl: res.downloadUrl,
+        downloadUrl,
         expiresInSeconds: res.expiresInSeconds || 60,
         apkVersion: res.apkVersion || "1.0.0",
       });
 
-      window.location.assign(res.downloadUrl);
+      window.location.assign(downloadUrl);
     } catch (err) {
       setErrorState(classifyApkInvitationError(err));
     } finally {
@@ -151,25 +152,19 @@ export const ApkInvitationPage = () => {
             }}
           >
             <strong style={{ display: "block", marginBottom: "6px" }}>
-              Your download should begin automatically
+              Your download has been started
             </strong>
-            <p style={{ margin: "0 0 12px", color: "inherit" }}>
-              App version <strong>{redeemed.apkVersion}</strong>. For security, this
-              private link expires in {redeemed.expiresInSeconds} seconds and your
-              one-time invitation is now consumed.
+            <p style={{ margin: "0 0 8px", color: "inherit" }}>
+              App version <strong>{redeemed.apkVersion}</strong>. Your one-time
+              invitation and {redeemed.expiresInSeconds}-second private download
+              ticket are single-use and have now been consumed.
             </p>
-            <a
-              href={redeemed.downloadUrl}
-              rel="noopener noreferrer"
-              style={{
-                display: "inline-block",
-                fontWeight: 600,
-                color: "#3b1f24",
-                textDecoration: "underline",
-              }}
-            >
-              Tap here if the APK download does not start automatically
-            </a>
+            <p style={{ margin: 0, color: "#3b1f24", fontSize: "13px" }}>
+              Open your browser&apos;s Downloads list or Android notification bar
+              to view progress and tap the APK file once complete to install. If
+              the download failed or was interrupted, ask an administrator to send a
+              fresh invitation.
+            </p>
           </div>
         ) : (
           <>
