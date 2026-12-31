@@ -247,7 +247,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  const InviteAuthFlow(),
+                  const InviteAuthFlow(
+                    initialStep: InviteAuthInitialStep.email,
+                  ),
                 ],
               ),
             ),

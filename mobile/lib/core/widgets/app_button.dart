@@ -58,7 +58,14 @@ class AppButton extends StatelessWidget {
         children: [
           icon!,
           const SizedBox(width: 8),
-          Text(text, style: _getTextStyle()),
+          Flexible(
+            child: Text(
+              text,
+              style: _getTextStyle(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       );
     } else {
@@ -90,7 +97,9 @@ class AppButton extends StatelessWidget {
               disabledBackgroundColor: AppColors.borderDefault,
               disabledForegroundColor: AppColors.textSubtle,
               elevation: 0,
-              padding: EdgeInsets.symmetric(horizontal: horizontalPadding ?? 24),
+              padding: EdgeInsets.symmetric(
+                horizontal: horizontalPadding ?? 24,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),

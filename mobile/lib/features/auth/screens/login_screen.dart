@@ -30,6 +30,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _inviteFlowController = InviteAuthFlowController();
 
   bool _obscurePassword = true;
   String? _localError;
@@ -112,10 +113,13 @@ class _LoginScreenState extends State<LoginScreen> {
     if (authProvider.isInviteOnly) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Invite Sign In'),
+          title: const Text('Sign In'),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded),
             onPressed: () {
+              if (_inviteFlowController.handleBack()) {
+                return;
+              }
               if (context.canPop()) {
                 context.pop();
               } else {
@@ -168,7 +172,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  const InviteAuthFlow(),
+                  InviteAuthFlow(
+                    initialStep: InviteAuthInitialStep.choice,
+                    controller: _inviteFlowController,
+                  ),
                 ],
               ),
             ),

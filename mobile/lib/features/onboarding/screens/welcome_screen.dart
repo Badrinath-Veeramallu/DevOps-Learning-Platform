@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 
 import '../../../core/router/route_names.dart';
 import '../../../core/theme/app_colors.dart';
@@ -8,13 +7,11 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/cyber_background.dart';
 import '../../../core/widgets/learnops_logo.dart';
-import '../../../providers/auth_provider.dart';
 
 /// LearnOps Sign-In landing screen (Stage 3).
 ///
-/// Presents the LearnOps horizontal logo, welcome messaging, and two primary actions:
-/// 1. Sign In
-/// 2. Verify Invite Email
+/// Presents the LearnOps horizontal logo, welcome messaging, and a single
+/// primary Sign In action entry point.
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -44,25 +41,25 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       parent: _controller,
       curve: const Interval(0.0, 0.55, curve: Curves.easeOut),
     );
-    _logoSlide =
-        Tween<Offset>(begin: const Offset(0, 0.08), end: Offset.zero).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.55, curve: Curves.easeOutCubic),
-      ),
-    );
+    _logoSlide = Tween<Offset>(begin: const Offset(0, 0.08), end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.0, 0.55, curve: Curves.easeOutCubic),
+          ),
+        );
 
     _copyOpacity = CurvedAnimation(
       parent: _controller,
       curve: const Interval(0.20, 0.75, curve: Curves.easeOut),
     );
-    _copySlide =
-        Tween<Offset>(begin: const Offset(0, 0.10), end: Offset.zero).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.20, 0.75, curve: Curves.easeOutCubic),
-      ),
-    );
+    _copySlide = Tween<Offset>(begin: const Offset(0, 0.10), end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.20, 0.75, curve: Curves.easeOutCubic),
+          ),
+        );
 
     _actionsOpacity = CurvedAnimation(
       parent: _controller,
@@ -70,11 +67,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     );
     _actionsSlide =
         Tween<Offset>(begin: const Offset(0, 0.12), end: Offset.zero).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.38, 1.0, curve: Curves.easeOutCubic),
-      ),
-    );
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.38, 1.0, curve: Curves.easeOutCubic),
+          ),
+        );
 
     _controller.forward();
   }
@@ -87,7 +84,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isInviteOnly = context.watch<AuthProvider>().isInviteOnly;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final logoHeight = screenWidth < 360 ? 44.0 : 54.0;
 
@@ -101,8 +97,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  minHeight:
-                      (constraints.maxHeight - 56).clamp(0, double.infinity),
+                  minHeight: (constraints.maxHeight - 56).clamp(
+                    0,
+                    double.infinity,
+                  ),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -164,29 +162,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           opacity: _actionsOpacity,
                           child: SlideTransition(
                             position: _actionsSlide,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                // Primary Action: Sign In
-                                AppButton(
-                                  text: 'Sign In',
-                                  variant: ButtonVariant.primary,
-                                  onPressed: () =>
-                                      context.push(RouteNames.login),
-                                ),
-                                const SizedBox(height: 14),
-
-                                // Secondary Outlined Action: Verify Invite Email
-                                AppButton(
-                                  text: 'Verify Invite Email',
-                                  variant: ButtonVariant.secondary,
-                                  onPressed: () => context.push(
-                                    isInviteOnly
-                                        ? RouteNames.login
-                                        : RouteNames.register,
-                                  ),
-                                ),
-                              ],
+                            child: AppButton(
+                              text: 'Sign In',
+                              variant: ButtonVariant.primary,
+                              onPressed: () => context.push(RouteNames.login),
                             ),
                           ),
                         ),

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:devops_learning_app/app.dart';
 import 'package:devops_learning_app/core/theme/app_theme.dart';
 import 'package:devops_learning_app/core/widgets/app_bottom_nav_bar.dart';
+import 'package:devops_learning_app/core/widgets/app_button.dart';
 import 'package:devops_learning_app/features/auth/screens/login_screen.dart';
 import 'package:devops_learning_app/features/dashboard/screens/dashboard_screen.dart';
 import 'package:devops_learning_app/features/onboarding/screens/welcome_screen.dart';
@@ -217,15 +218,81 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Shows WelcomeScreen with LearnOps branding and actions
+      // Shows WelcomeScreen with LearnOps branding and single Sign In action
       expect(find.byType(WelcomeScreen), findsOneWidget);
       expect(find.text('Welcome to LearnOps'), findsOneWidget);
       expect(
         find.text('Build practical skills. Grow with every step.'),
         findsOneWidget,
       );
+      expect(find.byType(AppButton), findsOneWidget);
+      expect(find.text('Sign In'), findsOneWidget);
+      expect(find.text('Verify Invite Email'), findsNothing);
       expect(find.byType(DashboardScreen), findsNothing);
     });
+
+    testWidgets(
+      'Invite-only startup shows single Sign In on Welcome and navigates to auth choice, OTP, and Password login',
+      (WidgetTester tester) async {
+        final storage = MockSecureStorageService();
+        final api = FakeApiClient(storageService: storage);
+        api.mockAuthMode = 'invite_only';
+        api.mockUser = const UserModel(
+          id: 'u_invited',
+          name: 'Invited Tester',
+          email: 'invited@example.com',
+          username: 'invited_tester',
+          isEmailVerified: true,
+        );
+
+        await tester.pumpWidget(
+          DevOpsLearningApp(storageService: storage, apiClient: api),
+        );
+        await tester.pumpAndSettle();
+
+        // Landing screen has only one primary button: Sign In
+        expect(find.byType(WelcomeScreen), findsOneWidget);
+        expect(find.byType(AppButton), findsOneWidget);
+        expect(find.text('Sign In'), findsOneWidget);
+        expect(find.text('Verify Invite Email'), findsNothing);
+
+        // Tap Sign In -> navigates to selection view
+        await tester.tap(find.text('Sign In'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(LoginScreen), findsOneWidget);
+        expect(find.text('Continue with Email OTP'), findsOneWidget);
+        expect(find.text('Sign In with Password'), findsOneWidget);
+
+        // Option 1: Continue with Email OTP
+        await tester.tap(find.text('Continue with Email OTP'));
+        await tester.pumpAndSettle();
+        expect(find.text('Tester Sign In'), findsOneWidget);
+        expect(find.text('Send Verification Code'), findsOneWidget);
+
+        // AppBar back returns to selection view
+        await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+        await tester.pumpAndSettle();
+        expect(find.text('Continue with Email OTP'), findsOneWidget);
+        expect(find.text('Sign In with Password'), findsOneWidget);
+
+        // Option 2: Sign In with Password -> approved user enters Dashboard
+        await tester.tap(find.text('Sign In with Password'));
+        await tester.pumpAndSettle();
+        expect(find.text('Password Sign In'), findsOneWidget);
+
+        await tester.enterText(
+          find.byType(TextFormField).first,
+          'invited@example.com',
+        );
+        await tester.enterText(find.byType(TextFormField).last, 'Password123!');
+        await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(DashboardScreen), findsOneWidget);
+        expect(find.text('Welcome back, Invited'), findsOneWidget);
+      },
+    );
 
     testWidgets(
       'Tapping Sign In on Welcome screen displays LoginScreen credential form',

@@ -13,17 +13,35 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../providers/auth_provider.dart';
 
-enum _InviteStep { email, otp, password, passwordLogin }
+enum InviteAuthInitialStep { choice, email }
+
+enum _InviteStep { choice, email, otp, password, passwordLogin }
+
+/// Optional controller allowing parent screens to delegate AppBar back actions
+/// cleanly between auth sub-steps before popping the route.
+class InviteAuthFlowController {
+  bool Function()? _onBackPressed;
+
+  bool handleBack() => _onBackPressed?.call() ?? false;
+}
 
 /// Native Flutter Invite-Only Authentication Flow matching Web InviteAuthFlow.
 ///
 /// Steps:
+/// 0. Method selection (`choice`): Continue with Email OTP or Sign In with Password
 /// 1. Email check -> request 6-digit OTP (only approved testers / admins)
 /// 2. OTP verification -> 5-min expiry, 60s resend cooldown, max 5 attempts
 /// 3. Username + Strong Password setup (for new testers / passwordless users)
-/// 4. Optional returning-user password sign-in & Android Google Sign-In
+/// 4. Returning-user password sign-in (`passwordLogin`)
 class InviteAuthFlow extends StatefulWidget {
-  const InviteAuthFlow({super.key});
+  final InviteAuthInitialStep initialStep;
+  final InviteAuthFlowController? controller;
+
+  const InviteAuthFlow({
+    super.key,
+    this.initialStep = InviteAuthInitialStep.choice,
+    this.controller,
+  });
 
   @override
   State<InviteAuthFlow> createState() => _InviteAuthFlowState();
@@ -55,6 +73,7 @@ class _InviteAuthFlowState extends State<InviteAuthFlow> {
     ),
   ];
 
+  final _passwordLoginFormKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _otpController = TextEditingController();
   final _nameController = TextEditingController();
@@ -63,7 +82,7 @@ class _InviteAuthFlowState extends State<InviteAuthFlow> {
   final _confirmPasswordController = TextEditingController();
   final _loginPasswordController = TextEditingController();
 
-  _InviteStep _step = _InviteStep.email;
+  late _InviteStep _step;
   String _setupToken = '';
   bool _isExistingUser = false;
   bool _hasExistingUsername = false;
@@ -84,7 +103,52 @@ class _InviteAuthFlowState extends State<InviteAuthFlow> {
   String? _infoMessage;
 
   @override
+  void initState() {
+    super.initState();
+    _step = widget.initialStep == InviteAuthInitialStep.choice
+        ? _InviteStep.choice
+        : _InviteStep.email;
+    widget.controller?._onBackPressed = _handleBackNavigation;
+  }
+
+  @override
+  void didUpdateWidget(covariant InviteAuthFlow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      if (oldWidget.controller?._onBackPressed == _handleBackNavigation) {
+        oldWidget.controller?._onBackPressed = null;
+      }
+      widget.controller?._onBackPressed = _handleBackNavigation;
+    }
+  }
+
+  bool _handleBackNavigation() {
+    if (_step == _InviteStep.otp) {
+      setState(() {
+        _otpController.clear();
+        _error = null;
+        _infoMessage = null;
+        _step = _InviteStep.email;
+      });
+      return true;
+    }
+    if ((_step == _InviteStep.email || _step == _InviteStep.passwordLogin) &&
+        widget.initialStep == InviteAuthInitialStep.choice) {
+      setState(() {
+        _error = null;
+        _infoMessage = null;
+        _step = _InviteStep.choice;
+      });
+      return true;
+    }
+    return false;
+  }
+
+  @override
   void dispose() {
+    if (widget.controller?._onBackPressed == _handleBackNavigation) {
+      widget.controller?._onBackPressed = null;
+    }
     _cooldownTimer?.cancel();
     _usernameDebounce?.cancel();
     _emailController.dispose();
@@ -370,13 +434,18 @@ class _InviteAuthFlowState extends State<InviteAuthFlow> {
 
   Future<void> _handlePasswordLogin() async {
     setState(() => _error = null);
+    if (_passwordLoginFormKey.currentState != null &&
+        !_passwordLoginFormKey.currentState!.validate()) {
+      return;
+    }
+
     final cleanEmail = _emailController.text.trim().toLowerCase();
     if (!_emailRegex.hasMatch(cleanEmail)) {
       setState(() => _error = 'Please enter a valid email address.');
       return;
     }
     if (_loginPasswordController.text.isEmpty) {
-      setState(() => _error = 'Please enter your password.');
+      setState(() => _error = 'Password is required');
       return;
     }
 
@@ -411,6 +480,8 @@ class _InviteAuthFlowState extends State<InviteAuthFlow> {
 
   String _stepTitle() {
     switch (_step) {
+      case _InviteStep.choice:
+        return 'Choose Sign-In Method';
       case _InviteStep.email:
         return 'Tester Sign In';
       case _InviteStep.otp:
@@ -426,6 +497,8 @@ class _InviteAuthFlowState extends State<InviteAuthFlow> {
 
   String _stepSubtitle() {
     switch (_step) {
+      case _InviteStep.choice:
+        return 'Select how you want to authenticate with your invited LearnOps account.';
       case _InviteStep.email:
         return 'Enter your invited email address to receive a one-time verification code.';
       case _InviteStep.otp:
@@ -439,487 +512,590 @@ class _InviteAuthFlowState extends State<InviteAuthFlow> {
     }
   }
 
+  void _selectStep(_InviteStep target) {
+    setState(() {
+      _error = null;
+      _infoMessage = null;
+      _step = target;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
     final isLoading = authProvider.isLoading;
     final pw = _passwordController.text;
     final allPwMet = _passwordRules.every((r) => r.test(pw));
+    final canPopRoute =
+        _step == _InviteStep.choice ||
+        _step == _InviteStep.password ||
+        (_step == _InviteStep.email &&
+            widget.initialStep == InviteAuthInitialStep.email);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Center(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-            decoration: BoxDecoration(
-              color: AppColors.primarySubtle,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: AppColors.primaryBorder),
-            ),
-            child: Text(
-              'Invite-Only Beta Access',
-              style: AppTypography.badgeText.copyWith(color: AppColors.primary),
+    return PopScope(
+      canPop: canPopRoute,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          _handleBackNavigation();
+        }
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              decoration: BoxDecoration(
+                color: AppColors.primarySubtle,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: AppColors.primaryBorder),
+              ),
+              child: Text(
+                'Invite-Only Beta Access',
+                style: AppTypography.badgeText.copyWith(
+                  color: AppColors.primary,
+                ),
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          _stepTitle(),
-          style: AppTypography.displayMedium,
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 6),
-        Text(
-          _stepSubtitle(),
-          style: AppTypography.bodyMedium.copyWith(color: AppColors.textMuted),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 22),
-        AppCard(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (_error != null) ...[
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.errorBg,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.errorBorder),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(
-                        Icons.error_outline_rounded,
-                        color: AppColors.error,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          _error!,
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.errorText,
+          const SizedBox(height: 12),
+          Text(
+            _stepTitle(),
+            style: AppTypography.displayMedium,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            _stepSubtitle(),
+            style: AppTypography.bodyMedium.copyWith(
+              color: AppColors.textMuted,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 22),
+          AppCard(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_error != null) ...[
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.errorBg,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.errorBorder),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.error_outline_rounded,
+                          color: AppColors.error,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            _error!,
+                            style: AppTypography.bodySmall.copyWith(
+                              color: AppColors.errorText,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-              ],
-              if (_infoMessage != null && _error == null) ...[
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.successBg,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.successBorder),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(
-                        Icons.check_circle_outline_rounded,
-                        color: AppColors.success,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          _infoMessage!,
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.successText,
+                  const SizedBox(height: 16),
+                ],
+                if (_infoMessage != null && _error == null) ...[
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.successBg,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.successBorder),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.check_circle_outline_rounded,
+                          color: AppColors.success,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            _infoMessage!,
+                            style: AppTypography.bodySmall.copyWith(
+                              color: AppColors.successText,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-              ],
+                  const SizedBox(height: 16),
+                ],
 
-              if (_step == _InviteStep.email) ...[
-                AppTextField(
-                  label: 'Invited Email Address',
-                  hint: 'tester@company.com',
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.done,
-                  enabled: !isLoading,
-                  prefixIcon: const Icon(Icons.email_outlined, size: 20),
-                  onChanged: (_) {
-                    if (_error != null) setState(() => _error = null);
-                  },
-                  onFieldSubmitted: (_) => _handleRequestOtp(),
-                ),
-                const SizedBox(height: 20),
-                AppButton(
-                  text: isLoading
-                      ? 'Sending Code...'
-                      : 'Continue with Email OTP',
-                  variant: ButtonVariant.primary,
-                  isLoading: isLoading,
-                  onPressed: isLoading ? null : _handleRequestOtp,
-                ),
-                const SizedBox(height: 12),
-                Center(
-                  child: TextButton(
+                if (_step == _InviteStep.choice) ...[
+                  AppButton(
+                    text: 'Continue with Email OTP',
+                    variant: ButtonVariant.primary,
+                    horizontalPadding: 16,
+                    icon: const Icon(Icons.mark_email_read_outlined, size: 20),
                     onPressed: isLoading
                         ? null
-                        : () => setState(() {
-                            _error = null;
-                            _infoMessage = null;
-                            _step = _InviteStep.passwordLogin;
-                          }),
-                    child: Text(
-                      'Already have a password? Sign in with password',
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.primary,
-                        decoration: TextDecoration.underline,
-                      ),
-                    ),
+                        : () => _selectStep(_InviteStep.email),
                   ),
-                ),
-              ],
-
-              if (_step == _InviteStep.otp) ...[
-                AppTextField(
-                  label: '6-Digit Verification Code',
-                  hint: '123456',
-                  controller: _otpController,
-                  keyboardType: TextInputType.number,
-                  textInputAction: TextInputAction.done,
-                  enabled: !isLoading,
-                  prefixIcon: const Icon(Icons.pin_outlined, size: 20),
-                  onChanged: (raw) {
-                    final digitsOnly = raw
-                        .replaceAll(RegExp(r'\D'), '')
-                        .substring(
-                          0,
-                          raw.replaceAll(RegExp(r'\D'), '').length.clamp(0, 6),
-                        );
-                    if (digitsOnly != raw) {
-                      _otpController.value = TextEditingValue(
-                        text: digitsOnly,
-                        selection: TextSelection.collapsed(
-                          offset: digitsOnly.length,
-                        ),
-                      );
-                    }
-                    if (_error != null) setState(() => _error = null);
-                  },
-                  onFieldSubmitted: (_) => _handleVerifyOtp(),
-                ),
-                const SizedBox(height: 20),
-                AppButton(
-                  text: isLoading ? 'Verifying...' : 'Verify Code',
-                  variant: ButtonVariant.primary,
-                  isLoading: isLoading,
-                  onPressed: isLoading ? null : _handleVerifyOtp,
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    TextButton(
-                      onPressed: isLoading
-                          ? null
-                          : () => setState(() {
-                              _otpController.clear();
-                              _error = null;
-                              _infoMessage = null;
-                              _step = _InviteStep.email;
-                            }),
-                      child: Text(
-                        'Change email',
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textMuted,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Verify your invited email with a one-time code to register or sign in.',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.textMuted,
                     ),
-                    TextButton(
-                      onPressed: (_cooldown > 0 || isLoading)
-                          ? null
-                          : _handleResendOtp,
-                      child: Text(
-                        _cooldown > 0
-                            ? 'Resend code in ${_cooldown}s'
-                            : 'Resend code',
-                        style: AppTypography.bodySmall.copyWith(
-                          color: _cooldown > 0
-                              ? AppColors.textSubtle
-                              : AppColors.primary,
-                          fontWeight: FontWeight.w600,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 18),
+                  const Divider(color: AppColors.borderSubtle, height: 1),
+                  const SizedBox(height: 18),
+                  AppButton(
+                    text: 'Sign In with Password',
+                    variant: ButtonVariant.secondary,
+                    horizontalPadding: 16,
+                    icon: const Icon(Icons.lock_outline_rounded, size: 20),
+                    onPressed: isLoading
+                        ? null
+                        : () => _selectStep(_InviteStep.passwordLogin),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Use your email and password if your account setup is already complete.',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+
+                if (_step == _InviteStep.email) ...[
+                  AppTextField(
+                    label: 'Invited Email Address',
+                    hint: 'tester@company.com',
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.done,
+                    enabled: !isLoading,
+                    prefixIcon: const Icon(Icons.email_outlined, size: 20),
+                    onChanged: (_) {
+                      if (_error != null) setState(() => _error = null);
+                    },
+                    onFieldSubmitted: (_) => _handleRequestOtp(),
+                  ),
+                  const SizedBox(height: 20),
+                  AppButton(
+                    text: isLoading
+                        ? 'Sending Code...'
+                        : 'Send Verification Code',
+                    variant: ButtonVariant.primary,
+                    isLoading: isLoading,
+                    onPressed: isLoading ? null : _handleRequestOtp,
+                  ),
+                  if (widget.initialStep == InviteAuthInitialStep.choice) ...[
+                    const SizedBox(height: 12),
+                    Center(
+                      child: TextButton(
+                        onPressed: isLoading
+                            ? null
+                            : () => _selectStep(_InviteStep.choice),
+                        child: Text(
+                          'Back to sign-in options',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.primary,
+                            decoration: TextDecoration.underline,
+                          ),
                         ),
                       ),
                     ),
                   ],
-                ),
-              ],
+                ],
 
-              if (_step == _InviteStep.password) ...[
-                if (!_isExistingUser) ...[
+                if (_step == _InviteStep.otp) ...[
                   AppTextField(
-                    label: 'Full Name',
-                    hint: 'Alex Morgan',
-                    controller: _nameController,
-                    keyboardType: TextInputType.name,
+                    label: '6-Digit Verification Code',
+                    hint: '123456',
+                    controller: _otpController,
+                    keyboardType: TextInputType.number,
+                    textInputAction: TextInputAction.done,
+                    enabled: !isLoading,
+                    prefixIcon: const Icon(Icons.pin_outlined, size: 20),
+                    onChanged: (raw) {
+                      final digitsOnly = raw
+                          .replaceAll(RegExp(r'\D'), '')
+                          .substring(
+                            0,
+                            raw
+                                .replaceAll(RegExp(r'\D'), '')
+                                .length
+                                .clamp(0, 6),
+                          );
+                      if (digitsOnly != raw) {
+                        _otpController.value = TextEditingValue(
+                          text: digitsOnly,
+                          selection: TextSelection.collapsed(
+                            offset: digitsOnly.length,
+                          ),
+                        );
+                      }
+                      if (_error != null) setState(() => _error = null);
+                    },
+                    onFieldSubmitted: (_) => _handleVerifyOtp(),
+                  ),
+                  const SizedBox(height: 20),
+                  AppButton(
+                    text: isLoading ? 'Verifying...' : 'Verify Code',
+                    variant: ButtonVariant.primary,
+                    isLoading: isLoading,
+                    onPressed: isLoading ? null : _handleVerifyOtp,
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      TextButton(
+                        onPressed: isLoading
+                            ? null
+                            : () => setState(() {
+                                _otpController.clear();
+                                _error = null;
+                                _infoMessage = null;
+                                _step = _InviteStep.email;
+                              }),
+                        child: Text(
+                          'Change email',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textMuted,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: (_cooldown > 0 || isLoading)
+                            ? null
+                            : _handleResendOtp,
+                        child: Text(
+                          _cooldown > 0
+                              ? 'Resend code in ${_cooldown}s'
+                              : 'Resend code',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: _cooldown > 0
+                                ? AppColors.textSubtle
+                                : AppColors.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+
+                if (_step == _InviteStep.password) ...[
+                  if (!_isExistingUser) ...[
+                    AppTextField(
+                      label: 'Full Name',
+                      hint: 'Alex Morgan',
+                      controller: _nameController,
+                      keyboardType: TextInputType.name,
+                      textInputAction: TextInputAction.next,
+                      enabled: !isLoading,
+                      prefixIcon: const Icon(
+                        Icons.person_outline_rounded,
+                        size: 20,
+                      ),
+                      onChanged: (_) {
+                        if (_error != null) setState(() => _error = null);
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  AppTextField(
+                    label: 'Username',
+                    hint: 'e.g. devops_alex',
+                    controller: _usernameController,
+                    keyboardType: TextInputType.text,
+                    textInputAction: TextInputAction.next,
+                    enabled: !isLoading && !_hasExistingUsername,
+                    prefixIcon: const Icon(
+                      Icons.alternate_email_rounded,
+                      size: 20,
+                    ),
+                    suffixIcon: _hasExistingUsername
+                        ? const Icon(
+                            Icons.lock_outline_rounded,
+                            size: 18,
+                            color: AppColors.textSubtle,
+                          )
+                        : _checkingUsername
+                        ? const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          )
+                        : _usernameAvailable == true
+                        ? const Icon(
+                            Icons.check_circle_rounded,
+                            color: AppColors.success,
+                            size: 20,
+                          )
+                        : _usernameAvailable == false
+                        ? const Icon(
+                            Icons.cancel_rounded,
+                            color: AppColors.error,
+                            size: 20,
+                          )
+                        : null,
+                    onChanged: _hasExistingUsername ? null : _onUsernameChanged,
+                  ),
+                  if (_hasExistingUsername) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'Preserving your existing LearnOps username',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.success,
+                      ),
+                    ),
+                  ] else if (_usernameStatusMessage.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      _usernameStatusMessage,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: _checkingUsername
+                            ? AppColors.textMuted
+                            : _usernameAvailable == true
+                            ? AppColors.success
+                            : AppColors.error,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  AppTextField(
+                    label: 'Create Password',
+                    hint: 'Create a strong password',
+                    controller: _passwordController,
+                    obscureText: _obscurePassword,
                     textInputAction: TextInputAction.next,
                     enabled: !isLoading,
                     prefixIcon: const Icon(
-                      Icons.person_outline_rounded,
+                      Icons.lock_outline_rounded,
                       size: 20,
+                    ),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _obscurePassword
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                        size: 20,
+                        color: AppColors.textMuted,
+                      ),
+                      onPressed: () =>
+                          setState(() => _obscurePassword = !_obscurePassword),
+                    ),
+                    onChanged: (_) => setState(() => _error = null),
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: allPwMet
+                          ? AppColors.successBg
+                          : AppColors.surfaceAlt,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: allPwMet
+                            ? AppColors.successBorder
+                            : AppColors.borderDefault,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: _passwordRules.map((rule) {
+                        final passed = rule.test(pw);
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2),
+                          child: Row(
+                            children: [
+                              Icon(
+                                passed
+                                    ? Icons.check_circle_rounded
+                                    : Icons.radio_button_unchecked_rounded,
+                                size: 14,
+                                color: passed
+                                    ? AppColors.success
+                                    : AppColors.textSubtle,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  rule.label,
+                                  style: AppTypography.bodySmall.copyWith(
+                                    color: passed
+                                        ? AppColors.successText
+                                        : AppColors.textMuted,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  AppTextField(
+                    label: 'Confirm Password',
+                    hint: 'Re-enter your password',
+                    controller: _confirmPasswordController,
+                    obscureText: _obscureConfirmPassword,
+                    textInputAction: TextInputAction.done,
+                    enabled: !isLoading,
+                    prefixIcon: const Icon(Icons.lock_reset_rounded, size: 20),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _obscureConfirmPassword
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                        size: 20,
+                        color: AppColors.textMuted,
+                      ),
+                      onPressed: () => setState(
+                        () =>
+                            _obscureConfirmPassword = !_obscureConfirmPassword,
+                      ),
                     ),
                     onChanged: (_) {
                       if (_error != null) setState(() => _error = null);
                     },
+                    onFieldSubmitted: (_) => _handleCompleteSetup(),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
+                  AppButton(
+                    text: isLoading
+                        ? 'Completing Setup...'
+                        : 'Complete Setup & Enter',
+                    variant: ButtonVariant.primary,
+                    isLoading: isLoading,
+                    onPressed: isLoading ? null : _handleCompleteSetup,
+                  ),
                 ],
-                AppTextField(
-                  label: 'Username',
-                  hint: 'e.g. devops_alex',
-                  controller: _usernameController,
-                  keyboardType: TextInputType.text,
-                  textInputAction: TextInputAction.next,
-                  enabled: !isLoading && !_hasExistingUsername,
-                  prefixIcon: const Icon(
-                    Icons.alternate_email_rounded,
-                    size: 20,
-                  ),
-                  suffixIcon: _hasExistingUsername
-                      ? const Icon(
-                          Icons.lock_outline_rounded,
-                          size: 18,
-                          color: AppColors.textSubtle,
-                        )
-                      : _checkingUsername
-                      ? const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+
+                if (_step == _InviteStep.passwordLogin) ...[
+                  Form(
+                    key: _passwordLoginFormKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppTextField(
+                          label: 'Email Address',
+                          hint: 'tester@company.com',
+                          controller: _emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          enabled: !isLoading,
+                          prefixIcon: const Icon(
+                            Icons.email_outlined,
+                            size: 20,
                           ),
-                        )
-                      : _usernameAvailable == true
-                      ? const Icon(
-                          Icons.check_circle_rounded,
-                          color: AppColors.success,
-                          size: 20,
-                        )
-                      : _usernameAvailable == false
-                      ? const Icon(
-                          Icons.cancel_rounded,
-                          color: AppColors.error,
-                          size: 20,
-                        )
-                      : null,
-                  onChanged: _hasExistingUsername ? null : _onUsernameChanged,
-                ),
-                if (_hasExistingUsername) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    'Preserving your existing LearnOps username',
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.success,
-                    ),
-                  ),
-                ] else if (_usernameStatusMessage.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    _usernameStatusMessage,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: _checkingUsername
-                          ? AppColors.textMuted
-                          : _usernameAvailable == true
-                          ? AppColors.success
-                          : AppColors.error,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 16),
-                AppTextField(
-                  label: 'Create Password',
-                  hint: 'Create a strong password',
-                  controller: _passwordController,
-                  obscureText: _obscurePassword,
-                  textInputAction: TextInputAction.next,
-                  enabled: !isLoading,
-                  prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscurePassword
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      size: 20,
-                      color: AppColors.textMuted,
-                    ),
-                    onPressed: () =>
-                        setState(() => _obscurePassword = !_obscurePassword),
-                  ),
-                  onChanged: (_) => setState(() => _error = null),
-                ),
-                const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: allPwMet
-                        ? AppColors.successBg
-                        : AppColors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: allPwMet
-                          ? AppColors.successBorder
-                          : AppColors.borderDefault,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: _passwordRules.map((rule) {
-                      final passed = rule.test(pw);
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: Row(
-                          children: [
-                            Icon(
-                              passed
-                                  ? Icons.check_circle_rounded
-                                  : Icons.radio_button_unchecked_rounded,
-                              size: 14,
-                              color: passed
-                                  ? AppColors.success
-                                  : AppColors.textSubtle,
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Email address is required';
+                            }
+                            if (!_emailRegex.hasMatch(value.trim())) {
+                              return 'Please enter a valid email address';
+                            }
+                            return null;
+                          },
+                          onChanged: (_) {
+                            if (_error != null) setState(() => _error = null);
+                          },
+                        ),
+                        const SizedBox(height: 16),
+                        AppTextField(
+                          label: 'Password',
+                          hint: '••••••••',
+                          controller: _loginPasswordController,
+                          obscureText: _obscureLoginPassword,
+                          textInputAction: TextInputAction.done,
+                          enabled: !isLoading,
+                          prefixIcon: const Icon(
+                            Icons.lock_outline_rounded,
+                            size: 20,
+                          ),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              _obscureLoginPassword
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              size: 20,
+                              color: AppColors.textMuted,
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                rule.label,
-                                style: AppTypography.bodySmall.copyWith(
-                                  color: passed
-                                      ? AppColors.successText
-                                      : AppColors.textMuted,
-                                ),
+                            onPressed: () => setState(
+                              () => _obscureLoginPassword =
+                                  !_obscureLoginPassword,
+                            ),
+                          ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Password is required';
+                            }
+                            return null;
+                          },
+                          onChanged: (_) {
+                            if (_error != null) setState(() => _error = null);
+                          },
+                          onFieldSubmitted: (_) => _handlePasswordLogin(),
+                        ),
+                        const SizedBox(height: 20),
+                        AppButton(
+                          text: isLoading ? 'Signing In...' : 'Sign In',
+                          variant: ButtonVariant.primary,
+                          isLoading: isLoading,
+                          onPressed: isLoading ? null : _handlePasswordLogin,
+                        ),
+                        const SizedBox(height: 12),
+                        Center(
+                          child: TextButton(
+                            onPressed: isLoading
+                                ? null
+                                : () => _selectStep(
+                                    widget.initialStep ==
+                                            InviteAuthInitialStep.choice
+                                        ? _InviteStep.choice
+                                        : _InviteStep.email,
+                                  ),
+                            child: Text(
+                              widget.initialStep == InviteAuthInitialStep.choice
+                                  ? 'Back to sign-in options'
+                                  : 'Use Email OTP instead',
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppColors.primary,
+                                decoration: TextDecoration.underline,
                               ),
                             ),
-                          ],
+                          ),
                         ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                AppTextField(
-                  label: 'Confirm Password',
-                  hint: 'Re-enter your password',
-                  controller: _confirmPasswordController,
-                  obscureText: _obscureConfirmPassword,
-                  textInputAction: TextInputAction.done,
-                  enabled: !isLoading,
-                  prefixIcon: const Icon(Icons.lock_reset_rounded, size: 20),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscureConfirmPassword
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      size: 20,
-                      color: AppColors.textMuted,
-                    ),
-                    onPressed: () => setState(
-                      () => _obscureConfirmPassword = !_obscureConfirmPassword,
+                      ],
                     ),
                   ),
-                  onChanged: (_) {
-                    if (_error != null) setState(() => _error = null);
-                  },
-                  onFieldSubmitted: (_) => _handleCompleteSetup(),
-                ),
-                const SizedBox(height: 20),
-                AppButton(
-                  text: isLoading
-                      ? 'Completing Setup...'
-                      : 'Complete Setup & Enter',
-                  variant: ButtonVariant.primary,
-                  isLoading: isLoading,
-                  onPressed: isLoading ? null : _handleCompleteSetup,
-                ),
+                ],
               ],
-
-              if (_step == _InviteStep.passwordLogin) ...[
-                AppTextField(
-                  label: 'Email Address',
-                  hint: 'tester@company.com',
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  enabled: !isLoading,
-                  prefixIcon: const Icon(Icons.email_outlined, size: 20),
-                  onChanged: (_) {
-                    if (_error != null) setState(() => _error = null);
-                  },
-                ),
-                const SizedBox(height: 16),
-                AppTextField(
-                  label: 'Password',
-                  hint: '••••••••',
-                  controller: _loginPasswordController,
-                  obscureText: _obscureLoginPassword,
-                  textInputAction: TextInputAction.done,
-                  enabled: !isLoading,
-                  prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscureLoginPassword
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      size: 20,
-                      color: AppColors.textMuted,
-                    ),
-                    onPressed: () => setState(
-                      () => _obscureLoginPassword = !_obscureLoginPassword,
-                    ),
-                  ),
-                  onChanged: (_) {
-                    if (_error != null) setState(() => _error = null);
-                  },
-                  onFieldSubmitted: (_) => _handlePasswordLogin(),
-                ),
-                const SizedBox(height: 20),
-                AppButton(
-                  text: isLoading ? 'Signing In...' : 'Sign In',
-                  variant: ButtonVariant.primary,
-                  isLoading: isLoading,
-                  onPressed: isLoading ? null : _handlePasswordLogin,
-                ),
-                const SizedBox(height: 12),
-                Center(
-                  child: TextButton(
-                    onPressed: isLoading
-                        ? null
-                        : () => setState(() {
-                            _error = null;
-                            _infoMessage = null;
-                            _step = _InviteStep.email;
-                          }),
-                    child: Text(
-                      'Use Email OTP instead',
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.primary,
-                        decoration: TextDecoration.underline,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

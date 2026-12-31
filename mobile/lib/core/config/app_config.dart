@@ -44,7 +44,7 @@ class AppConfig {
   }
 
   /// App name identifier
-  static const String appName = 'DevOps Learning Platform';
+  static const String appName = 'LearnOps';
 
   /// App version
   static const String appVersion = '1.0.0';

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:devops_learning_app/core/api/api_exceptions.dart';
 import 'package:devops_learning_app/core/theme/app_theme.dart';
+import 'package:devops_learning_app/core/widgets/app_button.dart';
 import 'package:devops_learning_app/features/auth/screens/login_screen.dart';
 import 'package:devops_learning_app/features/auth/screens/register_screen.dart';
 import 'package:devops_learning_app/features/auth/screens/verify_otp_screen.dart';
@@ -225,7 +227,7 @@ void main() {
     );
 
     testWidgets(
-      'LoginScreen switches cleanly to Invite-Only Email OTP UI without Google Sign-In',
+      'LoginScreen in invite_only shows balanced Email OTP and Password options without Google Sign-In',
       (WidgetTester tester) async {
         fakeApi.mockAuthMode = 'invite_only';
         await authProvider.refreshAuthMode();
@@ -236,10 +238,117 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Invite-Only Beta Access'), findsOneWidget);
-        expect(find.text('Tester Sign In'), findsOneWidget);
+        expect(find.text('Choose Sign-In Method'), findsOneWidget);
         expect(find.text('Continue with Email OTP'), findsOneWidget);
+        expect(find.text('Sign In with Password'), findsOneWidget);
+        expect(find.byType(AppButton), findsNWidgets(2));
         expect(find.text('Continue with Google'), findsNothing);
         expect(find.text('OR'), findsNothing);
+
+        // Verify balanced sizing on both choice buttons
+        final otpSize = tester.getSize(
+          find.widgetWithText(ElevatedButton, 'Continue with Email OTP'),
+        );
+        final pwSize = tester.getSize(
+          find.widgetWithText(OutlinedButton, 'Sign In with Password'),
+        );
+        expect(otpSize.height, equals(pwSize.height));
+        expect(otpSize.width, equals(pwSize.width));
+      },
+    );
+
+    testWidgets(
+      'Selecting Continue with Email OTP preserves invite-only checks and reaches OTP step',
+      (WidgetTester tester) async {
+        fakeApi.mockAuthMode = 'invite_only';
+        await authProvider.refreshAuthMode();
+
+        await tester.pumpWidget(
+          _wrapWithProvider(const LoginScreen(), authProvider),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Continue with Email OTP'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Tester Sign In'), findsOneWidget);
+        expect(find.text('Send Verification Code'), findsOneWidget);
+
+        // Unapproved email is rejected cleanly
+        await tester.enterText(
+          find.byType(TextFormField).first,
+          'unapproved@example.com',
+        );
+        await tester.tap(find.text('Send Verification Code'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.textContaining('Access is restricted to invited testers'),
+          findsOneWidget,
+        );
+        expect(find.text('Verify Your Email'), findsNothing);
+
+        // Approved email advances to 6-digit OTP verification
+        await tester.enterText(
+          find.byType(TextFormField).first,
+          'tester@example.com',
+        );
+        await tester.tap(find.text('Send Verification Code'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(find.text('Verify Your Email'), findsOneWidget);
+        expect(find.text('Verify Code'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Selecting Sign In with Password validates fields, surfaces errors, and returns to options cleanly',
+      (WidgetTester tester) async {
+        fakeApi.mockAuthMode = 'invite_only';
+        await authProvider.refreshAuthMode();
+
+        await tester.pumpWidget(
+          _wrapWithProvider(const LoginScreen(), authProvider),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Sign In with Password'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Password Sign In'), findsOneWidget);
+        expect(find.byType(TextFormField), findsNWidgets(2));
+
+        // Empty validation matches existing password login behavior
+        await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
+        await tester.pumpAndSettle();
+        expect(find.text('Email address is required'), findsOneWidget);
+        expect(find.text('Password is required'), findsOneWidget);
+
+        // Invalid credentials / unapproved user error banner preserved
+        fakeApi.shouldThrowLogin = true;
+        fakeApi.loginException = const ApiException(
+          message: 'Access is restricted to invited testers.',
+          statusCode: 403,
+        );
+        await tester.enterText(
+          find.byType(TextFormField).first,
+          'tester@example.com',
+        );
+        await tester.enterText(find.byType(TextFormField).last, 'Password123!');
+        await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Access is restricted to invited testers.'),
+          findsOneWidget,
+        );
+
+        // Back link returns cleanly to method selection
+        await tester.tap(find.text('Back to sign-in options'));
+        await tester.pumpAndSettle();
+        expect(find.text('Choose Sign-In Method'), findsOneWidget);
+        expect(find.text('Continue with Email OTP'), findsOneWidget);
+        expect(find.text('Sign In with Password'), findsOneWidget);
       },
     );
   });
