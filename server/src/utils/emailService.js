@@ -354,22 +354,24 @@ async function sendApkInvitationEmail(
   const safeDownloadPageUrl = escapeHtml(downloadPageUrl);
 
   const text = `
-LearnOps - Your private Android app invitation
+LearnOps - You're Invited to LearnOps
 
-You have been invited to access LearnOps Android app version ${apkVersion}.
+Hi,
 
-Open this link to review your invitation and continue:
-${downloadPageUrl}
+You have been approved to access LearnOps, your hands-on DevOps learning platform.
 
-OPEN LEARNOPS: ${rawAppUrl}
+Explore guided learning pathways and practice interactive labs on our web platform or Android application.
 
+VISIT LEARNOPS WEB: ${rawAppUrl}
+DOWNLOAD ANDROID APK: ${downloadPageUrl}
+
+App version: ${apkVersion}
 This invitation expires at ${expiryText}.
+For security, opening the Android link does not start the download. You must confirm on the invitation page.
 
-The invitation is for your email address only. Do not forward this link.
-For security, opening this email link does not start the download. You must confirm on the invitation page.
-If you did not expect this invitation, you can ignore this email.
+Your invitation is valid for 72 hours and can only be used once.
 
-LearnOps
+LearnOps | Learn. Build. Deploy.
   `.trim();
 
   const html = `
@@ -378,7 +380,7 @@ LearnOps
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Your LearnOps app invitation</title>
+  <title>You're Invited to LearnOps</title>
 </head>
 <body style="margin:0;padding:0;background-color:#f4f1f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#30232a;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="padding:32px 16px;background-color:#f4f1f2;">
@@ -390,11 +392,8 @@ LearnOps
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td valign="middle" align="left" style="padding-right:16px;">
-                    <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#60343D;">
-                      Beta Invitation
-                    </div>
-                    <div style="margin-top:4px;font-size:18px;font-weight:700;color:#30232a;line-height:1.3;">
-                      You're invited to LearnOps
+                    <div style="font-size:19px;font-weight:700;color:#30232a;line-height:1.3;">
+                      You're Invited to LearnOps
                     </div>
                   </td>
                   <td valign="middle" align="right" width="144" style="width:144px;">
@@ -409,41 +408,62 @@ LearnOps
           <tr>
             <td style="padding:28px 28px 24px 28px;">
               <p style="margin:0 0 14px 0;color:#30232a;font-size:15px;font-weight:600;line-height:1.6;">
-                Hello,
+                Hi,
               </p>
-              <p style="margin:0 0 14px 0;color:#55464a;font-size:15px;line-height:1.65;">
-                You have been approved to access the <strong>LearnOps</strong> Android application.
+              <p style="margin:0 0 12px 0;color:#55464a;font-size:15px;line-height:1.65;">
+                You have been approved to access <strong>LearnOps</strong>, your hands-on DevOps learning platform.
               </p>
-              <p style="margin:0 0 24px 0;color:#55464a;font-size:14px;line-height:1.6;">
-                App version: <strong style="color:#30232a;">${safeVersion}</strong>
+              <p style="margin:0 0 24px 0;color:#55464a;font-size:15px;line-height:1.65;">
+                Explore guided learning pathways and practice interactive labs on our web platform or Android application.
               </p>
-              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 16px 0;">
+
+              <!-- Two separate action buttons -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 22px 0;">
                 <tr>
-                  <td align="center" bgcolor="#60343D" style="background-color:#60343D;border-radius:8px;">
-                    <a href="${safeDownloadPageUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:13px 26px;font-size:14px;font-weight:700;letter-spacing:0.02em;color:#ffffff;text-decoration:none;border-radius:8px;">
-                      Review invitation
-                    </a>
+                  <td style="padding:0 0 12px 0;">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td align="center" bgcolor="#60343D" style="background-color:#60343D;border-radius:8px;">
+                          <a href="${appUrl}" target="_blank" rel="noopener noreferrer" style="display:block;padding:13px 22px;font-size:14px;font-weight:700;letter-spacing:0.03em;color:#ffffff;text-decoration:none;border-radius:8px;">
+                            VISIT LEARNOPS WEB
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td align="center" bgcolor="#faf7f8" style="background-color:#faf7f8;border:1.5px solid #60343D;border-radius:8px;">
+                          <a href="${safeDownloadPageUrl}" target="_blank" rel="noopener noreferrer" style="display:block;padding:12px 22px;font-size:14px;font-weight:700;letter-spacing:0.03em;color:#60343D;text-decoration:none;border-radius:8px;">
+                            DOWNLOAD ANDROID APK
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
                   </td>
                 </tr>
               </table>
-              <p style="margin:0 0 22px 0;font-size:13px;line-height:1.5;">
-                Or visit the web platform: <a href="${appUrl}" target="_blank" rel="noopener noreferrer" style="color:#60343D;font-weight:700;text-decoration:underline;">OPEN LEARNOPS</a>
+
+              <p style="margin:0 0 18px 0;color:#76686b;font-size:12px;line-height:1.55;text-align:center;">
+                Android app v${safeVersion} &middot; Expires ${safeExpiryText}<br />
+                For security, opening the Android link asks you to confirm before downloading.
               </p>
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#faf7f8;border:1px solid #e6dcde;border-radius:8px;margin-bottom:20px;">
+
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-top:1px solid #eee4e6;">
                 <tr>
-                  <td style="padding:14px 18px;">
-                    <p style="margin:0 0 8px 0;color:#55464a;font-size:13px;line-height:1.55;">
-                      This invitation expires at <strong style="color:#30232a;">${safeExpiryText}</strong>. The link is intended only for the invited email address. Do not forward it.
+                  <td style="padding-top:16px;color:#76686b;font-size:12px;line-height:1.6;">
+                    <p style="margin:0 0 6px 0;color:#55464a;">
+                      Your invitation is valid for 72 hours and can only be used once.
                     </p>
-                    <p style="margin:0;color:#76686b;font-size:12px;line-height:1.5;">
-                      For security, opening this email link does not start the download. You must confirm on the invitation page.
+                    <p style="margin:0;font-weight:700;color:#60343D;">
+                      LearnOps | Learn. Build. Deploy.
                     </p>
                   </td>
                 </tr>
               </table>
-              <p style="margin:0;border-top:1px solid #eee4e6;padding-top:16px;color:#76686b;font-size:12px;line-height:1.5;">
-                Automated notification from LearnOps &middot; <a href="${appUrl}" target="_blank" rel="noopener noreferrer" style="color:#60343D;text-decoration:underline;">${appUrl}</a>
-              </p>
             </td>
           </tr>
         </table>
