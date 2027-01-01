@@ -330,7 +330,11 @@ export const AdminInvitationsPage = () => {
               invitation.
             </div>
           ) : (
-            <div className="admin-table-wrap">
+            <>
+              <div className="admin-table-scroll-hint" aria-hidden="true">
+                ← Swipe horizontally to view all columns →
+              </div>
+              <div className="admin-table-wrap">
               <table className="admin-testers-table">
                 <thead>
                   <tr>
@@ -398,7 +402,8 @@ export const AdminInvitationsPage = () => {
                   })}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           )}
 
           <p className="admin-security-note">

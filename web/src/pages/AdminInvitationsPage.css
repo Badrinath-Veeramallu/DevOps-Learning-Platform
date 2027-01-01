@@ -11,7 +11,9 @@
 .admin-invites-container {
   position: relative;
   z-index: 1;
+  width: 100%;
   max-width: 1020px;
+  min-width: 0;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -74,6 +76,9 @@
 }
 
 .admin-invites-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   background: rgba(255, 255, 255, 0.96);
   border: 1px solid #e6dcde;
   border-radius: 14px;
@@ -195,20 +200,41 @@
   opacity: 0.88;
 }
 
+.admin-table-scroll-hint {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-bottom: 0.6rem;
+  padding: 0.38rem 0.7rem;
+  border-radius: 8px;
+  background: #faf5f6;
+  border: 1px solid #eadce0;
+  color: #60343d;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
 .admin-table-wrap {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  border-radius: 10px;
 }
 
 .admin-testers-table {
   width: 100%;
+  min-width: 720px;
   border-collapse: collapse;
   font-size: 0.88rem;
 }
 
 .admin-testers-table th {
   text-align: left;
-  padding: 0.7rem 0.75rem;
+  padding: 0.7rem 0.85rem;
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -219,10 +245,11 @@
 }
 
 .admin-testers-table td {
-  padding: 0.8rem 0.75rem;
+  padding: 0.8rem 0.85rem;
   border-bottom: 1px solid #f1eaec;
   color: #2b2836;
   vertical-align: middle;
+  white-space: nowrap;
 }
 
 .admin-testers-table tr:last-child td {
@@ -232,7 +259,7 @@
 .admin-tester-email {
   font-weight: 600;
   color: #171521;
-  word-break: break-word;
+  white-space: nowrap;
 }
 
 .admin-tester-muted {
@@ -266,5 +293,9 @@
 
   .admin-invites-card {
     padding: 1.15rem;
+  }
+
+  .admin-table-scroll-hint {
+    display: flex;
   }
 }

@@ -492,14 +492,22 @@ body,
     max-width: 100%;
   }
 
-  /* Ensure data tables scroll inside their container instead of the page */
+  /* Ensure ALL data tables scroll smoothly inside their container instead of collapsing or overflowing the page */
   .admin-table-wrap,
+  .content-table-wrapper,
   .leaderboard-table-wrap,
   .arena-table-wrap,
   .table-scroll-container {
     width: 100%;
+    max-width: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .content-table {
+    min-width: 560px;
   }
 
   /* Prevent pathway quiz / lesson action rows from clipping */
